@@ -23,13 +23,15 @@ path `assets/svg/overworld/overworld-icon.svg`
 (Git blob `5b824a76ad7e23ae1654bb7b042cbdb4c13eaf2a`).
 It is vendored rather than fetched at runtime or dependent on an icon package release.
 
-The root README displays the SVG. The current Go By Transit deployment uses it
-as its browser favicon, with `favicon.ico` (16, 32, and 48 px) as a fallback,
+The root README and Go By Transit application header display the SVG. The header
+keeps its existing tenant name and home link, with the mark as a decorative image.
+The current deployment also uses it as its browser favicon,
+with `favicon.ico` (16, 32, and 48 px) as a fallback,
 `apple-touch-icon.png` (180 px) for Apple home screens, and `icon-192.png` /
 `icon-512.png` alongside the SVG in the web manifest. These are shared deployment
 assets, not a tenant rename or a branding requirement for future applications.
-The existing application title, manifest names, theme colors, and in-app UI are
-unchanged.
+The existing application title, manifest names, theme colors, and navigation
+behavior are unchanged.
 
 To refresh the mark, retrieve the approved upstream SVG at a pinned commit and
 preserve its bytes. Render it on a transparent square canvas at 180, 192, and

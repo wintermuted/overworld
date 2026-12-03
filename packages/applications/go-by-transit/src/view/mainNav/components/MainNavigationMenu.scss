@@ -13,7 +13,10 @@
 }
 
 .transit-brand-icon {
-  font-size: var(--wm-text-lg);
+  display: block;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
 }
 
 .transit-navigation-content {
