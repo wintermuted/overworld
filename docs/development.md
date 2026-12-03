@@ -14,6 +14,37 @@ builds the production site with the compatible `@vitejs/plugin-react` 6 plugin.
 Use Sass `@use` rather than deprecated `@import` rules. Refresh stale browser
 compatibility data with `npx update-browserslist-db@latest` and commit the lockfile.
 
+## Overworld icon
+
+[`public/overworld-icon.svg`](../public/overworld-icon.svg) is the unmodified
+approved mark from [wintermuted/icon-builder#21](https://github.com/wintermuted/icon-builder/pull/21),
+pinned to commit `74b2fd6dcd11aec81f88747f89c4fef463c3ceb5`,
+path `assets/svg/overworld/overworld-icon.svg`
+(Git blob `5b824a76ad7e23ae1654bb7b042cbdb4c13eaf2a`).
+It is vendored rather than fetched at runtime or dependent on an icon package release.
+
+The root README displays the SVG. The current Go By Transit deployment uses it
+as its browser favicon, with `favicon.ico` (16, 32, and 48 px) as a fallback,
+`apple-touch-icon.png` (180 px) for Apple home screens, and `icon-192.png` /
+`icon-512.png` alongside the SVG in the web manifest. These are shared deployment
+assets, not a tenant rename or a branding requirement for future applications.
+The existing application title, manifest names, theme colors, and in-app UI are
+unchanged.
+
+To refresh the mark, retrieve the approved upstream SVG at a pinned commit and
+preserve its bytes. Render it on a transparent square canvas at 180, 192, and
+512 px for the PNGs, and at 16, 32, and 48 px for the multi-resolution ICO.
+The initial derivatives were rendered with Chromium's SVG engine via Python
+Playwright; Pillow packed the ICO from the three rendered sizes. No hand-drawn
+or maskable variant is included. Update this provenance when changing the source.
+
+Vite rewrites the HTML icon URLs for the configured `PUBLIC_URL`; manifest
+icon paths stay relative so production and `pr-<number>` previews resolve their
+own assets. Deployment still requires merging the consumer PR and a successful
+Pages workflow. Existing browser/home-screen caches may need a refresh or
+reinstallation; these icon assets do not add offline support or guarantee an
+install prompt.
+
 ## Setup and local development
 
 Use the Node.js version in [`.nvmrc`](../.nvmrc) (26.13.1) and npm.

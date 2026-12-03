@@ -1,5 +1,7 @@
 # Overworld
 
+<img src="public/overworld-icon.svg" alt="Overworld map and transit icon" width="96" height="96">
+
 Overworld is a monorepo for application tenants and reusable libraries.
 **Go By Transit** is its first tenant, not the identity of the repository.
 Future apps can live alongside it and consume the shared packages.
@@ -21,6 +23,10 @@ Go By Transit is currently the only deployed tenant. The root Vite entry,
 `public/` assets, and GitHub Pages workflows still serve it at
 **[wintermuted.github.io/overworld](https://wintermuted.github.io/overworld/)**.
 The repository rename does not introduce separate deployment paths for future apps.
+
+The Overworld mark identifies this repository and the current deployment's browser
+and install icons; it does not rename Go By Transit or define branding for future
+tenants. See [icon provenance and assets](docs/development.md#overworld-icon).
 
 ## Reusable libraries
 
