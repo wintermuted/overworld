@@ -24,9 +24,10 @@ Go By Transit is currently the only deployed tenant. The root Vite entry,
 **[wintermuted.github.io/overworld](https://wintermuted.github.io/overworld/)**.
 The repository rename does not introduce separate deployment paths for future apps.
 
-The Overworld mark identifies this repository and the current deployment's browser
-and install icons; it does not rename Go By Transit or define branding for future
-tenants. See [icon provenance and assets](docs/development.md#overworld-icon).
+The Overworld mark identifies this repository, the application header, and the
+current deployment's browser and install icons; it does not rename Go By Transit
+or define branding for future tenants. See
+[icon provenance and assets](docs/development.md#overworld-icon).
 
 ## Reusable libraries
 

@@ -53,6 +53,17 @@ describe("Wintermuted route navigation", () => {
     expect(currentLinks[0].getAttribute("href")).toBe(activeHref);
   });
 
+  it("uses the Overworld mark without changing the tenant home link name", () => {
+    render("/", <MainNavigationMenu numberOfBookmarks={0} timeOfLastLoad="" />);
+    const brand = container.querySelector<HTMLAnchorElement>(".transit-brand");
+    const icon = brand.querySelector("img");
+
+    expect(brand.getAttribute("href")).toBe("/");
+    expect(brand.textContent.trim()).toBe("Go By Transit");
+    expect(icon.getAttribute("src")).toBe("/overworld-icon.svg");
+    expect(icon.getAttribute("alt")).toBe("");
+  });
+
   it("keeps primary navigation labels alongside decorative icons", () => {
     render("/", <MainNavigationMenu numberOfBookmarks={0} timeOfLastLoad="" />);
     const links = Array.from(

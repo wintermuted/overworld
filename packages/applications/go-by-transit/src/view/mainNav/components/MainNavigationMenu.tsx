@@ -65,10 +65,12 @@ export default function MainNavigationMenu(props: Props) {
           className="wm-docs-topbar-brand transit-brand"
           onClick={closeMenu}
         >
-          <FontAwesome
-            name="bus"
+          <img
+            src={`${process.env.PUBLIC_URL || ""}/overworld-icon.svg`}
             className="transit-brand-icon"
-            aria-hidden="true"
+            alt=""
+            width={32}
+            height={32}
           />
           <h1>Go By Transit</h1>
         </Link>
