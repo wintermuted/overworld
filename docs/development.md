@@ -86,6 +86,31 @@ consistent development. Nx wraps the existing npm scripts.
 The Commitlint parser pins `argue-cli` to `3.2.0` because the npm mirror used
 by the VS Code setup task does not serve `3.2.1`.
 
+## Browser download size
+
+The root README's **initial app (gzip)** badge is generated from each production
+build and published at `app-size/badge.svg` with the site. It represents the
+current Go By Transit tenant, not all monorepo packages. The badge first becomes
+available after this change is deployed; previews publish their own copy.
+
+`scripts/report-app-size.mjs` follows the Vite manifest's `index.html` entry and
+its static imports, counting the built HTML, JavaScript and CSS once per file.
+It sums each file's gzip-compressed size and uses decimal KB/MB/GB. This is a
+reproducible cold-load application-code estimate, not an actual browser transfer
+measurement: server compression, HTTP overhead and browser caches can differ.
+Lazy chunks, images/fonts, public datasets, API responses, map tiles and
+third-party resources (including the external Mapbox stylesheet) are excluded.
+Coverage and Storybook are separate downloads and are also excluded.
+
+Both deployment workflows generate the badge after building, append the result
+to the job summary, and publish `app-size/report.json` with per-file compressed
+and uncompressed measurements. The README always references production, not a
+PR preview. Run the focused reporter tests without building:
+
+```powershell
+node --test scripts/report-app-size.test.mjs
+```
+
 ## Focused UI tests and CI
 
 The product component catalog is a separate npm/Nx workspace. Start it with:

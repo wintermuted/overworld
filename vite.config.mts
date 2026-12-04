@@ -8,7 +8,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     base: `${publicUrl}/`,
-    build: { outDir: "build" },
+    build: { outDir: "build", manifest: true },
     css: { postcss: { plugins: [autoprefixer()] } },
     define: {
       "process.env.PUBLIC_URL": JSON.stringify(publicUrl),

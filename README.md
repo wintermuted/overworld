@@ -12,6 +12,7 @@ service.
 
 [![Production CI/deploy](https://github.com/wintermuted/overworld/actions/workflows/deploy-pages.yml/badge.svg?branch=master)](https://github.com/wintermuted/overworld/actions/workflows/deploy-pages.yml) [![PR preview CI](https://github.com/wintermuted/overworld/actions/workflows/deploy-pr-preview.yml/badge.svg?event=pull_request)](https://github.com/wintermuted/overworld/actions/workflows/deploy-pr-preview.yml)
 [![Line coverage](https://wintermuted.github.io/overworld/coverage/badge.svg)](https://wintermuted.github.io/overworld/coverage/)
+[![Initial app download (gzip)](https://wintermuted.github.io/overworld/app-size/badge.svg)](docs/development.md#browser-download-size)
 
 ## Application tenants
 
