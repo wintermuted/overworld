@@ -61,6 +61,9 @@ jobs:
       - name: Test place data refresh and coverage reporting
         run: npx nx run-many -t test:places-data,test:coverage-report
 
+      - name: Test app download size reporting
+        run: node --test scripts/report-app-size.test.mjs
+
       - name: Typecheck
         run: npx nx run-many -t typecheck
 
@@ -68,6 +71,9 @@ jobs:
         env:
           PUBLIC_URL: /${{ github.event.repository.name }}
         run: npx nx run-many -t build
+
+      - name: Generate app download size badge and job summary
+        run: node scripts/report-app-size.mjs
 
       - name: Verify the production artifact
         env:
