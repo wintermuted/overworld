@@ -4,6 +4,11 @@ import { Link, useHref } from "react-router-dom";
 import { currentPlacePreset, PLACE_PRESETS, PlacePreset, PlacesView, TripCorridor } from "@overworld/places/discovery";
 import { SavedPlaceControls } from "@overworld/places/savedPlaces";
 
+/**
+ * Shows the places discovery tools: a filter preset picker, a copyable link to
+ * the current view, a saved-places-only filter and, when a trip is set, a
+ * filter for places near the trip.
+ */
 export default function NearbyDiscoveryControls({ view, onPreset, shareHref, viewError,
   savedPlaces, savedOnly, onSavedOnly, unavailable, trip, alongTrip, onAlongTrip, distance, onDistance }: {
   view: PlacesView;

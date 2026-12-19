@@ -5,10 +5,13 @@ import {
   CardTitle
 } from "@wintermuted/ui-react";
 import React from "react";
+/** Props for {@link InfoCard}. */
 interface InfoCardParams {
+  /** The name shown in the schedule heading. */
   id: string;
 }
 
+/** Shows a card with placeholder schedule and connecting-route text. */
 export function InfoCard({ id }: InfoCardParams) {
   return (
     <Card>

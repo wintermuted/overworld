@@ -6,12 +6,17 @@ import {
   useBookmarkCommands,
 } from "../../../state/bookmarks/BookmarksProvider";
 
+/** Props for {@link StopBookmarkControlContainer}. */
 interface Props {
+  /** The stop's ID. */
   locationId: number;
+  /** The stop to bookmark. */
   stopLocation: StopLocation;
+  /** Whether to show a text label on the button. Defaults to `false`. */
   showLabel?: boolean;
 }
 
+/** Shows a button that bookmarks a stop, or removes its bookmark. */
 export default function StopBookmarkControlContainer(props: Props) {
   const { stops } = useBookmarks();
   const commands = useBookmarkCommands();

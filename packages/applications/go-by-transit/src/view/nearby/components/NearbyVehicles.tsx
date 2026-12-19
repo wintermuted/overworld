@@ -5,6 +5,14 @@ import { ROUTE_DISPLAY } from "../../../api/trimet/constants";
 import { VehiclePosition } from "../../../api/trimet/interfaces/vehicles";
 import { createVehicleLayer, VehicleFollowView } from "../util/mapbox/vehicleLayer";
 
+/**
+ * Shows live vehicle positions on the map and a picker that opens a chosen
+ * vehicle's details.
+ *
+ * The map layer calls `onFollow` when the user follows a vehicle, and
+ * `onError` with `true` when the layer fails. When `following` is set, the
+ * camera tracks that vehicle using `followView`.
+ */
 export default function NearbyVehicles({ map, vehicles, onError, onFollow, following, followView }: {
   map: MapboxMap;
   vehicles: VehiclePosition[];

@@ -5,11 +5,18 @@ import { useTimeDisplay } from "@overworld/ui";
 import TimeDiffBadge from "./TimeDiffBadge";
 import "./SimpleArrivalListItem.scss";
 
+/** Props for {@link ArrivalListItem}. */
 interface ArrivalListItemParams {
+  /** An identifier for the item. Not used. */
   id: any;
+  /** The arrival to show. */
   arrival: Arrival;
 }
 
+/**
+ * Shows an arrival's sign and its estimated and scheduled times, linking to
+ * the route's detail page for the arrival's stop and direction.
+ */
 function ArrivalListItem({ id, arrival }: ArrivalListItemParams) {
   const { formatTime } = useTimeDisplay();
   const estimatedArrivalTime = arrival.estimated;

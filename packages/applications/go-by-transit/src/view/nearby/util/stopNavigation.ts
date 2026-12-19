@@ -1,11 +1,27 @@
 const DEFAULT_STOP_BACK = "/nearby/stops";
 const LOCAL_ORIGIN = "https://local.invalid";
 
+/**
+ * Returns the path of a stop's detail page, recording the page to go back to.
+ *
+ * @param stopId - The stop's ID.
+ * @param referrer - The path the stop page's back link returns to.
+ */
 export function stopDetailUrl(stopId: number, referrer: string): string {
   const query = new URLSearchParams({ referrer });
   return `/nearby/stops/${stopId}?${query.toString()}`;
 }
 
+/**
+ * Returns the path a stop detail page's back link goes to, from the
+ * `referrer` in its query string.
+ *
+ * Only a single referrer to `/` or a `/nearby` page is accepted. Otherwise,
+ * logs a warning and returns `/nearby/stops`, so the back link can't lead off
+ * the site.
+ *
+ * @param search - The stop page's query string.
+ */
 export function stopBackUrl(search: string): string {
   const referrers = new URLSearchParams(search).getAll("referrer");
   if (!referrers.length) return DEFAULT_STOP_BACK;

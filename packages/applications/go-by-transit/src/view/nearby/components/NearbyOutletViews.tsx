@@ -20,31 +20,87 @@ import NearbyDirections from "./NearbyDirections";
 import NearbyPlannerPaths from "./NearbyPlannerPaths";
 import NearbyPlaceDestination from "./NearbyPlaceDestination";
 
+/**
+ * The values the nearby view passes to its child routes through the router
+ * outlet context: shared map state, nearby search results and handlers that
+ * draw on the map.
+ */
 export interface NearbyViewComponentOutletContextProps {
+  /** The nearby map for the planner, or `undefined` until it has loaded. */
   plannerMap?: Map;
+  /** Whether the planner stops drawing on the map while following a vehicle. */
   plannerMapSuspended?: boolean;
+  /**
+   * The element to render the trip planner's directions footer into, or
+   * `undefined` until it is mounted.
+   */
   plannerFooter?: HTMLDivElement;
+  /** The search location as `[longitude, latitude]`. */
   currentLocation: number[];
+  /** The routes that serve the nearby stops, grouped by route. */
   nearbyRoutes: Dictionary<TrimetRoute[]>;
+  /** The stops within the search radius. */
   nearbyStops: StopData;
+  /** The selected search radius, in feet. */
   radiusSize: number;
+  /** Called when the user picks a different search radius. */
   handleRadiusSelectionChange: (e: any) => void;
+  /** Creates the nearby map. */
   initializeMap: () => void;
+  /**
+   * Called when a stop's details open, with its location. Marks the stop on the
+   * map and returns a function that removes the marker, or nothing if the map
+   * hasn't loaded.
+   */
   handleStopOpened: (stopLocation: ArrivalLocation) => void | (() => void);
+  /**
+   * Called when the directions selection changes. Draws it on the map, calls
+   * `onError` if that fails, and returns a function that removes the drawing.
+   */
   handleDirectionsSelection: (
     selection: DirectionsSelection,
     onError: () => void
   ) => () => void;
+  /**
+   * Called when a directions stop is hovered or focused, with its id, or with
+   * no id to clear the highlight.
+   */
   handleDirectionsStopHighlighted: (stopId?: number) => void;
+  /**
+   * Called when a nearby stop is hovered or focused, with its id, or with no
+   * id to clear the highlight.
+   */
   handleNearbyStopHighlighted: (stopId?: number) => void;
+  /**
+   * Called when the simple routes view opens; redraws the nearby stops on the
+   * map.
+   */
   handleSimpleRoutesOpened: () => void;
+  /** Whether walking routes to stops are shown. */
   walkingEnabled: boolean;
+  /**
+   * Called when a walking route changes. Draws it on the map and returns a
+   * function that removes it.
+   */
   handleWalkingRouteChanged: (feature: Feature<LineString>) => () => void;
+  /**
+   * Called when a route's details open. Draws the route on the map, calls
+   * `onError` if that fails, and returns a function that removes it.
+   */
   handleRouteInfoChanged: (route: DetailedRoute, onError: () => void) => () => void;
+  /**
+   * Called when a stop in a route's details is hovered or focused, with its
+   * id, or with no id to clear the highlight.
+   */
   handleRouteInfoStopHighlighted: (stopId?: number) => void;
+  /**
+   * Called when the user asks to find places along a planned trip. When left
+   * out, the planner doesn't offer it.
+   */
   discoverPlacesAlongTrip?: (trip: TripCorridor) => void;
 }
 
+/** Shows the trip planner in the sidebar, drawing trips on the nearby map. */
 export function NearbyTripPlannerComponent() {
   const { plannerMap, plannerMapSuspended, plannerFooter, walkingEnabled, discoverPlacesAlongTrip } = useOutletContext<NearbyViewComponentOutletContextProps>();
   const location = useLocation();
@@ -73,6 +129,7 @@ export function NearbyTripPlannerComponent() {
   );
 }
 
+/** Shows the details and arrivals of the stop in the URL. */
 export function NearbyStopDetailComponent() {
   const {
     currentLocation,
@@ -92,6 +149,7 @@ export function NearbyStopDetailComponent() {
   );
 }
 
+/** Shows the list of stops near the search location. */
 export function NearbyStopsComponent() {
   const {
     currentLocation,
@@ -123,6 +181,7 @@ export function NearbyStopsComponent() {
   );
 }
 
+/** Shows the routes near the search location in the simple routes view. */
 export function NearbySimpleRoutesComp() {
   const {
     nearbyRoutes,
@@ -159,6 +218,7 @@ export function NearbySimpleRoutesComp() {
   );
 }
 
+/** Shows the arrivals for a route picked in the simple routes view. */
 export function NearbySimpleRouteArrivalsComp() {
   const {
     handleDirectionsSelection, currentLocation, walkingEnabled,
@@ -179,6 +239,10 @@ export function NearbySimpleRouteArrivalsComp() {
   );
 }
 
+/**
+ * Shows {@link NearbyDirections}, drawing the selection on the nearby map.
+ * `showTripTimes` and `showTrip` are passed through and default to `false`.
+ */
 export function NearbyDirectionsComp({
   showTripTimes = false, showTrip = false
 }: { showTripTimes?: boolean; showTrip?: boolean }) {
@@ -196,6 +260,7 @@ export function NearbyDirectionsComp({
   );
 }
 
+/** Shows the routes that serve the stops near the search location. */
 export function NearbyRoutesComponent() {
   const {
     currentLocation,
@@ -219,6 +284,7 @@ export function NearbyRoutesComponent() {
   );
 }
 
+/** Shows links to the nearby sections: explore, plan a trip and places. */
 export function NearbyLauncher() {
   return (
     <nav aria-label="Nearby options" className="transit-nearby-launcher">

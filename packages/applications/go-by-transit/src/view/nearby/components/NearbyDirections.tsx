@@ -10,6 +10,14 @@ import NearbyDestinationPicker from "./NearbyDestinationPicker";
 import { stopMode, StopMode } from "../../../api/trimet/stopCatalog";
 import "./NearbyRoutes.scss";
 
+/**
+ * The loading state of the stops for the selected route and direction. `key`
+ * identifies the route and direction the state belongs to.
+ *
+ * - `loading`: the stops are being fetched.
+ * - `error`: the stops could not be loaded.
+ * - `ready`: the route's name, mode, direction name and stops, in route order.
+ */
 type RouteState =
   | { status: "loading"; key: string }
   | { status: "error"; key: string }
@@ -22,6 +30,12 @@ type RouteState =
       stops: RouteDirectionStop[];
     };
 
+/**
+ * Parses a URL query value as a stop, route or direction id.
+ *
+ * @param value - The query value, or `null` if it is missing.
+ * @returns The id, or `null` if the value isn't a non-negative safe integer.
+ */
 function stopId(value: string | null): number | null {
   if (!value || !/^\d+$/.test(value)) {
     return null;
@@ -30,6 +44,16 @@ function stopId(value: string | null): number | null {
   return Number.isSafeInteger(parsed) ? parsed : null;
 }
 
+/**
+ * Shows directions along one route, read from the `route`, `direction`,
+ * `from` and `to` URL query parameters: the boarding stop, a picker for the
+ * destination stop and the trip times between them.
+ *
+ * With `showTripTimes` it shows only the trip times, and with `showTrip` only
+ * the trip picked by the `departure` query parameter. Both default to `false`.
+ * Fetches the route's stops from the TriMet API, and reports the selection
+ * through `onSelectionChanged` so the map can draw it.
+ */
 export default function NearbyDirections({
   onSelectionChanged,
   onStopHighlightChanged,

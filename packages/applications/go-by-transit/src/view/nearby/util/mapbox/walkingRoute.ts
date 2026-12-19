@@ -4,6 +4,11 @@ import { addMapboxLayer, removeRoutes } from "./routeLines";
 
 const WALKING_ROUTE = "walking-access-route";
 
+/**
+ * Draws a walking route on a map as a dashed green line and zooms to fit it.
+ *
+ * @returns A function that removes the route from the map.
+ */
 export function showWalkingRoute(
   map: Map,
   feature: Feature<LineString>

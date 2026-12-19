@@ -10,13 +10,23 @@ import {
 import { getTimeUntilArrival } from "../../util/timeUtils";
 import "./SimpleArrivalListItem.scss";
 
+/** Props for {@link SimpleArrivalListItem}. */
 interface ArrivalListItemParams {
+  /** An identifier for the item. Not used. */
   id: any;
+  /** The arrival to show. */
   arrival: Arrival;
+  /** The route of the arrival. Its first direction is shown. */
   route: TrimetRoute;
+  /** The stop the arrival is at. */
   stop: StopLocation;
 }
 
+/**
+ * Shows a route, its direction, its stop and the time until its next
+ * arrival, linking to the route's detail page. Shows nothing when `arrival`,
+ * `route` or `stop` is missing.
+ */
 function SimpleArrivalListItem({
   id,
   arrival,

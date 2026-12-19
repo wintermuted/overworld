@@ -4,14 +4,27 @@ import FontAwesome from "react-fontawesome";
 import { Link, useNavigate } from "react-router-dom";
 import { StopLocation } from "../../../../api/trimet/interfaces/types";
 
+/** Props for {@link RouteStopInfo}. */
 interface StopInfoParams {
+  /** The route's short destination sign. Not used. */
   shortSign: string;
+  /** The stop the route departs from. */
   stopLocation: StopLocation;
+  /** The route number. */
   routeId: number;
+  /** The route direction, `0` or `1`. */
   direction: number;
+  /**
+   * Whether to show a "From:" label and the stop's name as the link text.
+   * When `false`, the link reads "View stop details". Defaults to `true`.
+   */
   showFromLabel?: boolean;
 }
 
+/**
+ * Shows a link to a stop on a route, with buttons to get directions from
+ * that stop and to bookmark the route.
+ */
 export default function RouteStopInfo({
   stopLocation,
   routeId,

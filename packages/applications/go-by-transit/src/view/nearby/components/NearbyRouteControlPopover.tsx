@@ -3,22 +3,39 @@ import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "reac
 import { createPortal } from "react-dom";
 import FontAwesome from "react-fontawesome";
 
+/** Props for {@link NearbyRouteControlPopover}. */
 interface Props {
+  /** The accessible name and tooltip of the toggle button. */
   buttonLabel: string;
+  /** The Font Awesome icon name shown on the toggle button. */
   icon: string;
+  /**
+   * The number of active settings, shown as a badge on the button. No badge
+   * is shown when it is left out or `0`.
+   */
   activeCount?: number;
+  /** Whether the toggle button is disabled. */
   disabled?: boolean;
+  /** The accessible name of the popover panel. */
   label: string;
+  /** The controls shown in the popover panel. */
   children: React.ReactNode;
 }
 
+/** A position in the viewport, in pixels. */
 interface Position {
+  /** The distance from the left edge of the viewport. */
   left: number;
+  /** The distance from the top edge of the viewport. */
   top: number;
 }
 
 const viewportPadding = 8;
 
+/**
+ * Shows an icon button that opens a popover of route list controls, such as
+ * filters or sorting. The popover closes on Escape or a click outside it.
+ */
 export default function NearbyRouteControlPopover({
   buttonLabel,
   icon,

@@ -7,6 +7,20 @@ import { TrimetRoute } from "../../../api/trimet/interfaces/routes";
 import useStopHighlight from "../util/useStopHighlight";
 import { stopDetailUrl } from "../util/stopNavigation";
 
+/**
+ * Shows a route's directions and the stops in each, with links to each stop
+ * and to the full route page. Loads the route details from TriMet, and
+ * highlights stops on the map as the user hovers or focuses them.
+ *
+ * Props:
+ * - `routeId`: the route to show.
+ * - `onClose`: called when the user closes the panel or presses Escape.
+ * - `onMapChanged`: called when the route has loaded, to draw it on the map.
+ *   Its second argument is called if the route lines can't be drawn, and it
+ *   returns a function that removes the route from the map.
+ * - `onStopHighlightChanged`: called with the stop ID to highlight on the
+ *   map, or `undefined` to clear the highlight.
+ */
 export default function NearbyRouteInfo({
   routeId,
   onClose,

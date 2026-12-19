@@ -8,6 +8,14 @@ import {
 import useStopHighlight from "../util/useStopHighlight";
 import { TopNavBar } from "./common/TopNavBar";
 
+/**
+ * Lets the user pick a destination stop on a route from a searchable list,
+ * showing the other routes that serve each stop.
+ *
+ * Opening the list fetches all routes from the TriMet API once; if that fails,
+ * stops can still be picked and the user can retry. Hovering or focusing a stop
+ * reports it through `onStopHighlightChanged` so the map can highlight it.
+ */
 export default function NearbyDestinationPicker({
   stops,
   destination,

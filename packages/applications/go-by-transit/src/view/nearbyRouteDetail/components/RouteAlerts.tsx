@@ -5,15 +5,29 @@ import { getAlertsForRoute } from "../../../api/trimet/alertScopes";
 import { Alert } from "../../../api/trimet/interfaces/alertsData";
 import "./NearbyRouteDetail.scss";
 
+/** Props for {@link RouteAlerts}. */
 interface Props {
+  /** The route number. */
   id: number;
+  /**
+   * The service alerts. Only those for the route are shown. `undefined` while
+   * none have been received.
+   */
   alerts: Alert[];
+  /** Whether alerts are loading. */
   loading: boolean;
+  /** Whether loading alerts failed. */
   error: boolean;
+  /** Called when the user asks to reload the alerts. */
   onRetry: () => void;
 }
 
+/**
+ * Shows the service alerts for a route, with a button to refresh them and
+ * loading and error messages.
+ */
 export default class RouteAlerts extends React.Component<Props> {
+  /** Shows the alerts, or a loading message before any are received. */
   public render() {
     const { id, alerts, loading, error, onRetry } = this.props;
     const scopedAlerts = getAlertsForRoute(alerts || [], id);

@@ -1,5 +1,9 @@
 import { LatLngCoords } from "../components/NearbyMapV2";
 
+/**
+ * Creates an animated Mapbox image of a pulsing red dot that repaints the map
+ * on every frame.
+ */
 function getPulsingDot(map: unknown) {
   const size = 200;
 
@@ -55,6 +59,13 @@ function getPulsingDot(map: unknown) {
   };
 }
 
+/**
+ * Adds a pulsing dot to a Mapbox map at the user's location. Does nothing if
+ * `currentLocation` is not set.
+ *
+ * @param map - The Mapbox map to add the dot to.
+ * @param currentLocation - The user's location, as `[lng, lat]`.
+ */
 export function setCurrentLocationMarker(
   map: unknown,
   currentLocation: LatLngCoords

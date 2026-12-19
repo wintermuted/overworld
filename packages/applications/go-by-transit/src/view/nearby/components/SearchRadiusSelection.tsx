@@ -2,12 +2,20 @@ import { Select } from "@wintermuted/ui-react";
 import React from "react";
 import FontAwesome from "react-fontawesome";
 
+/** Props for {@link SearchRadiusSelection}. */
 export interface SearchRadiusSelectionParams {
+  /** The selected search radius, in feet. */
   radiusSize: number;
+  /** Called when the user picks a different radius. */
   handleRadiusSelectionChange: React.ChangeEventHandler<HTMLSelectElement>;
+  /**
+   * Whether to show the compact map-control style with an icon and a hidden
+   * label. Defaults to `false`.
+   */
   compact?: boolean;
 }
 
+/** Lets the user choose the radius, in feet, to search for nearby stops. */
 export function SearchRadiusSelection({
   radiusSize,
   handleRadiusSelectionChange,

@@ -3,6 +3,14 @@ import mapboxgl from "!mapbox-gl";
 import { LatLngCoords } from "../../components/NearbyMapV2";
 import { createThemedMap } from "./themedMap";
 
+/**
+ * Creates a Mapbox map at zoom level 16, centered on a location and following
+ * the app's light or dark theme.
+ *
+ * @param mapContainer - The element the map is drawn in.
+ * @param currentLocation - The map's center, as `[lng, lat]`.
+ * @returns The new map.
+ */
 export function mountMapCenteredOnLocation(
   mapContainer: HTMLDivElement,
   currentLocation: LatLngCoords

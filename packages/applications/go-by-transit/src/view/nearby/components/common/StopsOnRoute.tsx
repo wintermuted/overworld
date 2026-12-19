@@ -10,25 +10,50 @@ import { getNearbyStops } from "../../../../api/trimet/stops";
 import { getMatchingStopTime, reportedTime } from "../../util/tripTimes";
 import { StopPredictionList, useTimeDisplay } from "@overworld/ui";
 
+/** Props for {@link StopsOnRoute}. */
 interface StopsOnRouteParams {
+  /** The stops left on the route, in order. */
   remainingStopsOnRoute: RouteDirectionStop[];
+  /**
+   * The departure whose predicted time at each stop is shown. When left out,
+   * each stop asks the user to select a departure.
+   */
   selectedArrival?: Arrival;
+  /**
+   * The IDs of stops the route visits more than once. Their times are not
+   * fetched, because they can't be matched reliably. Defaults to none.
+   */
   repeatedStopIds?: number[];
 }
 
+/** The arrival predictions for one group of stops, fetched in one request. */
 interface PredictionBatch {
+  /** The IDs of the stops in the group. */
   ids: number[];
+  /**
+   * The latest arrivals received for the stops, or `null` if none have been
+   * received yet. Kept from the last success when a refresh fails.
+   */
   arrivals: Arrival[] | null;
+  /** Whether the latest request failed. */
   error: boolean;
+  /** Whether a request is in progress. */
   loading: boolean;
 }
 
+/** The arrival predictions for all stops of a route and departure. */
 interface PredictionsState {
+  /**
+   * The departure and stop IDs the predictions belong to, as a JSON string.
+   */
   key: string;
+  /** The predictions for each group of stops. */
   batches: PredictionBatch[];
+  /** Whether any group is still loading. */
   loading: boolean;
 }
 
+/** Shows the route numbers that serve the first stop in `stopData`. */
 function RouteAtStop({ stopData }: { stopData: StopData }) {
   const routes: TrimetRoute[] = stopData.location[0].route;
 
@@ -46,6 +71,10 @@ function RouteAtStop({ stopData }: { stopData: StopData }) {
   );
 }
 
+/**
+ * Shows the routes that serve a stop on a route, looked up from the TriMet
+ * API by the stop's location. Shows nothing until they load.
+ */
 function StopRoutes({
   routeDirectionStop,
 }: {
@@ -74,6 +103,14 @@ function StopRoutes({
   return stopData && <RouteAtStop stopData={stopData} />;
 }
 
+/**
+ * Shows the stops left on a route, with the selected departure's predicted
+ * time at each one and the routes that serve it.
+ *
+ * Fetches predictions from the TriMet API in groups of up to 128 stops and
+ * refreshes them every 30 seconds. Nothing is fetched when the departure has
+ * no trip ID or reported time.
+ */
 export function StopsOnRoute({
   remainingStopsOnRoute,
   selectedArrival,
