@@ -1,6 +1,7 @@
 {
-  "short_name": "TriMet Arrivals",
-  "name": "TriMet Arrivals",
+  "short_name": "Go By Transit",
+  "name": "Go By Transit",
+  "description": "Find somewhere to go in Portland, compare transit trips and check upcoming departures on one map.",
   "icons": [
     {
       "src": "overworld-icon.svg",
