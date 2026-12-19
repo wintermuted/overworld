@@ -2,10 +2,36 @@ import { useEffect, useRef, useState } from "react";
 import type { VehicleTripSnapshot } from "./vehicleTrip";
 import { VehicleRequestError } from "./vehicles";
 
+/**
+ * Fetches the stop-by-stop progress of a trip for {@link useVehicleTrip}, such as a bound
+ * `getVehicleTrip`. It should reject with a {@link VehicleRequestError} to control retries.
+ */
 export type VehicleTripRequest = (
   blockId: string, tripId: string, signal: AbortSignal
 ) => Promise<VehicleTripSnapshot>;
 
+/**
+ * Returns the stop-by-stop progress of the trip a vehicle is running.
+ *
+ * Loads the trip again each time `updatedAt` changes, unless the tab is hidden. Each request times
+ * out after 12 seconds. After a failure, requests are skipped for a backoff from 15 seconds up to
+ * 2 minutes, or longer if the server asks; after a permanent failure they stop until `retry` is
+ * called.
+ *
+ * @param blockId - The TriMet block ID of the vehicle.
+ * @param tripId - The TriMet trip ID to show.
+ * @param updatedAt - When the vehicle's position last updated, in epoch milliseconds. Nothing is
+ *   loaded while it is `undefined` or `0`.
+ * @param enabled - Whether to load the trip.
+ * @param getVehicleTrip - Fetches the trip. A new function triggers a new request.
+ * @returns The state for the current block and trip:
+ *   - `key`: the `blockId:tripId` the state belongs to, once a request has started.
+ *   - `data`: the latest snapshot, or `undefined` before the first success.
+ *   - `receivedAt`: when `data` arrived, in epoch milliseconds.
+ *   - `loading`: whether a request is in progress or nothing has loaded yet.
+ *   - `error`: a message for the user when the latest request failed.
+ *   - `retry`: clears any backoff and requests the trip again.
+ */
 export function useVehicleTrip(
   blockId: string,
   tripId: string,

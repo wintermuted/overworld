@@ -3,30 +3,50 @@ import { CONTEXT_CATEGORIES, ContextCategory, DEFAULT_CONTEXT_OVERLAYS } from ".
 import { DEFAULT_LINE_OVERLAYS, LINE_OVERLAY_CATEGORIES, LineOverlayCategory } from "./lineOverlays";
 import { DEFAULT_PLACE_FILTERS, PLACE_CATEGORIES, PlaceCategory, PlaceFilters } from "./places";
 
+/** The filters and map layers chosen on the Places map, which can be shared in a URL. */
 export interface PlacesView {
+  /** Which place categories are shown, and the search text. */
   filters: PlaceFilters;
+  /** Whether the neighborhoods layer is shown. */
   neighborhoods: boolean;
+  /** Whether neighborhood polygons are shown. Only applies when `neighborhoods` is `true`. */
   polygons: boolean;
+  /** Whether each line overlay is shown. */
   lines: Record<LineOverlayCategory, boolean>;
+  /** Whether each context overlay is shown. */
   context: Record<ContextCategory, boolean>;
 }
-export interface PlacesViewport { center: [number, number]; zoom: number }
+/** A map position. */
+export interface PlacesViewport {
+  /** The map center as `[longitude, latitude]`, in degrees. */
+  center: [number, number];
+  /** The map zoom level, from `0` to `22`. */
+  zoom: number;
+}
+/** The route of a planned trip, used to find places along it. */
 export interface TripCorridor {
+  /** The trip's legs as lines of `[longitude, latitude]` positions. */
   lines: Position[][];
+  /** Whether some trip legs have no mapped geometry and so are missing from `lines`. */
   incomplete: boolean;
+  /** The URL to go back to the trip from the Places map. */
   returnTo: string;
 }
+/** The view the Places map starts with: the default filters and no extra layers. */
 export const DEFAULT_PLACES_VIEW: PlacesView = {
   filters: DEFAULT_PLACE_FILTERS, neighborhoods: false, polygons: false,
   lines: DEFAULT_LINE_OVERLAYS, context: DEFAULT_CONTEXT_OVERLAYS
 };
+/** The preset views the user can pick, with their ids and labels. */
 export const PLACE_PRESETS = [
   { id: "parks", label: "Park day" },
   { id: "errands", label: "Errands" },
   { id: "cycling", label: "Bike outing" }
 ] as const;
+/** The id of a preset view, or `default` for {@link DEFAULT_PLACES_VIEW}. */
 export type PlacePreset = typeof PLACE_PRESETS[number]["id"] | "default";
 
+/** Returns a new copy of a preset view, which callers may change freely. */
 export function placesPreset(preset: PlacePreset): PlacesView {
   const view: PlacesView = {
     ...DEFAULT_PLACES_VIEW, filters: { ...DEFAULT_PLACE_FILTERS },
@@ -46,7 +66,18 @@ export function placesPreset(preset: PlacePreset): PlacesView {
   }
   return view;
 }
+/** The layer names allowed in the `layers` parameter of a shared view URL. */
 const layerNames = ["neighborhoods", "neighborhood-polygons", ...LINE_OVERLAY_CATEGORIES, ...CONTEXT_CATEGORIES];
+/**
+ * Returns a URL query string, starting with `?`, that encodes a view so it can be shared.
+ *
+ * The query has `view=1`, the shown `categories` and `layers` as comma-separated lists, the search
+ * text as `q` when there is any, and the map position as `map=lng,lat,zoom` when `viewport` is
+ * given. {@link readPlacesView} reads it back.
+ *
+ * @param view - The view to encode.
+ * @param viewport - The map position to include. When left out, the query has no `map` parameter.
+ */
 export function placesViewSearch(view: PlacesView, viewport?: PlacesViewport) {
   const layers = [
     ...(view.neighborhoods ? ["neighborhoods", ...(view.polygons ? ["neighborhood-polygons"] : [])] : []),
@@ -61,6 +92,13 @@ export function placesViewSearch(view: PlacesView, viewport?: PlacesViewport) {
   if (viewport) params.set("map", [...viewport.center.map(value => Number(value.toFixed(5))), Number(viewport.zoom.toFixed(2))].join(","));
   return `?${params}`;
 }
+/**
+ * Reads a shared view from a URL query string made by {@link placesViewSearch}.
+ *
+ * @param search - The URL's query string, such as `location.search`.
+ * @returns An empty object if the query has no `view` parameter; the view, and the map position if
+ * the query has one, if the settings are valid; otherwise an `error` message to show the user.
+ */
 export function readPlacesView(search: string): { view?: PlacesView; viewport?: PlacesViewport; error?: string } {
   const params = new URLSearchParams(search);
   if (!params.has("view")) return {};
@@ -95,13 +133,28 @@ export function readPlacesView(search: string): { view?: PlacesView; viewport?: 
   }
 }
 
+/**
+ * Returns the preset whose filters and layers match a view, or `custom` if none matches.
+ *
+ * The map position is ignored.
+ */
 export function currentPlacePreset(view: PlacesView): PlacePreset | "custom" {
   const signature = placesViewSearch(view);
   return (["default", ...PLACE_PRESETS.map(preset => preset.id)] as PlacePreset[])
     .find(preset => placesViewSearch(placesPreset(preset)) === signature) || "custom";
 }
 
-// A local metric projection is sufficient for approximate discovery within Portland.
+/**
+ * Creates a test for whether a point lies within a distance of a trip's route.
+ *
+ * Uses a flat local projection centered on Portland's latitude, which is accurate enough for
+ * approximate discovery within Portland but not elsewhere.
+ *
+ * @param lines - The route as lines of `[longitude, latitude]` positions.
+ * @param meters - The largest distance from the route, in meters, that counts as on it.
+ * @returns A function that takes a `[longitude, latitude]` point and returns whether it is within
+ * `meters` of any segment of `lines`.
+ */
 export function tripCorridorMatcher(lines: Position[][], meters: number) {
   const scale = Math.PI / 180 * 6371008.8;
   const xScale = scale * Math.cos(45.55 * Math.PI / 180);

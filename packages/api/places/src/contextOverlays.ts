@@ -2,48 +2,96 @@ import { FeatureCollection, Point, Polygon, MultiPolygon } from "geojson";
 import { useEffect, useRef, useState } from "react";
 import { PlaceSnapshot, safePlaceUrl, validPlacePoint } from "./places";
 
+/**
+ * The display settings for each context overlay category: its label, map color and the lowest
+ * map zoom level at which its features are loaded.
+ */
 export const CONTEXT_OVERLAY_INFO = {
   "street-trees": { label: "Street trees", color: "#23834b", minZoom: 14 },
   sidewalks: { label: "Sidewalks", color: "#247d98", minZoom: 14 },
   crossings: { label: "PedPDX crossings", color: "#684da8", minZoom: 13 },
   "crossing-deficiencies": { label: "Crossing deficiencies", color: "#ad541a", minZoom: 0 }
 } as const;
+/** A kind of context overlay, such as street trees or sidewalks. */
 export type ContextCategory = keyof typeof CONTEXT_OVERLAY_INFO;
+/** Every context overlay category, in display order. */
 export const CONTEXT_CATEGORIES = Object.keys(CONTEXT_OVERLAY_INFO) as ContextCategory[];
+/** Whether each context overlay is shown by default. All are hidden. */
 export const DEFAULT_CONTEXT_OVERLAYS: Record<ContextCategory, boolean> = {
   "street-trees": false, sidewalks: false, crossings: false, "crossing-deficiencies": false
 };
+/** A map area as `[west, south, east, north]`, in degrees of longitude and latitude. */
 export type MapBounds = [number, number, number, number];
-interface ContextTile { file: string; bounds: MapBounds; count: number }
+/** One tile of a context overlay, stored as its own JSON file. */
+interface ContextTile {
+  /** The tile's file name under `/data/places/`, such as `sidewalks-3-4-0123456789ab.json`. */
+  file: string;
+  /** The area that contains every feature in the tile. */
+  bounds: MapBounds;
+  /** The number of features in the tile. */
+  count: number;
+}
+/** The index file of a context overlay, which lists its tiles and source details. */
 export interface ContextIndex extends Pick<PlaceSnapshot,
   "version" | "retrievedAt" | "source" | "sourceUrl" | "license" | "licenseUrl" | "coverage"> {
+  /** The overlay the index belongs to. */
   category: ContextCategory;
+  /** The total number of features across all tiles. */
   count: number;
+  /** The overlay's tiles, each with a unique file name. */
   tiles: ContextTile[];
 }
+/** The features of a context overlay, each with a display name and detail text. */
 export type ContextFeatures = FeatureCollection<Point | Polygon | MultiPolygon, { name: string; detail: string }>;
+/**
+ * The loaded features of a context overlay, combined from the tiles that cover the map area.
+ *
+ * `category` is the overlay the features belong to.
+ */
 export type ContextSnapshot = ContextFeatures & { category: ContextCategory };
+/** The loading state of a context overlay, returned by {@link useContextOverlay}. */
 export interface ContextState {
+  /** The overlay's index, or `undefined` before it has loaded. */
   index?: ContextIndex;
+  /** The features in the current map area, or `undefined` before any have loaded. */
   snapshot?: ContextSnapshot;
+  /** Whether the index or tiles are being loaded. */
   loading: boolean;
+  /** Whether the last load failed. */
   error: boolean;
+  /** Whether the map is zoomed out too far for the overlay's features to be loaded. */
   zoomRequired: boolean;
+  /** Loads the overlay again, bypassing the in-memory and HTTP caches. */
   retry: () => void;
 }
+/** The state and handlers the map's context overlay controls use. */
 export interface ContextControls {
+  /** Whether each overlay is turned on. */
   shown: Record<ContextCategory, boolean>;
+  /** The loading state of each overlay. */
   sources: Record<ContextCategory, ContextState>;
+  /** Whether the map failed to draw each overlay. */
   mapErrors: Record<ContextCategory, boolean>;
+  /** Called when the user turns an overlay on or off. */
   onShown: (category: ContextCategory, shown: boolean) => void;
+  /** Called when the user asks to load an overlay again. */
   onRetry: (category: ContextCategory) => void;
 }
+/** Returns whether a value is a non-`null` object. */
 const record = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
+/** Returns whether a value is a {@link MapBounds} with both corners inside the Portland area. */
 const validBounds = (value: unknown): value is MapBounds => Array.isArray(value) && value.length === 4 &&
   validPlacePoint(value.slice(0, 2)) && validPlacePoint(value.slice(2)) && value[0] <= value[2] && value[1] <= value[3];
+/** Returns whether a value is a closed polygon ring of at least four Portland-area points. */
 const validRing = (value: unknown) => Array.isArray(value) && value.length >= 4 &&
   value.every(validPlacePoint) && value[0].every((coordinate: number, i: number) => coordinate === value[value.length - 1][i]);
+/** Returns whether a value is a non-empty array of valid polygon rings. */
 const validPolygon = (value: unknown) => Array.isArray(value) && value.length > 0 && value.every(validRing);
+/**
+ * Returns whether a value is a valid geometry for a context overlay.
+ *
+ * Sidewalks must be polygons or multipolygons; every other overlay must be points.
+ */
 function validGeometry(value: unknown, category: ContextCategory): value is Point | Polygon | MultiPolygon {
   if (!record(value)) return false;
   return category === "sidewalks" ?
@@ -52,6 +100,15 @@ function validGeometry(value: unknown, category: ContextCategory): value is Poin
       value.coordinates.length > 0 && value.coordinates.every(validPolygon)) :
     value.type === "Point" && validPlacePoint(value.coordinates);
 }
+/**
+ * Checks and returns the index file of a context overlay.
+ *
+ * @param value - The parsed JSON of the index file.
+ * @param category - The overlay the index must belong to.
+ * @returns The index, with only the known fields copied.
+ * @throws `Error` if the index is malformed, belongs to another overlay, or its tile counts don't
+ * add up to its total.
+ */
 export function parseContextIndex(value: unknown, category: ContextCategory): ContextIndex {
   if (!record(value) || value.version !== 1 || value.category !== category ||
     typeof value.retrievedAt !== "string" || !Number.isFinite(Date.parse(value.retrievedAt)) ||
@@ -68,6 +125,16 @@ export function parseContextIndex(value: unknown, category: ContextCategory): Co
     license: value.license, licenseUrl: value.licenseUrl, coverage: value.coverage,
     count: Number(value.count), tiles: value.tiles as ContextTile[] };
 }
+/**
+ * Checks and returns the features in one tile of a context overlay.
+ *
+ * @param value - The parsed JSON of the tile file.
+ * @param category - The overlay the tile belongs to.
+ * @param tile - The tile's entry in the overlay's index.
+ * @returns The tile's features.
+ * @throws `Error` if the tile is malformed, its feature count doesn't match `tile.count`, it has
+ * duplicate feature ids, or any feature lies outside `tile.bounds`.
+ */
 export function parseContextTile(value: unknown, category: ContextCategory, tile: ContextTile): ContextFeatures {
   if (!record(value) || value.type !== "FeatureCollection" || !Array.isArray(value.features) ||
     value.features.length !== tile.count || !value.features.every(feature => {
@@ -86,10 +153,22 @@ export function parseContextTile(value: unknown, category: ContextCategory, tile
   }
   return { type: "FeatureCollection", features: value.features as ContextFeatures["features"] };
 }
+/** Returns whether a tile's bounds overlap a map area, including areas that only touch it. */
 export const contextTileIntersects = (tile: ContextTile, bounds: MapBounds) =>
   tile.bounds[0] <= bounds[2] && tile.bounds[2] >= bounds[0] && tile.bounds[1] <= bounds[3] && tile.bounds[3] >= bounds[1];
+/** The loaded index of each context overlay. */
 const indexes = new Map<ContextCategory, ContextIndex>();
+/** The most recently used context tiles, by file name. Holds at most 32 tiles. */
 const tiles = new Map<string, ContextFeatures>();
+/**
+ * Fetches a JSON file from the app's `/data/places/` folder.
+ *
+ * @param file - The file name inside `/data/places/`.
+ * @param signal - Aborts the request.
+ * @param refresh - Whether to bypass the browser's HTTP cache.
+ * @returns The parsed JSON, unchecked.
+ * @throws `Error` if the response status is not OK.
+ */
 async function loadJson(file: string, signal: AbortSignal, refresh: boolean): Promise<unknown> {
   const base = (process.env.PUBLIC_URL || "").replace(/\/$/, "");
   const response = await fetch(`${base}/data/places/${file}`, {
@@ -98,6 +177,20 @@ async function loadJson(file: string, signal: AbortSignal, refresh: boolean): Pr
   if (!response.ok) throw new Error(`Could not load ${file}`);
   return response.json();
 }
+/**
+ * Returns the features of a context overlay in the current map area, loading them as the map moves.
+ *
+ * Fetches the overlay's index and the tiles that overlap `bounds`. Indexes and up to 32 tiles are
+ * kept in memory and shared between components. Nothing is fetched while the overlay is disabled,
+ * and the loaded features are cleared while `bounds` is `undefined` or the map is zoomed out past
+ * the overlay's `minZoom`. Calling `retry`
+ * fetches everything again, bypassing both the in-memory and HTTP caches.
+ *
+ * @param category - The overlay to load.
+ * @param enabled - Whether the overlay is turned on. Turning it off keeps the last loaded state.
+ * @param bounds - The visible map area. Pass a stable array, because a new array starts a new load.
+ * @param zoom - The map's zoom level. Defaults to `0`.
+ */
 export function useContextOverlay(category: ContextCategory, enabled: boolean, bounds?: MapBounds, zoom = 0): ContextState {
   const [state, setState] = useState<Omit<ContextState, "retry" | "zoomRequired">>({ loading: false, error: false });
   const [attempt, setAttempt] = useState(0);

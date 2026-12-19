@@ -1,15 +1,36 @@
 import { useCallback, useEffect, useState } from "react";
 import type { StopCatalog } from "./stopCatalog";
 
+/**
+ * Loads a stop catalog for {@link useStopCatalog}.
+ *
+ * `forceRefresh` is `true` for every load after `refresh` was first called, to ask for fresh data
+ * instead of a cached catalog.
+ */
 export type StopCatalogRequest<C extends StopCatalog> = (forceRefresh: boolean) => Promise<C>;
 
+/** The loading state of a stop catalog. */
 export interface StopCatalogState<C extends StopCatalog> {
+  /** The latest catalog. `undefined` until the first load succeeds; kept while reloading. */
   catalog?: C;
+  /** Whether the latest load failed. */
   error: boolean;
+  /** When the catalog's data was received. `undefined` until the first load succeeds. */
   fetchedAt?: Date;
+  /** Whether a load is in progress. */
   loading: boolean;
 }
 
+/**
+ * Returns a stop catalog loaded with `request`, and a function to reload it.
+ *
+ * Loads again whenever `request` changes, so pass a stable function. Results from a superseded
+ * load are ignored.
+ *
+ * @param request - Loads the catalog. Its `receivedAt` timestamp, if any, sets `fetchedAt`.
+ * @returns The {@link StopCatalogState} fields, and `refresh`, which reloads the catalog with
+ *   `forceRefresh` set to `true`.
+ */
 export function useStopCatalog<C extends StopCatalog & { receivedAt?: string }>(
   request: StopCatalogRequest<C>,
 ) {

@@ -7,6 +7,7 @@ import {
 } from "../interfaces/types";
 import { arrival1, arrival2, arrival3 } from "./arrival";
 
+/** Returns a sample arrivals result set with three arrivals at stops `123`, `456` and `789`. */
 export function arrivalsFixtureData(): Promise<ArrivalData> {
   const location1: ArrivalLocation = {
     desc: "Description",
@@ -44,6 +45,7 @@ export function arrivalsFixtureData(): Promise<ArrivalData> {
   return Promise.resolve(arrivalData);
 }
 
+/** Returns a sample stops result set with three stops, `123`, `456` and `789`, on one route. */
 export function stopFixtureData(): Promise<StopData> {
   const direction1: Direction = {
     desc: "foo",
