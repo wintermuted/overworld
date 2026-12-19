@@ -7,10 +7,10 @@ export function InfoCard() {
     <Card>
       <CardHeader as="h5">
         <FontAwesome name="circle-info" />
-        Welcome to Trimet Arrivals
+        Welcome to Go By Transit
       </CardHeader>
       <CardBody style={{ fontSize: "1.25rem" }}>
-        Trimet Arrivals is a web service that can be used to get useful
+        Go By Transit is a web service that can be used to get useful
         information about the state of the Trimet Transit Service.
       </CardBody>
     </Card>
