@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import distance from "@turf/distance";
 
+/**
+ * The display settings for each place category: its plural `label`, the `singular` name of one
+ * place, its icon name, its data file under `/data/places/` and its map color.
+ */
 export const PLACE_INFO = {
   park: { label: "Parks", singular: "Parks system site", icon: "tree", file: "parks.json", color: "#197346" },
   "food-cart-pod": { label: "Food-cart pods", singular: "Food-cart pod", icon: "cutlery", file: "food-cart-pods.json", color: "#a44c12" },
@@ -33,59 +37,124 @@ export const PLACE_INFO = {
   cafe: { label: "Cafés", singular: "Café", icon: "mug-saucer", file: "cafes.json", color: "#82561d" },
   bakery: { label: "Bakeries", singular: "Bakery", icon: "bread-slice", file: "bakeries.json", color: "#8a6413" }
 } as const;
+/** A kind of place, such as a park or library. */
 export type PlaceCategory = keyof typeof PLACE_INFO;
+/** A Portland-area position as `[longitude, latitude]`, in degrees. */
 export type PlacePoint = [number, number];
+/**
+ * A place of interest from one of the Places data files.
+ *
+ * Most optional fields only appear on places of particular categories, as noted on each field.
+ */
 export interface InterestPlace {
+  /**
+   * The place's unique id. Its prefix identifies the place's category and source; see
+   * {@link placeCategoryForId}.
+   */
   id: string;
+  /** The place's display name. Never empty. */
   name: string;
+  /** The kind of place. */
   category: PlaceCategory;
+  /** The place's position. */
   coordinates: PlacePoint;
+  /** How precise `coordinates` is as a destination. Always `approximate`. */
   arrival: "approximate";
+  /** The URL of the place's record in its source data. */
   sourceUrl: string;
+  /** The place's street address. Unknown when left out. */
   address?: string;
+  /** The place's website, as an `http` or `https` URL. Unknown when left out. */
   website?: string;
+  /** For community gardens, the id of the park property the garden is on. */
   parkPropertyId?: number;
+  /** For farmers markets, the days the market is open. */
   marketDays?: string;
+  /** For farmers markets, the dates or season the market is open. */
   marketSeason?: string;
+  /** For farmers markets, the market's opening hours. */
   marketHours?: string;
+  /**
+   * For public restrooms, the listed opening hours.
+   *
+   * - `listed-24-7`: the source lists the restroom as open all day, every day.
+   * - `unknown`: the source doesn't list its hours.
+   */
   restroomStatus?: "listed-24-7" | "unknown";
+  /** For public restrooms, whether the source lists the restroom as ADA accessible. */
   restroomAda?: "yes" | "no" | "unknown";
+  /** For heritage trees, the tree's scientific name. */
   scientificName?: string;
+  /** For heritage trees, who owns the tree. */
   treeOwnership?: string;
+  /** For reuse and repair organizations, the services they offer. */
   reuseServices?: string;
+  /** For reuse and repair organizations, what they offer or accept. */
   reuseItems?: string;
+  /** For CSA pickups, the season that pickups run, such as `June - November`. */
   pickupSeason?: string;
+  /** For CSA pickups, the farm's main products. */
   pickupProducts?: string;
+  /** For bicycle parking, the number of bicycle spaces. Unknown when left out. */
   bikeSpaces?: number;
+  /** For bicycle parking, whether the spaces are covered. */
   bikeCovered?: "yes" | "no" | "unknown";
+  /**
+   * For park amenities, the kind of amenity: `Drinking Fountain` for drinking fountains, `Picnic
+   * Table` or `Bench` for picnic and seating, and `Art Work` for park artwork.
+   */
   amenityType?: "Drinking Fountain" | "Picnic Table" | "Bench" | "Art Work";
+  /** For park amenities, the amenity's style, as named in the source. */
   amenityStyle?: string;
+  /** For {@link OUTING_PLACE_CATEGORIES}, a more specific kind of site. Never empty. */
   siteType?: string;
 }
+/** The data file of a place category: its places with source details. */
 export interface PlaceSnapshot {
+  /** The data file format version. */
   version: 1;
+  /** The category of every place in the file. */
   category: PlaceCategory;
+  /** When the data was retrieved from its source, as an ISO 8601 date-time. */
   retrievedAt: string;
+  /** When the source last updated the data, as an ISO 8601 date-time. Unknown when left out. */
   sourceUpdatedAt?: string;
+  /** The name of the data's source. */
   source: string;
+  /** The URL of the data's source. */
   sourceUrl: string;
+  /** The name of the data's license. */
   license: string;
+  /** The URL of the data's license. */
   licenseUrl: string;
+  /** A description of what the data includes and its limits, for showing to the user. */
   coverage: string;
+  /** The places, with unique ids. Never empty. */
   places: InterestPlace[];
 }
+/** The loading state of one place category. */
 export interface PlaceSourceState {
+  /** The category's data, or `undefined` before it has loaded. */
   snapshot?: PlaceSnapshot;
+  /** Whether the data is being loaded. */
   loading: boolean;
+  /** Whether the last load failed. */
   error: boolean;
 }
+/** Every place category, in display order. */
 export const PLACE_CATEGORIES = Object.keys(PLACE_INFO) as PlaceCategory[];
+/** The arts and culture place categories, whose data comes from OpenStreetMap. */
 export const CULTURE_PLACE_CATEGORIES: PlaceCategory[] = ["museum", "art-gallery", "theatre", "arts-centre"];
+/** The outing place categories, whose data comes from OpenStreetMap and may have a `siteType`. */
 export const OUTING_PLACE_CATEGORIES: PlaceCategory[] = ["viewpoint", "playground", "splash-pad", "historic-site", "public-art",
   "sports-court", "skatepark", "public-garden", "nature-reserve", "cafe", "bakery"];
+/** Every place category whose data comes from OpenStreetMap. */
 export const OSM_PLACE_CATEGORIES: PlaceCategory[] = ["food-cart-pod", ...CULTURE_PLACE_CATEGORIES, ...OUTING_PLACE_CATEGORIES];
+/** Returns the plural display name of a place category, such as `Parks`. */
 export const categoryName = (category: PlaceCategory) => PLACE_INFO[category].label;
+/** Returns the name of a place category's icon. */
 export const categoryIcon = (category: PlaceCategory) => PLACE_INFO[category].icon;
+/** Returns a new loading state for every place category, with nothing loaded or loading. */
 export const emptyPlaceSources = (): Record<PlaceCategory, PlaceSourceState> => ({
   park: { loading: false, error: false }, "food-cart-pod": { loading: false, error: false },
   "community-center": { loading: false, error: false }, library: { loading: false, error: false },
@@ -103,6 +172,10 @@ export const emptyPlaceSources = (): Record<PlaceCategory, PlaceSourceState> => 
   skatepark: { loading: false, error: false }, "public-garden": { loading: false, error: false },
   "nature-reserve": { loading: false, error: false }, cafe: { loading: false, error: false }, bakery: { loading: false, error: false }
 });
+/**
+ * Returns the category of a place from its id, or `undefined` if the id doesn't match any known
+ * category's format.
+ */
 export function placeCategoryForId(id: string): PlaceCategory | undefined {
   if (id?.startsWith("portland:park:")) return "park";
   if (id?.startsWith("metro:community-center:")) return "community-center";
@@ -124,14 +197,25 @@ export function placeCategoryForId(id: string): PlaceCategory | undefined {
   if (/^osm:(node|way|relation):\d+$/.test(id || "")) return "food-cart-pod";
   return undefined;
 }
+/** The loaded data of each place category, shared between callers. */
 const cache = new Map<PlaceCategory, PlaceSnapshot>();
+/** Returns whether a value is a non-`null` object. */
 const record = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
+/** Returns whether a value is an `http` or `https` URL string. */
 export const safePlaceUrl = (value: unknown): value is string =>
   typeof value === "string" && /^https?:\/\//i.test(value);
+/**
+ * Returns whether a value is a {@link PlacePoint} in the Portland area: longitude from `-123` to
+ * `-122` and latitude from `45.3` to `45.8`, inclusive.
+ */
 export const validPlacePoint = (value: unknown): value is PlacePoint => Array.isArray(value) &&
   value.length === 2 && value.every(Number.isFinite) &&
   value[0] >= -123 && value[0] <= -122 && value[1] >= 45.3 && value[1] <= 45.8;
 
+/**
+ * Returns whether a value is a valid place of a category, including only the optional fields that
+ * category may have.
+ */
 function isPlace(value: unknown, category: PlaceCategory): value is InterestPlace {
   return record(value) && typeof value.id === "string" && Boolean(value.id) &&
     placeCategoryForId(value.id) === category &&
@@ -168,6 +252,15 @@ function isPlace(value: unknown, category: PlaceCategory): value is InterestPlac
       typeof value.siteType === "string" && Boolean(value.siteType.trim())));
 }
 
+/**
+ * Checks and returns the data file of a place category.
+ *
+ * @param value - The parsed JSON of the data file.
+ * @param category - The category the file must belong to.
+ * @returns The category's data, with only the known top-level fields copied.
+ * @throws `Error` if the data is malformed, belongs to another category, has no places, or has
+ * duplicate place ids.
+ */
 export function parsePlaceSnapshot(value: unknown, category: PlaceCategory): PlaceSnapshot {
   if (!record(value) || value.version !== 1 || value.category !== category ||
       typeof value.retrievedAt !== "string" || !Number.isFinite(Date.parse(value.retrievedAt)) ||
@@ -190,6 +283,18 @@ export function parsePlaceSnapshot(value: unknown, category: PlaceCategory): Pla
   };
 }
 
+/**
+ * Loads the data file of a place category from `/data/places/`.
+ *
+ * Loaded data is kept in memory and reused by later calls, unless the request was aborted.
+ *
+ * @param category - The category to load.
+ * @param signal - Aborts the request. When left out, the request can't be aborted.
+ * @param refresh - Whether to fetch the file again, bypassing the in-memory and HTTP caches.
+ * Defaults to `false`.
+ * @returns The category's data.
+ * @throws `Error` if the response status is not OK or the data is invalid.
+ */
 export async function loadPlaceSnapshot(category: PlaceCategory, signal?: AbortSignal, refresh = false) {
   if (!refresh && cache.has(category)) return cache.get(category);
   const response = await fetch(`${(process.env.PUBLIC_URL || "").replace(/\/$/, "")}/data/places/${PLACE_INFO[category].file}`, {
@@ -201,6 +306,16 @@ export async function loadPlaceSnapshot(category: PlaceCategory, signal?: AbortS
   return snapshot;
 }
 
+/**
+ * Returns the places of every category, loading all categories when enabled.
+ *
+ * Each category loads separately, so one failing doesn't stop the others. Disabling the catalog or
+ * unmounting aborts any loads in progress.
+ *
+ * @param enabled - Whether to load the places.
+ * @returns The loading state of each category as `sources`, the loaded places of every category as
+ * `places`, and `retry`, which loads one category again, bypassing the caches.
+ */
 export function usePlaceCatalog(enabled: boolean) {
   const [sources, setSources] = useState(emptyPlaceSources);
   const requests = useRef(new Map<PlaceCategory, AbortController>());
@@ -235,7 +350,17 @@ export function usePlaceCatalog(enabled: boolean) {
   };
 }
 
+/**
+ * The place filters chosen on the Places map.
+ *
+ * - Each category key is whether places of that category are shown.
+ * - `search` is text that shown places must contain. Empty to show all places.
+ */
 export type PlaceFilters = Record<PlaceCategory, boolean> & { search: string };
+/**
+ * The filters the Places map starts with: every category shown except bicycle parking, picnic and
+ * seating, cafés and bakeries, and no search text.
+ */
 export const DEFAULT_PLACE_FILTERS: PlaceFilters = { park: true, "food-cart-pod": true, "community-center": true,
   library: true, "community-garden": true, "farmers-market": true, "public-restroom": true, "heritage-tree": true,
   "grocery-store": true, "reuse-repair": true, "csa-pickup": true, "bicycle-parking": false,
@@ -243,11 +368,26 @@ export const DEFAULT_PLACE_FILTERS: PlaceFilters = { park: true, "food-cart-pod"
   museum: true, "art-gallery": true, theatre: true, "arts-centre": true,
   viewpoint: true, playground: true, "splash-pad": true, "historic-site": true, "public-art": true,
   "sports-court": true, skatepark: true, "public-garden": true, "nature-reserve": true, cafe: false, bakery: false, search: "" };
+/** Returns the text of a place's fields that searches and filters match against. */
 const placeSearchText = (place: InterestPlace) =>
   `${place.name} ${place.address || ""} ${place.scientificName || ""} ${place.reuseServices || ""} ${place.reuseItems || ""} ${place.pickupProducts || ""} ${place.amenityType || ""} ${place.amenityStyle || ""} ${place.siteType || ""}`;
 
+/** Returns text in lowercase with accents removed, for matching searches. */
 export const normalizePlaceSearch = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
 
+/**
+ * Returns the places that match a search, best matches first.
+ *
+ * Every word of the search must appear in the place's details or category name, ignoring case and
+ * accents. Places whose name equals the search come first, then names that start with it, then
+ * names that contain it, then other matches. Ties are broken by distance from `origin`, then by
+ * name and id.
+ *
+ * @param places - The places to search.
+ * @param search - The search text. Returns no places when blank.
+ * @param origin - The `[longitude, latitude]` to sort equally good matches by distance from. When
+ * left out, they are sorted by name.
+ */
 export function searchPlaces(places: InterestPlace[], search: string, origin?: readonly [number, number]) {
   const query = normalizePlaceSearch(search.trim());
   if (!query) return [];
@@ -267,6 +407,18 @@ export function searchPlaces(places: InterestPlace[], search: string, origin?: r
     .map(match => match.place);
 }
 
+/**
+ * Returns the places that match a set of filters, in their original order.
+ *
+ * A place matches when its category is shown and its details contain the search text, ignoring
+ * case. Parks named as community gardens are left out when the community garden itself is listed.
+ *
+ * @param places - The places to filter.
+ * @param filters - The categories to show and the search text.
+ * @param deduplicate - Whether to leave out OpenStreetMap places that duplicate a city place with
+ * the same name within about 120 meters: public art that duplicates park artwork, and visitor
+ * gardens and nature reserves that duplicate parks or community gardens. Defaults to `true`.
+ */
 export function filterPlaces(places: InterestPlace[], filters: PlaceFilters, deduplicate = true) {
   const query = filters.search.trim().toLocaleLowerCase();
   const gardenProperties = new Set(places.filter(place => place.category === "community-garden")
@@ -286,13 +438,37 @@ export function filterPlaces(places: InterestPlace[], filters: PlaceFilters, ded
       Math.hypot((place.coordinates[0] - other.coordinates[0]) * 78000, (place.coordinates[1] - other.coordinates[1]) * 111000) <= 120);
   });
 }
+/**
+ * Returns whether a place lies within a map area, including its edges.
+ *
+ * @param place - The place to check.
+ * @param bounds - The area as `[west, south, east, north]`, in degrees.
+ */
 export function placeInBounds(place: InterestPlace, bounds: [number, number, number, number]) {
   const [lng, lat] = place.coordinates;
   return lng >= bounds[0] && lng <= bounds[2] && lat >= bounds[1] && lat <= bounds[3];
 }
+/**
+ * Returns the app path of a place's detail page.
+ *
+ * @param id - The place's id.
+ * @param viewSearch - A query string, starting with `?`, to add to the path, such as one from
+ * `placesViewSearch`. Defaults to none.
+ */
 export function placeDetailLink(id: string, viewSearch = "") {
   return `/nearby/places/${encodeURIComponent(id)}${viewSearch}`;
 }
+/**
+ * Returns the app path of the trip planner with a place as the destination.
+ *
+ * @param place - The destination.
+ * @param origin - The trip's start as `[longitude, latitude]`. Left out of the link when missing
+ * or invalid.
+ * @param originMode - Where `origin` came from: `device`, `area` or `pin`. Ignored for other
+ * values or without a valid `origin`.
+ * @param viewSearch - The Places view query string to return to from the planner. Left out of the
+ * link when missing.
+ */
 export function placePlannerLink(place: InterestPlace, origin?: number[], originMode?: string, viewSearch?: string) {
   const params = new URLSearchParams({
     toPlaceId: place.id, toCoord: place.coordinates.join(","), confirmPlace: "1"

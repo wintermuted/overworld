@@ -2,41 +2,76 @@ import { FeatureCollection, LineString, MultiLineString } from "geojson";
 import { useEffect, useState } from "react";
 import { PlaceSnapshot, safePlaceUrl, validPlacePoint } from "./places";
 
+/** The display settings for each line overlay category: its label, data file and map color. */
 export const LINE_OVERLAY_INFO = {
   "park-trails": { label: "Park trails", file: "park-trails.json", color: "#168461" },
   "bicycle-network": { label: "Bicycle network", file: "bicycle-network.json", color: "#3c7fd8" },
   "recommended-bike-routes": { label: "Recommended bike routes", file: "recommended-bike-routes.json", color: "#b77909" }
 } as const;
+/** A kind of line overlay, such as park trails or the bicycle network. */
 export type LineOverlayCategory = keyof typeof LINE_OVERLAY_INFO;
+/** Every line overlay category, in display order. */
 export const LINE_OVERLAY_CATEGORIES = Object.keys(LINE_OVERLAY_INFO) as LineOverlayCategory[];
+/** Whether each line overlay is shown by default. All are hidden. */
 export const DEFAULT_LINE_OVERLAYS: Record<LineOverlayCategory, boolean> = {
   "park-trails": false, "bicycle-network": false, "recommended-bike-routes": false
 };
+/** The map color of line features whose `kind` is `caution`. */
 export const LINE_CAUTION_COLOR = "#d44d4d";
+/**
+ * The data file of a line overlay: its lines with source details.
+ *
+ * - `category` is the overlay the file belongs to.
+ * - Each feature has a display `name`, `detail` text and a `kind`. Only recommended bike routes
+ *   have `caution` features; all others are `standard`.
+ */
 export type LineOverlaySnapshot = FeatureCollection<LineString | MultiLineString,
   { name: string; kind: "standard" | "caution"; detail: string }> &
   Pick<PlaceSnapshot, "version" | "retrievedAt" | "source" | "sourceUrl" | "license" | "licenseUrl" | "coverage"> &
   { category: LineOverlayCategory };
+/** The loading state of a line overlay, returned by {@link useLineOverlay}. */
 export interface LineOverlayState {
+  /** The overlay's data, or `undefined` before it has loaded. */
   snapshot?: LineOverlaySnapshot;
+  /** Whether the overlay is being loaded. */
   loading: boolean;
+  /** Whether the last load failed. */
   error: boolean;
+  /** Loads the overlay again, bypassing the in-memory and HTTP caches. */
   retry: () => void;
 }
+/** The state and handlers the map's line overlay controls use. */
 export interface LineOverlayControls {
+  /** Whether each overlay is turned on. */
   shown: Record<LineOverlayCategory, boolean>;
+  /** The loading state of each overlay. */
   sources: Record<LineOverlayCategory, LineOverlayState>;
+  /** Whether the map failed to draw each overlay. */
   mapErrors: Record<LineOverlayCategory, boolean>;
+  /** Called when the user turns an overlay on or off. */
   onShown: (category: LineOverlayCategory, shown: boolean) => void;
+  /** Called when the user asks to load an overlay again. */
   onRetry: (category: LineOverlayCategory) => void;
 }
+/** Returns whether a value is a non-`null` object. */
 const record = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
+/** Returns whether a value is a line of at least two Portland-area points. */
 const validLine = (value: unknown) => Array.isArray(value) && value.length >= 2 && value.every(validPlacePoint);
+/** Returns whether a value is a valid `LineString` or non-empty `MultiLineString` geometry. */
 function validGeometry(value: unknown) {
   return record(value) && (value.type === "LineString" ? validLine(value.coordinates) :
     value.type === "MultiLineString" && Array.isArray(value.coordinates) &&
       value.coordinates.length > 0 && value.coordinates.every(validLine));
 }
+/**
+ * Checks and returns the data file of a line overlay.
+ *
+ * @param value - The parsed JSON of the data file.
+ * @param category - The overlay the file must belong to.
+ * @returns The overlay's data, with only the known top-level fields copied.
+ * @throws `Error` if the data is malformed, belongs to another overlay, has no features, or has
+ * duplicate feature ids.
+ */
 export function parseLineOverlaySnapshot(value: unknown, category: LineOverlayCategory): LineOverlaySnapshot {
   if (!record(value) || value.type !== "FeatureCollection" || value.version !== 1 || value.category !== category ||
       typeof value.retrievedAt !== "string" || !Number.isFinite(Date.parse(value.retrievedAt)) ||
@@ -57,7 +92,17 @@ export function parseLineOverlaySnapshot(value: unknown, category: LineOverlayCa
     coverage: value.coverage, features: value.features as LineOverlaySnapshot["features"] };
 }
 
+/** The loaded data of each line overlay, shared between components. */
 const cache = new Map<LineOverlayCategory, LineOverlaySnapshot>();
+/**
+ * Returns the data of a line overlay, fetching it from `/data/places/` when the overlay is enabled.
+ *
+ * Loaded data is kept in memory and reused. After `retry` has been called, every load fetches the
+ * file again, bypassing the in-memory and HTTP caches.
+ *
+ * @param category - The overlay to load.
+ * @param enabled - Whether the overlay is turned on. Turning it off keeps the last loaded state.
+ */
 export function useLineOverlay(category: LineOverlayCategory, enabled: boolean): LineOverlayState {
   const [state, setState] = useState<Omit<LineOverlayState, "retry">>({ loading: false, error: false });
   const [attempt, setAttempt] = useState(0);

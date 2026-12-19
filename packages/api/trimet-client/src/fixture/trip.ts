@@ -1,5 +1,6 @@
 import { Trip } from "../interfaces/types";
 
+/** A sample {@link Trip} with placeholder values, for fixture arrivals. */
 export const trip1: Trip = {
   desc: "string",
   destDist: 123,

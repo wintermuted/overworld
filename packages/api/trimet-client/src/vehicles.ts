@@ -3,7 +3,16 @@ import type { VehicleBounds, VehiclePosition, VehicleSnapshot } from "./interfac
 import type { TrimetClientOptions } from "./options";
 import { normalizeRouteColor } from "./routeColor";
 
+/** An error from a vehicle position or trip progress request, with how the caller should retry. */
 export class VehicleRequestError extends Error {
+  /**
+   * Creates a vehicle request error.
+   *
+   * @param message - The error message.
+   * @param permanent - Whether retrying the same request can't succeed, such as for a client error
+   *   or invalid input. Defaults to `false`.
+   * @param retryAfterMs - The least time to wait before retrying, in milliseconds. Defaults to `0`.
+   */
   constructor(message: string, public readonly permanent = false, public readonly retryAfterMs = 0) {
     super(message);
     this.name = "VehicleRequestError";
@@ -11,14 +20,26 @@ export class VehicleRequestError extends Error {
   }
 }
 
+/** Returns whether a value is a plain object, excluding `null` and arrays. */
 function record(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+/** Returns whether a value is a finite number. */
 function finite(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
 
+/**
+ * Parses and validates a TriMet `v2/vehicles` JSON response.
+ *
+ * Vehicle reports with a missing ID, unknown type, out-of-range coordinates, or invalid report
+ * or expiry times are skipped and counted in `rejected`. When a vehicle is reported more than
+ * once, the newest report is kept.
+ *
+ * @throws `VehicleRequestError` if the response isn't a valid result set, reports an error, or has
+ *   no valid query time.
+ */
 export function parseVehicleSnapshot(value: unknown): VehicleSnapshot {
   const result = record(value) && value.resultSet;
   if (!record(result)) throw new VehicleRequestError("TriMet returned an invalid vehicle response.");
@@ -69,6 +90,21 @@ export function parseVehicleSnapshot(value: unknown): VehicleSnapshot {
   return { queryTime: result.queryTime, vehicles: Array.from(vehicles.values()), rejected };
 }
 
+/**
+ * Fetches the in-service vehicles inside map bounds, or a single vehicle, from TriMet.
+ *
+ * Makes a network request to `v2/vehicles`, leaving out stale and non-revenue vehicles. With
+ * `useFixtures` set in the options, returns fixture data without a request.
+ *
+ * @param bounds - The area as `[west, south, east, north]` in decimal degrees. May be `undefined`
+ *   when `vehicleId` is given.
+ * @param signal - Cancels the request when aborted. When left out, it can't be canceled.
+ * @param vehicleId - The ID of a single vehicle to fetch. When left out, fetches by `bounds`.
+ * @returns A promise for the parsed snapshot.
+ * @throws `VehicleRequestError` (permanent) if `bounds` are invalid, or missing without a
+ *   vehicle ID.
+ * @throws `DOMException` named `AbortError` if `signal` is already aborted.
+ */
 export async function getVehicles(
   bounds: VehicleBounds | undefined,
   { baseUrl, appId, useFixtures }: TrimetClientOptions,
@@ -96,6 +132,13 @@ export async function getVehicles(
   return parseVehicleSnapshot(await requestVehicleData(url, signal));
 }
 
+/**
+ * Fetches JSON from a TriMet vehicle API URL.
+ *
+ * @returns A promise for the parsed JSON body.
+ * @throws `VehicleRequestError` if the HTTP response is not successful. It is permanent for 4xx
+ *   statuses other than 408 and 429, and `retryAfterMs` comes from any `Retry-After` header.
+ */
 export async function requestVehicleData(url: URL, signal?: AbortSignal): Promise<unknown> {
   const response = await fetch(url.toString(), { signal });
   if (!response.ok) {

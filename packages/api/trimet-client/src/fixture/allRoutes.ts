@@ -122,6 +122,7 @@ const streetCarALoop = {
   type: "S"
 };
 
+/** Returns a sample route config result set with a few bus, MAX and streetcar routes. */
 export function allRoutesFixtureData(): Promise<RouteDataResultSet> {
   const routeData: RouteDataResultSet = {
     route: [

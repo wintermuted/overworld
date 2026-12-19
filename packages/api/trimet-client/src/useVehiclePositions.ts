@@ -5,24 +5,65 @@ import type { VehicleBounds, VehiclePosition, VehicleSnapshot } from "./interfac
 
 const POLL_MS = 15000;
 
+/** The live vehicle positions shown on a map, and the state of the feed that supplies them. */
 export interface VehicleFeed {
+  /** The vehicles with fresh positions. Expired positions are removed as time passes. */
   vehicles: VehiclePosition[];
+  /**
+   * The state of the feed.
+   *
+   * - `loading`: waiting for the first response, or after resuming.
+   * - `current`: the latest response had vehicles and nothing was rejected or expired.
+   * - `empty`: the latest response had no vehicles.
+   * - `delayed`: some reports were rejected or some positions expired.
+   * - `error`: the latest request failed. Positions from earlier responses may still show.
+   * - `paused`: updates are paused because the tab is hidden.
+   */
   status: "loading" | "current" | "empty" | "delayed" | "error" | "paused";
+  /** When the latest response arrived, in epoch milliseconds. `undefined` before the first one. */
   updatedAt?: number;
+  /** The number of vehicle reports in the latest response that couldn't be shown. */
   rejected: number;
+  /** A message for the user about the feed's state. `undefined` when there is nothing to say. */
   message?: string;
 }
 
+/** The map view that {@link useVehiclePositions} loads vehicles for. */
 export interface VehicleViewport {
+  /** Returns the visible area as `[west, south, east, north]` in decimal degrees. */
   getBounds(): VehicleBounds;
+  /** Calls `listener` after the view moves, and returns a function that unsubscribes it. */
   subscribeMove(listener: () => void): () => void;
+  /** Calls `listener` when the map is removed, and returns a function that unsubscribes it. */
   subscribeRemove(listener: () => void): () => void;
 }
 
+/**
+ * Fetches vehicle positions for {@link useVehiclePositions}, such as a bound `getVehicles`.
+ *
+ * Called with the map bounds, or with `undefined` bounds and a `vehicleId` to fetch one vehicle.
+ * It should reject with a {@link VehicleRequestError} to control retries.
+ */
 export type VehiclePositionRequest = (
   bounds: VehicleBounds | undefined, signal: AbortSignal, vehicleId?: string
 ) => Promise<VehicleSnapshot>;
 
+/**
+ * Returns live vehicle positions for a map view, polling every 15 seconds.
+ *
+ * Requests again 250 ms after the view moves, and pauses while the tab is hidden. Each request
+ * times out after 20 seconds. After a failure it retries with exponential backoff from 15 seconds
+ * up to 2 minutes, or later if the server asks; permanent failures stop polling until `retry` is
+ * called. Positions that go stale are removed every second. Stops when the map is removed.
+ *
+ * @param viewport - The map view. When `undefined`, the feed is reset and nothing is requested.
+ * @param enabled - Whether to load vehicles. When `false`, the feed is reset.
+ * @param getVehicles - Fetches the positions. Pass a stable function: a new one restarts the feed.
+ * @param vehicleId - The ID of a single vehicle to follow. When set, map moves are ignored and the
+ *   vehicle's last known position from the same viewport is shown while it reloads. When left out,
+ *   every vehicle in the view is loaded.
+ * @returns The {@link VehicleFeed} fields, and `retry`, which restarts the feed after a failure.
+ */
 export function useVehiclePositions(
   viewport: VehicleViewport | undefined,
   enabled: boolean,

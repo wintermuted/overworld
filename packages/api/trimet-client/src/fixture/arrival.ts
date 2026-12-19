@@ -21,6 +21,7 @@ const blockPosition: BlockPosition = {
   vehicleID: 123
 };
 
+/** A sample {@link Arrival} with the ID `123`, for tests and fixture mode. */
 // @ts-ignore
 export const arrival1: Arrival = {
   blockID: 123,
@@ -44,6 +45,7 @@ export const arrival1: Arrival = {
   vehicleID: "123"
 };
 
+/** A sample {@link Arrival} with the ID `456`, for tests and fixture mode. */
 // @ts-ignore
 export const arrival2: Arrival = {
   blockID: 123,
@@ -67,6 +69,7 @@ export const arrival2: Arrival = {
   vehicleID: "123"
 };
 
+/** A sample {@link Arrival} with the ID `789`, for tests and fixture mode. */
 // @ts-ignore
 export const arrival3: Arrival = {
   blockID: 123,

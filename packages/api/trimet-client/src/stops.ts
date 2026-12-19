@@ -3,6 +3,14 @@ import { Location, StopData } from "./interfaces/types";
 import { TrimetClientOptions } from "./options";
 import { getTrimetData } from "./util";
 
+/**
+ * Fetches the stops near a location, with the routes and directions that serve each one.
+ *
+ * `radiusInFeet` is the search radius around `location`, in feet. Returns fixture data instead of
+ * making a request when `useFixtures` is set.
+ *
+ * @returns The stops result set.
+ */
 export async function getNearbyStops(
   location: Location,
   radiusInFeet: number,

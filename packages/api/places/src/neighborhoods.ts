@@ -2,25 +2,46 @@ import { FeatureCollection, MultiPolygon, Polygon } from "geojson";
 import { useEffect, useState } from "react";
 import { PlaceSnapshot, safePlaceUrl, validPlacePoint } from "./places";
 
+/**
+ * The Portland neighborhoods data file: neighborhood boundaries with source details.
+ *
+ * Each feature has a display `name`, an `areaId` that also forms its id
+ * (`portland:neighborhood:<areaId>`), and `shared`, which is whether the area is shared by more
+ * than one neighborhood association.
+ */
 export type NeighborhoodSnapshot = FeatureCollection<Polygon | MultiPolygon, { name: string; shared: boolean; areaId: number }> &
   Pick<PlaceSnapshot, "version" | "retrievedAt" | "source" | "sourceUrl" | "license" | "licenseUrl" | "coverage">;
+/** The loading state of the neighborhoods layer, returned by {@link useNeighborhoods}. */
 export interface NeighborhoodState {
+  /** The neighborhoods data, or `undefined` before it has loaded. */
   snapshot?: NeighborhoodSnapshot;
+  /** Whether the data is being loaded. */
   loading: boolean;
+  /** Whether the last load failed. */
   error: boolean;
 }
 
+/** Returns whether a value is a non-`null` object. */
 const record = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
+/** Returns whether a value is a non-empty array of closed rings of Portland-area points. */
 function validPolygon(value: unknown): boolean {
   return Array.isArray(value) && value.length > 0 && value.every(ring =>
     Array.isArray(ring) && ring.length >= 4 && ring.every(validPlacePoint) &&
     ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1]);
 }
+/** Returns whether a value is a valid `Polygon` or non-empty `MultiPolygon` geometry. */
 function validGeometry(value: unknown): boolean {
   return record(value) && (value.type === "Polygon" ? validPolygon(value.coordinates) :
     value.type === "MultiPolygon" && Array.isArray(value.coordinates) &&
       value.coordinates.length > 0 && value.coordinates.every(validPolygon));
 }
+/**
+ * Checks and returns the Portland neighborhoods data file.
+ *
+ * @param value - The parsed JSON of the data file.
+ * @returns The neighborhoods data, with only the known top-level fields copied.
+ * @throws `Error` if the data is malformed, has no features, or has duplicate feature ids.
+ */
 export function parseNeighborhoodSnapshot(value: unknown): NeighborhoodSnapshot {
   if (!record(value) || value.type !== "FeatureCollection" || value.version !== 1 ||
       typeof value.retrievedAt !== "string" || !Number.isFinite(Date.parse(value.retrievedAt)) ||
@@ -43,7 +64,18 @@ export function parseNeighborhoodSnapshot(value: unknown): NeighborhoodSnapshot 
   };
 }
 
+/** The loaded neighborhoods data, shared between components. */
 let cache: NeighborhoodSnapshot | undefined;
+/**
+ * Returns the Portland neighborhoods data, fetching `/data/places/neighborhoods.json` when enabled.
+ *
+ * Loaded data is kept in memory and reused. After `retry` has been called, every load fetches the
+ * file again, bypassing the in-memory and HTTP caches.
+ *
+ * @param enabled - Whether the neighborhoods layer is turned on. Turning it off keeps the last
+ * loaded state.
+ * @returns The loading state, with a `retry` function that loads the data again.
+ */
 export function useNeighborhoods(enabled: boolean) {
   const [state, setState] = useState<NeighborhoodState>({ loading: false, error: false });
   const [attempt, setAttempt] = useState(0);

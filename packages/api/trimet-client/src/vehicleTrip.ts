@@ -1,42 +1,74 @@
 import type { TrimetClientOptions } from "./options";
 import { requestVehicleData, VehicleRequestError } from "./vehicles";
 
+/** A passenger stop on a vehicle's trip, with whether the vehicle has passed it. */
 export interface VehicleTripStop {
+  /** The TriMet stop ID. */
   id: string;
+  /** The stop's position in the trip; stops are sorted by it. */
   sequence: number;
+  /** The stop's name, or `Stop <id> (name unavailable)` when TriMet doesn't name it. */
   name: string;
+  /** Whether the vehicle has passed the stop. */
   passed: boolean;
+  /** TriMet's status for the stop, or `"unknown"` when it gives none. */
   status: string;
+  /** The scheduled arrival (or else departure) time in epoch milliseconds, if known. */
   scheduled?: number;
+  /** The live estimated arrival (or else departure) time in epoch milliseconds, if estimated. */
   estimated?: number;
 }
 
+/** The stops of the trip a vehicle is running. */
 export interface VehicleTrip {
+  /** The TriMet trip ID. */
   tripId: string;
+  /** The destination shown for the trip. `undefined` when TriMet doesn't report one. */
   destination?: string;
+  /** The passenger stops, in trip order. */
   stops: VehicleTripStop[];
+  /** Whether TriMet reports how far along the trip the vehicle is. */
   progressAvailable: boolean;
 }
 
+/** The progress of a trip at a moment in time. */
 export interface VehicleTripSnapshot {
+  /** When TriMet produced the data, in epoch milliseconds. */
   queryTime: number;
+  /** The trip. `undefined` when the vehicle's block no longer includes the trip. */
   trip?: VehicleTrip;
+  /** Whether some stop names were missing. */
   partial: boolean;
 }
 
+/** Returns whether a value is a plain object, excluding `null` and arrays. */
 function object(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+/** Returns an ID as a trimmed string, or `undefined` if it isn't a non-blank string or number. */
 function identifier(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() ? value.trim() :
     typeof value === "number" && Number.isFinite(value) ? String(value) : undefined;
 }
 
+/** Returns a value if it is a positive finite number, otherwise `undefined`. */
 function timestamp(value: unknown): number | undefined {
   return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : undefined;
 }
 
+/**
+ * Parses the progress of one trip from a TriMet `v2/blockStatus` JSON response.
+ *
+ * Stops that passengers can't use are left out.
+ *
+ * @param value - The parsed JSON response.
+ * @param blockId - The block ID to find in the response.
+ * @param tripId - The trip ID to find in the block.
+ * @returns The snapshot. Its `trip` is `undefined` if the block doesn't include the trip.
+ * @throws `VehicleRequestError` if the response is invalid, doesn't include the block, or the
+ *   trip's stops are missing, malformed or have duplicate sequence numbers.
+ */
 export function parseVehicleTrip(value: unknown, blockId: string, tripId: string): VehicleTripSnapshot {
   const result = object(value) && value.resultSet;
   const queryTime = object(result) ? timestamp(result.queryTime) : undefined;
@@ -90,6 +122,18 @@ export function parseVehicleTrip(value: unknown, blockId: string, tripId: string
   };
 }
 
+/**
+ * Fetches the stop-by-stop progress of a trip from TriMet.
+ *
+ * Makes a network request to `v2/blockStatus`. With `useFixtures` set in the options, returns a
+ * three-stop example trip without a request.
+ *
+ * @param blockId - The TriMet block ID of the vehicle running the trip.
+ * @param tripId - The TriMet trip ID.
+ * @param signal - Cancels the request when aborted. When left out, it can't be canceled.
+ * @returns A promise for the parsed snapshot. See {@link parseVehicleTrip}.
+ * @throws `VehicleRequestError` (permanent) if `blockId` or `tripId` is blank.
+ */
 export async function getVehicleTrip(
   blockId: string,
   tripId: string,

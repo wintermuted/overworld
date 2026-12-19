@@ -1,5 +1,11 @@
 import type { VehicleBounds, VehiclePosition, VehicleSnapshot } from "../interfaces/vehicles";
 
+/**
+ * Returns a sample vehicles snapshot with the fixture bus and train that are inside a map area.
+ *
+ * The two vehicles are in downtown Portland and drift slowly back and forth over time, so a map
+ * that polls shows them moving. Their positions are reported now and expire in 60 seconds.
+ */
 export function vehicleFixtureData([west, south, east, north]: VehicleBounds): VehicleSnapshot {
   const now = Date.now();
   const offset = Math.sin(now / 15000) * 0.0008;
