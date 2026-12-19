@@ -8,19 +8,33 @@ import { useTimeDisplay } from "@overworld/ui";
 import ArrivalListItem from "./common/ArrivalListItem";
 import "./NearbyRoutes.scss";
 
+/** Props for {@link StopArrivals}. */
 interface StopArrivalsParams {
+  /** The arrivals at the stop. */
   data: ArrivalData;
+  /** The route numbers to show departures for, or empty to show all. */
   selectedRoutes: number[];
 }
 
+/**
+ * Returns the arrivals sorted by scheduled time, earliest first. Despite the
+ * name, estimated times are not used.
+ */
 function sortArrivalsByEstimated(arrivals: Arrival[]): Arrival[] {
   return sortBy(arrivals, arrival => arrival.scheduled);
 }
 
+/** Props for {@link ArrivalsTable} and {@link ArrivalList}. */
 interface ArrivalsTableParams {
+  /** The arrivals at the stop. */
   data: ArrivalData;
 }
 
+/**
+ * Shows a stop's departures in scheduled order, optionally grouped by route.
+ * Only departures on `selectedRoutes` are shown, or all departures when it is
+ * empty or left out.
+ */
 export function ArrivalList({ data, selectedRoutes = [] }: ArrivalsTableParams & { selectedRoutes?: number[] }) {
   const { id } = useParams();
   const filterId = useId();
@@ -71,6 +85,13 @@ export function ArrivalList({ data, selectedRoutes = [] }: ArrivalsTableParams &
   );
 }
 
+/**
+ * Returns a table row for each arrival, in scheduled order, with its route
+ * sign and its estimated and scheduled times.
+ *
+ * @param data - The arrivals to show.
+ * @param formatTime - Formats a time in milliseconds since the epoch.
+ */
 function getArrivalRows(data: ArrivalData, formatTime: (timestamp: number) => string) {
   const sortedArrivals = sortArrivalsByEstimated(data.arrival);
   return map(sortedArrivals, (arrival: Arrival) => {
@@ -95,6 +116,7 @@ function getArrivalRows(data: ArrivalData, formatTime: (timestamp: number) => st
   });
 }
 
+/** Shows a stop's arrivals in a table of estimated and scheduled times. */
 function ArrivalsTable({ data }: ArrivalsTableParams) {
   const { formatTime } = useTimeDisplay();
   return (
@@ -111,6 +133,7 @@ function ArrivalsTable({ data }: ArrivalsTableParams) {
   );
 }
 
+/** Shows a stop's departures, limited to the selected routes. */
 function StopArrivals({ data, selectedRoutes }: StopArrivalsParams) {
   return <ArrivalList data={data} selectedRoutes={selectedRoutes} />;
 }

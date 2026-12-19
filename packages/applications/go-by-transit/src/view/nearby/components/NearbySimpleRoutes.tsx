@@ -20,25 +20,61 @@ import { TrimetRoute as DetailedRoute } from "../../../api/trimet/interfaces/rou
 export { filterRouteStructures, getRouteArrivals } from "./nearbyRouteArrivals";
 export type { RouteStructure } from "./nearbyRouteArrivals";
 
+/** Props for {@link NearbySimpleRoutes}. */
 interface Props {
+  /** The nearby stops. `undefined` while they are loading. */
   nearbyStops: StopData;
+  /** The user's location, as `[longitude, latitude]`. */
   currentLocation: number[];
+  /** The search radius. Not used by this component. */
   radiusSize: number;
+  /**
+   * Called each time arrivals start loading for a new set of nearby stops, so
+   * the map can show the nearby stops again.
+   */
   handleSimpleRoutesOpened: () => void;
+  /** Called when the search radius changes. Not used by this component. */
   handleRadiusSelectionChange: (e: any) => void;
+  /** The number of nearby routes, shown in the sub-navigation. */
   routeCount: number;
+  /** The number of nearby stops, shown in the sub-navigation. */
   stopCount: number;
+  /**
+   * Called with the stop ID to highlight on the map, or `undefined` to clear
+   * the highlight.
+   */
   onStopHighlightChanged?: (stopId?: number) => void;
+  /**
+   * Whether walking estimates are on. When on, distances are walking
+   * distances. Defaults to `false`.
+   */
   walkingEnabled?: boolean;
+  /**
+   * Called to draw a route on the map when its details panel is open. Its
+   * second argument is called if the route lines can't be drawn, and it
+   * returns a function that removes the route from the map.
+   */
   onRouteInfoChanged?: (route: DetailedRoute, onError: () => void) => () => void;
+  /**
+   * Called with the stop ID to highlight on the map from the route details
+   * panel, or `undefined` to clear the highlight.
+   */
   onRouteInfoStopHighlighted?: (stopId?: number) => void;
 }
 
+/** An option in the route and direction filter. */
 interface FilterOption {
+  /** The text shown for the option. */
   label: string;
+  /** The filter value, as `"route:{route}"` or `"direction:{key}"`. */
   value: string;
 }
 
+/**
+ * Shows the routes near the user with their upcoming arrivals, which the user
+ * can filter and sort. Loads arrivals for the nearby stops from TriMet, and
+ * opens a route's details panel when the URL has a `route` parameter.
+ */
 export default function NearbySimpleRoutes({
   nearbyStops,
   currentLocation,

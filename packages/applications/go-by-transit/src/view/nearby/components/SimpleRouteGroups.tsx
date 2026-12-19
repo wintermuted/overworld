@@ -19,6 +19,10 @@ const SERVICE_ICONS = {
   "Aerial tram": faCableCar
 };
 
+/**
+ * Shows a route's number with its service icon, tinted with the planner's bus
+ * color for regular (non-FX) buses.
+ */
 function ExploreRouteBadge({ route }: { route: TrimetRoute }) {
   const mode = stopMode(route);
   const isFx = /^\s*FX\s*\d+\b/i.test(route.desc);
@@ -35,19 +39,44 @@ function ExploreRouteBadge({ route }: { route: TrimetRoute }) {
     </Badge>
   );
 }
+/** Props for {@link SimpleRouteGroups}. */
 interface Props {
+  /** The nearby routes to show, with their directions, stops and arrivals. */
   displayRoutes: ReturnType<typeof getDisplayRoutes>;
+  /** The user's location, as `[longitude, latitude]`. */
   currentLocation: number[];
+  /** Whether walking distances are shown next to each stop. */
   walkingEnabled: boolean;
+  /** Whether walking distances are still loading. */
   walkingLoading: boolean;
+  /**
+   * Called with a stop's id when its link gets focus, and with no id when it
+   * loses focus.
+   */
   focusStop: (stopId?: number) => void;
+  /**
+   * Called with a stop's id when the pointer enters its link, and with no id
+   * when it leaves.
+   */
   hoverStop: (stopId?: number) => void;
+  /** Called when the user opens a route's details, to clear any highlight. */
   clearHighlight: () => void;
+  /** Called when the user expands or collapses a route or direction. */
   handleDisclosureToggle: React.ReactEventHandler<HTMLDetailsElement>;
+  /**
+   * The ref set to the route details link the user clicked, so focus can
+   * return to it.
+   */
   infoButton: React.RefObject<HTMLAnchorElement | null>;
+  /** Returns the URL query string that opens a route's details. */
   routeInfoSearch: (routeId: number) => string;
 }
 
+/**
+ * Shows nearby routes as expandable groups by direction, listing each stop's
+ * next arrival and walking distance, with links to stop arrivals and route
+ * details.
+ */
 export default function SimpleRouteGroups({
   displayRoutes, currentLocation, walkingEnabled, walkingLoading,
   focusStop, hoverStop, clearHighlight, handleDisclosureToggle, infoButton, routeInfoSearch

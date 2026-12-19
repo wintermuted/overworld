@@ -3,11 +3,15 @@ import FontAwesome from "react-fontawesome";
 import { NavLink } from "react-router-dom";
 import "./NearbySubNav.scss";
 
+/** Props for {@link NearbySubNav}. */
 interface Props {
+  /** The number of nearby stops, shown on the Stops tab. */
   stopCount: number;
+  /** The number of nearby routes, shown on the Routes tab. */
   routeCount: number;
 }
 
+/** Shows tabs for switching between the nearby routes and stops views. */
 export default function NearbySubNav({ stopCount, routeCount }: Props) {
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     `wm-tab-btn${isActive ? " wm-tab-btn-active" : ""}`;

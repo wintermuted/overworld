@@ -3,6 +3,14 @@ import { Map as MapboxMap } from "mapbox-gl";
 import { useEffect } from "react";
 
 const SOURCE = "nearby-trip-corridor";
+/**
+ * Draws a trip corridor as a blue line layer on the map, below the places
+ * layers, and removes it on unmount. Renders nothing itself.
+ *
+ * `lines` are `[longitude, latitude]` positions. `onError` is called with
+ * `true` when the layer can't be added or its source fails, and `false` once
+ * it is drawn. Does nothing until `map` is set.
+ */
 export default function NearbyTripCorridorMap({ map, lines, onError }: {
   map?: MapboxMap; lines: Position[][]; onError: (error: boolean) => void;
 }) {

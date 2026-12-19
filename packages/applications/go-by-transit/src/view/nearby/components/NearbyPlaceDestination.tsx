@@ -3,6 +3,11 @@ import { useEffect } from "react";
 import { InterestPlace } from "@overworld/places/catalog";
 import { createPlaceIconElement } from "../util/mapbox/placeIcons";
 
+/**
+ * Marks a place's approximate arrival point on the map with its icon and a
+ * label, and pans the map to it. Renders nothing itself, and does nothing
+ * until both `map` and `place` are set.
+ */
 export default function NearbyPlaceDestination({ map, place }: { map?: MapboxMap; place?: InterestPlace }) {
   useEffect(() => {
     if (!map || !place) return;

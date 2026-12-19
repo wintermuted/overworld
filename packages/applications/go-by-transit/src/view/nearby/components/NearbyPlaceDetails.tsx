@@ -18,19 +18,43 @@ import { type SavedPlaceControls } from "@overworld/places/savedPlaces";
 import { placeIconDefinition } from "../util/mapbox/placeIcons";
 import LoadStatus, { type LoadIssue } from "./PlacesLoadStatus";
 
+/** Props for {@link NearbyPlaceDetails}. */
 interface Props {
+  /** The place to show. */
   selected: InterestPlace;
+  /** A ref to the place name heading, so it can be focused when it opens. */
   heading: React.Ref<HTMLHeadingElement>;
+  /** The loading state of each place category's data source. */
   sources: Record<PlaceCategory, PlaceSourceState>;
+  /**
+   * Problems loading place data. Only those for this place's category are
+   * shown.
+   */
   placeIssues: LoadIssue[];
+  /** Problems loading or saving saved places. */
   savedIssues: LoadIssue[];
+  /** Problems drawing place markers on the map. */
   markerIssues: LoadIssue[];
+  /** The user's saved places. When left out, the save button is hidden. */
   savedPlaces?: SavedPlaceControls;
+  /**
+   * The trip starting point as `[longitude, latitude]`, passed to the trip
+   * planner link. When left out, the planner asks for one.
+   */
   origin?: number[];
+  /**
+   * How `origin` was chosen (`device`, `area` or `pin`), passed to the trip
+   * planner link. Other values are ignored.
+   */
   originMode?: string;
+  /** The places view query string, so the planner can link back to it. */
   viewSearch: string;
 }
 
+/**
+ * Shows the details of a place: its category, address, save and trip planner
+ * actions, source information and category-specific access notes.
+ */
 export default function NearbyPlaceDetails({
   selected,
   heading,

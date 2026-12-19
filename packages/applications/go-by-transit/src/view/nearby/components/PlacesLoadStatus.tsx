@@ -12,8 +12,20 @@ import {
 } from "@overworld/places/catalog";
 import PlacesHelp from "./PlacesHelp";
 
+/**
+ * A load problem with a places source or map layer, with a retry action.
+ * `label` is the name of the source or layer that failed, shown to the user.
+ */
 export type LoadIssue = GenericLoadIssue & { label: string };
 
+/**
+ * Returns a load issue for each place category whose source failed to load.
+ *
+ * @param sources - The load state of each place category.
+ * @param onRetry - Called with the category when the user retries it.
+ * @returns The issues, in {@link PLACE_CATEGORIES} order. Empty when every
+ *   source loaded.
+ */
 export function placeSourceIssues(
   sources: Record<PlaceCategory, PlaceSourceState>,
   onRetry: (category: PlaceCategory) => void,
@@ -31,6 +43,10 @@ export function placeSourceIssues(
   );
 }
 
+/**
+ * Shows load errors with retry buttons, warnings and a loading indicator for
+ * a places source or map layer named `label`.
+ */
 export default function PlacesLoadStatus({
   label,
   issues,

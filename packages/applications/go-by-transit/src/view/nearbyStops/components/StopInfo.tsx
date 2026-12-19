@@ -6,11 +6,18 @@ import { StopLocationWithDistance } from "../../../state/arrivals/formatStopLoca
 import "./StopInfo.css";
 import StopRouteListing from "./StopRouteListing";
 
+/** Props for {@link StopInfo}. */
 interface Props {
+  /** The stop to show. When unset, nothing is shown. */
   stopLocation: StopLocationWithDistance;
+  /** Called when the user clicks a route, with that route. */
   onClick: (route: TrimetRoute) => void;
 }
 
+/**
+ * Shows a card with a stop's name, direction, distance in feet and the
+ * routes that serve it.
+ */
 export default function StopInfo({ stopLocation, onClick }: Props) {
   if (!stopLocation) {
     return null;

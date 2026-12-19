@@ -14,13 +14,30 @@ import { TopNavBar } from "./common/TopNavBar";
 import WalkingAccess from "./WalkingAccess";
 import { stopBackUrl } from "../util/stopNavigation";
 
+/** Props for {@link NearbyStopsDetail}. */
 interface Props {
+  /**
+   * The user's location, as `[longitude, latitude]`, for walking directions.
+   */
   currentLocation: number[];
+  /**
+   * Called when the stop has loaded, to show it on the map. It may return a
+   * cleanup function, called when the stop changes or the view closes.
+   */
   handleStopOpened: (stopLocation: ArrivalLocation) => void | (() => void);
+  /** Whether walking estimates are on. Defaults to `false`. */
   walkingEnabled?: boolean;
+  /**
+   * Called with the walking route to the stop, to draw it on the map. When
+   * left out, walking access is hidden.
+   */
   onWalkingRouteChanged?: (feature: Feature<LineString>) => void | (() => void);
 }
 
+/**
+ * Shows a stop's details, departures and trip-planning links. The stop ID
+ * comes from the URL, and its departures are loaded from TriMet.
+ */
 export function NearbyStopsDetail({
   currentLocation,
   handleStopOpened,

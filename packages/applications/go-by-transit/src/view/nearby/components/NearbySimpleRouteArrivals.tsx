@@ -18,16 +18,54 @@ import { TopNavBar } from "./common/TopNavBar";
 import NearbyRouteInfo from "./NearbyRouteInfo";
 import "./NearbyRoutes.scss";
 
+/**
+ * The loading state of the selected route direction's stops.
+ *
+ * - `loading`: the stops are loading.
+ * - `error`: the stops could not be loaded.
+ * - `ready`: the stops loaded, in route order, with the direction's name.
+ *
+ * `key` is the route and direction the state belongs to.
+ */
 type RouteState =
   | { status: "loading"; key: string }
   | { status: "error"; key: string }
   | { status: "ready"; key: string; directionName: string; stops: RouteDirectionStop[] };
 
+/**
+ * The loading state of the departures from the selected stop.
+ *
+ * - `loading`: the departures are loading for the first time.
+ * - `error`: the departures could not be loaded.
+ * - `ready`: the departures loaded. `refreshing` and `refreshError` describe
+ *   the latest background refresh.
+ *
+ * `key` is the route, direction and stop the state belongs to.
+ */
 type ArrivalsState =
   | { status: "loading"; key: string }
   | { status: "error"; key: string }
   | { status: "ready"; key: string; arrivals: Arrival[]; refreshing: boolean; refreshError: boolean };
 
+/**
+ * Shows the departures for one route direction from a stop the user picks,
+ * and the stops after it. The route, direction and stop come from the URL.
+ * Departures refresh every 30 seconds.
+ *
+ * Props:
+ * - `onSelectionChanged`: called when the selected route, direction or stop
+ *   changes, to draw it on the map. Its second argument is called if the
+ *   route line can't be drawn, and it may return a cleanup function.
+ * - `currentLocation`: the user's location, as `[longitude, latitude]`, for
+ *   walking directions.
+ * - `walkingEnabled`: whether walking estimates are on. Defaults to `false`.
+ * - `onWalkingRouteChanged`: called with the walking route to the stop, to
+ *   draw it on the map. When left out, walking access is hidden.
+ * - `onRouteInfoChanged`: called to draw the route on the map when the route
+ *   details panel is open.
+ * - `onRouteInfoStopHighlighted`: called with the stop ID to highlight on the
+ *   map from the route details panel, or `undefined` to clear it.
+ */
 export default function NearbySimpleRouteArrivals({
   onSelectionChanged,
   currentLocation,

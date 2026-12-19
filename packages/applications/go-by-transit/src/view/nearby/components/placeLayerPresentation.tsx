@@ -26,12 +26,22 @@ import {
 import PlacesHelp from "./PlacesHelp";
 import LoadStatus, { type LoadIssue } from "./PlacesLoadStatus";
 
+/**
+ * The neighborhood layer's load state and the controls for showing it on the
+ * map.
+ */
 export type NeighborhoodControls = NeighborhoodState & {
+  /** Whether neighborhood boundaries are shown. */
   shown: boolean;
+  /** Called when the user turns the neighborhood layer on or off. */
   onShown: (shown: boolean) => void;
+  /** Whether neighborhoods are drawn as filled polygons. */
   polygonsShown: boolean;
+  /** Called when the user turns the neighborhood polygons on or off. */
   onPolygonsShown: (shown: boolean) => void;
+  /** Whether the neighborhood layer failed to draw on the map. */
   mapError: boolean;
+  /** Called when the user retries loading or drawing the neighborhoods. */
   onRetry: () => void;
 };
 
@@ -44,6 +54,14 @@ const CONTEXT_LAYER_HELP = {
   "crossing-deficiencies":
     "Orange points mark planning deficiencies, not live closures.",
 };
+/**
+ * Returns the source attribution shown for a data snapshot, with its dates
+ * formatted for the user's locale.
+ *
+ * @param id - A unique id for the record.
+ * @param label - The name of the data set shown to the user.
+ * @param snapshot - The snapshot's source, license, ISO dates and coverage.
+ */
 function provenanceRecord(
   id: string,
   label: string,
@@ -72,6 +90,22 @@ function provenanceRecord(
   };
 }
 
+/**
+ * Builds the map layer toggles, load issues and source attributions for the
+ * places view.
+ *
+ * Leave out `neighborhoods` to get no layer toggles; leave out `lineOverlays`
+ * or `contextOverlays` to skip those layers.
+ *
+ * @returns
+ * - `layerIssues`: load or draw failures for shown layers.
+ * - `layersLoading`: whether any shown layer is loading.
+ * - `contextWarnings`: returns the zoom warnings for a context layer.
+ * - `mapLayers`: the toggles for the map layer menu.
+ * - `provenanceSources`: attributions for every loaded data set, context
+ *   layers first.
+ * - `contextSourceCount`: the number of context layer attributions.
+ */
 export function getPlaceLayerPresentation({
   sources,
   neighborhoods,
@@ -330,6 +364,11 @@ export function getPlaceLayerPresentation({
   };
 }
 
+/**
+ * Shows where the places data comes from, its licenses and a notice that
+ * snapshots may be out of date. The RLIS license notice appears after the
+ * first `noticeAfter` sources.
+ */
 export function PlaceSources({
   sources,
   noticeAfter,

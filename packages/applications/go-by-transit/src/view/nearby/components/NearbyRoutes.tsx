@@ -15,23 +15,38 @@ import NearbyRouteControlPopover from "./NearbyRouteControlPopover";
 import NearbySubNav from "./common/NearbySubNav";
 import "./NearbyRoutes.scss";
 
+/** One direction of a route in the nearby routes list. */
 interface RouteDirection {
+  /** The route and direction, as `"{routeId}-{dir}"`. */
   key: string;
+  /** The route number. */
   routeId: number;
+  /** The direction of travel. */
   direction: Direction;
 }
 
+/** A nearby route and its directions. */
 interface RouteGroup {
+  /** The route number. */
   routeId: number;
+  /** The route's description, such as `"14-Hawthorne"`. */
   description: string;
+  /** The route's directions, sorted by description. */
   directions: RouteDirection[];
 }
 
+/** An option in the route and direction filter. */
 interface FilterOption {
+  /** The text shown for the option. */
   label: string;
+  /** The filter value, as `"route:{routeId}"` or `"direction:{key}"`. */
   value: string;
 }
 
+/**
+ * Returns the nearby routes as one group per route, sorted by route number,
+ * with each direction listed once.
+ */
 function getRouteGroups(routes: Dictionary<TrimetRoute[]>): RouteGroup[] {
   return Object.values(routes || {})
     .filter((group) => group?.length > 0)
@@ -65,6 +80,17 @@ function getRouteGroups(routes: Dictionary<TrimetRoute[]>): RouteGroup[] {
     .sort((a, b) => a.routeId - b.routeId);
 }
 
+/**
+ * Returns the route groups that match the selected filters, with the
+ * directions to show in each.
+ *
+ * @param groups - The route groups to filter.
+ * @param selectedValues - The selected filters, as `"route:{routeId}"` to
+ *   show every direction of a route or `"direction:{key}"` to show one
+ *   direction.
+ * @returns The groups with at least one visible direction. Every direction is
+ *   visible when no filters are selected.
+ */
 export function filterRouteGroups(
   groups: RouteGroup[],
   selectedValues: string[]
@@ -94,14 +120,27 @@ export function filterRouteGroups(
     .filter((group) => group.visibleDirections.length > 0);
 }
 
+/** Props for {@link NearbyRoutes}. */
 export interface NearbyRoutesProps {
+  /**
+   * The routes that serve the nearby stops, grouped by route. `undefined`
+   * while they are loading.
+   */
   nearbyRoutes: Dictionary<TrimetRoute[]>;
+  /** The search radius. Not used by this component. */
   radiusSize: number;
+  /** Called when the search radius changes. Not used by this component. */
   handleRadiusSelectionChange: (e: any) => void;
+  /** The number of nearby routes, shown in the sub-navigation. */
   routeCount: number;
+  /** The number of nearby stops, shown in the sub-navigation. */
   stopCount: number;
 }
 
+/**
+ * Shows the routes near the user, grouped by route, with links to each
+ * direction's arrivals and a filter by route or direction.
+ */
 export default function NearbyRoutes({
   nearbyRoutes,
   radiusSize,

@@ -4,6 +4,14 @@ import { createPortal } from "react-dom";
 import FontAwesome from "react-fontawesome";
 import "./PlacesHelp.scss";
 
+/**
+ * Shows an icon button that reveals `text` in a tooltip on hover or focus.
+ *
+ * The tooltip sits beside or over the map when there is one, and closes on
+ * Escape, an outside click, or when the button scrolls out of the sidebar.
+ * The button's accessible name is `triggerLabel`, or "About `label`" when
+ * that is left out.
+ */
 export default function PlacesHelp({ label, text, icon = "info-circle", triggerLabel }: {
   label: string; text: string; icon?: string; triggerLabel?: string
 }) {

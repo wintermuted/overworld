@@ -5,11 +5,25 @@ import type { TripCorridor } from "@overworld/places/discovery";
 import type { PlannerRouteColors } from "../../../api/trimet/plannerRouteColors";
 import { loadPlannerPaths } from "../util/mapbox/plannerPaths";
 
+/** Props for {@link NearbyPlannerPaths}. */
 type Props = Omit<PlannerPathsProps, "loadPaths" | "renderStatus"> & {
+  /**
+   * The colors to draw each transit route's legs in. When left out, transit
+   * legs use the default planner colors.
+   */
   routeColors?: PlannerRouteColors;
+  /**
+   * Called when the user asks for places along the selected trip, with the
+   * trip's mapped lines and whether some of its geometry is missing. When
+   * left out, the "Places along this trip" button is hidden.
+   */
   onDiscoverPlaces?: (corridor: Pick<TripCorridor, "lines" | "incomplete">) => void;
 };
 
+/**
+ * Draws the trip planner's itinerary paths on the map, and shows path errors
+ * and a button to find places along the selected trip.
+ */
 export default function NearbyPlannerPaths({ routeColors, onDiscoverPlaces, ...props }: Props) {
   const loadPaths = useCallback<PlannerPathRequest>(
     (itineraries, signal, walking) => loadPlannerPaths(itineraries, signal, walking, routeColors),

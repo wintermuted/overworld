@@ -9,6 +9,13 @@ import { TopNavBar } from "./common/TopNavBar";
 
 export { vehicleTripLegs } from "@overworld/trimet-client";
 
+/**
+ * Shows the trip progress of a followed vehicle, with a back button, and
+ * keeps it updated from the live vehicle feed until the trip ends.
+ *
+ * Trip data is fetched only while the vehicle is still on the selected trip
+ * and the feed isn't paused.
+ */
 export default function FollowedVehicleTrip({ selection, feed, view, onViewChange, backTo, onBack }: {
   selection: VehiclePosition;
   feed: VehicleFeed;

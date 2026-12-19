@@ -23,6 +23,10 @@ import NearbySubNav from "./common/NearbySubNav";
 import { WalkingDistance } from "./common/WalkingDistance";
 import "./NearbyViewComponent.scss";
 
+/**
+ * Returns a list item for each direction of a route at a stop, with a link to
+ * directions on that route from the stop.
+ */
 function getRouteDirections(route: TrimetRoute, stop: StopLocation) {
   return route.dir.map(direction => (
     <ListItem
@@ -43,17 +47,37 @@ function getRouteDirections(route: TrimetRoute, stop: StopLocation) {
   ));
 }
 
+/** Props for {@link NearbyStops}. */
 export interface NearbyStopsProps {
+  /** The nearby stops. `undefined` while they are loading. */
   nearbyStops: StopData;
+  /** The search radius. Changing it clears the map highlight. */
   radiusSize: number;
+  /** Called when the search radius changes. Not used by this component. */
   handleRadiusSelectionChange: (e: any) => void;
+  /** The number of nearby stops, shown in the sub-navigation. */
   stopCount: number;
+  /** The number of nearby routes, shown in the sub-navigation. */
   routeCount: number;
+  /** The user's location, as `[longitude, latitude]`. */
   currentLocation: number[];
+  /**
+   * Called with the stop ID to highlight on the map, or `undefined` to clear
+   * the highlight.
+   */
   onStopHighlightChanged?: (stopId?: number) => void;
+  /**
+   * Whether walking estimates are on. When on, stops are sorted by walking
+   * distance. Defaults to `false`.
+   */
   walkingEnabled?: boolean;
 }
 
+/**
+ * Shows the stops near the user, with the route directions at each stop and
+ * the distance to it, and highlights a stop on the map when the user hovers
+ * or focuses it.
+ */
 export default function NearbyStops({
   nearbyStops,
   radiusSize,

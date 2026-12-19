@@ -9,19 +9,41 @@ import {
 import { getNormalizedDistanceString } from "../util/turfUtils";
 import { WalkingDistance } from "./common/WalkingDistance";
 
+/** Props for {@link WalkingAccess}. */
 interface Props {
+  /** The user's location, as `[longitude, latitude]`. */
   currentLocation: number[];
+  /** The stop to walk to. */
   stop: WalkingStop;
+  /**
+   * Whether walking directions are turned on. When `false`, nothing is shown
+   * and no route is requested.
+   */
   enabled: boolean;
+  /** The section heading. Defaults to "Walk to boarding stop". */
   title?: string;
+  /**
+   * Called with the walking path when a reliable route has loaded. May return
+   * a cleanup function, which runs when the route changes or on unmount.
+   */
   onRouteChanged: (feature: Feature<LineString>) => void | (() => void);
 }
 
+/**
+ * The walking route request state, tagged with the location and stop `key` it
+ * was requested for.
+ */
 type State =
   | { key: string; status: "loading" }
   | { key: string; status: "error"; message: string }
   | { key: string; status: "ready"; route: WalkingRoute };
 
+/**
+ * Shows the walking distance and estimated walking route from the user's
+ * location to a stop, with a button to reload the route.
+ *
+ * Requests the route from Mapbox whenever the location or stop changes.
+ */
 export default function WalkingAccess({
   currentLocation,
   stop,

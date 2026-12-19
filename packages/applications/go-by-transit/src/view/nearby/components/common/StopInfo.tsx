@@ -8,13 +8,23 @@ import React, { useEffect, useState } from "react";
 import { getNearbyStops } from "../../../../api/trimet/stops";
 import { StopLocation, TrimetRoute } from "../../../../api/trimet/interfaces/types";
 
+/** Props for {@link StopInfo}. */
 interface StopInfoParams {
+  /** The stop to show. */
   stopLocation: StopLocation;
+  /** The route numbers of the stop's current arrivals. */
   arrivalRoutes: number[];
+  /** The route numbers the departures are filtered to. */
   selectedRoutes: number[];
+  /** Called when the user toggles a route filter, with the route number. */
   onToggleRoute: (route: number) => void;
 }
 
+/**
+ * Shows a stop's ID and a button for each route that serves it, which the
+ * user can toggle to filter departures. Fetches the stop's routes from the
+ * TriMet API and lets the user retry if that fails.
+ */
 function StopInfo({ stopLocation, arrivalRoutes, selectedRoutes, onToggleRoute }: StopInfoParams) {
   const [routes, setRoutes] = useState<TrimetRoute[]>();
   const [error, setError] = useState(false);

@@ -15,6 +15,11 @@ import NearbyPlacesMap from "./NearbyPlacesMap";
 import NearbyDiscoveryControls from "./NearbyDiscoveryControls";
 import NearbyTripCorridorMap from "./NearbyTripCorridorMap";
 
+/**
+ * Shows the places sidebar: the places list and discovery tools, or the
+ * selected place's details, or a loading or not-found message when the place
+ * in the URL isn't available.
+ */
 export function NearbyPlacesSidebar({ discovery, selectedPlaceId, currentLocation, searchMode }: {
   discovery: NearbyPlacesDiscovery;
   selectedPlaceId?: string;
@@ -94,6 +99,10 @@ export function NearbyPlacesSidebar({ discovery, selectedPlaceId, currentLocatio
   );
 }
 
+/**
+ * Draws the places map layers on `map`: places, neighborhoods, line and
+ * context overlays, and the trip corridor when filtering along a trip.
+ */
 export function NearbyPlacesLayers({ discovery, map, selectedPlaceId }: {
   discovery: NearbyPlacesDiscovery;
   map: Map;

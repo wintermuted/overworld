@@ -108,28 +108,70 @@ const CATEGORY_GROUPS: {
   },
 ];
 
+/** Props for {@link NearbyPlaces}. */
 interface Props {
+  /** The loading state of each place category's data source. */
   sources: Record<PlaceCategory, PlaceSourceState>;
+  /** The selected categories and search text. */
   filters: PlaceFilters;
+  /** Called when the user changes the categories or search text. */
   onFilters: (filters: PlaceFilters) => void;
+  /** The places that match the filters in the current area. */
   visiblePlaces: InterestPlace[];
+  /** The place whose details are shown. When left out, the list is shown. */
   selected?: InterestPlace;
+  /**
+   * Called when the user picks a place, with its id and whether to pan the map
+   * to it.
+   */
   onSelect: (id?: string, pan?: boolean) => void;
+  /** The trip starting point as `[longitude, latitude]`, for planner links. */
   origin?: number[];
+  /** How `origin` was chosen, for trip planner links. */
   originMode?: string;
+  /** Called when the user asks to retry loading a place category. */
   onRetry: (category: PlaceCategory) => void;
+  /** Whether place markers could not be drawn on the map. */
   mapError: boolean;
+  /**
+   * Called when the user asks to retry drawing place markers. When left out,
+   * no retry button is shown.
+   */
   onRetryMap?: () => void;
+  /** Whether the map area is known, so places can be listed. */
   mapReady: boolean;
+  /** The line overlay layers, such as bike routes. */
   lineOverlays?: LineOverlayControls;
+  /** The context overlay layers. */
   contextOverlays?: ContextControls;
+  /**
+   * Discovery tools shown in a collapsible section above the categories. When
+   * left out, the section is hidden.
+   */
   discovery?: React.ReactNode;
+  /** The user's saved places. When left out, save buttons are hidden. */
   savedPlaces?: SavedPlaceControls;
+  /**
+   * The places view query string, kept in place links so they return to the
+   * same view. Defaults to `""`.
+   */
   viewSearch?: string;
+  /**
+   * The name of the area the places are in, shown in the list heading and
+   * search label. Defaults to `"map area"`.
+   */
   areaLabel?: string;
+  /**
+   * The neighborhood layer controls. When left out, the map layers section is
+   * hidden.
+   */
   neighborhoods?: NeighborhoodControls;
 }
 
+/**
+ * Lets the user browse places in the current area by category and search,
+ * toggle map layers and save places, or shows the selected place's details.
+ */
 export default function NearbyPlaces({
   sources,
   filters,

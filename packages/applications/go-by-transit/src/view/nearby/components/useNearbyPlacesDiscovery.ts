@@ -9,6 +9,25 @@ import { placesViewSearch, PlacesView, PlacesViewport, readPlacesView, TripCorri
 import { useSavedPlaces } from "@overworld/places/savedPlaces";
 import { SERVICE_AREA_CENTER } from "./nearbyViewSettings";
 
+/**
+ * Returns the state and actions behind the nearby places view: place filters,
+ * saved places, the trip corridor filter, map overlays and their load errors,
+ * the selected place and the shareable view.
+ *
+ * Reads and writes the view in the URL, loads place and overlay data while
+ * `isPlaces` is `true`, and moves the map to the selected place, the trip
+ * corridor or the last viewport once the map has loaded.
+ *
+ * @param mapRef - The map the places are shown on.
+ * @param isMapLoaded - Whether the map has finished loading.
+ * @param isPlaces - Whether the places view is open. Data only loads while it
+ *   is `true`.
+ * @param selectedPlaceId - The id of the place whose details are open, or
+ *   `undefined` when none is.
+ * @returns The discovery state and setters. `tripDistance` is in meters,
+ *   `visiblePlaces` holds the places in the current scope (`placesScope`),
+ *   and `shareSearch` is the URL query string that restores the current view.
+ */
 export default function useNearbyPlacesDiscovery(
   mapRef: RefObject<Map | null>,
   isMapLoaded: boolean,
@@ -156,4 +175,5 @@ export default function useNearbyPlacesDiscovery(
   };
 }
 
+/** The state and actions returned by {@link useNearbyPlacesDiscovery}. */
 export type NearbyPlacesDiscovery = ReturnType<typeof useNearbyPlacesDiscovery>;

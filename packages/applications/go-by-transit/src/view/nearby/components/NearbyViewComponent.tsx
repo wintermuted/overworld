@@ -65,6 +65,14 @@ export {
 } from "./NearbyOutletViews";
 export type { NearbyViewComponentOutletContextProps } from "./NearbyOutletViews";
 
+/**
+ * Shows the nearby transit page: a sidebar for the current nearby view (the
+ * launcher, nearby stops and routes, the trip planner, places or a followed
+ * vehicle) beside the map with live vehicles.
+ *
+ * Finds the user's location or a map point, loads nearby stops and routes
+ * within the chosen radius, and keeps the map layers in step with the URL.
+ */
 export default function NearbyViewComponent() {
   const mapContainerRef = useRef(null);
   const mapRef = useRef<Map>(null);

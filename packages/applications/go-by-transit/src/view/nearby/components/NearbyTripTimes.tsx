@@ -16,17 +16,23 @@ const routeIcons: Record<StopMode, typeof faBus> = {
   Bus: faBus, Rail: faTrain, Streetcar: faTrainTram, "Aerial tram": faCableCar
 };
 
+/** Shows a stop time as a clock time in the user's chosen time zone. */
 function TripClock({ time }: { time: StopTime }) {
   const { formatTime } = useTimeDisplay();
   return <time dateTime={new Date(time.at).toISOString()}>{formatTime(time.at, "America/Los_Angeles")}</time>;
 }
 
+/**
+ * Shows whether a stop time is estimated or scheduled, plus its day when that
+ * isn't `today`.
+ */
 function TripTimeStatus({ time, today }: { time: StopTime; today: string }) {
   const { formatDay } = useTimeDisplay();
   const day = formatDay(time.at, "America/Los_Angeles");
   return <>{time.kind}{day !== today && ` · ${day}`}</>;
 }
 
+/** Shows a stop time's clock time with its status underneath. */
 function TripStopTime({ time, today }: { time: StopTime; today: string }) {
   return (
     <>
@@ -36,18 +42,35 @@ function TripStopTime({ time, today }: { time: StopTime; today: string }) {
   );
 }
 
+/** The arrivals request state for one route, direction and stop pair. */
 interface TimesState {
+  /** The route, direction and stops the state belongs to. */
   key: string;
+  /** The last arrivals received, or `null` before any have loaded. */
   data: ArrivalData | null;
+  /** Whether a request is in progress. */
   loading: boolean;
+  /** Whether the last request failed. */
   error: boolean;
 }
 
+/**
+ * Returns a trip's ride time in whole minutes for display, such as "12 min",
+ * "<1 min" or "Travel time unavailable".
+ */
 function rideDuration(trip: TripTime): string {
   if (trip.durationMs === undefined) return "Travel time unavailable";
   return trip.durationMs < 60000 ? "<1 min" : `${Math.round(trip.durationMs / 60000)} min`;
 }
 
+/**
+ * Shows upcoming trips on a route from one stop to another, with departure
+ * and arrival times, or the details of one `selectedTrip`.
+ *
+ * Fetches arrivals for both stops and refreshes them every 30 seconds. With
+ * `inline`, it shows only a heading and the times, for use inside another
+ * view; otherwise it adds a top bar that links back to `backTo`.
+ */
 export default function NearbyTripTimes({
   routeId, direction, origin, destination, routeName, routeMode, directionName, backTo, inline = false, selectedTrip
 }: {
