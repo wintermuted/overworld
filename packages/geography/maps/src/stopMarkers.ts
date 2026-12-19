@@ -11,6 +11,7 @@ import {
   CURRENT_LOCATION_RADIUS
 } from "./consts";
 
+/** The stops to draw on the nearby map, keyed by TriMet stop id. */
 export type NearbyStopLocations = Record<number, Pick<StopLocation, "lat" | "lng" | "locid">>;
 
 const stopHoverControls = new WeakMap<Map, {
@@ -20,6 +21,15 @@ const stopHoverControls = new WeakMap<Map, {
 
 const STOP_DETAIL_MARKER = "stop-detail-marker";
 
+/**
+ * Marks one stop on a map with a red dot and a popup with its name and id.
+ *
+ * Only one stop can be marked at a time. The map must have finished loading.
+ *
+ * @returns A function that removes the marker and popup.
+ * @throws The Mapbox error if the marker can't be added, after removing what
+ *   was added.
+ */
 export function showStopDetailMarker(mapBoxMap: Map, stop: Pick<ArrivalLocation, "lat" | "lng" | "desc" | "id">) {
   mapBoxMap.addSource(STOP_DETAIL_MARKER, {
     type: "geojson",
@@ -65,6 +75,12 @@ export function showStopDetailMarker(mapBoxMap: Map, stop: Pick<ArrivalLocation,
   };
 }
 
+/**
+ * Removes the stops drawn by {@link setNearbyStops} and their hover popups and
+ * click handlers. Does nothing for parts that aren't on the map.
+ *
+ * @returns The same map, for chaining.
+ */
 export function removeStopLocationLayers(mapBoxMap: Map) {
   stopHoverControls.get(mapBoxMap)?.dispose();
   stopHoverControls.delete(mapBoxMap);
@@ -81,6 +97,10 @@ export function removeStopLocationLayers(mapBoxMap: Map) {
   return map;
 }
 
+/**
+ * Removes the user's location dot and search radius from a map. Does nothing
+ * for parts that aren't on the map.
+ */
 export function removeCurrentLocationMarkers(mapBoxMap: Map) {
   console.log("removing current location markers");
   if (mapBoxMap.getLayer(CURRENT_LOCATION_CIRCLE_LAYER)) {
@@ -100,6 +120,20 @@ export function removeCurrentLocationMarkers(mapBoxMap: Map) {
   }
 }
 
+/**
+ * Draws the stops near the user on a map, with a popup on hover.
+ *
+ * Clicking a stop flies the camera to it at zoom 16. Call
+ * {@link removeStopLocationLayers} before calling this again on the same map.
+ *
+ * @param mapBoxMap - The map to draw on. It must have finished loading.
+ * @param stopLocations - The stops to draw.
+ * @param routeIds - The routes that serve the stops, listed in every stop's
+ *   popup.
+ * @param handleStopMarkerClick - Called when the user clicks a stop, with its
+ *   map feature. The stop id is in `properties.locid`.
+ * @returns The same map, for chaining.
+ */
 export function setNearbyStops(
   mapBoxMap: Map,
   stopLocations: NearbyStopLocations,
@@ -220,11 +254,28 @@ export function setNearbyStops(
   return mapBoxMap;
 }
 
+/**
+ * Highlights one of the stops drawn by {@link setNearbyStops} in red and shows
+ * its popup, as when the user points at it in a list.
+ *
+ * @param mapBoxMap - The map the stops are drawn on.
+ * @param stopId - The TriMet stop id to highlight. Leave it out to clear the
+ *   highlight.
+ */
 export function highlightNearbyStop(mapBoxMap: Map, stopId?: number) {
   updateStopMarkerColor(mapBoxMap, stopId === undefined ? undefined : String(stopId), "#ff0000");
   stopHoverControls.get(mapBoxMap)?.highlight(stopId);
 }
 
+/**
+ * Colors one of the stops drawn by {@link setNearbyStops}, and resets the
+ * others to blue. Does nothing when no stops are on the map.
+ *
+ * @param mapBoxMap - The map the stops are drawn on.
+ * @param stopId - The TriMet stop id, as a decimal string. `undefined` resets
+ *   every stop to blue.
+ * @param color - The CSS color for the stop.
+ */
 export function updateStopMarkerColor(
   mapBoxMap: Map,
   stopId: string | undefined,

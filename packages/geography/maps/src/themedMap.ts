@@ -1,11 +1,29 @@
 import mapboxgl from "mapbox-gl";
 import type { MapOptions } from "mapbox-gl";
 
+/** The app's color theme, as a map needs it. */
 export interface MapTheme {
+  /** Returns the Mapbox Standard light preset for the current theme. */
   lightPreset(): "day" | "night";
+  /**
+   * Registers a listener to call when the theme changes.
+   *
+   * @returns A function that removes the listener.
+   */
   subscribe(listener: () => void): () => void;
 }
 
+/**
+ * Creates a Mapbox Standard map whose lighting follows the app's theme.
+ *
+ * The map switches between day and night lighting when the theme changes,
+ * and stops listening to the theme when the map is removed.
+ *
+ * @param options - The Mapbox map options. The style is always Mapbox
+ *   Standard.
+ * @param theme - The theme to follow.
+ * @returns The new map.
+ */
 export function createThemedMap(
   options: Omit<MapOptions, "style" | "config">,
   theme: MapTheme

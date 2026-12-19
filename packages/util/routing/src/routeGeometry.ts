@@ -1,10 +1,18 @@
 import { Feature, Geometry, LineString, MultiLineString, Position } from "geojson";
 
+/** Options for {@link getRouteGeometry}. */
 export interface RouteGeometryOptions {
+  /** The URL the route data files are served under. */
   baseUrl: string;
+  /** Cancels the request. When left out, the request can't be cancelled. */
   signal?: AbortSignal;
 }
 
+/**
+ * Returns the lines in a geometry, including lines nested in collections.
+ *
+ * @throws `Error` if the geometry contains anything other than lines.
+ */
 function lineParts(geometry: Geometry): Position[][] {
   if (geometry.type === "LineString") {
     return [geometry.coordinates];
@@ -18,6 +26,14 @@ function lineParts(geometry: Geometry): Position[][] {
   throw new Error(`Unsupported route geometry: ${geometry.type}`);
 }
 
+/**
+ * Loads the line a route follows in one direction, such as `0` or `1`, from
+ * the TriMet GeoJSON files served under `baseUrl`. Geometry collections are
+ * merged into one `MultiLineString`.
+ *
+ * @returns The route's line, as a GeoJSON feature.
+ * @throws `Error` if the file can't be loaded or doesn't contain a line.
+ */
 export async function getRouteGeometry(
   routeId: string,
   directionId: number,

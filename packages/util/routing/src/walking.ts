@@ -1,15 +1,31 @@
 import type { Feature, LineString } from "geojson";
 
+/** A stop to walk to. */
 export interface WalkingStop {
+  /** The stop's location ID, a positive integer. */
   locid: number;
+  /** The stop's latitude, in degrees. */
   lat: number;
+  /** The stop's longitude, in degrees. */
   lng: number;
 }
 
+/**
+ * The walking distance and time to a stop:
+ *
+ * - `ready`: the walk is `meters` long and takes `seconds`.
+ * - `unreachable`: there is no walking route.
+ * - `uncertain`: a route was found, but an end of it is far from the walking
+ *   network, so it may be wrong.
+ */
 export type WalkingEstimate =
   | { status: "ready"; meters: number; seconds: number }
   | { status: "unreachable" | "uncertain" };
 
+/**
+ * A walking route, with the same statuses as {@link WalkingEstimate}. A
+ * `ready` route also has the path to draw on a map.
+ */
 export type WalkingRoute =
   | {
       status: "ready";
@@ -19,27 +35,43 @@ export type WalkingRoute =
     }
   | { status: "unreachable" | "uncertain" };
 
+/** A point Mapbox snapped a requested coordinate to. */
 interface Waypoint {
+  /** The distance from the requested coordinate, in meters. */
   distance: number;
+  /** The snapped `[longitude, latitude]`. */
   location: number[];
 }
 
+/** The parts of a Mapbox Matrix API response that are used. */
 interface MatrixResponse {
+  /** The response status, such as `"Ok"` or `"NoRoute"`. */
   code: string;
+  /** The walking distances, in meters, by source then destination. */
   distances?: Array<Array<number | null>>;
+  /** The walking times, in seconds, by source then destination. */
   durations?: Array<Array<number | null>>;
+  /** The snapped source points. */
   sources?: Waypoint[];
+  /** The snapped destination points. */
   destinations?: Waypoint[];
 }
 
+/** The parts of a Mapbox Directions API response that are used. */
 interface DirectionsResponse {
+  /** The response status, such as `"Ok"` or `"NoRoute"`. */
   code: string;
+  /** The routes found, best first, in meters and seconds. */
   routes?: Array<{ distance: number; duration: number; geometry: LineString }>;
+  /** The snapped start and end points. */
   waypoints?: Waypoint[];
 }
 
+/** A cached value and when it expires. */
 interface CacheEntry<T> {
+  /** When the entry expires, in milliseconds since the epoch. */
   expires: number;
+  /** The cached value. */
   value: T;
 }
 
@@ -49,16 +81,22 @@ const estimateCache = new Map<string, CacheEntry<WalkingEstimate>>();
 const routeCache = new Map<string, CacheEntry<WalkingRoute>>();
 let accessToken = "";
 
+/**
+ * Sets the Mapbox access token for walking requests, and clears the cached
+ * results. Walking requests fail until a token is set.
+ */
 export function setWalkingAccessToken(token: string) {
   accessToken = token;
   clearWalkingCache();
 }
 
+/** Clears the cached walking estimates and routes. */
 export function clearWalkingCache() {
   estimateCache.clear();
   routeCache.clear();
 }
 
+/** Returns a cached value, or `undefined` if it is missing or has expired. */
 function readCache<T>(
   cache: Map<string, CacheEntry<T>>,
   key: string
@@ -69,16 +107,26 @@ function readCache<T>(
   return undefined;
 }
 
+/**
+ * Caches a value for one minute, dropping the oldest entry when the cache has
+ * more than 256.
+ */
 function remember<T>(cache: Map<string, CacheEntry<T>>, key: string, value: T) {
   cache.set(key, { expires: Date.now() + CACHE_MS, value });
   if (cache.size > 256) cache.delete(cache.keys().next().value);
 }
 
+/**
+ * Stops work when a request has been cancelled.
+ *
+ * @throws `DOMException` named `AbortError` if `signal` is aborted.
+ */
 function checkCancelled(signal: AbortSignal) {
   if (signal.aborted)
     throw new DOMException("Walking request cancelled", "AbortError");
 }
 
+/** Returns whether a point is a valid `[longitude, latitude]` pair. */
 function validCoordinates(point: number[]): boolean {
   return (
     Array.isArray(point) &&
@@ -89,6 +137,12 @@ function validCoordinates(point: number[]): boolean {
   );
 }
 
+/**
+ * Checks that an origin and a stop can be routed between.
+ *
+ * @throws `Error` if the origin or stop coordinates, or the stop's ID, are
+ *   invalid.
+ */
 function validateInput(origin: number[], stop: WalkingStop) {
   if (
     !validCoordinates(origin) ||
@@ -102,6 +156,7 @@ function validateInput(origin: number[], stop: WalkingStop) {
   }
 }
 
+/** Returns whether a Mapbox waypoint has valid coordinates and distance. */
 function validWaypoint(point: Waypoint): boolean {
   return (
     !!point &&
@@ -111,10 +166,23 @@ function validWaypoint(point: Waypoint): boolean {
   );
 }
 
+/** Returns whether a distance or duration is a finite, non-negative number. */
 function validMetric(value: number): boolean {
   return Number.isFinite(value) && value >= 0;
 }
 
+/**
+ * Requests walking data from a Mapbox API.
+ *
+ * @param endpoint - The Mapbox API to call.
+ * @param coordinates - The `[longitude, latitude]` points to route between.
+ * @param parameters - Extra query parameters for the API.
+ * @param signal - Cancels the request.
+ * @returns The parsed JSON response, unchecked.
+ * @throws `DOMException` named `AbortError` if `signal` is aborted.
+ * @throws `Error` if no access token is set, the network request fails, the
+ *   response isn't OK or its body isn't JSON. The message is user-facing.
+ */
 async function request<T>(
   endpoint: "directions-matrix/v1" | "directions/v5",
   coordinates: number[][],
@@ -160,10 +228,21 @@ async function request<T>(
   return result;
 }
 
+/** Returns the cache key for a walk from an origin to a stop. */
 function stopKey(origin: number[], stop: WalkingStop) {
   return JSON.stringify([origin, stop.locid, stop.lng, stop.lat]);
 }
 
+/**
+ * Finds the walking route from an origin to a stop, using a cached result
+ * from the last minute if there is one.
+ *
+ * @param origin - The start point, as `[longitude, latitude]`.
+ * @param stop - The stop to walk to.
+ * @param signal - Cancels the request.
+ * @throws `Error` if the origin or stop is invalid, or the request fails.
+ * @throws `DOMException` named `AbortError` if `signal` is aborted.
+ */
 export async function getWalkingRoute(
   origin: number[],
   stop: WalkingStop,
@@ -173,6 +252,16 @@ export async function getWalkingRoute(
   return requestWalkingPath(origin, [stop.lng, stop.lat], stopKey(origin, stop), signal);
 }
 
+/**
+ * Finds the walking route between two points, using a cached result from the
+ * last minute if there is one.
+ *
+ * @param origin - The start point, as `[longitude, latitude]`.
+ * @param destination - The end point, as `[longitude, latitude]`.
+ * @param signal - Cancels the request.
+ * @throws `Error` if either point is invalid, or the request fails.
+ * @throws `DOMException` named `AbortError` if `signal` is aborted.
+ */
 export async function getWalkingPath(
   origin: number[],
   destination: number[],
@@ -184,6 +273,17 @@ export async function getWalkingPath(
   return requestWalkingPath(origin, destination, JSON.stringify([origin, destination]), signal);
 }
 
+/**
+ * Finds the walking route between two points with the Mapbox Directions API,
+ * and caches the result for one minute.
+ *
+ * @param origin - The start point, as `[longitude, latitude]`.
+ * @param destination - The end point, as `[longitude, latitude]`.
+ * @param key - The key to cache the result under.
+ * @param signal - Cancels the request.
+ * @throws `Error` if the request fails or Mapbox returns an invalid route.
+ * @throws `DOMException` named `AbortError` if `signal` is aborted.
+ */
 async function requestWalkingPath(
   origin: number[],
   destination: number[],
@@ -240,6 +340,21 @@ async function requestWalkingPath(
   return result;
 }
 
+/**
+ * Estimates the walking distance and time from an origin to each of several
+ * stops, with the Mapbox Matrix API.
+ *
+ * Results from the last minute are reused. Other stops are requested in
+ * batches of up to 24, one batch at a time.
+ *
+ * @param origin - The start point, as `[longitude, latitude]`.
+ * @param stops - The stops to walk to. Duplicates by `locid` are ignored.
+ * @param signal - Cancels the requests.
+ * @returns The estimate for each stop, by location ID.
+ * @throws `Error` if the origin or a stop is invalid, a request fails or
+ *   Mapbox returns invalid data.
+ * @throws `DOMException` named `AbortError` if `signal` is aborted.
+ */
 export async function getWalkingEstimates(
   origin: number[],
   stops: WalkingStop[],

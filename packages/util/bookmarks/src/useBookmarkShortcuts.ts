@@ -4,6 +4,12 @@ import type { BookmarkShortcuts, ShortcutKey } from "./bookmarkShortcuts";
 
 const EMPTY_BOOKMARKS: Record<number, unknown> = {};
 
+/**
+ * Reads the saved bookmark shortcuts, catching storage errors.
+ *
+ * @returns The shortcuts, or no shortcuts and a user-facing `error` message
+ *   if they could not be read.
+ */
 function loadShortcuts(): { shortcuts: BookmarkShortcuts; error?: string } {
   try {
     return { shortcuts: readBookmarkShortcuts() };
@@ -13,6 +19,24 @@ function loadShortcuts(): { shortcuts: BookmarkShortcuts; error?: string } {
   }
 }
 
+/**
+ * Returns the Home and Work bookmark shortcuts and a way to change them.
+ *
+ * Rereads the shortcuts when they change in this or another tab, and when
+ * `stops` or `routes` change.
+ *
+ * @param stops - The stop bookmarks, by location ID, that stop shortcuts can
+ *   point to. Defaults to none.
+ * @param routes - The route bookmarks, by route ID, that route shortcuts can
+ *   point to. Defaults to none.
+ * @returns An object with:
+ *   - `shortcuts`: the bookmark ID for each shortcut that is set;
+ *   - `error`: a user-facing message if reading or saving failed;
+ *   - `setShortcut(key, id)`: saves a shortcut to local storage, or clears it
+ *     when `id` is `undefined`. The ID must be a bookmark of the shortcut's
+ *     kind;
+ *   - `refresh()`: rereads the shortcuts from local storage.
+ */
 export function useBookmarkShortcuts(
   stops: Record<number, unknown> = EMPTY_BOOKMARKS,
   routes: Record<number, unknown> = EMPTY_BOOKMARKS,

@@ -2,10 +2,21 @@ import { ExpressionSpecification, Map as MapboxMap } from "mapbox-gl";
 import { useEffect } from "react";
 import { LINE_CAUTION_COLOR, LINE_OVERLAY_INFO, LineOverlayCategory, LineOverlaySnapshot } from "@overworld/places/lineOverlays";
 
+/** Returns the id of the Mapbox source for a line overlay category. */
 export const lineOverlaySource = (category: LineOverlayCategory) => `nearby-lines-${category}`;
+/**
+ * Draws one line overlay, such as bike routes or park trails, on a Mapbox map.
+ * Renders nothing itself.
+ */
 export default function LineOverlayMap({ map, snapshot, onError }: {
+  /** The map to draw on. Nothing is drawn until it is set. */
   map?: MapboxMap;
+  /** The overlay's lines. Its `category` picks how they are drawn. */
   snapshot: LineOverlaySnapshot;
+  /**
+   * Called with the category and `true` when the overlay can't be drawn or
+   * its data fails to load, or `false` when it is drawn.
+   */
   onError: (category: LineOverlayCategory, error: boolean) => void;
 }) {
   useEffect(() => {

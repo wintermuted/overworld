@@ -5,17 +5,32 @@ import type { PlannerPath, PlannerPathProperties } from "@overworld/routing";
 import type { Feature, FeatureCollection } from "geojson";
 import "./PlannerPaths.scss";
 
+/** The map shapes of trip plan itineraries. */
 export interface PlannerPathsResult {
+  /**
+   * One line per itinerary leg, with the itinerary and leg indexes in its
+   * properties.
+   */
   data: FeatureCollection<PlannerPath, PlannerPathProperties>;
 }
 
+/**
+ * Loads the map shapes of trip plan itineraries.
+ *
+ * Takes the itineraries, a signal that cancels the request, and whether to
+ * include walking legs. The promise rejects if the shapes can't be loaded.
+ */
 export type PlannerPathRequest = (
   itineraries: TripPlannerItinerary[], signal: AbortSignal, walkingEnabled: boolean
 ) => Promise<PlannerPathsResult>;
 
+/** The state of the trip plan map, for showing status messages. */
 export interface PlannerMapStatus {
+  /** Whether the itinerary shapes failed to load or draw. */
   mapError: boolean;
+  /** The loaded leg shapes of the selected itinerary. */
   selectedPaths: Feature<PlannerPath, PlannerPathProperties>[];
+  /** Whether some legs of the selected itinerary have no shape. */
   incomplete: boolean;
 }
 
@@ -28,6 +43,11 @@ const ACTIVE_WALK = `${ACTIVE}-walk`;
 const HIGHLIGHT = `${ACTIVE}-highlight`;
 const HIGHLIGHT_WALK = `${HIGHLIGHT}-walk`;
 
+/**
+ * Returns the stops where an itinerary boards or leaves a vehicle, once each,
+ * with what the rider does at each. Stops with no id or invalid coordinates
+ * are left out.
+ */
 function itineraryStops(itinerary: TripPlannerItinerary) {
   const stops = new Map<number, {
     id: number;
@@ -57,19 +77,48 @@ function itineraryStops(itinerary: TripPlannerItinerary) {
   return Array.from(stops.values());
 }
 
+/** Props for {@link PlannerPaths}. */
 export interface PlannerPathsProps {
+  /** The map to draw on. Nothing is drawn until it is set. */
   map?: MapboxMap;
+  /**
+   * Whether to take the paths off the map for now, keeping them loaded.
+   * Defaults to `false`.
+   */
   suspended?: boolean;
+  /** The trip plan itineraries to show. */
   itineraries: TripPlannerItinerary[];
+  /** The index of the selected itinerary in `itineraries`. */
   selected: number;
+  /**
+   * The index of an itinerary to emphasize instead of the selected one, such
+   * as while the user hovers it in a list. Leave it out to emphasize
+   * `selected`.
+   */
   previewTrip?: number;
+  /** Whether to load and show walking legs. */
   walkingEnabled: boolean;
+  /**
+   * The index of a leg of the selected itinerary to highlight. Leave it out to
+   * highlight none.
+   */
   highlightedLeg?: number;
+  /**
+   * Called when the user points at a leg of the selected itinerary on the map,
+   * with the leg's index, or with no argument when they point away.
+   */
   onMapLeg: (leg?: number) => void;
+  /** Loads the itinerary shapes. */
   loadPaths: PlannerPathRequest;
+  /** Returns the status content to show for the map's current state. */
   renderStatus: (status: PlannerMapStatus) => React.ReactNode;
 }
 
+/**
+ * Draws trip plan itineraries on a Mapbox map, with the selected one on top
+ * and markers for its stops. Fits the map to the itineraries when they load.
+ * Shows only the content from `renderStatus`.
+ */
 export default function PlannerPaths({ map: plannerMap, suspended, itineraries, selected, previewTrip,
   walkingEnabled, highlightedLeg, onMapLeg, loadPaths, renderStatus }: PlannerPathsProps) {
   const map = suspended ? undefined : plannerMap;

@@ -7,6 +7,18 @@ import {
   CURRENT_LOCATION_RADIUS_LAYER
 } from "./consts";
 
+/**
+ * Adds a shaded circle to a map to show a search radius around a point.
+ *
+ * Adds the {@link CURRENT_LOCATION_RADIUS} source and the
+ * {@link CURRENT_LOCATION_RADIUS_LAYER} layer, so call it once per map.
+ *
+ * @param map - The map to draw on. It must have finished loading.
+ * @param lng - The longitude of the circle's center.
+ * @param lat - The latitude of the circle's center.
+ * @param radiusSize - The radius of the circle, in feet.
+ * @returns The same map, for chaining.
+ */
 export function drawCircle(
   map: Map,
   lng: number,
@@ -37,6 +49,18 @@ export function drawCircle(
   return updatedMap;
 }
 
+/**
+ * Adds a dot for the user's location to a map, with a search radius around it.
+ *
+ * Adds the current-location sources and layers from `consts`, so call it
+ * once per map.
+ *
+ * @param map - The map to draw on. It must have finished loading.
+ * @param lng - The longitude of the user's location.
+ * @param lat - The latitude of the user's location.
+ * @param radiusSize - The radius of the circle around the dot, in feet.
+ * @returns The same map, for chaining.
+ */
 export function setCurrentLocationMarker(
   map: Map,
   lng: number,
@@ -67,6 +91,17 @@ export function setCurrentLocationMarker(
   return drawCircle(map, lng, lat, radiusSize);
 }
 
+/**
+ * Adds the user's location and search radius to a map once it has loaded.
+ *
+ * See {@link setCurrentLocationMarker}.
+ *
+ * @param map - The map to draw on. It may still be loading.
+ * @param lng - The longitude of the user's location.
+ * @param lat - The latitude of the user's location.
+ * @param radiusSize - The radius of the circle around the dot, in feet.
+ * @returns The same map. The marker is added later, on the map's `load` event.
+ */
 export function initializeCurrentLocationMarker(
   map: Map,
   lng: number,

@@ -5,19 +5,47 @@ import { addMapboxLayer, removeRoutes } from "./routeLines";
 import { getSelectedRouteSegment } from "@overworld/routing";
 import type { RouteGeometryLoader } from "./transitTypes";
 
+/** A route direction and the stops the user picked on it, to show on a map. */
 export interface DirectionsSelection {
+  /** The TriMet route number. */
   routeId: number;
+  /** The route direction, `0` or `1` as TriMet numbers them. */
   direction: number;
+  /** The stop where the user boards. */
   origin: RouteDirectionStop;
+  /** The stop where the user gets off. Leave it out to show only the origin. */
   destination?: RouteDirectionStop;
+  /**
+   * The stops the user can pick as a destination. They are shown when there is
+   * no `destination` or `showDestinationChoices` is `true`.
+   */
   destinationStops?: RouteDirectionStop[];
+  /**
+   * Whether to show `destinationStops` even when a `destination` is set.
+   * Defaults to `false`.
+   */
   showDestinationChoices?: boolean;
+  /**
+   * Called when the user picks one of `destinationStops` as their destination,
+   * with that stop. Leave it out to show the stops without letting the user
+   * pick one.
+   */
   onChooseDestination?: (stop: RouteDirectionStop) => void;
 }
 
 const DIRECTIONS_ROUTE = "directions-route";
 const DIRECTIONS_STOPS = "directions-stops";
 
+/**
+ * Highlights one of the destination stops drawn by
+ * {@link showDirectionsSelection}.
+ *
+ * Does nothing when no destination stops are on the map.
+ *
+ * @param map - The map the stops are drawn on.
+ * @param stopId - The TriMet stop id to highlight. Leave it out to clear the
+ *   highlight.
+ */
 export function highlightDirectionsStop(map: MapboxMap, stopId?: number) {
   if (!map?.getLayer(DIRECTIONS_STOPS)) {
     return;
@@ -29,6 +57,18 @@ export function highlightDirectionsStop(map: MapboxMap, stopId?: number) {
     ? 8 : ["case", ["==", ["get", "locid"], stopId], 12, 8]);
 }
 
+/**
+ * Shows a route selection on a map: markers for the origin and destination,
+ * the route between them, and any destination stops the user can pick.
+ *
+ * Moves the camera to fit the selection, and loads the route shape in the
+ * background with `getRouteGeometry`, calling `onError` if that fails.
+ * Destination stops show a popover with a "Set as destination" button on
+ * hover or click. The map must have finished loading.
+ *
+ * @returns A function that removes everything this added to the map and
+ *   cancels the route request.
+ */
 export function showDirectionsSelection(
   map: MapboxMap,
   { routeId, direction, origin, destination, destinationStops, showDestinationChoices, onChooseDestination }: DirectionsSelection,

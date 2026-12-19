@@ -10,8 +10,23 @@ const LAYERS = ["nearby-vehicle-badges", "nearby-vehicle-heading", "nearby-vehic
 const IMAGES = ["nearby-vehicle-bus-light", "nearby-vehicle-rail-light", "nearby-vehicle-bus-dark", "nearby-vehicle-rail-dark", "nearby-vehicle-arrow"];
 const DURATION_MS = 1000;
 
+/**
+ * How the camera follows a vehicle.
+ *
+ * - `north-up`: the camera stays flat and pointed north, at the user's zoom.
+ * - `chase`: the camera tilts and turns to look ahead along the vehicle's
+ *   heading.
+ */
 export type VehicleFollowView = "north-up" | "chase";
 
+/**
+ * Creates the hover and click tooltips for the vehicles on a map.
+ *
+ * Takes the map, the id of the layer to attach to, a function that finds a
+ * vehicle and its current position by id (or returns `undefined` if it's
+ * gone), and a function to call when the user asks to follow a vehicle.
+ * Usually {@link createVehicleTooltips} with the route details bound.
+ */
 export type VehicleTooltipFactory = (
   map: MapboxMap,
   layer: string,
@@ -19,18 +34,35 @@ export type VehicleTooltipFactory = (
   onFollow: (vehicle: VehiclePosition) => void
 ) => ReturnType<typeof createVehicleTooltips>;
 
+/** Settings for {@link createVehicleLayer}. */
 export interface VehicleLayerOptions {
+  /** The short display name of each route, keyed by route number. */
   routeDisplay: Readonly<Record<number, string>>;
+  /** Creates the tooltips for the vehicle layer. */
   createTooltips: VehicleTooltipFactory;
 }
 
+/** A vehicle and the move it is animating between two reported positions. */
 interface MovingVehicle {
+  /** The latest reported position of the vehicle. */
   vehicle: VehiclePosition;
+  /** Where the move starts, as longitude and latitude. */
   from: [number, number];
+  /** Where the move ends, as longitude and latitude. */
   to: [number, number];
+  /** When the move started, as a `performance.now()` time in milliseconds. */
   started: number;
 }
 
+/**
+ * Draws a 64 by 64 pixel vehicle icon or heading arrow for the map.
+ *
+ * @param kind - The icon to draw.
+ * @param dark - Whether to draw the icon in black instead of white. Defaults
+ *   to `false`. Arrows are always white.
+ * @returns The icon's pixels.
+ * @throws `Error` if the browser can't create a 2D canvas.
+ */
 function vehicleImage(kind: "bus" | "rail" | "arrow", dark = false) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 64;
@@ -57,6 +89,12 @@ function vehicleImage(kind: "bus" | "rail" | "arrow", dark = false) {
   return context.getImageData(0, 0, 64, 64);
 }
 
+/**
+ * Returns `dark` or `light`: the tone of icons and text that is easier to read
+ * on a background color.
+ *
+ * @param color - The background color, as a `#rrggbb` hex string.
+ */
 function glyphTone(color: string) {
   const channels = [1, 3, 5].map(offset => {
     const channel = parseInt(color.slice(offset, offset + 2), 16) / 255;
@@ -65,6 +103,26 @@ function glyphTone(color: string) {
   return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722 > 0.179 ? "dark" : "light";
 }
 
+/**
+ * Shows live transit vehicles on a map, animating them between reported
+ * positions, and lets the camera follow one.
+ *
+ * Takes the map, a function called with `true` when drawing fails and `false`
+ * when it recovers, a function called when the user picks "Follow trip" in a
+ * vehicle's tooltip, and the {@link VehicleLayerOptions}. The layers are added
+ * again when the map's style reloads. Animation honors
+ * `prefers-reduced-motion` and pauses while the page is hidden.
+ *
+ * @returns Controls for the layer:
+ * - `openDetails(id, opener)` opens a vehicle's pinned tooltip and moves
+ *   focus into it, returning focus to `opener` when it closes.
+ * - `follow(selection, view)` moves the camera along with a vehicle trip, or
+ *   restores the camera when `selection` is left out. `view` defaults to
+ *   `north-up`.
+ * - `update(vehicles)` sets the vehicles to show. Older positions than the
+ *   ones shown are ignored.
+ * - `dispose()` removes the layers and listeners and restores the camera.
+ */
 export function createVehicleLayer(
   map: MapboxMap,
   onError: (failed: boolean) => void,

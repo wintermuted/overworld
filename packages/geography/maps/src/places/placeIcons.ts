@@ -12,8 +12,15 @@ const definitions = { park: faTree, "food-cart-pod": faUtensils, "community-cent
   viewpoint: faBinoculars, playground: faChildReaching, "splash-pad": faWater, "historic-site": faMonument,
   "public-art": faSprayCan, "sports-court": faBasketball, skatepark: faPersonSkating, "public-garden": faSpa,
   "nature-reserve": faMountainSun, cafe: faMugSaucer, bakery: faBreadSlice };
+/** Returns the Font Awesome icon for a place category. */
 export const placeIconDefinition = (category: PlaceCategory) => definitions[category];
 
+/**
+ * Draws a place category's icon in white, for use as a Mapbox image.
+ *
+ * @returns The icon's pixels, 48 by 48.
+ * @throws `Error` if the browser can't create a 2D canvas.
+ */
 export function createPlaceIconImage(category: PlaceCategory): ImageData {
   const [width, height, , , paths] = placeIconDefinition(category).icon;
   const canvas = document.createElement("canvas");
@@ -28,6 +35,10 @@ export function createPlaceIconImage(category: PlaceCategory): ImageData {
   return context.getImageData(0, 0, 48, 48);
 }
 
+/**
+ * Returns a place category's icon as an SVG element, hidden from assistive
+ * technology and filled with the current text color.
+ */
 export function createPlaceIconElement(category: PlaceCategory): SVGSVGElement {
   const [width, height, , , paths] = placeIconDefinition(category).icon;
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");

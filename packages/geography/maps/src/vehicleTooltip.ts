@@ -2,11 +2,35 @@ import { Map as MapboxMap, MapLayerMouseEvent, MapMouseEvent, Popup } from "mapb
 import type { VehiclePosition } from "@overworld/trimet-client";
 import type { VehicleRouteDetails } from "./transitTypes";
 
+/** A route's name and the description of each direction, keyed by direction. */
 interface RouteDetails {
+  /** The route's full name. */
   name: string;
+  /** The description of each direction, such as its destination. */
   directions: Map<number, string>;
 }
 
+/**
+ * Adds tooltips to the vehicles on a map layer.
+ *
+ * Hovering a vehicle shows a tooltip with its route, direction, trip and
+ * report time. Clicking pins the tooltip and adds a "Follow trip" button.
+ * Route names load from TriMet the first time a route's vehicle is shown.
+ * Escape or a click elsewhere on the map closes the tooltip.
+ *
+ * Takes the map, the id of the vehicle layer, a function that returns a
+ * vehicle and its current position (as longitude and latitude) or `undefined`
+ * if the vehicle is no longer shown, a function called with the vehicle when
+ * the user picks "Follow trip", and the route names and loader.
+ *
+ * @returns Controls for the tooltips:
+ * - `openDetails(id, opener)` opens a vehicle's pinned tooltip and moves
+ *   focus into it, returning focus to `opener` when it closes.
+ * - `refresh()` moves the open tooltip to its vehicle's current position and
+ *   updates its content.
+ * - `hide()` closes the tooltip.
+ * - `dispose()` closes the tooltip and removes the listeners.
+ */
 export function createVehicleTooltips(
   map: MapboxMap,
   layer: string,

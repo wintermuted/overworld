@@ -2,10 +2,21 @@ import { GeoJSONSource, Map as MapboxMap, MapLayerMouseEvent, Popup } from "mapb
 import { useEffect, useRef } from "react";
 import { CONTEXT_OVERLAY_INFO, ContextCategory, ContextSnapshot } from "@overworld/places/contextOverlays";
 
+/** Returns the id of the Mapbox source for a context overlay category. */
 export const contextSource = (category: ContextCategory) => `nearby-context-${category}`;
+/**
+ * Draws one context overlay, such as sidewalks or street trees, on a Mapbox
+ * map, with a popup on hover. Renders nothing itself.
+ */
 export default function ContextOverlayMap({ map, snapshot, onError }: {
+  /** The map to draw on. Nothing is drawn until it is set. */
   map?: MapboxMap;
+  /** The overlay's features. Its `category` picks how they are drawn. */
   snapshot: ContextSnapshot;
+  /**
+   * Called with the category and `true` when the overlay can't be drawn or
+   * its data fails to load, or `false` when it is drawn.
+   */
   onError: (category: ContextCategory, error: boolean) => void;
 }) {
   const latest = useRef(snapshot);

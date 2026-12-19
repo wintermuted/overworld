@@ -2,8 +2,20 @@ import { LineLayerSpecification, Map } from "mapbox-gl";
 import { Feature, LineString, MultiLineString } from "geojson";
 import type { NearbyRouteDirections, RouteGeometryLoader } from "./transitTypes";
 
+/** The id of the Mapbox source and layer that draw the nearby route lines. */
 export const NEARBY_ROUTE_LINES = "nearby-route-lines";
 
+/**
+ * Draws the shapes of the routes near the user on a map, as faint lines.
+ *
+ * The shapes load in the background. A direction that fails to load is
+ * skipped with a console warning.
+ *
+ * @param map - The map to draw on. It must have finished loading.
+ * @param routes - The routes to draw and the directions of each.
+ * @param getRouteGeometry - Loads the shape of a route direction.
+ * @returns A function that cancels the requests and removes the lines.
+ */
 export function showNearbyRouteLines(
   map: Map, routes: NearbyRouteDirections, getRouteGeometry: RouteGeometryLoader
 ): () => void {
@@ -42,6 +54,17 @@ export function showNearbyRouteLines(
   };
 }
 
+/**
+ * Adds a line to a map, as a source and a layer that share one id.
+ *
+ * @param map - The map to draw on. It must have finished loading.
+ * @param feature - The line to draw.
+ * @param sourceId - The id of the new source and layer. Must not be in use.
+ * @param paint - How to draw the line. Defaults to a thin dashed blue line.
+ * @returns The same map, for chaining.
+ * @throws The Mapbox error if the layer can't be added. The source is removed
+ *   first.
+ */
 export function addMapboxLayer(
   map: Map,
   feature: Feature<LineString | MultiLineString>,
@@ -80,6 +103,14 @@ export function addMapboxLayer(
   }
 }
 
+/**
+ * Adds a line layer for each route direction, skipping `undefined` features
+ * and duplicates.
+ *
+ * @returns The layer id of each feature, `route-<route>_<direction>`.
+ * @throws The Mapbox error if a layer can't be added, after removing the
+ *   layers this call added.
+ */
 function addRouteLayers(
   mapBoxMap: Map, features: Array<Feature<LineString | MultiLineString> | undefined>
 ): string[] {
@@ -108,6 +139,17 @@ function addRouteLayers(
   return sourceIds;
 }
 
+/**
+ * Loads the shapes of routes and draws each direction as a dashed line.
+ *
+ * A direction that fails to load is skipped and logged to the console.
+ *
+ * @param mapBoxMap - The map to draw on. It must have finished loading.
+ * @param nearbyRouteIds - The routes to draw and the directions of each.
+ * @param getRouteGeometry - Loads the shape of a route direction.
+ * @returns The ids of the layers drawn, `route-<route>_<direction>`, to pass to
+ *   {@link removeRoutes} later.
+ */
 export async function setRoutes(
   mapBoxMap: Map,
   nearbyRouteIds: NearbyRouteDirections,
@@ -127,6 +169,14 @@ export async function setRoutes(
   return addRouteLayers(mapBoxMap, await Promise.all(promises));
 }
 
+/**
+ * Removes layers and their sources from a map. Ids that aren't on the map are
+ * ignored.
+ *
+ * @param map - The map to remove from.
+ * @param routeLayers - The ids to remove. Each id names a layer and a source.
+ * @returns The same map, for chaining.
+ */
 export function removeRoutes(map: Map, routeLayers: readonly string[]): Map {
   for (const layerId of new Set(routeLayers)) {
     if (map.getLayer(layerId)) {

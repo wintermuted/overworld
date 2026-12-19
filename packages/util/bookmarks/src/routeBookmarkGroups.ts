@@ -1,14 +1,27 @@
+/** The local storage key for the saved route bookmark groups. */
 export const ROUTE_BOOKMARK_GROUPS = "ROUTE_BOOKMARK_GROUPS_V1";
 
+/** The IDs of the bookmarked routes in each bookmark section, by section ID. */
 export interface RouteBookmarkGroups {
+  /** The IDs of the routes in a section, without duplicates. */
   [sectionId: number]: number[];
 }
 
+/** The versioned format the route bookmark groups are saved in. */
 interface StoredRouteBookmarkGroups {
+  /** The format version. */
   version: 1;
+  /** The route IDs in each bookmark section, by section ID. */
   groups: RouteBookmarkGroups;
 }
 
+/**
+ * Returns the route bookmark groups saved in local storage, with duplicate
+ * route IDs removed, or an empty object if there are none.
+ *
+ * @throws `Error` if the stored value is malformed, has an unsupported
+ *   version or contains an invalid group.
+ */
 function readStoredGroups(): RouteBookmarkGroups {
   const contents = localStorage.getItem(ROUTE_BOOKMARK_GROUPS);
   if (contents === null) {
@@ -52,15 +65,33 @@ function readStoredGroups(): RouteBookmarkGroups {
   }, {} as RouteBookmarkGroups);
 }
 
+/** Saves all route bookmark groups to local storage, replacing the old ones. */
 function writeStoredGroups(groups: RouteBookmarkGroups) {
   const stored: StoredRouteBookmarkGroups = { groups, version: 1 };
   localStorage.setItem(ROUTE_BOOKMARK_GROUPS, JSON.stringify(stored));
 }
 
+/**
+ * Returns the route bookmark groups saved in local storage, or an empty object
+ * if there are none.
+ *
+ * @throws `Error` if the stored value is malformed, has an unsupported
+ *   version or contains an invalid group.
+ */
 export function fetchStoredRouteBookmarkGroups(): RouteBookmarkGroups {
   return readStoredGroups();
 }
 
+/**
+ * Adds a route to a bookmark section's group in local storage, if it isn't
+ * there already.
+ *
+ * @param sectionId - The ID of the bookmark section, a non-negative integer.
+ * @param routeId - The ID of the route, a positive integer.
+ * @returns All the route bookmark groups after the change.
+ * @throws `Error` if either ID is invalid.
+ * @throws `Error` if the saved groups can't be read.
+ */
 export function addStoredRouteToBookmarkGroup(
   sectionId: number,
   routeId: number
@@ -79,6 +110,16 @@ export function addStoredRouteToBookmarkGroup(
   return groups;
 }
 
+/**
+ * Removes a route from a bookmark section's group in local storage. Deletes
+ * the group when it becomes empty.
+ *
+ * @param sectionId - The ID of the bookmark section, a non-negative integer.
+ * @param routeId - The ID of the route, a positive integer.
+ * @returns All the route bookmark groups after the change.
+ * @throws `Error` if either ID is invalid.
+ * @throws `Error` if the saved groups can't be read.
+ */
 export function removeStoredRouteFromBookmarkGroup(
   sectionId: number,
   routeId: number
@@ -97,6 +138,13 @@ export function removeStoredRouteFromBookmarkGroup(
   return groups;
 }
 
+/**
+ * Deletes a bookmark section's route group from local storage.
+ *
+ * @returns All the route bookmark groups after the change.
+ * @throws `Error` if `sectionId` is not a non-negative integer.
+ * @throws `Error` if the saved groups can't be read.
+ */
 export function removeStoredRouteBookmarkGroup(
   sectionId: number
 ): RouteBookmarkGroups {
@@ -110,6 +158,14 @@ export function removeStoredRouteBookmarkGroup(
   return groups;
 }
 
+/**
+ * Removes a route from every bookmark section's group in local storage, and
+ * deletes groups that become empty.
+ *
+ * @returns All the route bookmark groups after the change.
+ * @throws `Error` if `routeId` is not a positive integer.
+ * @throws `Error` if the saved groups can't be read.
+ */
 export function removeStoredRouteFromAllBookmarkGroups(
   routeId: number
 ): RouteBookmarkGroups {
