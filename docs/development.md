@@ -30,8 +30,15 @@ with `favicon.ico` (16, 32, and 48 px) as a fallback,
 `apple-touch-icon.png` (180 px) for Apple home screens, and `icon-192.png` /
 `icon-512.png` alongside the SVG in the web manifest. These are shared deployment
 assets, not a tenant rename or a branding requirement for future applications.
-The existing application title, manifest names, theme colors, and navigation
-behavior are unchanged.
+The icons did not change theme colors or navigation behavior.
+
+Riders see the current deployment as Go By Transit. `index.html` sets the
+browser title (`Go By Transit | Explore Portland by bus and MAX`), meta
+description, Open Graph and Twitter card tags, and the Apple home-screen title;
+`public/manifest.json` uses Go By Transit for install and home-screen names.
+`og:url` is always `https://wintermuted.github.io/overworld/`, including on
+`pr-<number>` previews. The page has no link-preview image yet. Overworld remains
+the repository, platform, and URL name.
 
 To refresh the mark, retrieve the approved upstream SVG at a pinned commit and
 preserve its bytes. Render it on a transparent square canvas at 180, 192, and
