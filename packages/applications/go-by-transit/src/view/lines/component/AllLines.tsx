@@ -18,15 +18,21 @@ const AREIAL_TRAM = 208;
 const STREET_CAR_ONE = 193;
 const STREET_CAR_TWO = 194;
 const STREET_CAR_THREE = 195;
+/** The kinds of TriMet route, as given in a route's `type`. */
 enum ROUTE_TYPE {
   BUS = "B",
   RAIL = "R"
 }
 
+/** Returns the bus routes in a set of routes. */
 export function getBusLines(routes: RouteDataDictionary): TrimetRoute[] {
   return filter(routes, route => route.type === ROUTE_TYPE.BUS);
 }
 
+/**
+ * Returns the MAX light rail routes in a set of routes: the rail routes other
+ * than WES, the aerial tram and the streetcar lines.
+ */
 export function getMaxLines(routes: RouteDataDictionary): TrimetRoute[] {
   return filter(routes, route => {
     return (
@@ -39,6 +45,7 @@ export function getMaxLines(routes: RouteDataDictionary): TrimetRoute[] {
   });
 }
 
+/** Returns the Portland Streetcar routes in a set of routes. */
 export function getStreetCarLines(routes: RouteDataDictionary): TrimetRoute[] {
   return filter(routes, route => {
     return (
@@ -48,18 +55,25 @@ export function getStreetCarLines(routes: RouteDataDictionary): TrimetRoute[] {
   });
 }
 
+/** Returns the WES commuter rail route in a set of routes. */
 export function getWesCommuterRail(routes: RouteDataDictionary): TrimetRoute[] {
   return filter(routes, route => {
     return route.type === ROUTE_TYPE.RAIL && includes([WES], route.id);
   });
 }
 
+/** Returns a {@link RouteListItem} for each route. */
 export function getRoutes(routes: TrimetRoute[]) {
   return map(routes, (route: TrimetRoute) => {
     return <RouteListItem route={route} />;
   });
 }
 
+/**
+ * Shows every TriMet line, grouped into MAX, streetcar, WES and bus.
+ *
+ * Fetches the routes from the TriMet API when it mounts.
+ */
 export function AllLines() {
   const [routes, setRoutes] = useState({});
 

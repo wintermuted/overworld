@@ -10,6 +10,10 @@ import { useBookmarkShortcuts } from "@overworld/bookmarks/react";
 import { SHORTCUTS } from "../../../api/localstorage/bookmarkShortcuts";
 import { useBookmarks } from "../../../state/bookmarks/BookmarksProvider";
 
+/**
+ * Lets the user pick a bookmarked stop or route for each Home and Work
+ * shortcut. Choices are saved in this browser.
+ */
 export default function BookmarkShortcutsEditor() {
   const { stops, routes } = useBookmarks();
   const { shortcuts, error, setShortcut } = useBookmarkShortcuts(stops, routes);

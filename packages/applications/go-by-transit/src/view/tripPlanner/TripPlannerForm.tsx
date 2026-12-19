@@ -10,10 +10,16 @@ import PlannerEndpointField from "./PlannerEndpointField";
 import type { TripPlannerProps } from "./TripPlannerModel";
 import type { TripPlannerState } from "./useTripPlannerState";
 
+/** Props for {@link TripPlannerForm}. */
 type TripPlannerFormProps = Pick<TripPlannerProps, "inSidebar" | "savedStops"> & {
+  /** The shared trip planner state from {@link useTripPlannerState}. */
   state: TripPlannerState;
 };
 
+/**
+ * Shows the trip search form, or a summary of the searched endpoints with an
+ * edit button once trips are found.
+ */
 export default function TripPlannerForm({ state, inSidebar, savedStops }: TripPlannerFormProps) {
   const {
     stopSummary, editStopsButton, focusBoardingStop, setEditingStops, searchFields,

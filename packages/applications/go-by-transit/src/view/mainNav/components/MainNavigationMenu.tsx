@@ -6,11 +6,21 @@ import TimeDisplayMenu from "../../../component/time/TimeDisplayMenu";
 import GlobalPlacesSearch from "./GlobalPlacesSearch";
 import "./MainNavigationMenu.scss";
 
+/** Props for {@link MainNavigationMenu}. */
 interface Props {
+  /** The number of bookmarked stops. Currently unused. */
   numberOfBookmarks: number;
+  /** When arrivals were last loaded. Currently unused. */
   timeOfLastLoad: string;
 }
 
+/**
+ * Shows the app header, with links to each section, place search and the time
+ * display.
+ *
+ * On small screens the links collapse into a menu, which closes when the route
+ * changes or the user presses Escape.
+ */
 export default function MainNavigationMenu(props: Props) {
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);

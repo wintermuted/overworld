@@ -3,6 +3,11 @@ import FontAwesome from "react-fontawesome";
 import { useLocation } from "react-router-dom";
 import { TimeDisplaySettings, useTimeDisplay } from "@overworld/ui";
 
+/**
+ * Shows the current time, updated every 30 seconds, as a menu button that
+ * opens the time display settings. The menu closes on navigation and on clicks
+ * outside it.
+ */
 export default function TimeDisplayMenu() {
   const { formatTime } = useTimeDisplay();
   const { pathname } = useLocation();

@@ -4,10 +4,18 @@ import React from "react";
 import { StopLocation } from "../../../api/trimet/interfaces/types";
 import StopContainer from "../../nearbyStops/containers/StopContainer";
 
+/** Props for {@link BookmarkedStops}. */
 interface Props {
+  /** The bookmarked stops to show. */
   bookmarks: StopLocation[];
 }
 
+/**
+ * Renders a stop card, without arrivals, for each bookmarked stop.
+ *
+ * @param bookmarks - The bookmarked stops.
+ * @returns One element per stop, keyed by its location ID.
+ */
 function getBookmarks(bookmarks: StopLocation[]) {
   return map(bookmarks, (stopLocation: StopLocation) => {
     const locationId = stopLocation.locid
@@ -22,6 +30,10 @@ function getBookmarks(bookmarks: StopLocation[]) {
   });
 }
 
+/**
+ * Shows the user's bookmarked stops, or a card asking them to bookmark one
+ * when there are none.
+ */
 function BookmarkedStops({ bookmarks }: Props) {
   if (isEmpty(bookmarks)) {
     return (

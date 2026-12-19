@@ -5,6 +5,11 @@ import FontAwesome from "react-fontawesome";
 import { RemoveBookmarkSectionButton } from "../../../../../component/buttons/RemoveBookmarkSectionButton";
 import EditSectionNameInput from "./EditSectionNameInput";
 
+/**
+ * Shows a button that turns a bookmark section's edit mode on or off. Takes
+ * `editMode`, whether edit mode is on, and `onClick`, called when the user
+ * clicks the button.
+ */
 function EditModeToggleButton({ onClick, editMode }) {
   return (
     <Button
@@ -17,14 +22,24 @@ function EditModeToggleButton({ onClick, editMode }) {
   );
 }
 
+/** Props for {@link BookmarkSectionNameControl}. */
 interface Props {
+  /** Whether the section's edit controls are shown. */
   editMode: boolean;
+  /** The section's name. */
   name: string;
+  /** Called when the user deletes the section. */
   removeBookmarkSection: () => void;
+  /** Called when the user turns edit mode on or off. */
   toggleEditMode: () => void;
+  /** Called when the user edits the section name, with the new name. */
   updateBookmarkSectionName: (bookmarkSectionName: string) => void;
 }
 
+/**
+ * Shows a bookmark section's name and an edit button. In edit mode, the name
+ * becomes an input and a delete button is shown.
+ */
 export default function BookmarkSectionNameControl({
   editMode,
   name,

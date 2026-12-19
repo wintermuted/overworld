@@ -11,6 +11,10 @@ import { useSavedPlaces } from "@overworld/places/savedPlaces";
 import PlacesLoadStatus from "../../nearby/components/PlacesLoadStatus";
 import { placeIconDefinition } from "../../nearby/util/mapbox/placeIcons";
 
+/**
+ * Shows the places the user has saved, sorted by name, with links to their
+ * details and buttons to remove them.
+ */
 export default function BookmarkedPlaces() {
   const { saved, error, remove, retry } = useSavedPlaces();
   const places = Object.entries(saved).sort(

@@ -4,11 +4,15 @@ import FontAwesome from "react-fontawesome";
 import { NavLink } from "react-router-dom";
 import RouteIndicator from "../../../component/route/RouteIndicator";
 
+/** Props for {@link StopLocationArrivalsTableNav}. */
 interface Props {
+  /** The IDs of the routes that serve the stop, in the order to show them. */
   routes: number[];
+  /** The TriMet location ID of the stop. Currently unused. */
   locationId: number;
 }
 
+/** Shows tabs for filtering a stop's arrivals to all routes or one route. */
 function StopLocationArrivalsTableNav({ routes }: Props) {
   return (
     <Nav className="wm-tab-bar transit-service-nav" aria-label="Stop routes">

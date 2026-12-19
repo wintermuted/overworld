@@ -8,10 +8,16 @@ import {
 import React from "react";
 import { ArrivalData } from "../../../api/trimet/interfaces/arrivals";
 
+/** Props for {@link LocationInfoPane}. */
 interface LocationInfoPaneProps {
+  /** The arrival data for the stop. Its first location is the one shown. */
   arrivalData: ArrivalData;
 }
 
+/**
+ * Shows a card with a stop's ID, direction, coordinates and passenger code,
+ * and when its arrivals were queried.
+ */
 function LocationInfoPane({ arrivalData }: LocationInfoPaneProps) {
   const location = arrivalData.location[0];
 

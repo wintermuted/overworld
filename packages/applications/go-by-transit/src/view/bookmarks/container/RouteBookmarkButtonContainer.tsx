@@ -7,6 +7,10 @@ import {
 } from "../../../state/bookmarks/BookmarksProvider";
 import RouteBookmarkButton from "../component/RouteBookmarkButton";
 
+/**
+ * Shows a button that bookmarks `route` or removes its bookmark, saving the
+ * change to the bookmarks store.
+ */
 export default function RouteBookmarkButtonContainer({
   route,
 }: {

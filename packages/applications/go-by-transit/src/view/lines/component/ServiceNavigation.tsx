@@ -3,6 +3,10 @@ import React from "react";
 import FontAwesome from "react-fontawesome";
 import { Link, NavLink, useLocation } from "react-router-dom";
 
+/**
+ * Shows tabs for each kind of transit service, or a breadcrumb trail when the
+ * URL is for a single route, such as `/lines/90`.
+ */
 function ServiceNavigation() {
   const location = useLocation();
   const [a, b, routeId] = location.pathname.split("/");

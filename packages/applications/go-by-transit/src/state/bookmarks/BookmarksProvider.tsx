@@ -26,18 +26,39 @@ import {
 } from "@overworld/bookmarks";
 import type { StopLocation } from "@overworld/trimet-client";
 
+/**
+ * The kinds of bookmark data, each stored and reported on separately.
+ *
+ * - `stops`: bookmarked stops.
+ * - `routes`: bookmarked routes.
+ * - `sections`: bookmark sections and the stops in them.
+ * - `routeGroups`: the routes in each bookmark section.
+ */
 type Domain = "stops" | "routes" | "sections" | "routeGroups";
+/** Storage error messages for the user, by kind of bookmark data. */
 type BookmarkErrors = Partial<Record<Domain, string>>;
 
+/** The user's bookmarks, loaded from local storage. */
 interface BookmarkState {
+  /** The bookmarked stops. */
   stops: StoredBookmarks;
+  /** The bookmarked routes. */
   routes: RouteBookmarks;
+  /** The bookmark sections and the stops in them. */
   sections: BookmarkSectionsProps;
+  /** The routes in each bookmark section. */
   routeGroups: RouteBookmarkGroups;
+  /** The name typed into the new bookmark section field. */
   sectionName: string;
+  /** Messages for storage reads or writes that failed. */
   errors: BookmarkErrors;
 }
 
+/**
+ * A change to the bookmark state. Each data type replaces that kind of data and
+ * clears its error; `sectionName` sets the new section name; `error` records a
+ * storage error.
+ */
 type Action =
   | { type: "stops"; value: StoredBookmarks }
   | { type: "routes"; value: RouteBookmarks }
@@ -46,6 +67,7 @@ type Action =
   | { type: "sectionName"; value: string }
   | { type: "error"; domain: Domain; message: string };
 
+/** Returns the bookmark state after applying an {@link Action}. */
 function reducer(state: BookmarkState, action: Action): BookmarkState {
   if (action.type === "sectionName") {
     return { ...state, sectionName: action.value };
@@ -63,12 +85,17 @@ function reducer(state: BookmarkState, action: Action): BookmarkState {
   };
 }
 
+/** Returns a message for a storage error, with a fallback for non-errors. */
 function errorMessage(error: unknown): string {
   return error instanceof Error
     ? error.message
     : "Browser storage is unavailable.";
 }
 
+/**
+ * Reads all bookmarks from local storage. Data that can't be read starts empty
+ * and has its error recorded.
+ */
 function loadInitialState(): BookmarkState {
   const errors: BookmarkErrors = {};
   function read<T>(domain: Domain, load: () => T, empty: T): T {
@@ -90,6 +117,11 @@ function loadInitialState(): BookmarkState {
   };
 }
 
+/**
+ * Creates the actions that change bookmarks. Each one writes to local storage
+ * and updates the state; storage errors are recorded in the state instead of
+ * thrown.
+ */
 function createCommands(dispatch: React.Dispatch<Action>) {
   function run(domain: Domain, operation: () => void) {
     try {
@@ -114,26 +146,34 @@ function createCommands(dispatch: React.Dispatch<Action>) {
   }
 
   return {
+    /** Sets the name typed into the new bookmark section field. */
     setSectionName(value: string) {
       dispatch({ type: "sectionName", value });
     },
+    /** Bookmarks a stop. */
     bookmarkStop(stop: StopLocation) {
       run("stops", () => {
         storeLocationBookmark(stop);
         dispatch({ type: "stops", value: fetchStoredBookmarks() });
       });
     },
+    /** Removes a stop bookmark, by stop location ID. */
     removeStop(locationId: number) {
       run("stops", () => {
         removeStoredBookmark(locationId);
         dispatch({ type: "stops", value: fetchStoredBookmarks() });
       });
     },
+    /** Bookmarks a route. */
     bookmarkRoute(route: RouteBookmark) {
       run("routes", () => {
         dispatch({ type: "routes", value: storeRouteBookmark(route) });
       });
     },
+    /**
+     * Removes a route from every bookmark section, then removes its bookmark.
+     * The bookmark is kept if the sections can't be updated.
+     */
     removeRoute(routeId: number) {
       let groupsRemoved = false;
       run("routeGroups", () => {
@@ -150,6 +190,10 @@ function createCommands(dispatch: React.Dispatch<Action>) {
         });
       }
     },
+    /**
+     * Creates an empty bookmark section with the next free ID, and clears the
+     * new section name.
+     */
     createSection(name: string) {
       run("sections", () => {
         const sections = fetchStoredBookmarkSections();
@@ -159,6 +203,10 @@ function createCommands(dispatch: React.Dispatch<Action>) {
         dispatch({ type: "sectionName", value: "" });
       });
     },
+    /**
+     * Removes a bookmark section's routes, then the section itself. The section
+     * is kept if its routes can't be removed.
+     */
     removeSection(sectionId: number) {
       let groupsRemoved = false;
       run("routeGroups", () => {
@@ -172,21 +220,27 @@ function createCommands(dispatch: React.Dispatch<Action>) {
         updateSections(() => removeStoredBookmarkSection(sectionId));
       }
     },
+    /** Renames a bookmark section. */
     renameSection(sectionId: number, name: string) {
       updateSections(() => updateStoredBookmarkSectionName(sectionId, name));
     },
+    /** Adds a bookmarked stop to a bookmark section. */
     addStopToSection(sectionId: number, stopId: number) {
       updateSections(() => updateStoredBookmarkSection(sectionId, stopId));
     },
+    /** Removes a stop from a bookmark section. */
     removeStopFromSection(sectionId: number, stopId: number) {
       updateSections(() => removeStoredBookmarkFromSection(sectionId, stopId));
     },
+    /** Removes every stop from a bookmark section. */
     clearSectionStops(sectionId: number) {
       updateSections(() => removeAllStoredBookmarksInSection(sectionId));
     },
+    /** Adds a bookmarked route to a bookmark section. */
     addRouteToSection(sectionId: number, routeId: number) {
       updateGroups(() => addStoredRouteToBookmarkGroup(sectionId, routeId));
     },
+    /** Removes a route from a bookmark section. */
     removeRouteFromSection(sectionId: number, routeId: number) {
       updateGroups(() =>
         removeStoredRouteFromBookmarkGroup(sectionId, routeId),
@@ -202,6 +256,10 @@ const BookmarkCommandsContext = createContext<
   ReturnType<typeof createCommands> | undefined
 >(undefined);
 
+/**
+ * Provides the user's bookmarks, and actions that change them, to its
+ * children. Bookmarks are read from local storage once, on mount.
+ */
 export function BookmarksProvider({ children }: { children: React.ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, loadInitialState);
   const commands = useMemo(() => createCommands(dispatch), [dispatch]);
@@ -214,12 +272,22 @@ export function BookmarksProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
+/**
+ * Returns the user's bookmarks and any storage errors.
+ *
+ * @throws `Error` if called outside a {@link BookmarksProvider}.
+ */
 export function useBookmarks() {
   const state = useContext(BookmarkStateContext);
   if (!state) throw new Error("Bookmark consumers require BookmarksProvider.");
   return state;
 }
 
+/**
+ * Returns the actions that change bookmarks and save them to local storage.
+ *
+ * @throws `Error` if called outside a {@link BookmarksProvider}.
+ */
 export function useBookmarkCommands() {
   const commands = useContext(BookmarkCommandsContext);
   if (!commands)
@@ -227,6 +295,13 @@ export function useBookmarkCommands() {
   return commands;
 }
 
+/**
+ * Returns the storage error messages for some kinds of bookmark data, joined
+ * into one string, or an empty string if there are none.
+ *
+ * @param domains - The kinds of data to report on. When left out, all kinds
+ *   are reported.
+ */
 export function useBookmarkError(...domains: Domain[]) {
   const { errors } = useBookmarks();
   const messages = domains.length
@@ -235,6 +310,7 @@ export function useBookmarkError(...domains: Domain[]) {
   return messages.filter(Boolean).join(" ");
 }
 
+/** Shows an alert when bookmarks can't be read from or saved to storage. */
 export function BookmarkStorageErrors() {
   const error = useBookmarkError();
   return error ? (

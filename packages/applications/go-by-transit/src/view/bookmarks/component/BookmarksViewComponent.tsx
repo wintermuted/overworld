@@ -8,11 +8,21 @@ import BookmarkedRoutesContainer from "../container/BookmarkedRoutesContainer";
 import BookmarkShortcutsEditor from "./BookmarkShortcutsEditor";
 import "./BookmarksViewComponent.css";
 
+/** Props for {@link BookmarksViewComponent}. */
 interface Props {
+  /** The bookmarked stops. */
   bookmarks: StopLocation[];
+  /**
+   * The error from loading or saving bookmarks, shown as an alert at the top.
+   * When left out, no alert is shown.
+   */
   routeBookmarkError?: string;
 }
 
+/**
+ * Shows the bookmarks page: bookmarked stops, saved places, bookmarked routes,
+ * the Home and Work shortcuts and the bookmark sections.
+ */
 export default function BookmarksViewComponent(props: Props) {
   const { bookmarks, routeBookmarkError } = props;
 

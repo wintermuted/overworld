@@ -19,8 +19,13 @@ import { useSharedDeviceLocation } from "../../../api/geolocation/geoLocateCurre
 import { getDistance } from "../../nearby/util/turfUtils";
 import "./GlobalPlacesSearch.scss";
 
+/** The number of search results shown at first, and added by "Show more". */
 const PAGE_SIZE = 10;
 
+/**
+ * Returns the straight-line distance between two points as a label, in feet
+ * under a mile and in miles otherwise, such as `"850 ft"` or `"1.2 mi"`.
+ */
 function distanceLabel(
   origin: readonly [number, number],
   destination: [number, number],
@@ -31,6 +36,13 @@ function distanceLabel(
     : `${miles.toFixed(1)} mi`;
 }
 
+/**
+ * Returns the parts of `text` with the parts that match a search query wrapped
+ * in `<mark>` elements.
+ *
+ * Matching ignores case and accents, and each word of the query is matched
+ * separately, but the original characters of `text` are kept.
+ */
 function highlightMatches(text: string, query: string) {
   const normalized = normalizePlaceSearch(text);
   const matches = new Set<number>();
@@ -62,6 +74,13 @@ function highlightMatches(text: string, query: string) {
   );
 }
 
+/**
+ * Lets the user search places in every category across Portland, regardless
+ * of the map filters.
+ *
+ * The place catalog is only loaded once the search is first opened. Results
+ * show the distance from the user's shared location, if there is one.
+ */
 export default function GlobalPlacesSearch() {
   const [activated, setActivated] = useState(false);
   const [open, setOpen] = useState(false);

@@ -3,11 +3,15 @@ import React from "react";
 import FontAwesome from "react-fontawesome";
 import { Direction, TrimetRoute } from "../../api/trimet/interfaces/types";
 
+/** Props for {@link ModalContent}. */
 interface Props {
+  /** The route to describe. Nothing is shown for it when it is `undefined`. */
   route: TrimetRoute;
+  /** Called when the user clicks the close button. */
   closeModal: () => void;
 }
 
+/** Returns the header, with a title and a close button. */
 function getHeader(closeModal: () => void) {
   return (
     <header className="info-header">
@@ -21,6 +25,7 @@ function getHeader(closeModal: () => void) {
   );
 }
 
+/** Returns a list for each route direction, showing its name and ID. */
 function getRouteDirections(routeDirections: Direction[]) {
   return routeDirections.map((route: Direction) => {
     return (
@@ -33,6 +38,10 @@ function getRouteDirections(routeDirections: Direction[]) {
   });
 }
 
+/**
+ * Returns a section with a route's name, type and directions, or `null` when
+ * there is no route.
+ */
 function getSection(route: TrimetRoute) {
   if (!route) {
     return null;
@@ -48,6 +57,7 @@ function getSection(route: TrimetRoute) {
   );
 }
 
+/** Shows a route's name, type and directions, with a close button. */
 export default function ModalContent({ route, closeModal }: Props) {
   return (
     <div className="modal-content">

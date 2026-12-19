@@ -2,6 +2,7 @@ import { Card, CardBody, CardHeader } from "@wintermuted/ui-react";
 import React from "react";
 import FontAwesome from "react-fontawesome";
 
+/** Shows a card welcoming the user and describing Go By Transit. */
 export function InfoCard() {
   return (
     <Card>
