@@ -9,22 +9,61 @@ import {
 } from "./ItineraryPresentation";
 import "./TripOptionPicker.scss";
 
+/** Props for {@link TripOptionPicker}. */
 export interface TripOptionPickerProps {
+  /** The trip options to choose from. */
   itineraries: readonly TripPlannerItinerary[];
+  /** The 0-based index of the chosen option in `itineraries`. */
   selectedIndex: number;
+  /** Called when the user picks an option, with its index. */
   onSelect: (index: number) => void;
+  /**
+   * Whether the user is changing their choice, which shows the option list
+   * instead of the chosen trip's summary. Defaults to `false`.
+   */
   editing?: boolean;
+  /**
+   * Called when the user clicks "Edit trip". Without it, no edit button is
+   * shown.
+   */
   onEdit?: () => void;
+  /**
+   * Called when the user cancels editing. Without it, no cancel button is
+   * shown.
+   */
   onCancel?: () => void;
+  /** Called when the user collapses the section. */
   onCollapse?: () => void;
+  /**
+   * Called when the pointer enters an option, with its index, and with
+   * `undefined` when it leaves. Touch input is ignored.
+   */
   onHover?: (index?: number) => void;
+  /**
+   * Called when an option gains focus, with its index, and with `undefined`
+   * when it loses focus.
+   */
   onFocus?: (index?: number) => void;
+  /** A ref to the button for the chosen option in the list. */
   currentOptionRef?: React.Ref<HTMLButtonElement>;
+  /** A ref to the "Edit trip" button. */
   editButtonRef?: React.Ref<HTMLButtonElement>;
+  /**
+   * The color for each transit leg's icon. Without it, icons use the text
+   * color.
+   */
   transitColor?: TransitLegColor;
+  /**
+   * Content shown when there are no options. Defaults to a "No trips
+   * available." message.
+   */
   emptyContent?: React.ReactNode;
 }
 
+/**
+ * Lets the user choose one of several planned trips, then shows a summary of
+ * the chosen trip with a button to change it.
+ */
 export function TripOptionPicker({
   itineraries,
   selectedIndex,

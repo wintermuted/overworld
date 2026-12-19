@@ -2,32 +2,64 @@ import React, { useId } from "react";
 import FontAwesome from "react-fontawesome";
 import "./PlaceFilters.scss";
 
+/** A place category the user can turn on or off, such as parks. */
 export interface PlaceCategoryOption {
+  /** The category's ID, used as its key in the selection. */
   id: string;
+  /** The category's display name. */
   label: string;
+  /** An icon shown before the label. Without it, no icon is shown. */
   icon?: React.ReactNode;
+  /** An extra CSS class for the category's checkbox label. */
   className?: string;
+  /** Content shown after the category, such as a loading indicator. */
   status?: React.ReactNode;
 }
 
+/** A named group of place categories that can be expanded and toggled. */
 export interface PlaceCategoryGroup {
+  /** The group's ID, used in the list of expanded groups. */
   id: string;
+  /** The group's display name. */
   label: string;
+  /** An icon shown before the label. Without it, no icon is shown. */
   icon?: React.ReactNode;
+  /** The categories in the group, in display order. */
   categories: readonly PlaceCategoryOption[];
+  /** Content shown in the group's header while the group is collapsed. */
   status?: React.ReactNode;
 }
 
+/** Props for {@link GroupedPlaceCategoryFilters}. */
 export interface GroupedPlaceCategoryFiltersProps {
+  /**
+   * The accessible name of the filter set. Defaults to "Place categories".
+   */
   label?: string;
+  /** The category groups, in display order. */
   groups: readonly PlaceCategoryGroup[];
+  /** Whether each category is selected, by category ID. */
   selected: Readonly<Record<string, boolean>>;
+  /**
+   * Called when the user checks or unchecks categories, with the new state of
+   * only the categories that changed, by category ID.
+   */
   onSelectionChange: (changes: Record<string, boolean>) => void;
+  /** The IDs of the groups that are expanded. */
   expandedGroups: readonly string[];
+  /**
+   * Called when the user expands or collapses a group, with the new list of
+   * expanded group IDs.
+   */
   onExpandedGroupsChange: (groups: string[]) => void;
+  /** Content shown above the groups, such as a loading message. */
   status?: React.ReactNode;
 }
 
+/**
+ * Lets the user choose which place categories to show, grouped into
+ * expandable sections that each have a checkbox to toggle the whole group.
+ */
 export function GroupedPlaceCategoryFilters({
   label = "Place categories",
   groups,

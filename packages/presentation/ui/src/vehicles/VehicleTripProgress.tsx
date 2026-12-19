@@ -5,28 +5,56 @@ import { Button } from "@wintermuted/ui-react";
 import { useTimeDisplay } from "../TimeDisplay";
 import "./VehicleTripProgress.scss";
 
+/** The state of a request for a vehicle's trip progress. */
 export interface VehicleTripProgressState {
+  /** The last trip snapshot received. Nothing is loaded yet when left out. */
   data?: VehicleTripSnapshot;
+  /**
+   * When `data` was received, in milliseconds since the epoch. Used to tell
+   * whether the progress is stale.
+   */
   receivedAt?: number;
+  /** Whether a request is in progress. */
   loading: boolean;
+  /** The error message of the last failed request. */
   error?: string;
+  /** Requests the trip progress again. */
   retry: () => void;
 }
 
+/** Props for {@link VehicleTripProgress}. */
 export interface VehicleTripProgressProps {
+  /** The vehicle the user chose to follow. */
   selection: VehiclePosition;
+  /** The vehicle's latest position. Its heading is unknown when left out. */
   vehicle?: VehiclePosition;
+  /** Whether the vehicle's position is fresh enough to follow. */
   tracking: boolean;
+  /** Whether the vehicle has moved on to another trip. */
   ended: boolean;
+  /** Whether live updates are paused. */
   paused: boolean;
+  /** The trip progress request state. */
   result: VehicleTripProgressState;
+  /** Whether the map faces north or follows the vehicle's heading. */
   view: "north-up" | "chase";
+  /** Called when the user picks a map view, with that view. */
   onViewChange: (view: "north-up" | "chase") => void;
+  /** Content shown at the top of the section, such as a detail header. */
   header: React.ReactNode;
+  /** A ref to the section element. */
   sectionRef?: React.Ref<HTMLElement>;
+  /**
+   * The IANA time zone used when the user's time zone preference is
+   * `"default"`. The device's time zone is used when left out.
+   */
   timeZone?: string;
 }
 
+/**
+ * Shows the progress of a followed vehicle along its trip as stop-to-stop
+ * legs, with map view controls and status messages.
+ */
 export default function VehicleTripProgress({ selection, vehicle, tracking, ended, paused, result, view,
   onViewChange, header, sectionRef, timeZone }: VehicleTripProgressProps) {
   const { formatTime } = useTimeDisplay();

@@ -2,6 +2,10 @@ import React from "react";
 import FontAwesome from "react-fontawesome";
 import "./ItineraryPresentation.scss";
 
+/**
+ * Shows the marker for the start of a trip leg, or a map pin for its end when
+ * `field` is `"to"`. Hidden from screen readers.
+ */
 export function EndpointMarker({ field }: { field: "from" | "to" }) {
   return (
     <span className={`transit-planner-endpoint-marker transit-planner-endpoint-marker--${field}`} aria-hidden="true">
@@ -10,6 +14,10 @@ export function EndpointMarker({ field }: { field: "from" | "to" }) {
   );
 }
 
+/**
+ * Shows the start (`from`) and end (`to`) of a trip leg one above the other,
+ * each with an {@link EndpointMarker}.
+ */
 export function DirectionsStopPair({ from, to }: {
   from: React.ReactNode;
   to: React.ReactNode;

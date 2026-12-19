@@ -5,24 +5,51 @@ import { useTimeDisplay } from "./TimeDisplay";
 import TimeDiffBadge from "./TimeDiffBadge";
 import "./DeparturePicker.scss";
 
+/** A departure the user can pick in {@link DeparturePicker}. */
 export interface DepartureOption {
+  /** The unique ID of the departure. */
   id: string;
+  /**
+   * The estimated departure time, in milliseconds since the epoch, or `0` when
+   * there is no estimate.
+   */
   estimated: number;
+  /** The scheduled departure time, in milliseconds since the epoch. */
   scheduled: number;
 }
 
+/**
+ * Props for {@link DeparturePicker}.
+ *
+ * `T` is the departure type, which can carry extra fields that `onSelect`
+ * receives back.
+ */
 export interface DeparturePickerProps<
   T extends DepartureOption = DepartureOption,
 > {
+  /** The departures to list, in display order. */
   departures: readonly T[];
+  /** The ID of the selected departure. No departure is marked when left out. */
   selectedId?: string;
+  /** Called when the user picks a departure, with that departure. */
   onSelect: (departure: T) => void;
+  /** The panel heading. Defaults to a clock icon and "Departures". */
   title?: React.ReactNode;
+  /**
+   * Content shown when there are no departures. Defaults to a "No departures
+   * available." message.
+   */
   emptyContent?: React.ReactNode;
+  /** Content shown above the list, such as a loading message. */
   status?: React.ReactNode;
+  /** Whether the departure buttons are disabled. Defaults to `false`. */
   disabled?: boolean;
 }
 
+/**
+ * Shows a list of departures with their time until departure and delay, and
+ * lets the user pick one.
+ */
 export function DeparturePicker<T extends DepartureOption>({
   departures,
   selectedId,

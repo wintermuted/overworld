@@ -10,10 +10,16 @@ import FontAwesome from "react-fontawesome";
 import type { Alert as IAlert } from "@overworld/trimet-client";
 import type { AlertFeedState } from "./types";
 
+/** Props for {@link SystemAlertsCard}. */
 export interface SystemAlertsCardProps extends AlertFeedState {
+  /** The system-wide alerts to show, or `undefined` if none have loaded. */
   systemAlertsData: IAlert[] | undefined;
 }
 
+/**
+ * Returns the card's content: the loading content, or an alert box per system
+ * alert with an empty or error message as needed, and a refresh button.
+ */
 function getSystemAlerts({
   systemAlertsData,
   loading,
@@ -64,6 +70,7 @@ function getSystemAlerts({
   );
 }
 
+/** Shows the system-wide service alerts and lets the user refresh them. */
 export function SystemAlertsCard(props: SystemAlertsCardProps) {
   return (
     <Card>

@@ -5,11 +5,24 @@ import {
   getTimeUntilArrival
 } from "./timeUtils";
 
+/** Props for {@link TimeDiffBadge}. */
 interface TimeDiffBadgeParams {
+  /**
+   * The estimated arrival time, in milliseconds since the epoch, or `0` when
+   * there is no estimate.
+   */
   estimatedArrivalTime: number;
+  /**
+   * The scheduled arrival time, in milliseconds since the epoch, or `0` when
+   * there is no schedule.
+   */
   scheduledArrivalTime: number;
 }
 
+/**
+ * Shows a badge with the time until arrival and whether the vehicle is early,
+ * on time or late, colored by that status.
+ */
 function TimeDiffBadge({
   estimatedArrivalTime,
   scheduledArrivalTime

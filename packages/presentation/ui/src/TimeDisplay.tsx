@@ -8,6 +8,18 @@ import {
   TimezonePreference
 } from "./timePreferences";
 
+/**
+ * Formats a timestamp as a time of day, such as "3:05 PM" or "15:05".
+ *
+ * @param timestamp - The time, in milliseconds since the epoch.
+ * @param format - Whether to use a 12-hour or 24-hour clock.
+ * @param timezone - The user's time zone preference.
+ * @param defaultTimeZone - The IANA time zone used when `timezone` is
+ *   `"default"`. The device's time zone is used when left out.
+ * @param seconds - Whether to include seconds. Defaults to `false`.
+ * @returns The formatted time, or "Time unavailable" if `timestamp` is not a
+ *   positive finite number.
+ */
 export function formatDisplayTime(
   timestamp: number,
   format: TimeFormat,
@@ -34,6 +46,16 @@ export function formatDisplayTime(
   return new Intl.DateTimeFormat("en-US", options).format(timestamp);
 }
 
+/**
+ * Formats a timestamp as a short day, such as "Mon, Jan 5".
+ *
+ * @param timestamp - The time, in milliseconds since the epoch.
+ * @param timezone - The user's time zone preference.
+ * @param defaultTimeZone - The IANA time zone used when `timezone` is
+ *   `"default"`. The device's time zone is used when left out.
+ * @returns The formatted day, or "Date unavailable" if `timestamp` is not a
+ *   positive finite number.
+ */
 export function formatDisplayDay(
   timestamp: number,
   timezone: TimezonePreference,
@@ -55,6 +77,16 @@ export function formatDisplayDay(
   return new Intl.DateTimeFormat("en-US", options).format(timestamp);
 }
 
+/**
+ * Formats a timestamp as a numeric date, such as "01/05/26".
+ *
+ * @param timestamp - The time, in milliseconds since the epoch.
+ * @param timezone - The user's time zone preference.
+ * @param defaultTimeZone - The IANA time zone used when `timezone` is
+ *   `"default"`. The device's time zone is used when left out.
+ * @returns The formatted date, or "Date unavailable" if `timestamp` is not a
+ *   positive finite number.
+ */
 export function formatDisplayDate(
   timestamp: number,
   timezone: TimezonePreference,
@@ -76,18 +108,40 @@ export function formatDisplayDate(
   return new Intl.DateTimeFormat("en-US", options).format(timestamp);
 }
 
+/**
+ * The user's time display preferences and formatters that apply them, as
+ * provided by {@link TimeDisplayProvider}.
+ */
 export interface TimeDisplayContextValue {
+  /** Whether times use a 12-hour or 24-hour clock. */
   format: TimeFormat;
+  /** The user's time zone preference. */
   timezone: TimezonePreference;
+  /** Whether the last preference change could not be saved to storage. */
   storageError: boolean;
+  /** Sets the clock format and saves it to local storage. */
   setFormat: (format: TimeFormat) => void;
+  /** Sets the time zone preference and saves it to local storage. */
   setTimezone: (timezone: TimezonePreference) => void;
+  /**
+   * Formats a timestamp in milliseconds as a time of day with the user's
+   * preferences. `defaultTimeZone` is the IANA time zone used for the
+   * `"default"` preference, and `seconds` adds seconds.
+   */
   formatTime: (
     timestamp: number,
     defaultTimeZone?: string,
     seconds?: boolean
   ) => string;
+  /**
+   * Formats a timestamp in milliseconds as a short day with the user's time
+   * zone preference.
+   */
   formatDay: (timestamp: number, defaultTimeZone?: string) => string;
+  /**
+   * Formats a timestamp in milliseconds as a numeric date with the user's time
+   * zone preference.
+   */
   formatDate: (timestamp: number, defaultTimeZone?: string) => string;
 }
 
@@ -107,6 +161,10 @@ const defaultValue: TimeDisplayContextValue = {
 
 const TimeDisplayContext = createContext(defaultValue);
 
+/**
+ * Provides the user's time display preferences, loaded from and saved to
+ * local storage, to the `children` it wraps.
+ */
 export function TimeDisplayProvider({
   children
 }: {
@@ -146,6 +204,11 @@ export function TimeDisplayProvider({
   );
 }
 
+/**
+ * Returns the time display preferences and formatters from the nearest
+ * {@link TimeDisplayProvider}, or 12-hour defaults that can't be changed when
+ * there is none.
+ */
 export function useTimeDisplay(): TimeDisplayContextValue {
   return useContext(TimeDisplayContext);
 }

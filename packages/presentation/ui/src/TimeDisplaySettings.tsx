@@ -1,6 +1,10 @@
 import React, { useId } from "react";
 import { useTimeDisplay } from "./TimeDisplay";
 
+/**
+ * Lets the user choose a 12-hour or 24-hour clock and a time zone, saving the
+ * choices through {@link useTimeDisplay}.
+ */
 export default function TimeDisplaySettings() {
   const { format, timezone, storageError, setFormat, setTimezone } =
     useTimeDisplay();

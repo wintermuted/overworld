@@ -1,21 +1,44 @@
 import React from "react";
 import "./PlaceResultRow.scss";
 
+/** The props {@link PlaceResultRow} passes to its `renderLink` callback. */
 export interface PlaceResultLinkProps {
+  /** The CSS class to put on the link. */
   className: string;
+  /** The row's icon, name and other content, to show inside the link. */
   children: React.ReactNode;
 }
 
+/** Props for {@link PlaceResultRow}. */
 export interface PlaceResultRowProps {
+  /** The place's name, shown in bold. */
   name: React.ReactNode;
+  /** Smaller text shown under the name, such as the address. */
   secondary?: React.ReactNode;
+  /** An icon shown before the name. */
   icon?: React.ReactNode;
+  /** Content shown at the end of the link, such as the distance. */
   trailing?: React.ReactNode;
+  /** A control shown after the link, such as a remove button. */
   action?: React.ReactNode;
+  /**
+   * The list the row is in, which sets its styling:
+   *
+   * - `nearby`: places near the user.
+   * - `search`: search results.
+   * - `saved`: the user's saved places.
+   *
+   * Defaults to `nearby`.
+   */
   variant?: "nearby" | "search" | "saved";
+  /**
+   * Called to render the row's link, such as a router link, with the class
+   * and content to put in it.
+   */
   renderLink: (props: PlaceResultLinkProps) => React.ReactNode;
 }
 
+/** Shows a place as a list item with a link to it and an optional action. */
 export function PlaceResultRow({
   name,
   secondary,

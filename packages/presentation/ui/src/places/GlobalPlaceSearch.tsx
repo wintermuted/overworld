@@ -3,24 +3,59 @@ import React, { useEffect, useId, useRef } from "react";
 import FontAwesome from "react-fontawesome";
 import "./GlobalPlaceSearch.scss";
 
+/** Props for {@link GlobalPlaceSearch}. */
 export interface GlobalPlaceSearchProps {
+  /** The text in the search box. */
   query: string;
+  /** Called when the user types in the search box, with the new text. */
   onQueryChange: (query: string) => void;
+  /** Whether the results popover is open. */
   open: boolean;
+  /**
+   * Called with `true` when the search box is focused, clicked, typed in or
+   * submitted, and with `false` when the user closes the popover, presses
+   * Escape, or moves focus or clicks outside the search.
+   */
   onOpenChange: (open: boolean) => void;
+  /** Instructions read by screen readers as the search box's description. */
   hint: React.ReactNode;
+  /** Text shown above the results saying what the search covers. */
   scope: React.ReactNode;
+  /** The result count or search status, announced as a live region. */
   status: React.ReactNode;
+  /** Content shown next to the popover title, such as a loading indicator. */
   loadStatus?: React.ReactNode;
+  /**
+   * The results, shown in the popover. Links inside an element with the
+   * `transit-global-search-results` class can be reached with the arrow keys.
+   */
   children?: React.ReactNode;
+  /** Content shown after the results, such as a "Show more" button. */
   moreAction?: React.ReactNode;
+  /** The popover heading. Defaults to "All places". */
   title?: string;
+  /**
+   * The search box's label and placeholder. Defaults to "Search all places".
+   */
   inputLabel?: string;
+  /** The accessible name of the search form. Defaults to "All places". */
   searchLabel?: string;
+  /**
+   * The accessible name of the results popover. Defaults to "Global Places
+   * search results".
+   */
   resultsLabel?: string;
+  /**
+   * The accessible name of the close button. Defaults to "Close Places
+   * search".
+   */
   closeLabel?: string;
 }
 
+/**
+ * Lets the user search all places from a search box that opens a popover of
+ * results, which they can move through with the arrow keys.
+ */
 export function GlobalPlaceSearch({
   query,
   onQueryChange,

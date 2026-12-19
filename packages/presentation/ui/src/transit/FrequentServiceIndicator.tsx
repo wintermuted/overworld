@@ -1,11 +1,15 @@
 import React from "react";
 import "./FrequentServiceIndicator.scss";
 
+/** Props for {@link FrequentServiceIndicator}. */
 interface FrequentServiceProps {
+  /** Whether the route has frequent service. Nothing is shown when `false`. */
   frequentService: boolean;
+  /** Whether to use the small style. Defaults to the regular style. */
   small?: boolean;
 }
 
+/** Shows a "Frequent Service" label for routes with frequent service. */
 export default function FrequentServiceIndicator({
   frequentService,
   small

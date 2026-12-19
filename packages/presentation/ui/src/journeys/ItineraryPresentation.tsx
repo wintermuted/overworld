@@ -15,8 +15,13 @@ import FontAwesome from "react-fontawesome";
 import { DirectionsStopPair } from "./DirectionsStopPair";
 import "./ItineraryPresentation.scss";
 
+/** A function that returns the CSS color for a transit leg's icon. */
 export type TransitLegColor = (leg: TripPlannerLeg) => string;
 
+/**
+ * Returns a stop's description and ID for display, such as "Main St (1234)",
+ * falling back to "Stop 1234" or a placeholder when details are missing.
+ */
 function formatStop(location?: TripPlannerLeg["from"]): string {
   if (!location?.description) {
     return location?.stopId
@@ -28,6 +33,11 @@ function formatStop(location?: TripPlannerLeg["from"]): string {
     : location.description;
 }
 
+/**
+ * Returns the number of transfers in an itinerary, never less than `0`. Uses
+ * TriMet's count when given, otherwise one less than the number of non-walking
+ * legs.
+ */
 export function transferCount(itinerary: TripPlannerItinerary): number {
   return Math.max(
     0,
@@ -40,6 +50,10 @@ export function transferCount(itinerary: TripPlannerItinerary): number {
   );
 }
 
+/**
+ * Returns a leg's heading: "Walk", the mode and route name such as
+ * "Bus · 20", or "Transit" when neither is known.
+ */
 function legTitle(leg: TripPlannerLeg): string {
   if (leg.mode === "Walk") {
     return "Walk";
@@ -48,6 +62,10 @@ function legTitle(leg: TripPlannerLeg): string {
   return [leg.mode, routeName].filter(Boolean).join(" · ") || "Transit";
 }
 
+/**
+ * Returns the Font Awesome icon for a travel mode, such as a bus or train,
+ * falling back to a generic route icon for unknown modes.
+ */
 function legIcon(mode?: string) {
   const name = mode?.trim().toLowerCase() || "";
   if (name === "walk" || name === "walking") return faPersonWalking;
@@ -57,6 +75,10 @@ function legIcon(mode?: string) {
   return faRoute;
 }
 
+/**
+ * Shows the icon for a leg's travel mode. Transit icons take the color from
+ * `transitColor` when it is given; walking icons are never colored.
+ */
 function LegIcon({
   leg,
   transitColor,
@@ -85,6 +107,13 @@ function LegIcon({
   );
 }
 
+/**
+ * Shows the step-by-step directions for a planned trip, with where to board
+ * and get off each leg and the planned times.
+ *
+ * `headingRef` receives the focusable "Journey directions" heading, and
+ * `transitColor` colors the transit leg icons.
+ */
 export function JourneyDirections({
   itinerary,
   headingRef,
@@ -154,6 +183,15 @@ export function JourneyDirections({
   );
 }
 
+/**
+ * Shows a collapsible trip planner section with a caret, and an optional edit
+ * button in its header.
+ *
+ * With `headingId`, the title is an `h2` with that ID; otherwise it is an
+ * `h3`. `onCollapse` is called when the section collapses, and `edit` sets
+ * the edit button's label, ref and click handler. Without `edit`, no edit
+ * button is shown.
+ */
 export function PlannerDisclosure({
   title,
   children,
@@ -195,6 +233,15 @@ export function PlannerDisclosure({
   );
 }
 
+/**
+ * Shows a collapsible list of an itinerary's legs, with stops, times, duration
+ * and distance, and marks where the rider transfers.
+ *
+ * `index` is the 0-based option number. With `highlight`, each leg can be
+ * focused, the leg at `highlight.leg` is highlighted, and `highlight.onHover`
+ * and `highlight.onFocus` are called with a leg's index when it is hovered or
+ * focused, and with no index when it no longer is or the list collapses.
+ */
 export function ItineraryDetails({
   itinerary,
   index,
@@ -293,6 +340,10 @@ export function ItineraryDetails({
   );
 }
 
+/**
+ * Returns a short label for a leg in a trip option summary, such as "Walk",
+ * "MAX Blue Line" or "Bus 20", or a placeholder when details are missing.
+ */
 function optionLegLabel(leg: TripPlannerLeg) {
   const mode = leg.mode?.trim();
   const name = leg.route?.name?.trim();
@@ -315,6 +366,13 @@ function optionLegLabel(leg: TripPlannerLeg) {
   );
 }
 
+/**
+ * Shows a summary of one trip option: its times, duration, the legs in order
+ * and the number of transfers.
+ *
+ * `index` is the 0-based option number, and `current` marks the option as the
+ * current trip.
+ */
 export function TripOptionSummary({
   itinerary,
   index,

@@ -6,16 +6,28 @@ import "./StopSearch.scss";
 
 const MATCH_LIMIT = 6;
 
+/** Props for {@link StopSearch}. */
 export interface StopSearchProps {
+  /** The stops to search. Nothing can be found while it is left out. */
   catalog?: StopCatalog;
+  /** Whether the stop catalog is loading. */
   loading: boolean;
+  /** Whether the stop catalog failed to load. */
   error: boolean;
+  /** Called when the user asks to load the stop catalog again. */
   onRetry: () => void;
+  /** Renders the links shown next to a matching stop. */
   renderStopLinks: (stop: StopCatalogStop) => React.ReactNode;
+  /** Links shown under the results. Nothing is shown when left out. */
   footer?: React.ReactNode;
+  /** The ID of the search input. A generated ID is used when left out. */
   inputId?: string;
 }
 
+/**
+ * Lets the user search TriMet stops by name or ID and shows up to six
+ * matches, with an exact ID match first.
+ */
 export default function StopSearch({ catalog, loading, error, onRetry, renderStopLinks, footer, inputId }: StopSearchProps) {
   const generatedId = useId();
   const id = inputId ?? generatedId;
