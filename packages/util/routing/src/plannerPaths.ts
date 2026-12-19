@@ -4,24 +4,52 @@ import type { RouteDataResultSet, TripPlannerItinerary, TripPlannerLeg } from "@
 import type { WalkingRoute } from "./walking";
 import { getSelectedRouteSegment } from "./routeSegment";
 
+/** The geometry of a leg's path on the trip planner map. */
 export type PlannerPath = LineString | MultiLineString;
-export type PlannerPathProperties = { trip: number; legIndex: number; walk: boolean; color?: string };
+/** The properties of a leg's path on the trip planner map. */
+export type PlannerPathProperties = {
+  /** The index of the itinerary the leg belongs to. */
+  trip: number;
+  /** The index of the leg in its itinerary. */
+  legIndex: number;
+  /** Whether the leg is walked rather than ridden. */
+  walk: boolean;
+  /** The color to draw a transit leg in. Left out for walking legs. */
+  color?: string;
+};
+/** Short name for {@link PlannerPath}. */
 type Path = PlannerPath;
+/** Short name for {@link PlannerPathProperties}. */
 type TripProperties = PlannerPathProperties;
+/** The data sources {@link loadPlannerPaths} uses to build leg paths. */
 export interface PlannerPathProviders {
+  /** Loads a route's stops in each direction. */
   getRouteById(routeId: number, signal: AbortSignal): Promise<RouteDataResultSet>;
+  /** Loads the line a route follows in a direction. */
   getRouteGeometry(routeId: string, direction: number, signal: AbortSignal): Promise<Feature<Path>>;
+  /** Finds the walking route between two `[longitude, latitude]` points. */
   getWalkingPath(origin: number[], destination: number[], signal: AbortSignal): Promise<WalkingRoute>;
+  /** Returns the route ID of a transit leg. */
   routeId(leg: TripPlannerLeg): number;
+  /** Returns the color to draw a transit leg in. */
   transitColor(leg: TripPlannerLeg): string;
 }
 
 const MAX_SNAP_MILES = 0.075;
 
+/** Returns the distance between two positions, in miles. */
 function getDistance(from: Position, to: Position) {
   return distance(from, to, { units: "miles" });
 }
 
+/**
+ * Finds the shortest path along a set of lines between the points nearest to
+ * an origin and a destination.
+ *
+ * @returns The path's positions from origin to destination, or `undefined` if
+ *   either end is not near the lines, both ends snap to the same point or the
+ *   lines don't connect them.
+ */
 function connectedShape(lines: Position[][], origin: Position, destination: Position) {
   // The bundled shapes may contain repeated and unordered segments from many trips.
   const graph = new Map<string, { point: Position; neighbors: Set<string> }>();
@@ -79,6 +107,18 @@ function connectedShape(lines: Position[][], origin: Position, destination: Posi
   }
 }
 
+/**
+ * Loads the map paths for every leg of a set of trip itineraries.
+ *
+ * Transit legs follow their route's line between the boarding and alighting
+ * stops. Walking legs follow a walking route, and are left out when
+ * `walkingEnabled` is `false`. Legs whose path can't be found are left out,
+ * with a warning logged unless `signal` was aborted. Requests for the same
+ * route, line or walk are shared between legs.
+ *
+ * @returns An object whose `data` is a feature collection with a path for
+ *   each leg that has one.
+ */
 export async function loadPlannerPaths(
   itineraries: TripPlannerItinerary[],
   signal: AbortSignal,

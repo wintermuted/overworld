@@ -1,10 +1,26 @@
 import type { Feature, LineString, MultiLineString, Position } from "geojson";
 
+/** A stop's position, in degrees. */
 interface SegmentStop {
+  /** The stop's latitude. */
   lat: number;
+  /** The stop's longitude. */
   lng: number;
 }
 
+/**
+ * Returns the part of a route's line that runs between two stops.
+ *
+ * Each stop is matched to the nearest point on the line. The stops can be in
+ * either order; the result runs in the line's direction.
+ *
+ * @param feature - The route's line, with `[longitude, latitude]` positions.
+ * @param origin - One end of the part to keep.
+ * @param destination - The other end of the part to keep.
+ * @returns A copy of `feature` with only that part of its geometry: a
+ *   `LineString` if the part is on one line, a `MultiLineString` otherwise.
+ * @throws `Error` if the line has no segments.
+ */
 export function getSelectedRouteSegment(
   feature: Feature<LineString | MultiLineString>,
   origin: SegmentStop,

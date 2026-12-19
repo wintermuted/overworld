@@ -8,6 +8,7 @@ import type { RouteGeometryLoader } from "./transitTypes";
 const STOPS = "route-info-stops";
 const routeInfoControls = new WeakMap<MapboxMap, { highlight: (stopId?: number) => void }>();
 
+/** Sets the color and size of the route stops to highlight one stop. */
 function paintHighlight(map: MapboxMap, stopId?: number) {
   if (!map?.getLayer(STOPS)) return;
   map.setPaintProperty(STOPS, "circle-color", stopId === undefined
@@ -16,12 +17,43 @@ function paintHighlight(map: MapboxMap, stopId?: number) {
     ? 6 : ["case", ["==", ["get", "locid"], stopId], 12, 6]);
 }
 
+/**
+ * Highlights one of the stops drawn by {@link showRouteInfo} and shows its
+ * name in a popup, as when the user points at it in a list.
+ *
+ * A stop the user hovers on the map takes priority over this one.
+ *
+ * @param map - The map the route is shown on.
+ * @param stopId - The TriMet stop id to highlight. Leave it out to clear the
+ *   highlight.
+ */
 export function highlightRouteInfoStop(map: MapboxMap, stopId?: number) {
   const controls = map && routeInfoControls.get(map);
   if (controls) controls.highlight(stopId);
   else paintHighlight(map, stopId);
 }
 
+/**
+ * Shows a whole route on a map: its stops and the shape of each direction.
+ *
+ * Hides the nearby-stops layer while shown, fits the camera to the route, and
+ * shows a stop's name in a popup when the user hovers it. Route shapes load in
+ * the background.
+ *
+ * @param map - The map to draw on. It must have finished loading.
+ * @param route - The route to show, with its directions and stops.
+ * @param onError - Called when a direction's shape fails to load.
+ * @param getRouteGeometry - Loads the shape of a route direction.
+ * @param onStopClick - Called when the user clicks a stop, with its TriMet
+ *   stop id. Leave it out to ignore clicks.
+ * @param canFit - Returns whether the camera may move to fit the route.
+ *   Defaults to always.
+ * @param isActive - Returns whether the route is still the one on screen.
+ *   While it returns `false`, hovers and clicks are ignored and closing
+ *   doesn't restore the camera. Defaults to always.
+ * @returns A function that removes the route, cancels its requests, shows the
+ *   nearby-stops layer again and moves the camera back to where it was.
+ */
 export function showRouteInfo(
   map: MapboxMap,
   route: TrimetRoute,

@@ -4,9 +4,27 @@ import React, { useEffect, useRef } from "react";
 import { OSM_PLACE_CATEGORIES, InterestPlace, PLACE_CATEGORIES, PLACE_INFO, PlaceCategory } from "@overworld/places/catalog";
 import { createPlaceIconImage } from "./placeIcons";
 
-type PlaceProperties = { id: string; name: string };
+/** The properties of each place feature on the map. */
+type PlaceProperties = {
+  /** The place's id. */
+  id: string;
+  /** The place's display name. */
+  name: string;
+};
+/** Returns the id of the Mapbox source for a place category. */
 const sourceId = (category: PlaceCategory) => `nearby-places-${category}`;
+/**
+ * Returns the ids of a category's Mapbox layers, in this order: clusters,
+ * cluster counts, points, point icons and the selected-place ring.
+ */
 const layerIds = (category: PlaceCategory) => ["clusters", "counts", "points", "icons", "selection"].map(suffix => `${sourceId(category)}-${suffix}`);
+/**
+ * Returns the places in one category as map features.
+ *
+ * @param places - The places to choose from.
+ * @param category - The category to keep.
+ * @returns A point feature for each place in `category`, with its id and name.
+ */
 export function placeFeatures(places: InterestPlace[], category: PlaceCategory): FeatureCollection<Point, PlaceProperties> {
   return {
     type: "FeatureCollection",
@@ -17,17 +35,41 @@ export function placeFeatures(places: InterestPlace[], category: PlaceCategory):
   };
 }
 
+/** Props for {@link PlacesMap}. */
 export interface PlacesMapProps {
+  /** The map to draw on. Nothing is drawn until it is set. */
   map?: MapboxMap;
+  /** The places to show. Each category is drawn as its own clustered layer. */
   places: InterestPlace[];
+  /** The id of the place to ring as selected. Leave it out to ring none. */
   selectedId?: string;
+  /** Called when the user clicks a single place, with its id. */
   onSelect: (id: string) => void;
+  /**
+   * Called when the user clicks places that can't be told apart on the map,
+   * such as a cluster at the highest zoom, with their ids.
+   */
   onCoincident: (ids: string[]) => void;
+  /**
+   * Called when the map stops moving, with the visible area as
+   * `[west, south, east, north]` in degrees.
+   */
   onBounds: (bounds: [number, number, number, number]) => void;
+  /**
+   * Called with `true` when the places can't be drawn or a click fails, and
+   * with `false` when they are drawn.
+   */
   onError: (error: boolean) => void;
+  /**
+   * Draws the icon for a category. Defaults to {@link createPlaceIconImage}.
+   */
   createIconImage?: (category: PlaceCategory) => ImageData;
 }
 
+/**
+ * Draws places of interest on a Mapbox map as clustered, colored icons, with
+ * a preview popup on hover. Renders nothing itself.
+ */
 export default function PlacesMap({ map, places, selectedId, onSelect, onCoincident, onBounds, onError,
   createIconImage = createPlaceIconImage }: PlacesMapProps) {
   const latest = useRef({ places, selectedId, onSelect, onCoincident, onBounds, onError, createIconImage });

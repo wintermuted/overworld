@@ -2,16 +2,32 @@ import { ExpressionSpecification, Map as MapboxMap } from "mapbox-gl";
 import { useEffect, useRef } from "react";
 import { NeighborhoodSnapshot } from "@overworld/places/neighborhoods";
 
+/** The id of the Mapbox source that holds the neighborhood boundaries. */
 export const NEIGHBORHOOD_SOURCE = "nearby-neighborhoods";
+/**
+ * The ids of the neighborhood layers, from bottom to top: the colored fill,
+ * the boundary line and the name labels.
+ */
 export const NEIGHBORHOOD_LAYERS = ["fill", "boundary", "labels"].map(suffix => `${NEIGHBORHOOD_SOURCE}-${suffix}`);
 const areaColor: ExpressionSpecification = ["match", ["%", ["get", "areaId"], 8],
   0, "#56b4e9", 1, "#e69f00", 2, "#009e73", 3, "#cc79a7",
   4, "#c6b543", 5, "#647fd2", 6, "#e17c55", "#55b6ae"];
 
+/**
+ * Draws neighborhood boundaries and names on a Mapbox map, below the other
+ * nearby overlays. Renders nothing itself.
+ */
 export default function NeighborhoodsMap({ map, snapshot, polygonsShown, onError }: {
+  /** The map to draw on. Nothing is drawn until it is set. */
   map?: MapboxMap;
+  /** The neighborhoods to draw. */
   snapshot: NeighborhoodSnapshot;
+  /**
+   * Whether to fill each neighborhood with a color. When `false`, only gray
+   * dashed boundaries and names are shown.
+   */
   polygonsShown: boolean;
+  /** Called with `true` when the layers can't be drawn, `false` once drawn. */
   onError: (error: boolean) => void;
 }) {
   const latestPolygons = useRef(polygonsShown);
