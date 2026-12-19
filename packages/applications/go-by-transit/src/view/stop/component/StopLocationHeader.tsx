@@ -3,12 +3,17 @@ import React from "react";
 import type { ArrivalLocation } from "../../../api/trimet/interfaces/arrivals";
 import { OnBookmarkClick } from "./StopLocationView";
 
+/** Props for {@link StopLocationHeader}. */
 interface StopLocationHeaderProps {
+  /** The stop to show. */
   location: ArrivalLocation;
+  /** Whether the stop is bookmarked. */
   stopIsBookmarked: boolean;
+  /** Called when the user clicks the add or remove bookmark button. */
   onBookmarkClick: OnBookmarkClick;
 }
 
+/** Returns a button that adds or removes a bookmark for a stop. */
 function getButton(
   location: ArrivalLocation,
   stopIsBookmarked: boolean,
@@ -32,6 +37,7 @@ function getButton(
   );
 }
 
+/** Shows a stop's name and a button to bookmark it. */
 function StopLocationHeader({
   location,
   onBookmarkClick,

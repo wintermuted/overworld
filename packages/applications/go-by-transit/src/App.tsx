@@ -11,7 +11,9 @@ import {
 } from "./state/bookmarks/BookmarksProvider";
 import { ArrivalsProvider } from "./state/arrivals/ArrivalsProvider";
 
+/** Shows the whole app, inside the theme, bookmark and other app providers. */
 export default class App extends React.Component {
+  /** Renders the app. */
   public render() {
     return (
       <ThemeProvider>

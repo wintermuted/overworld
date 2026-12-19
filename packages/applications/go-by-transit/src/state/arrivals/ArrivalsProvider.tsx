@@ -18,21 +18,45 @@ import formatStopLocations, {
   type StopLocationsDictionary,
 } from "./formatStopLocations";
 
+/** How often polled stops reload their arrivals, in milliseconds. */
 const REFRESH_INTERVAL = 30000;
 
+/** The arrivals state for one stop. */
 interface StopArrivals {
+  /** The stop's upcoming arrivals, or `undefined` before the first load. */
   arrivals?: Arrival[];
+  /** Whether a request for the stop's arrivals is in progress. */
   loading: boolean;
+  /** A message for the user when the last load failed. */
   error?: string;
+  /**
+   * When the next automatic reload happens, as a timestamp in milliseconds, or
+   * `null` when the stop isn't being polled.
+   */
   nextRefreshAt: number | null;
 }
 
+/** The arrivals state for all subscribed stops. */
 interface State {
+  /** The arrivals state of each stop, by stop location ID. */
   stops: Record<number, StopArrivals>;
+  /** The details of each loaded stop, by stop location ID. */
   locations: StopLocationsDictionary;
+  /**
+   * When arrivals last loaded successfully for any stop, as a timestamp in
+   * milliseconds, or `null` if they never have.
+   */
   lastSuccess: number | null;
 }
 
+/**
+ * A change to the arrivals state of one stop.
+ *
+ * - `loading`: a request started.
+ * - `scheduled`: the next automatic reload time changed.
+ * - `loaded`: a request succeeded, with its data and the time it finished.
+ * - `failed`: a request failed, with a message for the user.
+ */
 type Action =
   | { type: "loading"; id: number }
   | { type: "scheduled"; id: number; nextRefreshAt: number | null }
@@ -42,6 +66,7 @@ type Action =
 const initialState: State = { stops: {}, locations: {}, lastSuccess: null };
 const initialStop: StopArrivals = { loading: false, nextRefreshAt: null };
 
+/** Returns the arrivals state after applying an {@link Action}. */
 function reducer(state: State, action: Action): State {
   const previous = state.stops[action.id] || initialStop;
   if (action.type === "loaded") {
@@ -77,15 +102,35 @@ function reducer(state: State, action: Action): State {
   return { ...state, stops: { ...state.stops, [action.id]: stop } };
 }
 
+/** The components subscribed to one stop's arrivals, and its pending work. */
 interface Subscription {
+  /** The number of components using the stop's arrivals. */
   consumers: number;
+  /** The number of those components that want the arrivals reloaded. */
   pollers: number;
+  /** The timer that reloads the arrivals, while any component polls. */
   timer?: ReturnType<typeof setInterval>;
+  /** The request in progress, if any. */
   pending?: Promise<void>;
 }
 
+/** Actions that subscribe to and reload a stop's arrivals. */
 interface Commands {
+  /**
+   * Starts using a stop's arrivals, loading them if no other component uses
+   * them yet.
+   *
+   * @param id - The stop location ID.
+   * @param poll - Whether to reload the arrivals every 30 seconds while
+   *   subscribed.
+   * @returns A function that ends the subscription.
+   */
   subscribe: (id: number, poll: boolean) => () => void;
+  /**
+   * Reloads a stop's arrivals now, and restarts its reload timer.
+   *
+   * @throws `Error` if nothing is subscribed to the stop.
+   */
   refresh: (id: number) => Promise<void>;
 }
 
@@ -93,6 +138,12 @@ const StateContext = createContext<State | undefined>(undefined);
 const CommandsContext = createContext<Commands | undefined>(undefined);
 const RefreshTimeContext = createContext<number | null | undefined>(undefined);
 
+/**
+ * Checks that an arrivals response is well formed and includes the requested
+ * stop.
+ *
+ * @throws `Error` if the response is missing data or has invalid values.
+ */
 function validateResponse(data: ArrivalData, id: number) {
   if (
     !data ||
@@ -116,6 +167,11 @@ function validateResponse(data: ArrivalData, id: number) {
   }
 }
 
+/**
+ * Provides stop arrivals to its children. Each stop is fetched once however
+ * many components use it, and reloaded every 30 seconds while any of them
+ * polls.
+ */
 export function ArrivalsProvider({ children }: { children: React.ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState);
   const subscriptions = useRef(new Map<number, Subscription>());
@@ -227,6 +283,19 @@ export function ArrivalsProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
+/**
+ * Returns a stop's arrivals, loading them while the component is mounted.
+ *
+ * @param id - The stop location ID.
+ * @param poll - Whether to reload the arrivals every 30 seconds. Defaults to
+ *   `false`.
+ * @returns The stop's {@link StopArrivals} state, plus:
+ *   - `stopLocation`: the stop's details, or `undefined` before the first load;
+ *   - `refresh`: reloads the arrivals now;
+ *   - `now`: the current time in milliseconds, updated every second while
+ *     polling.
+ * @throws `Error` if called outside an {@link ArrivalsProvider}.
+ */
 export function useStopArrivals(id: number, poll = false) {
   const state = useContext(StateContext);
   const commands = useContext(CommandsContext);
@@ -253,6 +322,12 @@ export function useStopArrivals(id: number, poll = false) {
   };
 }
 
+/**
+ * Returns when arrivals last loaded successfully, formatted for display, or an
+ * empty string if they never have.
+ *
+ * @throws `Error` if called outside an {@link ArrivalsProvider}.
+ */
 export function useArrivalRefreshTime() {
   const at = useContext(RefreshTimeContext);
   if (at === undefined)

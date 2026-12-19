@@ -5,6 +5,10 @@ import { useStopCatalog } from "@overworld/trimet-client/react";
 import { getStopCatalog } from "../../api/trimet/stopCatalog";
 import { stopDetailUrl } from "../nearby/util/stopNavigation";
 
+/**
+ * Shows a stop search with links to plan a trip to, or see arrivals at, each
+ * result. Loads the TriMet stop catalog.
+ */
 export default function StopSearch() {
   const { catalog, loading, error, refresh } = useStopCatalog(getStopCatalog);
   return <SharedStopSearch catalog={catalog} loading={loading} error={error} onRetry={refresh}

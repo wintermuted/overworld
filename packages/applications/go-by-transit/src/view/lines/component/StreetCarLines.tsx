@@ -7,6 +7,11 @@ import { createRoutesDictionary } from "../routeDictionary";
 import Loading from "../../loading/Loading";
 import { getRoutes, getStreetCarLines } from "./AllLines";
 
+/**
+ * Shows the Portland Streetcar lines.
+ *
+ * Fetches the routes from the TriMet API when it mounts.
+ */
 export function StreetCarLines() {
   const [routes, setRoutes] = useState({});
 

@@ -3,6 +3,10 @@ import React, { useState } from "react";
 import FontAwesome from "react-fontawesome";
 import { useFeatureFlags } from "../feature-flags/FeatureFlags";
 
+/**
+ * Shows the app footer, with source links, a light and dark theme toggle, and a
+ * dialog for turning feature flags on and off.
+ */
 export default function AppFooter() {
   const { resolvedTheme, setPreference } = useTheme();
   const nextTheme = resolvedTheme === "dark" ? "light" : "dark";

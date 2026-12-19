@@ -17,17 +17,30 @@ import { MapCard } from "./MapCard";
 import { ScheduleCard } from "./ScheduleCard";
 import { StopsCard } from "./StopsCard";
 
+/** Props for {@link LinesViewComponent}. */
 interface Props {
+  /** The TriMet route ID of the line to show. */
   id: number;
 }
 
+/** The alerts loaded for a route, and the state of the request. */
 interface RouteAlertsState {
+  /** The TriMet route ID the alerts belong to. */
   routeId: number;
+  /** The route's alerts, or `undefined` if none have loaded yet. */
   alerts: Alert[] | undefined;
+  /** Whether a request for the alerts is in progress. */
   loading: boolean;
+  /** Whether the last request for the alerts failed. */
   error: boolean;
 }
 
+/**
+ * Shows the details of one line: its schedule, map, alerts and stops.
+ *
+ * Fetches the route and its alerts from the TriMet API when `id` changes, and
+ * shows an error message if the route can't be loaded.
+ */
 export default function LinesViewComponent(props: Props) {
   const { id } = props;
   const [route, setRouteData] = useState<TrimetRoute>(undefined);

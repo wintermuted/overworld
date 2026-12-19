@@ -5,6 +5,10 @@ import {
 } from "../../../state/bookmarks/BookmarksProvider";
 import BookmarksInSectionSelectionHandler from "../component/bookmarkSections/sectionSelector/BookmarksInSectionSelectionHandler";
 
+/**
+ * Lets the user choose which bookmarked stops are in the section with ID
+ * `bookmarkSectionId`, saving changes to the bookmarks store.
+ */
 export default function BookmarksInSectionSelectorContainer({
   bookmarkSectionId,
 }: {

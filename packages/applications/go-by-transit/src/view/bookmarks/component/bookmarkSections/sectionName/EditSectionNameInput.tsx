@@ -1,15 +1,22 @@
 import { Input } from "@wintermuted/ui-react";
 import React, { Component } from "react";
+/** Props for {@link EditSectionNameInput}. */
 interface Props {
+  /** The section's name when the input is first shown. */
   sectionName: string;
+  /** Called on each edit, with the new name. */
   updateBookmarkSectionName: (bookmarkSectionName: string) => void;
 }
 
+/** State of {@link EditSectionNameInput}. */
 interface State {
+  /** The name currently in the input. */
   sectionName: string;
 }
 
+/** Shows an input for renaming a bookmark section. */
 export default class EditSectionNameInput extends Component<Props, State> {
+  /** Creates the input with `sectionName` filled in. */
   constructor(props) {
     super(props);
 
@@ -20,6 +27,10 @@ export default class EditSectionNameInput extends Component<Props, State> {
     this.onChange = this.onChange.bind(this);
   }
 
+  /**
+   * Updates the input with the typed name, then calls
+   * `updateBookmarkSectionName`.
+   */
   public onChange(e) {
     this.setState(
       {
@@ -31,6 +42,7 @@ export default class EditSectionNameInput extends Component<Props, State> {
     );
   }
 
+  /** Renders the name input. */
   public render() {
     return (
       <Input

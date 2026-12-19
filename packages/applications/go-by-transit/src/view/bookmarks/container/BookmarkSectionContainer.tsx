@@ -5,6 +5,10 @@ import {
 } from "../../../state/bookmarks/BookmarksProvider";
 import BookmarkSectionComponent from "../component/bookmarkSections/BookmarkSectionComponent";
 
+/**
+ * Shows a bookmark section from the bookmarks store, with its stops and
+ * routes. Renders nothing when `bookmarkSectionId` is not a known section.
+ */
 export default function BookmarkSectionContainer({
   bookmarkSectionId: id,
 }: {

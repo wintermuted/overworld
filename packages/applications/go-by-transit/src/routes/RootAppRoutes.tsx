@@ -29,16 +29,19 @@ import StopLocationViewContainer from "../view/stop/container/StopLocationViewCo
 import StopCatalogView from "../view/stops/StopCatalogView";
 import { ConnectedTripPlannerView } from "../view/tripPlanner/TripPlannerView";
 
+/** Shows the stop page for the stop ID in the URL. */
 function StopLocationViewRouter() {
   const { id } = useParams();
 
   return <StopLocationViewContainer locationId={parseInt(id, 10)} />;
 }
 
+/** Shows placeholder text for a nearby route's details. */
 function NearbyRouteDetails() {
   return <div>Nearby Route Details</div>;
 }
 
+/** Shows the main navigation and the page for the current URL. */
 export default function RootAppRoutes() {
   return (
     <Router basename={process.env.PUBLIC_URL}>

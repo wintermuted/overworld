@@ -7,6 +7,11 @@ import { createRoutesDictionary } from "../routeDictionary";
 import Loading from "../../loading/Loading";
 import { getMaxLines, getRoutes } from "./AllLines";
 
+/**
+ * Shows the MAX light rail lines.
+ *
+ * Fetches the routes from the TriMet API when it mounts.
+ */
 export function MaxLines() {
   const [routes, setRoutes] = useState({});
 

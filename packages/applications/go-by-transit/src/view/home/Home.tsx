@@ -8,13 +8,28 @@ import BookmarksCard from "./BookmarksCard";
 import { InfoCard } from "./InfoCard";
 import { SystemAlertsCard } from "./SystemAlertsCard";
 
+/** The alerts shown on the home page and their loading state. */
 interface AlertsState {
+  /**
+   * The alerts that are not system-wide, newest first. `undefined` until
+   * loaded.
+   */
   alerts: Alert[] | undefined;
+  /** The system-wide alerts. `undefined` until loaded. */
   systemAlerts: Alert[] | undefined;
+  /** Whether alerts are being fetched. */
   loading: boolean;
+  /** Whether the last fetch failed. */
   error: boolean;
 }
 
+/**
+ * Splits alerts into system-wide alerts and all other alerts.
+ *
+ * @param alerts - The alerts to split.
+ * @returns `alerts`, the alerts that are not system-wide sorted newest first
+ *   by start time, and `systemAlerts`, the system-wide alerts.
+ */
 export function partitionAlerts(alerts: Alert[]) {
   return {
     alerts: alerts
@@ -24,6 +39,13 @@ export function partitionAlerts(alerts: Alert[]) {
   };
 }
 
+/**
+ * Returns TriMet's current alerts for the home page, fetched when the
+ * component mounts and again on each refresh.
+ *
+ * @returns The fields of {@link AlertsState}, plus `onRefresh`, which fetches
+ *   the alerts again.
+ */
 export function useHomeAlerts() {
   const [alertsState, setAlertsState] = useState<AlertsState>({
     alerts: undefined,
@@ -69,6 +91,10 @@ export function useHomeAlerts() {
   };
 }
 
+/**
+ * Shows the dashboard home page: a welcome card, system-wide and other alerts,
+ * and the stops bookmarked in this browser.
+ */
 function Home() {
   const alertsState = useHomeAlerts();
   const [bookmarksData, setBookmarksData] = useState(undefined);

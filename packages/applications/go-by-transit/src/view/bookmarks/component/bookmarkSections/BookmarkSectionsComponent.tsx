@@ -4,14 +4,24 @@ import "../BookmarksViewComponent.css";
 import AddBookmarkSectionControl from "./AddBookmarkSectionControl";
 import BookmarkSections from "./BookmarkSections";
 
+/** Props for {@link BookmarksViewComponent}. */
 interface Props {
+  /** Called when the user edits the new section's name, with the name. */
   onSectionNameUpdate: (name: string) => void;
+  /** The name entered for the new section. */
   bookmarkSectionName: string;
+  /** Called when the user creates the new section. */
   createBookmarkSection: () => void;
+  /** The user's bookmark sections, keyed by section ID. */
   bookmarkSections: BookmarkSectionsProps;
 }
 
+/**
+ * Shows the Collections area of the bookmarks page: a form to create a
+ * bookmark section and the existing sections.
+ */
 export default class BookmarksViewComponent extends React.Component<Props> {
+  /** Renders the create form and the section list. */
   public render() {
     const {
       bookmarkSectionName,

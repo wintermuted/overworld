@@ -12,6 +12,12 @@ import { planTrip, parsePlannerCoordinates, type TripPlannerItinerary, type Trip
 import { PLACE_CATEGORIES, placeCategoryForId, usePlaceCatalog, type InterestPlace } from "@overworld/places/catalog";
 import { EMPTY_STOPS, coordinateHelp, type PlannedSearch, type TripState, type TripPlannerProps } from "./TripPlannerModel";
 
+/**
+ * Reads recent stop-to-stop journeys from local storage.
+ *
+ * @returns The journeys, and whether storage was unavailable (in which case
+ * `journeys` is empty).
+ */
 function loadRecentTrips() {
   try {
     return { journeys: readRecentJourneys(), unavailable: false };
@@ -20,6 +26,17 @@ function loadRecentTrips() {
   }
 }
 
+/**
+ * Returns the state and actions for the trip planner, driven by the `from`,
+ * `to`, `fromCoord`, `toCoord`, `fromPlace`, `toPlace`, `fromPlaceId`,
+ * `toPlaceId` and `confirmPlace` URL search parameters.
+ *
+ * Whenever the linked endpoints change, it requests trips from TriMet and
+ * cancels any earlier request. Successful stop-to-stop searches are saved to
+ * recent journeys in local storage. It also moves focus and scroll position
+ * as the user switches between editing, choosing a trip and following
+ * directions.
+ */
 export default function useTripPlannerState({ inSidebar = false, directionsFooter }: Pick<TripPlannerProps, "inSidebar" | "directionsFooter">) {
   const [searchParams, setSearchParams] = useSearchParams();
   const fromParam = searchParams.get("from") || "";
@@ -392,4 +409,5 @@ export default function useTripPlannerState({ inSidebar = false, directionsFoote
   };
 }
 
+/** The state and actions returned by {@link useTripPlannerState}. */
 export type TripPlannerState = ReturnType<typeof useTripPlannerState>;

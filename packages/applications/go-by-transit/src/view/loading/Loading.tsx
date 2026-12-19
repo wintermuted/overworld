@@ -1,5 +1,6 @@
 import { Spinner } from "@wintermuted/ui-react";
 import React from "react";
+/** Shows a loading spinner. */
 function Loading() {
   return (
     <div className="transit-container">

@@ -10,6 +10,10 @@ import TripPlannerForm from "./TripPlannerForm";
 import TripPlannerResults, { TripPlannerJourney } from "./TripPlannerResults";
 import "./TripPlannerView.scss";
 
+/**
+ * Shows the {@link TripPlannerView} with the user's bookmarked stop
+ * shortcuts offered in the stop pickers.
+ */
 export function ConnectedTripPlannerView(props: TripPlannerProps) {
   const { stops: bookmarks } = useBookmarks();
   const { shortcuts, error } = useBookmarkShortcuts(bookmarks);
@@ -20,6 +24,10 @@ export function ConnectedTripPlannerView(props: TripPlannerProps) {
   return <>{error && <p role="alert">{error}</p>}<TripPlannerView {...props} savedStops={savedStops} /></>;
 }
 
+/**
+ * Lets the user plan a TriMet trip between stops, addresses, places or
+ * coordinates, compare trip options and follow directions.
+ */
 export default function TripPlannerView({ inSidebar = false, directionsFooter, renderMapStatus, renderPlaceDestination, savedStops }: TripPlannerProps) {
   const state = useTripPlannerState({ inSidebar, directionsFooter });
   const {

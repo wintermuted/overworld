@@ -6,6 +6,11 @@ import { createRoutesDictionary } from "../routeDictionary";
 import Loading from "../../loading/Loading";
 import { getRoutes, getWesCommuterRail } from "./AllLines";
 
+/**
+ * Shows the WES commuter rail line.
+ *
+ * Fetches the routes from the TriMet API when it mounts.
+ */
 export function WES() {
   const [routes, setRoutes] = useState({});
 

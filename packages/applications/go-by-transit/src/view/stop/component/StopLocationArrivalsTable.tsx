@@ -5,22 +5,35 @@ import { useParams } from "react-router-dom";
 import { Arrival, ArrivalData } from "../../../api/trimet/interfaces/arrivals";
 import StopLocationArrivalRow from "./StopLocationArrivalRow";
 
+/** Returns a table row for each arrival. */
 function getArrivals(arrivals: Arrival[]) {
   return map(arrivals, (arrival) => {
     return <StopLocationArrivalRow key={arrival.id} arrival={arrival} />;
   });
 }
 
+/**
+ * Returns the arrivals for one route.
+ *
+ * @param arrivals - The arrivals and location data for a stop.
+ * @param id - The route ID, as a string from the URL.
+ */
 function filterArrivals(arrivals: ArrivalData, id) {
   return arrivals.arrival.filter(
     (arrival) => arrival.route === parseInt(id, 10),
   );
 }
 
+/** Props for {@link StopLocationArrivalsTable}. */
 interface Props {
+  /** The arrivals and location data for the stop. */
   arrivalData: ArrivalData;
 }
 
+/**
+ * Shows a table of a stop's arrivals, limited to one route when the URL has a
+ * `routeId` parameter.
+ */
 function StopLocationArrivalsTable({ arrivalData }: Props) {
   const { routeId } = useParams();
 

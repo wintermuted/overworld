@@ -10,10 +10,16 @@ import { Button } from "@wintermuted/ui-react";
 import type { TripPlannerProps } from "./TripPlannerModel";
 import type { TripPlannerState } from "./useTripPlannerState";
 
+/** Props for {@link TripPlannerResults}. */
 type TripPlannerResultsProps = Pick<TripPlannerProps, "renderMapStatus"> & {
+  /** The shared trip planner state from {@link useTripPlannerState}. */
   state: TripPlannerState;
 };
 
+/**
+ * Shows the trip options and the details of the selected one, with the map
+ * from `renderMapStatus` when given.
+ */
 export default function TripPlannerResults({
   state,
   renderMapStatus,
@@ -103,10 +109,17 @@ export default function TripPlannerResults({
   );
 }
 
+/** Props for {@link TripPlannerJourney}. */
 type TripPlannerJourneyProps = Pick<TripPlannerProps, "directionsFooter"> & {
+  /** The shared trip planner state from {@link useTripPlannerState}. */
   state: TripPlannerState;
 };
 
+/**
+ * Shows step-by-step directions for the opened trip, and puts a button in
+ * `directionsFooter` that opens directions for the selected trip or goes
+ * back to planning.
+ */
 export function TripPlannerJourney({
   state,
   directionsFooter,

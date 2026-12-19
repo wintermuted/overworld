@@ -12,6 +12,13 @@ import {
 import Loading from "../../loading/Loading";
 import "./LineDetailView.scss";
 
+/**
+ * Returns a table row for each stop, linking to the stop and marking stops
+ * that have alerts.
+ *
+ * @param stops - The stops to show.
+ * @param stopsWithAlerts - The location IDs of stops that have alerts.
+ */
 function getRouteDirectionStops(
   stops: RouteDirectionStop[],
   stopsWithAlerts: number[]
@@ -44,6 +51,12 @@ function getRouteDirectionStops(
   });
 }
 
+/**
+ * Returns a column for each direction of a route, with a table of its stops.
+ *
+ * @param routeDirections - The directions of the route.
+ * @param stopsWithAlerts - The location IDs of stops that have alerts.
+ */
 function getRouteDirections(
   routeDirections: RouteStopDirection[],
   stopsWithAlerts: number[]
@@ -72,11 +85,18 @@ function getRouteDirections(
   });
 }
 
+/** Props for {@link LineDetailViewStops}. */
 interface Props {
+  /** The route whose stops to show. Shows a spinner if it has no `dir`. */
   route: TrimetRoute;
+  /** The route's alerts, used to mark the stops they affect. */
   alertsData: Alert[];
 }
 
+/**
+ * Shows a table of a route's stops for each direction, marking stops that
+ * have alerts.
+ */
 export default function LineDetailViewStops(props: Props) {
   const { route, alertsData } = props;
 

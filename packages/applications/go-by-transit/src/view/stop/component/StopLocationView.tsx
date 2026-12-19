@@ -19,28 +19,46 @@ import StopLocationArrivalsTableNav from "./StopLocationArrivalsTableNav";
 import StopLocationHeader from "./StopLocationHeader";
 import LocationInfoPane from "./StopLocationInfoPane";
 
+/**
+ * Called when the user clicks a stop's bookmark button.
+ *
+ * @param stopLocation - The stop.
+ * @param stopIsBookmarked - Whether the stop was bookmarked before the click.
+ */
 export type OnBookmarkClick = (
   stopLocation: StopLocation,
   stopIsBookmarked: boolean
 ) => void;
 
+/** Props for {@link StopLocationView}. */
 interface Props {
+  /** Whether the stop is bookmarked. */
   stopIsBookmarked: boolean;
+  /** Called when the user clicks the add or remove bookmark button. */
   onBookmarkClick: OnBookmarkClick;
+  /** The TriMet location ID of the stop. */
   locationId: number;
 }
 
+/** Props for {@link MapCard}. */
 interface MapCardParams {
+  /** The location to show, as `[longitude, latitude]`. */
   coordinates: number[];
 }
 
+/** The alerts loaded for a stop, and the state of the request. */
 interface StopAlertsState {
+  /** The TriMet location ID the alerts belong to. */
   locationId: number;
+  /** The stop's alerts, or `undefined` if none have loaded yet. */
   alerts: Alert[] | undefined;
+  /** Whether a request for the alerts is in progress. */
   loading: boolean;
+  /** Whether the last request for the alerts failed. */
   error: boolean;
 }
 
+/** Shows a card with a map centered on a location. */
 function MapCard({ coordinates }: MapCardParams) {
   return (
     <Card>
@@ -54,6 +72,12 @@ function MapCard({ coordinates }: MapCardParams) {
   );
 }
 
+/**
+ * Shows a stop's details: its header, info, alerts, arrivals by route and map.
+ *
+ * Fetches the stop's arrivals for the next 45 minutes and its alerts from the
+ * TriMet API when `locationId` changes.
+ */
 export default function StopLocationView(props: Props) {
   const { onBookmarkClick, stopIsBookmarked, locationId } = props;
   const [arrivalData, setArrivalData] = useState<ArrivalData>(undefined);

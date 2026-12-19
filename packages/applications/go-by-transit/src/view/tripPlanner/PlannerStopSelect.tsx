@@ -9,6 +9,10 @@ const COMMON_PLACES: readonly CommonPlannerPlace[] = [
   { id: 10579, label: "Portland International Airport MAX Station", aliases: ["PDX"] },
 ];
 
+/**
+ * Lets the user search for and pick a TriMet stop, with Washington Square,
+ * the Oregon Zoo and PDX offered as common places.
+ */
 export default function PlannerStopSelect(props: Omit<PlannerStopSelectProps, "commonPlaces">) {
   return <StopSelect {...props} commonPlaces={COMMON_PLACES} />;
 }

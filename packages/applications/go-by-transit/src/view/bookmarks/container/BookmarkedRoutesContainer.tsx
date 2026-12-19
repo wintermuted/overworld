@@ -5,6 +5,7 @@ import {
 } from "../../../state/bookmarks/BookmarksProvider";
 import BookmarkedRoutes from "../component/BookmarkedRoutes";
 
+/** Shows the user's bookmarked routes and lets them remove them. */
 export default function BookmarkedRoutesContainer() {
   const { routes } = useBookmarks();
   const { removeRoute } = useBookmarkCommands();

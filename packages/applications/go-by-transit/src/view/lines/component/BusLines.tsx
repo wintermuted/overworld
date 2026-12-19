@@ -7,6 +7,12 @@ import { createRoutesDictionary } from "../routeDictionary";
 import CollapsiblePane from "../../lineDetail/component/CollapsiblePane";
 import { getBusLines, getRoutes } from "./AllLines";
 
+/**
+ * Shows the bus lines, with a note about frequent and 24-hour service.
+ *
+ * Fetches the routes from the TriMet API when it mounts, and shows nothing
+ * until they load.
+ */
 export function BusLines() {
   const [routes, setRoutes] = useState({});
 

@@ -6,12 +6,24 @@ import PlannerStopSelect, { type SavedPlannerStop } from "./PlannerStopSelect";
 import { EMPTY_STOPS } from "./TripPlannerModel";
 import type { TripPlannerState } from "./useTripPlannerState";
 
+/** Props for {@link PlannerEndpointField}. */
 interface PlannerEndpointFieldProps {
+  /** Which endpoint the field edits: the origin or the destination. */
   field: EndpointField;
+  /** The shared trip planner state from {@link useTripPlannerState}. */
   state: TripPlannerState;
+  /**
+   * Saved stop shortcuts offered in the stop picker. When left out, no
+   * shortcuts are offered.
+   */
   savedStops?: SavedPlannerStop[];
 }
 
+/**
+ * Lets the user choose a trip origin or destination, either as a TriMet stop
+ * or as an address, place or coordinates, or as the stop nearest their
+ * location.
+ */
 export default function PlannerEndpointField({ field, state, savedStops }: PlannerEndpointFieldProps) {
   const {
     fromStop, toStop, fromLocation, toLocation, setFromLocation, setToLocation,

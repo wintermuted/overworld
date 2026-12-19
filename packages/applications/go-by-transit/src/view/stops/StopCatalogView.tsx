@@ -8,8 +8,13 @@ import {
 } from "../../api/trimet/stopCatalog";
 import "./StopCatalogView.scss";
 
+/** The most search results shown at once. */
 const MAX_VISIBLE_STOPS = 100;
 
+/**
+ * Lets the user search TriMet's stops by name or ID, and shows how complete
+ * and how recent the stop catalog is.
+ */
 export default function StopCatalogView() {
   const catalogState = useStopCatalog(getStopCatalog);
   const [search, setSearch] = useState("");

@@ -5,14 +5,21 @@ import { ROUTE_DISPLAY } from "../../api/trimet/constants";
 import { TrimetRoute } from "../../api/trimet/interfaces/types";
 import "./RouteIndicator.scss";
 
+/** Props for {@link RouteIndicator}. */
 interface Props {
+  /** The TriMet route number to show. */
   routeId: number;
+  /** Not used. */
   route?: TrimetRoute;
+  /** Whether to add "Bus" after a bus route's number. */
   verbose?: boolean;
+  /** Not used. */
   routeColor?: string;
+  /** Whether the indicator links to the route's page. Defaults to `true`. */
   linked?: boolean;
 }
 
+/** Shows a route's badge, linked to the route's page unless `linked` is off. */
 export default function RouteIndicator({
   routeId,
   verbose,

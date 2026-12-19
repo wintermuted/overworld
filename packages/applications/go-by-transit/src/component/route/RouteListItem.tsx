@@ -24,6 +24,13 @@ import { maxLightRail } from "../../data/trimet/schedules/maxLightRail";
 import FrequentServiceIndicator from "./FrequentServiceIndicator";
 import RouteIndicator from "./RouteIndicator";
 
+/**
+ * Returns the CSS classes for a route indicator, adding a color class for MAX
+ * and streetcar lines.
+ *
+ * @param route - The TriMet route number.
+ * @param className - Extra classes to include.
+ */
 export function getRouteIndicatorClassName(route: number, className: string) {
   const style = {
     "route-blue": route === BLUE_LINE_NUMBER,
@@ -40,6 +47,7 @@ export function getRouteIndicatorClassName(route: number, className: string) {
   return cx("nearby-route", className, style);
 }
 
+/** Returns a small frequent service indicator for a MAX line. */
 function getFrequentServiceIndicator(routeId: number) {
   const frequentService = get(
     maxLightRail,
@@ -57,6 +65,10 @@ function getFrequentServiceIndicator(routeId: number) {
   );
 }
 
+/**
+ * Shows a card for a route with its badge, number and description, linked to
+ * its line page. Shows nothing when the route is empty.
+ */
 export default function RouteListItem({ route }: { route: TrimetRoute }) {
   if (isEmpty(route)) {
     return null;

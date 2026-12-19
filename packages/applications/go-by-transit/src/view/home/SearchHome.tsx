@@ -12,6 +12,10 @@ import { SystemAlertsCard } from "./SystemAlertsCard";
 import StopSearch from "./StopSearch";
 import "./SearchHome.scss";
 
+/**
+ * Shows the journeys the user recently found in the trip planner, read from
+ * this device's storage.
+ */
 function RecentJourneys() {
   const [history] = useState(() => {
     try {
@@ -45,6 +49,10 @@ function RecentJourneys() {
   );
 }
 
+/**
+ * Shows links to the user's Home and Work shortcuts, then up to three other
+ * bookmarked stops and three other bookmarked routes.
+ */
 function BookmarkPreview() {
   const { stops, routes } = useBookmarks();
   const { shortcuts, error } = useBookmarkShortcuts(stops, routes);
@@ -108,6 +116,10 @@ function BookmarkPreview() {
   );
 }
 
+/**
+ * Shows a map of the Portland area, or a message while it loads or if it
+ * fails.
+ */
 function MapPreview() {
   const container = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
@@ -148,6 +160,10 @@ function MapPreview() {
   );
 }
 
+/**
+ * Shows links to the Nearby pages and a button that shows or hides a map
+ * preview.
+ */
 function NearbyPreview() {
   const [showMap, setShowMap] = useState(false);
   return (
@@ -177,6 +193,10 @@ function NearbyPreview() {
   );
 }
 
+/**
+ * Shows the search-first home page: stop search, Nearby links, recent
+ * journeys, bookmarks and service alerts.
+ */
 export default function SearchHome() {
   const { alerts, systemAlerts, ...alertState } = useHomeAlerts();
   return (

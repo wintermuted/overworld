@@ -9,32 +9,58 @@ import "./BookmarkSectionComponent.css";
 import { BookmarkSectionNav } from "./BookmarkSectionNav";
 import BookmarkedRouteItem from "../BookmarkedRouteItem";
 
+/** Props for {@link BookmarkSectionComponent}. */
 interface Props {
+  /** The section's name. */
   name: string;
+  /** The section's ID. */
   id: number;
+  /** The bookmarked stops in the section. */
   bookmarksInSection: StopLocation[];
+  /** The bookmarked routes in the section. */
   routesInSection: RouteBookmark[];
+  /** Called when the user deletes the section, with the section ID. */
   removeBookmarkSection: (bookmarkSectionId: number) => void;
+  /** All of the user's bookmarked stops. Not used when rendering. */
   allBookmarks: StopLocation[];
+  /**
+   * Called when the user removes a stop from the section, with the section ID
+   * and the stop's location ID.
+   */
   removeBookmarkFromSection: (
     bookmarkSectionId: number,
     stopId: number
   ) => void;
+  /**
+   * Called when the user removes a route from the section, with the section ID
+   * and the route number.
+   */
   removeRouteFromSection: (
     bookmarkSectionId: number,
     routeId: number
   ) => void;
+  /**
+   * Called when the user edits the section name, with the section ID and the
+   * new name.
+   */
   updateBookmarkSectionName: (
     bookmarkSectionId: number,
     bookmarkSectionName: string
   ) => void;
 }
 
+/** State of {@link BookmarkSectionComponent}. */
 interface State {
+  /** Whether the section's edit controls are shown. */
   editMode: boolean;
 }
 
+/**
+ * Shows a bookmark section as a card listing its stops and routes. In edit
+ * mode, the user can rename or delete the section and add or remove items.
+ */
 export default class BookmarkSectionComponent extends Component<Props, State> {
+  /** Creates the section with edit mode off. */
   constructor(props) {
     super(props);
 
@@ -45,6 +71,16 @@ export default class BookmarkSectionComponent extends Component<Props, State> {
     this.toggleEditMode = this.toggleEditMode.bind(this);
   }
 
+  /**
+   * Renders a list item for each stop in the section, with a remove button in
+   * edit mode.
+   *
+   * @param bookmarkedStops - The stops in the section.
+   * @param id - The section's ID.
+   * @param hasRoutes - Whether the section also has routes.
+   * @returns The list items, a prompt to add stops or routes when the section
+   *   is empty, or `null` when there are no stops but there are routes.
+   */
   public getBookmarksInSection(
     bookmarkedStops: StopLocation[],
     id: number,
@@ -101,6 +137,7 @@ export default class BookmarkSectionComponent extends Component<Props, State> {
     });
   }
 
+  /** Renders the section card. */
   public render() {
     const {
       name,
@@ -154,6 +191,7 @@ export default class BookmarkSectionComponent extends Component<Props, State> {
     );
   }
 
+  /** Turns edit mode on or off. */
   public toggleEditMode() {
     this.setState({
       editMode: !this.state.editMode

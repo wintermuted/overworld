@@ -4,11 +4,15 @@ import { Alert } from "../../../api/trimet/interfaces/alertsData";
 import { TrimetRoute } from "../../../api/trimet/interfaces/routes";
 import LineDetailViewStops from "./LineDetailViewStops";
 
+/** Props for {@link StopsCard}. */
 interface StopsCardParams {
+  /** The route whose stops to show. */
   route: TrimetRoute;
+  /** The route's alerts, used to mark the stops they affect. */
   alertsData: Alert[];
 }
 
+/** Shows a card with a route's stops in each direction. */
 export function StopsCard({ route, alertsData }: StopsCardParams) {
   return (
     <Card>
