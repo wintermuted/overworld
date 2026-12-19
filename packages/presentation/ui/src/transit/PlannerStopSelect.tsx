@@ -5,8 +5,11 @@ import React, { useMemo, useState } from "react";
 import { searchStopCatalog, type StopCatalogStop, type StopMode } from "@overworld/trimet-client";
 import "./PlannerStopSelect.scss";
 
+/** A stop the user saved, offered first in {@link PlannerStopSelect}. */
 export interface SavedPlannerStop {
+  /** The stop's location ID. */
   id: number;
+  /** The user's name for the stop, shown before the stop's name. */
   label: string;
 }
 
@@ -19,6 +22,7 @@ const MODE_ICONS = {
   "Aerial tram": faCableCar,
 };
 
+/** Shows an icon, with screen reader text, for each travel mode at a stop. */
 function StopModes({ modes }: { modes: StopMode[] }) {
   return (
     <span className="transit-planner-stop-modes">
@@ -37,18 +41,30 @@ function StopModes({ modes }: { modes: StopMode[] }) {
   );
 }
 
+/**
+ * A well-known place, such as a landmark, offered as a shortcut to a stop in
+ * {@link PlannerStopSelect}.
+ */
 export interface CommonPlannerPlace {
+  /** The location ID of the place's stop. */
   id: number;
+  /** The place's name, shown instead of the stop's name. */
   label: string;
+  /** Other names the place can be searched by. */
   aliases: readonly string[];
 }
 
 const EMPTY_COMMON_PLACES: readonly CommonPlannerPlace[] = [];
 
+/** Returns a name trimmed, lowercased and with single spaces, for matching. */
 function normalizePlace(value: string) {
   return value.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
+/**
+ * Returns the Portland quadrant prefix, such as `"NE"`, found in a stop's
+ * names, or `"Other stops"` if they give none or more than one.
+ */
 function stopGroup(stop: StopCatalogStop) {
   const prefixes = new Set(
     [stop.desc, ...stop.aliases].flatMap(name =>
@@ -59,16 +75,31 @@ function stopGroup(stop: StopCatalogStop) {
   return prefixes.size === 1 ? Array.from(prefixes)[0] : "Other stops";
 }
 
+/** Props for {@link PlannerStopSelect}. */
 export interface PlannerStopSelectProps {
+  /** The ID of the search input. */
   id: string;
+  /** The stops to choose from. The select is disabled when empty. */
   stops: StopCatalogStop[];
+  /** The selected stop. Nothing is selected when left out. */
   selected?: StopCatalogStop;
+  /**
+   * Called when the user picks a stop, with that stop, or with `null` when
+   * they clear the selection.
+   */
   onChange: (stop: StopCatalogStop | null) => void;
+  /** Whether to show a loading indicator. */
   loading: boolean;
+  /** The user's saved stops, listed first. Defaults to none. */
   savedStops?: SavedPlannerStop[];
+  /** Well-known places listed after saved stops. Defaults to none. */
   commonPlaces?: readonly CommonPlannerPlace[];
 }
 
+/**
+ * Lets the user search for and pick a stop by ID, name, route name or common
+ * place, with matches grouped by saved stops, common places and quadrant.
+ */
 export default function PlannerStopSelect({ id, stops, selected, onChange, loading, savedStops,
   commonPlaces = EMPTY_COMMON_PLACES }: PlannerStopSelectProps) {
   const [query, setQuery] = useState("");

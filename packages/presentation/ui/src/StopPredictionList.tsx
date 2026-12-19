@@ -4,30 +4,67 @@ import FontAwesome from "react-fontawesome";
 import { useTimeDisplay } from "./TimeDisplay";
 import "./StopPredictionList.scss";
 
+/** A stop and its predicted time in {@link StopPredictionList}. */
 export interface StopPredictionItem {
+  /** The unique key of the list item. */
   id: string;
+  /** The stop's display name. */
   name: string;
+  /** The stop ID shown next to the name. */
   stopId: string | number;
+  /**
+   * The predicted time, in milliseconds since the epoch (`at`), and whether it
+   * is an estimate or the schedule (`kind`). `predictionLabel` is shown
+   * instead when left out.
+   */
   prediction?: { at: number; kind: "Estimated" | "Scheduled" };
+  /** Text shown in place of a time when there is no `prediction`. */
   predictionLabel: string;
+  /**
+   * Whether the prediction is the last one received rather than a fresh one.
+   * Defaults to `false`.
+   */
   stale?: boolean;
+  /** Content shown under the prediction, such as route badges. */
   routes?: React.ReactNode;
 }
 
+/** Props for {@link StopPredictionList}. */
 export interface StopPredictionListProps {
+  /** The stops to list, in display order. */
   stops: readonly StopPredictionItem[];
+  /** Text shown above the list, such as when the predictions were updated. */
   updateNote?: React.ReactNode;
+  /** Called when the user clicks refresh. No refresh button when left out. */
   onRefresh?: () => void;
+  /** The text of the refresh button. Defaults to `"Refresh"`. */
   refreshLabel?: string;
+  /** Whether to show a loading message. Defaults to `false`. */
   loading?: boolean;
+  /** An error message shown as an alert. Nothing is shown when left out. */
   error?: React.ReactNode;
+  /** Messages shown above the list. Defaults to none. */
   notices?: readonly React.ReactNode[];
+  /** The panel heading. Defaults to a map marker icon and "Stops". */
   title?: React.ReactNode;
+  /** Content shown when there are no stops. Nothing is shown when left out. */
   emptyContent?: React.ReactNode;
+  /**
+   * The IANA time zone used when the user's time zone preference is
+   * `"default"`. Defaults to `"America/Los_Angeles"`.
+   */
   defaultTimezone?: string;
+  /**
+   * The current time, in milliseconds since the epoch. Predictions on another
+   * day show their date. Defaults to the time of rendering.
+   */
   now?: number;
 }
 
+/**
+ * Shows a list of stops with their predicted times, plus loading, error and
+ * refresh controls.
+ */
 export function StopPredictionList({
   stops,
   updateNote,

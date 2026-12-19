@@ -2,22 +2,47 @@ import React from "react";
 import FontAwesome from "react-fontawesome";
 import "./DetailHeader.css";
 
+/** Props that {@link DetailHeader} passes to `renderBack`. */
 export interface DetailHeaderBackProps {
+  /** The CSS class that styles the back control. */
   className: string;
+  /** The accessible label of the back control. */
   "aria-label": string;
+  /** The back control's content, a left caret icon. */
   children: React.ReactNode;
 }
 
+/** Props for {@link DetailHeader}. */
 export interface DetailHeaderProps {
+  /** The heading text. */
   title: string;
+  /** Text shown under the heading. Nothing is shown when left out. */
   subtitle?: string;
+  /**
+   * Whether to cut a long title to one line and show the full title on hover.
+   * Defaults to `false`.
+   */
   truncateTitle?: boolean;
+  /** Content shown at the end of the header, such as a bookmark button. */
   action?: React.ReactNode;
+  /** The accessible label of the back control. Defaults to `"Back"`. */
   backLabel?: string;
+  /**
+   * Called when the user clicks the back button. No back button is shown when
+   * both this and `renderBack` are left out.
+   */
   onBack?: () => void;
+  /**
+   * Renders a custom back control, such as a router link, from the props it
+   * should spread. Takes precedence over `onBack`.
+   */
   renderBack?: (props: DetailHeaderBackProps) => React.ReactNode;
 }
 
+/**
+ * Shows the header of a detail view, with an optional back control, a title,
+ * a subtitle and an action.
+ */
 export function DetailHeader({
   title,
   subtitle,

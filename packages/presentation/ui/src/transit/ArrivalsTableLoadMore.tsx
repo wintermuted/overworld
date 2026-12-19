@@ -5,23 +5,37 @@ import type { ArrivalRowProps } from "./ArrivalRow";
 import "./Arrivals.css";
 import ArrivalsTable from "./ArrivalsTable";
 
+/** Props for {@link ArrivalsTableLoadMore}. */
 export interface ArrivalsTableLoadMoreProps {
+  /** Whether arrivals are loading. Passed to {@link ArrivalsTable}. */
   loading: boolean;
+  /** The arrivals to show, in any order. */
   arrivals: Arrival[];
+  /** The current time, in milliseconds since the epoch. */
   now: number;
+  /** The stop, whose routes give each arrival's route details. */
   stopLocation: StopLocation;
+  /** Renders the route badge for a route number and its details. */
   renderRouteIndicator: ArrivalRowProps["renderRouteIndicator"];
+  /** Formats a distance in feet for display. */
   formatDistance: ArrivalRowProps["formatDistance"];
 }
 
+/** The state of {@link ArrivalsTableLoadMore}. */
 interface State {
+  /** Whether all arrivals are shown rather than only the first five. */
   showMore: boolean;
 }
 
+/**
+ * Shows a table of the first five arrivals at a stop, with a button that
+ * shows or hides the rest.
+ */
 export default class ArrivalsTableLoadMore extends React.Component<
   ArrivalsTableLoadMoreProps,
   State
 > {
+  /** Creates the table with only the first five arrivals shown. */
   constructor(props: ArrivalsTableLoadMoreProps) {
     super(props);
 
@@ -32,6 +46,7 @@ export default class ArrivalsTableLoadMore extends React.Component<
     this.toggleShowMore = this.toggleShowMore.bind(this);
   }
 
+  /** Renders the arrivals table and, if there are over five, the toggle. */
   public render() {
     const {
       arrivals,

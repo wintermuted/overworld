@@ -4,14 +4,17 @@ import type { Arrival, StopLocation, TrimetRoute } from "@overworld/trimet-clien
 import ArrivalRow, { type ArrivalRowProps } from "./ArrivalRow";
 import "./Arrivals.css";
 
+/** Returns a copy of the arrivals sorted by estimated time, earliest first. */
 function sortArrivalsByEstimatedTime(arrivals: Arrival[]): Arrival[] {
   return sortBy(arrivals, (arrival: Arrival) => arrival.estimated);
 }
 
+/** Returns the route with a route number, or `undefined` if none matches. */
 function getArrivalRoute(routes: TrimetRoute[], routeId: number) {
   return routes.find((route: TrimetRoute) => route.route === routeId);
 }
 
+/** Returns the arrivals to show: all of them, or only the first five. */
 function getVisibleArrivals(
   arrivals: Arrival[],
   showAllArrivals: boolean
@@ -19,16 +22,28 @@ function getVisibleArrivals(
   return showAllArrivals ? arrivals : arrivals.slice(0, 5);
 }
 
+/** Props for {@link ArrivalRows}. */
 export interface ArrivalRowsProps {
+  /** The arrivals to show, in any order. */
   arrivals: Arrival[];
+  /** The current time, in milliseconds since the epoch. */
   now: number;
+  /** Renders the route badge for a route number and its details. */
   renderRouteIndicator: ArrivalRowProps["renderRouteIndicator"];
+  /** Formats a distance in feet for display. */
   formatDistance: ArrivalRowProps["formatDistance"];
+  /** The stop, whose routes give each arrival's route details. */
   stopLocation: StopLocation;
+  /** Whether to show all arrivals rather than only the first five. */
   showAllArrivals: boolean;
 }
 
+/** Shows a table body of arrivals, sorted by estimated time. */
 export default class ArrivalRows extends React.Component<ArrivalRowsProps> {
+  /**
+   * Returns a row for each arrival to show, sorted by estimated time and
+   * limited to five unless `showAllArrivals` is `true`.
+   */
   public static getRows(
     arrivals: Arrival[],
     now: number,
@@ -67,6 +82,7 @@ export default class ArrivalRows extends React.Component<ArrivalRowsProps> {
     });
   }
 
+  /** Renders the arrival rows in a `tbody`. */
   public render() {
     const {
       arrivals,

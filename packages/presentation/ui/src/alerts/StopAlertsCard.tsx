@@ -13,6 +13,7 @@ import type { Alert } from "@overworld/trimet-client";
 import { useTimeDisplay } from "../TimeDisplay";
 import type { AlertFeedState } from "./types";
 
+/** Returns a link to an alert's info page, or `null` if it has none. */
 function getLink(alert: Alert) {
   if (!alert.info_link_url) {
     return null;
@@ -21,6 +22,10 @@ function getLink(alert: Alert) {
   return <a href={alert.info_link_url}>{alert.info_link_url}</a>;
 }
 
+/**
+ * Returns an alert's heading: its header text, or "No Service" with its ID
+ * when it has none, prefixed with "System Alert" for system-wide alerts.
+ */
 function getHeader(alert: Alert) {
   const title = alert.header_text ? (
     alert.header_text
@@ -40,6 +45,10 @@ function getHeader(alert: Alert) {
   );
 }
 
+/**
+ * Returns an alert's start and end dates, or only its start date when it has
+ * no end.
+ */
 function getDates(alert: Alert, formatDate: (timestamp: number) => string) {
   const startDate = formatDate(alert.begin);
   const endDate = alert.end ? formatDate(alert.end) : undefined;
@@ -55,11 +64,18 @@ function getDates(alert: Alert, formatDate: (timestamp: number) => string) {
   return <>Starting: {startDate}</>;
 }
 
+/** Props for {@link StopAlertsCard}. */
 export interface StopAlertsCardProps extends AlertFeedState {
+  /** The alerts for the stop, or `undefined` if none have loaded. */
   alertsData: Alert[] | undefined;
+  /** Called with a route ID to render the indicator shown for that route. */
   renderRouteIndicator: (routeId: number) => React.ReactNode;
 }
 
+/**
+ * Returns the section's content: the loading content, or a card per alert
+ * with an empty or error message as needed, followed by a refresh button.
+ */
 function getAlertsContent(
   {
     alertsData,
@@ -143,6 +159,10 @@ function getAlertsContent(
   );
 }
 
+/**
+ * Shows the alerts for a stop, with the routes and stops each one affects,
+ * and lets the user refresh them.
+ */
 export function StopAlertsCard(props: StopAlertsCardProps) {
   const { formatDate } = useTimeDisplay();
   return (

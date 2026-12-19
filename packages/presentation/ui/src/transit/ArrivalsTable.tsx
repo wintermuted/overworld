@@ -5,17 +5,27 @@ import type { ArrivalRowProps } from "./ArrivalRow";
 import ArrivalRows from "./ArrivalRows";
 import "./Arrivals.css";
 
+/** Props for {@link ArrivalsTable}. */
 export interface ArrivalsTableProps {
+  /** The arrivals to show, in any order. The table isn't shown when unset. */
   arrivals: Arrival[];
+  /** Whether arrivals are loading. Not currently used. */
   loading: boolean;
+  /** The current time, in milliseconds since the epoch. */
   now: number;
+  /** Renders the route badge for a route number and its details. */
   renderRouteIndicator: ArrivalRowProps["renderRouteIndicator"];
+  /** Formats a distance in feet for display. */
   formatDistance: ArrivalRowProps["formatDistance"];
+  /** The stop, whose routes give each arrival's route details. */
   stopLocation: StopLocation;
+  /** Whether to show all arrivals rather than only the first five. */
   showMore: boolean;
 }
 
+/** Shows a table of arrivals at a stop, sorted by estimated time. */
 export default class ArrivalsTable extends React.Component<ArrivalsTableProps> {
+  /** Renders the arrivals table, or nothing if there are no arrivals. */
   public render() {
     const {
       arrivals,

@@ -17,6 +17,7 @@ import { useTimeDisplay } from "../TimeDisplay";
 import type { AlertFeedState } from "./types";
 import "./Alerts.scss";
 
+/** Returns a table of the stops an alert closes, with a link for each stop. */
 function getStopClosureTable(
   locations: AlertLocation[],
   renderLink: AllAlertsCardProps["renderStopLink"],
@@ -45,6 +46,7 @@ function getStopClosureTable(
   );
 }
 
+/** Returns a table of the routes an alert affects, with a link for each. */
 function getRouteAlertTable(
   routes: RouteConfigRoute[],
   renderLink: AllAlertsCardProps["renderRouteLink"],
@@ -71,6 +73,7 @@ function getRouteAlertTable(
   );
 }
 
+/** Returns a badge with the ID of each route an alert affects. */
 function getImpactedRoutes(routes: RouteConfigRoute[]) {
   return routes.map((route) => {
     return (
@@ -81,6 +84,10 @@ function getImpactedRoutes(routes: RouteConfigRoute[]) {
   });
 }
 
+/**
+ * Returns an alert's start and end dates for its heading. The end date reads
+ * "Unknown" when the alert has no end.
+ */
 function getHeader(alert: Alert, formatDate: (timestamp: number) => string) {
   const startDate = formatDate(alert.begin);
   const endDate = alert.end ? formatDate(alert.end) : undefined;
@@ -92,12 +99,20 @@ function getHeader(alert: Alert, formatDate: (timestamp: number) => string) {
   );
 }
 
+/** Props for {@link AllAlertsCard}. */
 export interface AllAlertsCardProps extends AlertFeedState {
+  /** The route and stop alerts to show, or `undefined` if none have loaded. */
   alertsData: Alert[] | undefined;
+  /** Called with a stop ID to render the link shown for that stop. */
   renderStopLink: (stopId: number) => React.ReactNode;
+  /** Called with a route ID to render the link shown for that route. */
   renderRouteLink: (routeId: number) => React.ReactNode;
 }
 
+/**
+ * Returns the card's content: the loading content, an empty or error
+ * message, or one accordion per alert, along with a refresh button.
+ */
 function getAlertsAccordion(
   {
     alertsData,
@@ -186,6 +201,10 @@ function getAlertsAccordion(
   );
 }
 
+/**
+ * Shows every route and stop alert as an accordion, with the affected routes
+ * and closed stops, and lets the user refresh the list.
+ */
 function AllAlertsCard(props: AllAlertsCardProps) {
   const { formatDate } = useTimeDisplay();
   return (

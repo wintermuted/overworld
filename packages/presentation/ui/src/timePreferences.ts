@@ -1,9 +1,26 @@
+/** Whether times use a 12-hour or 24-hour clock. */
 export type TimeFormat = "12h" | "24h";
+/**
+ * The time zone that times are shown in.
+ *
+ * - `default`: the time zone each view chooses, such as Pacific time for
+ *   trip directions, or the device's time zone when the view has none.
+ * - `local`: the device's time zone.
+ * - `utc`: UTC.
+ */
 export type TimezonePreference = "default" | "local" | "utc";
 
+/** The local storage key for the saved {@link TimeFormat}. */
 export const TIME_FORMAT_KEY = "TIME_FORMAT";
+/** The local storage key for the saved {@link TimezonePreference}. */
 export const TIMEZONE_KEY = "TIMEZONE";
 
+/**
+ * Reads a JSON object from local storage.
+ *
+ * @returns The stored object, or an empty object if the key is missing, the
+ *   value isn't a JSON object or storage can't be read.
+ */
 function readStoredValue(key: string): Record<string, unknown> {
   try {
     const stored = localStorage.getItem(key);
@@ -16,16 +33,26 @@ function readStoredValue(key: string): Record<string, unknown> {
   }
 }
 
+/** Returns the clock format saved in local storage, or `"12h"` if none is. */
 export function fetchStoredTimeFormat(): TimeFormat {
   const format = readStoredValue(TIME_FORMAT_KEY).format;
   return format === "24h" ? "24h" : "12h";
 }
 
+/**
+ * Returns the time zone preference saved in local storage, or `"default"` if
+ * none is.
+ */
 export function fetchStoredTimezone(): TimezonePreference {
   const timezone = readStoredValue(TIMEZONE_KEY).timezone;
   return timezone === "local" || timezone === "utc" ? timezone : "default";
 }
 
+/**
+ * Saves the clock format to local storage.
+ *
+ * @returns `true` if it was saved, `false` if storage can't be written.
+ */
 export function storeTimeFormat(format: TimeFormat): boolean {
   try {
     localStorage.setItem(TIME_FORMAT_KEY, JSON.stringify({ format }));
@@ -35,6 +62,12 @@ export function storeTimeFormat(format: TimeFormat): boolean {
   }
 }
 
+/**
+ * Saves the time zone preference to local storage. Saving `"default"` removes
+ * the stored value.
+ *
+ * @returns `true` if it was saved, `false` if storage can't be written.
+ */
 export function storeTimezone(timezone: TimezonePreference): boolean {
   try {
     if (timezone === "default") {
