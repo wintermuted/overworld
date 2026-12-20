@@ -10,12 +10,11 @@ import { useFeatureFlags } from "../../../component/feature-flags/FeatureFlags";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Outlet } from "react-router";
 import {
   NearbyLauncher,
   NearbyViewComponentOutletContextProps,
 } from "./NearbyOutletViews";
-import { useLocation, useMatch, useNavigate } from "react-router-dom";
+import { Outlet, useLocation, useMatch, useNavigate } from "react-router-dom";
 import { getNearbyRouteIds, getStopLocations } from "@overworld/trimet-client";
 import { getNearbyMapZoom } from "../util/mapbox/mapZoom";
 import NearbyMapV2 from "./NearbyMapV2";
