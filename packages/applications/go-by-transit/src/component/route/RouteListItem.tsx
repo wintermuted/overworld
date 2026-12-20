@@ -3,7 +3,7 @@ import { UserText } from "@overworld/ui";
 import cx from "classnames";
 import { get, isEmpty } from "lodash";
 import React from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink } from "react-router";
 import {
   BLUE_LINE_NUMBER,
   GREEN_LINE_NUMBER,

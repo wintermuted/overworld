@@ -12,7 +12,7 @@ import { useFormatters } from "@overworld/i18n";
 import { UserText } from "@overworld/ui";
 import type { TFunction } from "i18next";
 import { Trans, useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { PLANNER_BUS_COLOR } from "../../../api/trimet/plannerRouteColors";
 import { stopMode } from "../../../api/trimet/stopCatalog";
 import { TrimetRoute } from "../../../api/trimet/interfaces/types";

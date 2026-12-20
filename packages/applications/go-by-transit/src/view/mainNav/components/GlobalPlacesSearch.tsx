@@ -3,7 +3,7 @@ import { GlobalPlaceSearch, PlaceResultRow, UserText } from "@overworld/ui";
 import React, { useEffect, useMemo, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Trans, useTranslation } from "react-i18next";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router";
 import {
   normalizePlaceSearch,
   PLACE_CATEGORIES,

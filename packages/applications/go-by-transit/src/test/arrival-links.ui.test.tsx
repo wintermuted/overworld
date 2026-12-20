@@ -1,6 +1,6 @@
 import React, { act } from "react";
 import { createRoot, Root } from "react-dom/client";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { Arrival, ArrivalData } from "../api/trimet/interfaces/arrivals";
 import { StopLocation, TrimetRoute } from "../api/trimet/interfaces/types";
 import RouteListItem from "../component/route/RouteListItem";

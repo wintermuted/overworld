@@ -1,7 +1,7 @@
 import { DetailHeader } from "@overworld/ui";
 import React from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 /** Props for {@link TopNavBar}. */
 interface TopNavBarParams {

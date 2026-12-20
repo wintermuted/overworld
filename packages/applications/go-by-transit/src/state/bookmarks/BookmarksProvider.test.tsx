@@ -2,7 +2,7 @@ import React from "react";
 import { act, render, renderHook, screen } from "@testing-library/react";
 import { vi } from "vitest";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import {
   BOOKMARKS,
   BOOKMARK_SECTIONS,

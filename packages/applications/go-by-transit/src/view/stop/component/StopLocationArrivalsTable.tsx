@@ -2,7 +2,7 @@ import { Table } from "@wintermuted/ui-react";
 import { map } from "lodash";
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import { Arrival, ArrivalData } from "../../../api/trimet/interfaces/arrivals";
 import StopLocationArrivalRow from "./StopLocationArrivalRow";
 

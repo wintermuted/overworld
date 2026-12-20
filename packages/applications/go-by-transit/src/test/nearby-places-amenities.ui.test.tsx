@@ -2,7 +2,7 @@ import { vi } from "vitest";
 import { createRequire } from "node:module";
 import { act } from "react";
 import { createRoot, Root } from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import {
   CULTURE_PLACE_CATEGORIES,
   OUTING_PLACE_CATEGORIES,

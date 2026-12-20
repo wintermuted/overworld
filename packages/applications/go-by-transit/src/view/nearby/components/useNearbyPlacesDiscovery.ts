@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import { LngLatBounds, Map } from "mapbox-gl";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router";
 import {
   DEFAULT_PLACE_FILTERS,
   filterPlaces,

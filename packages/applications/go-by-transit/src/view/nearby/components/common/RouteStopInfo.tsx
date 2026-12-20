@@ -2,7 +2,7 @@ import { Button, Tooltip } from "@wintermuted/ui-react";
 import React from "react";
 import FontAwesome from "react-fontawesome";
 import { Trans, useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import { StopLocation } from "../../../../api/trimet/interfaces/types";
 
 /** Props for {@link RouteStopInfo}. */

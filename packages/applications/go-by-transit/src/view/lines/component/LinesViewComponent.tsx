@@ -1,6 +1,6 @@
 import React from "react";
 
-import { Outlet } from "react-router-dom";
+import { Outlet } from "react-router";
 import "./LinesViewComponent.scss";
 import ServiceNavigation from "./ServiceNavigation";
 

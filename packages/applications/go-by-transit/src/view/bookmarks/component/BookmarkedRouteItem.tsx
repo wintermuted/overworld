@@ -1,7 +1,7 @@
 import { Button } from "@wintermuted/ui-react";
 import React from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { RouteBookmark } from "../../../api/localstorage/routeBookmarks";
 
 /** Props for {@link BookmarkedRouteItem}. */

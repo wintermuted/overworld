@@ -5,7 +5,7 @@ import {
   Route,
   Routes,
   useParams,
-} from "react-router-dom";
+} from "react-router";
 import BookmarksViewContainer from "../view/bookmarks/container/BookmarksViewContainer";
 import Home from "../view/home/Home";
 import SearchHome from "../view/home/SearchHome";

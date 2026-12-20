@@ -1,7 +1,7 @@
 import React from "react";
 import { Button } from "@wintermuted/ui-react";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router";
 import { Map } from "mapbox-gl";
 import { placeDetailLink } from "@overworld/places/catalog";
 import { LINE_OVERLAY_CATEGORIES } from "@overworld/places/lineOverlays";

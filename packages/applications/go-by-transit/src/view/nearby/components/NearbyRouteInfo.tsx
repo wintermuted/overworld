@@ -1,7 +1,7 @@
 import { Button } from "@wintermuted/ui-react";
 import { UserText } from "@overworld/ui";
 import React, { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router";
 import FontAwesome from "react-fontawesome";
 import { Trans, useTranslation } from "react-i18next";
 import { getRouteById } from "../../../api/trimet/routeConfig";

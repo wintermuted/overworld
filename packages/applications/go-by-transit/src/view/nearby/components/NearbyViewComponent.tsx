@@ -14,7 +14,7 @@ import {
   NearbyLauncher,
   NearbyViewComponentOutletContextProps,
 } from "./NearbyOutletViews";
-import { Outlet, useLocation, useMatch, useNavigate } from "react-router-dom";
+import { Outlet, useLocation, useMatch, useNavigate } from "react-router";
 import { getNearbyRouteIds, getStopLocations } from "@overworld/trimet-client";
 import { getNearbyMapZoom } from "../util/mapbox/mapZoom";
 import NearbyMapV2 from "./NearbyMapV2";

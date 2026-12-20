@@ -3,7 +3,7 @@ import { MultiSelect } from "@overworld/ui/select";
 import { join, map } from "lodash";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import { getArrivals } from "../../../api/trimet/arrivals";
 import { walkingErrorText } from "../../../i18n/errorText";
 import { ArrivalData } from "../../../api/trimet/interfaces/arrivals";

@@ -2,7 +2,7 @@ import { Button } from "@wintermuted/ui-react";
 import React, { useEffect, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import {
   SHORTCUTS,
   type ShortcutKey,

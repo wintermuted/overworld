@@ -4,7 +4,7 @@ const require = createRequire(import.meta.url);
 import React, { act } from "react";
 import { createRoot, Root } from "react-dom/client";
 import { Popup } from "mapbox-gl";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import {
   CONTEXT_CATEGORIES,
   ContextCategory,

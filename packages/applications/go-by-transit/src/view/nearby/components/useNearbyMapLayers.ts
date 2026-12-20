@@ -2,7 +2,7 @@ import mapboxgl, { Map } from "mapbox-gl";
 import type { NearbyRouteDirections } from "@overworld/maps/transit";
 import { Feature, LineString } from "geojson";
 import { useCallback, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { Location } from "../../../api/trimet/interfaces/types";
 import { setCurrentLocationMarker } from "../util/mapbox/currentLocation";
 import { showNearbyRouteLines } from "../util/mapbox/routeLines";

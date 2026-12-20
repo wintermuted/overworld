@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import React from "react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { TrimetRoute } from "../../../api/trimet/interfaces/types";
 import StopRouteListing from "./StopRouteListing";
 

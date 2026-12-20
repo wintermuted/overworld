@@ -2,7 +2,7 @@ import { Button, FieldGroup } from "@wintermuted/ui-react";
 import React, { useCallback, useEffect, useState } from "react";
 import { UserText } from "@overworld/ui";
 import { Trans, useTranslation } from "react-i18next";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router";
 import { getRouteByIdAndDirection } from "../../../api/trimet/routeConfig";
 import { RouteDirectionStop } from "../../../api/trimet/interfaces/routes";
 import { TopNavBar } from "./common/TopNavBar";

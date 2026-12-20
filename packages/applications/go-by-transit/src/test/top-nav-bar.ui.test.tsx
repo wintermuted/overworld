@@ -2,7 +2,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { vi } from "vitest";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { TopNavBar } from "../view/nearby/components/common/TopNavBar";
 
 it("keeps the route and destination together in the header", async () => {

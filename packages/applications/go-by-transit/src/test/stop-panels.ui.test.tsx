@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import React, { act, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { DeparturesCard } from "../view/nearby/components/common/DeparturesCard";
 import { StopsOnRoute } from "../view/nearby/components/common/StopsOnRoute";
 import { getNearbyStops } from "../api/trimet/stops";

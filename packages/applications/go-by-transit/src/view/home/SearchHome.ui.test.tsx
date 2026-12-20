@@ -2,7 +2,7 @@ import { vi } from "vitest";
 import React, { act } from "react";
 import { createRoot, Root } from "react-dom/client";
 import { fireEvent } from "@testing-library/react";
-import { MemoryRouter, Route, Routes, Link } from "react-router-dom";
+import { MemoryRouter, Route, Routes, Link } from "react-router";
 import { readRecentJourneys } from "../../api/localstorage/recentJourneys";
 import { getSystemAlerts } from "../../api/trimet/alerts";
 import { getStopCatalog, StopCatalog } from "../../api/trimet/stopCatalog";
