@@ -17,7 +17,7 @@ it("keeps result navigation and the separate action independent in every row lay
       <PlaceResultRow
         name="Example Park"
         secondary="Park"
-        renderLink={(props) => (
+        renderLink={({ children, ...props }) => (
           <a
             {...props}
             href="/places/example"
@@ -25,7 +25,9 @@ it("keeps result navigation and the separate action independent in every row lay
               event.preventDefault();
               navigate();
             }}
-          />
+          >
+            {children}
+          </a>
         )}
         action={<button onClick={remove}>Remove</button>}
       />
@@ -50,7 +52,11 @@ it("keeps result navigation and the separate action independent in every row lay
         }
         secondary="Park / Example Street"
         trailing={<span>100 m straight-line</span>}
-        renderLink={(props) => <a {...props} href="/places/example" />}
+        renderLink={({ children, ...props }) => (
+          <a {...props} href="/places/example">
+            {children}
+          </a>
+        )}
       />
     </ul>,
   );
@@ -63,7 +69,11 @@ it("keeps result navigation and the separate action independent in every row lay
       <PlaceResultRow
         variant="saved"
         name="Unknown saved place"
-        renderLink={(props) => <a {...props} href="/places/missing" />}
+        renderLink={({ children, ...props }) => (
+          <a {...props} href="/places/missing">
+            {children}
+          </a>
+        )}
       />
     </ul>,
   );

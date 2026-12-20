@@ -116,3 +116,24 @@ test("skips non-TypeScript commits without running either tool", t => {
   assert.equal(result.status, 0, result.stderr);
   assert.equal(existsSync(log), false);
 });
+
+test("gives the linter the accessibility config that .oxlintrc.json extends", t => {
+  const { root, git, check, log } = fixture(t);
+  const shared = JSON.stringify({ plugins: ["jsx-a11y"] });
+  writeFileSync(path.join(root, ".oxlintrc.a11y.json"), shared);
+  writeFileSync(path.join(root, "node_modules", "oxlint", "cli.cjs"), `
+    const fs = require("node:fs");
+    fs.appendFileSync(process.env.HOOK_LOG, JSON.stringify({
+      tool: "oxlint", cwd: process.cwd(),
+      a11y: fs.existsSync(".oxlintrc.a11y.json") ? fs.readFileSync(".oxlintrc.a11y.json", "utf8") : null
+    }) + "\\n");
+  `);
+  writeFileSync(path.join(root, "staged.tsx"), "export const staged = <p>Staged</p>;\n");
+  git("add", "--", "staged.tsx");
+  const result = check();
+  assert.equal(result.status, 0, result.stderr);
+  const lint = readFileSync(log, "utf8").trim().split("\n").map(JSON.parse)
+    .find(record => record.tool === "oxlint");
+  assert.equal(lint.a11y, shared);
+  assert.equal(existsSync(lint.cwd), false, "temporary snapshot was not removed");
+});

@@ -29,7 +29,11 @@ function SearchHarness() {
             key={name}
             variant="search"
             name={name}
-            renderLink={(props) => <a {...props} href={`#${name}`} />}
+            renderLink={({ children, ...props }) => (
+              <a {...props} href={`#${name}`}>
+                {children}
+              </a>
+            )}
           />
         ))}
       </ul>
@@ -87,8 +91,10 @@ it("renders supplied saved-place order, independent removal, and retained entrie
   const places = ["Zinnia Park", "Alder Garden"].map((name, index) => ({
     id: String(index),
     name,
-    renderLink: (props: PlaceResultLinkProps) => (
-      <a {...props} href={`#${index}`} />
+    renderLink: ({ children, ...props }: PlaceResultLinkProps) => (
+      <a {...props} href={`#${index}`}>
+        {children}
+      </a>
     ),
   }));
   const { rerender } = render(

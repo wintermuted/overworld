@@ -7,7 +7,7 @@ import { Alert } from "../../../api/trimet/interfaces/alertsData";
 import {
   RouteDirectionStop,
   RouteStopDirection,
-  TrimetRoute
+  TrimetRoute,
 } from "../../../api/trimet/interfaces/routes";
 import Loading from "../../loading/Loading";
 import "./LineDetailView.scss";
@@ -21,16 +21,16 @@ import "./LineDetailView.scss";
  */
 function getRouteDirectionStops(
   stops: RouteDirectionStop[],
-  stopsWithAlerts: number[]
+  stopsWithAlerts: number[],
 ) {
-  return map(stops, stop => {
+  return map(stops, (stop) => {
     const stopHasAlert = includes(stopsWithAlerts, stop.locid);
 
     return (
       <tr>
         <td>
-          <Link to={`/stop/${stop.locid}`}>
-            <small>{stop.locid}</small>
+          <Link className="transit-line-stop-id" to={`/stop/${stop.locid}`}>
+            {stop.locid}
           </Link>
         </td>
         <td>
@@ -59,9 +59,9 @@ function getRouteDirectionStops(
  */
 function getRouteDirections(
   routeDirections: RouteStopDirection[],
-  stopsWithAlerts: number[]
+  stopsWithAlerts: number[],
 ) {
-  return map(routeDirections, routeDirection => {
+  return map(routeDirections, (routeDirection) => {
     return (
       <div className="transit-column">
         <header>
@@ -69,10 +69,10 @@ function getRouteDirections(
           <Table responsive={true}>
             <thead>
               <tr>
-                <td>Stop ID</td>
-                <td>Name</td>
-                <td>Direction</td>
-                <td>Alerts</td>
+                <th>Stop ID</th>
+                <th>Name</th>
+                <th>Direction</th>
+                <th>Alerts</th>
               </tr>
             </thead>
             <tbody>
@@ -106,8 +106,8 @@ export default function LineDetailViewStops(props: Props) {
 
   const mappedAlerts = flatten(
     map(alertsData, (alert: Alert) =>
-      map(alert.location, location => location.id)
-    )
+      map(alert.location, (location) => location.id),
+    ),
   );
 
   return (

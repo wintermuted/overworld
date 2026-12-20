@@ -18,7 +18,11 @@ const meta = {
       />
     ),
     trailing: <FontAwesome name="angle-right" aria-hidden="true" />,
-    renderLink: (props) => <a {...props} href="#example-place" />,
+    renderLink: ({ children, ...props }) => (
+      <a {...props} href="#example-place">
+        {children}
+      </a>
+    ),
   },
   decorators: [
     (Story) => (

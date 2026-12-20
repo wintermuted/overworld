@@ -45,12 +45,14 @@ function StopLocationArrivalsTable({ arrivalData }: Props) {
     <Table responsive={true}>
       <thead>
         <tr>
-          <td />
-          <td>Route</td>
-          <td>Arriving In</td>
-          <td>Early / Late by</td>
-          <td>Scheduled / Estimated Arrivals </td>
-          <td>Distance to stop</td>
+          <th>
+            <span className="wm-sr-only">Route number</span>
+          </th>
+          <th>Route</th>
+          <th>Arriving In</th>
+          <th>Early / Late by</th>
+          <th>Scheduled / Estimated Arrivals </th>
+          <th>Distance to stop</th>
         </tr>
       </thead>
       <tbody>{getArrivals(filteredArrivals)}</tbody>

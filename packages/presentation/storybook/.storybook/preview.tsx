@@ -10,26 +10,31 @@ const preview: Preview = {
     withThemeByDataAttribute({
       themes: { Light: "light", Dark: "dark" },
       defaultTheme: "Light",
-      attributeName: "data-theme"
+      attributeName: "data-theme",
     }),
-    Story => (
+    (Story) => (
       <TimeDisplayProvider>
         <Story />
       </TimeDisplayProvider>
-    )
+    ),
   ],
   parameters: {
     layout: "padded",
     controls: {
-      matchers: { color: /(background|color)$/i, date: /Date$/i }
+      matchers: { color: /(background|color)$/i, date: /Date$/i },
     },
-    a11y: { test: "todo" },
+    a11y: {
+      test: "error",
+      options: {
+        runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+      },
+    },
     options: {
       storySort: {
-        order: ["Transit", "Time", "Alerts", "Search"]
-      }
-    }
-  }
+        order: ["Transit", "Time", "Alerts", "Search"],
+      },
+    },
+  },
 };
 
 export default preview;

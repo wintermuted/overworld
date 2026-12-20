@@ -48,7 +48,11 @@ const meta = {
             variant="search"
             name={name}
             secondary="Example address"
-            renderLink={(props) => <a {...props} href="#example-place" />}
+            renderLink={({ children, ...props }) => (
+              <a {...props} href="#example-place">
+                {children}
+              </a>
+            )}
           />
         ))}
       </ul>
