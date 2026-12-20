@@ -1,7 +1,7 @@
 import { vi, type Mock } from "vitest";
 import React, { act } from "react";
 import { createRoot, Root } from "react-dom/client";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { getAlertsByRouteId } from "../api/trimet/alerts";
 import { getRouteById } from "../api/trimet/routeConfig";
 import LineDetailView from "../view/lineDetail/component/LineDetailView";

@@ -2,7 +2,7 @@ import React from "react";
 import { Dictionary, size } from "lodash";
 import { Map } from "mapbox-gl";
 import { Feature, LineString } from "geojson";
-import { Link, useLocation, useOutletContext } from "react-router-dom";
+import { Link, useLocation, useOutletContext } from "react-router";
 import FontAwesome from "react-fontawesome";
 import { useTranslation } from "react-i18next";
 import { StopData, TrimetRoute } from "../../../api/trimet/interfaces/types";

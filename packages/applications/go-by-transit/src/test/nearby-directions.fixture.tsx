@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import { act } from "react";
 import { createRoot, Root } from "react-dom/client";
-import { MemoryRouter, useLocation, useNavigate } from "react-router-dom";
+import { MemoryRouter, useLocation, useNavigate } from "react-router";
 import { RouteDataResultSet } from "../api/trimet/interfaces/routes";
 import {
   getAllRoutes,

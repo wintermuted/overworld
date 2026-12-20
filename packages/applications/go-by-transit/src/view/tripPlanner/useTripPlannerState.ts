@@ -12,7 +12,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import geoLocateCurrentPosition from "../../api/geolocation/geoLocateCurrentPosition";
 import {
   recordRecentJourney,

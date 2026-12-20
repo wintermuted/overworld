@@ -12,7 +12,7 @@ import type { TFunction } from "i18next";
 import React, { useEffect } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { walkingErrorText } from "../../../i18n/errorText";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import {
   StopData,
   StopLocation,

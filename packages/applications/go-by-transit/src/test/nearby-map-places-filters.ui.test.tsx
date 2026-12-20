@@ -6,7 +6,7 @@ import {
   Route,
   Routes,
   useOutletContext,
-} from "react-router-dom";
+} from "react-router";
 import getCurrentPosition from "../api/geolocation/getCurrentPosition";
 import { FeatureFlagsProvider } from "../component/feature-flags/FeatureFlags";
 import NearbyViewComponent, {

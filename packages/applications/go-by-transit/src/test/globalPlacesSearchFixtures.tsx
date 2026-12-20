@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom";
+import { useLocation } from "react-router";
 import * as places from "@overworld/places/catalog";
 
 /** A café from OpenStreetMap, for the global Places search tests. */

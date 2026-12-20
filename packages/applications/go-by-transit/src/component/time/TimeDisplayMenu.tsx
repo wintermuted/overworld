@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import FontAwesome from "react-fontawesome";
 import { Trans, useTranslation } from "react-i18next";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "react-router";
 import { TimeDisplaySettings, useTimeDisplay } from "@overworld/ui";
 
 /**

@@ -1,7 +1,7 @@
 import { ThemeProvider } from "@wintermuted/ui-react";
 import React, { act } from "react";
 import { createRoot, Root } from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import ServiceNavigation from "../view/lines/component/ServiceNavigation";
 import MainNavigationMenu from "../view/mainNav/components/MainNavigationMenu";
 import NearbySubNav from "../view/nearby/components/common/NearbySubNav";

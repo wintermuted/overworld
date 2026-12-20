@@ -1,7 +1,7 @@
 import { Button } from "@wintermuted/ui-react";
 import { placeCategoryForId, placeDetailLink } from "@overworld/places/catalog";
 import { placesViewSearch, readPlacesView } from "@overworld/places/discovery";
-import { matchPath } from "react-router-dom";
+import { matchPath } from "react-router";
 
 /** Which nearby view a URL shows. */
 export interface NearbyRoute {

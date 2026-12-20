@@ -2,7 +2,7 @@ import { Button } from "@wintermuted/ui-react";
 import { Feature, LineString } from "geojson";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router";
 import { getArrivals } from "../../../api/trimet/arrivals";
 import {
   ArrivalData,

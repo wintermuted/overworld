@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Button } from "@wintermuted/ui-react";
 import { Trans, useTranslation } from "react-i18next";
-import { Link, useHref } from "react-router-dom";
+import { Link, useHref } from "react-router";
 import { useFormatters } from "@overworld/i18n";
 import {
   currentPlacePreset,

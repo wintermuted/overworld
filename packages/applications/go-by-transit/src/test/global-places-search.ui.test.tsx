@@ -2,7 +2,7 @@ import { vi, type MockInstance } from "vitest";
 import React, { act } from "react";
 import { createRoot, Root } from "react-dom/client";
 import { fireEvent } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import * as places from "@overworld/places/catalog";
 import GlobalPlacesSearch from "../view/mainNav/components/GlobalPlacesSearch";
 import { placeIconDefinition } from "../view/nearby/util/mapbox/placeIcons";

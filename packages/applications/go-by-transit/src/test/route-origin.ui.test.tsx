@@ -7,7 +7,7 @@ import {
   Routes,
   useLocation,
   useNavigate,
-} from "react-router-dom";
+} from "react-router";
 import { getArrivals } from "../api/trimet/arrivals";
 import { getWalkingRoute, WalkingRoute } from "../api/mapbox/walking";
 import {

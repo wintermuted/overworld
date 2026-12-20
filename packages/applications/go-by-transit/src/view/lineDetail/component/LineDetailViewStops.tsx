@@ -4,7 +4,7 @@ import type { TFunction } from "i18next";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import FontAwesome from "react-fontawesome";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { Alert } from "../../../api/trimet/interfaces/alertsData";
 import {
   RouteDirectionStop,

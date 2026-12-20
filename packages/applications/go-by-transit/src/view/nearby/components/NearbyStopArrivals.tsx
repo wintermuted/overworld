@@ -3,7 +3,7 @@ import { sortBy } from "lodash";
 import React, { useId, useState } from "react";
 import FontAwesome from "react-fontawesome";
 import { useTranslation } from "react-i18next";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import { Arrival, ArrivalData } from "../../../api/trimet/interfaces/arrivals";
 import ArrivalListItem from "./common/ArrivalListItem";
 import "./NearbyRoutes.scss";

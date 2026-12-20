@@ -6,7 +6,7 @@ import {
   useNavigate,
   useParams,
   useSearchParams,
-} from "react-router-dom";
+} from "react-router";
 import FontAwesome from "react-fontawesome";
 import { useTranslation } from "react-i18next";
 import { getArrivals } from "../../../api/trimet/arrivals";

@@ -2,7 +2,7 @@ import { SavedPlacesList, type SavedPlaceItem } from "@overworld/ui";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import React from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { placeCategoryForId, placeDetailLink } from "@overworld/places/catalog";
 import { useSavedPlaces } from "@overworld/places/savedPlaces";
 import { savedPlacesErrorText } from "../../../i18n/errorText";

@@ -2,7 +2,7 @@ import { vi } from "vitest";
 import { act } from "react";
 import React from "react";
 import { createRoot, Root } from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { RouteBookmark } from "../api/localstorage/routeBookmarks";
 import { TrimetRoute } from "../api/trimet/interfaces/routes";
 import BookmarkedRouteItem from "../view/bookmarks/component/BookmarkedRouteItem";

@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { StopSearch as SharedStopSearch } from "@overworld/ui/search";
 import { useStopCatalog } from "@overworld/trimet-client/react";
 import { getStopCatalog } from "../../api/trimet/stopCatalog";

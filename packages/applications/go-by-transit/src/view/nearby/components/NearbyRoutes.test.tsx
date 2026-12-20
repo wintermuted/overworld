@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import React, { act } from "react";
 import { createRoot, Root } from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { TrimetRoute } from "../../../api/trimet/interfaces/types";
 import NearbyRoutes, { filterRouteGroups } from "./NearbyRoutes";
 

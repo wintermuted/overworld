@@ -1,6 +1,6 @@
 import { StopLocationIndicator as Indicator } from "@overworld/ui/transit";
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 /** Props for {@link StopLocationIndicator}. */
 interface Props {

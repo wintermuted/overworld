@@ -2,7 +2,7 @@ import { vi } from "vitest";
 import { WalkingError } from "@overworld/routing";
 import React, { act } from "react";
 import { createRoot, Root } from "react-dom/client";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { getWalkingEstimates } from "../api/mapbox/walking";
 import { StopData } from "../api/trimet/interfaces/types";
 import NearbyStops from "../view/nearby/components/NearbyStops";

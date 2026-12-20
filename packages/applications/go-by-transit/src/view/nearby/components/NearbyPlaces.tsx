@@ -10,7 +10,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { useFormatters } from "@overworld/i18n";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { placeIconDefinition } from "../util/mapbox/placeIcons";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import {
   InterestPlace,
   PLACE_CATEGORIES,

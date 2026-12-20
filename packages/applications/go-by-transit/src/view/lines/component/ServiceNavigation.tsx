@@ -2,7 +2,7 @@ import { isNumber } from "lodash";
 import React from "react";
 import FontAwesome from "react-fontawesome";
 import { useTranslation } from "react-i18next";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router";
 import { SERVICE_BRANDS } from "../serviceBrands";
 import { getLineService, LineService } from "./AllLines";
 

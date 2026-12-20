@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import React from "react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { getArrivals } from "../../../api/trimet/arrivals";
 import { arrival1 } from "../../../api/trimet/fixture/arrival";
 import { BookmarksProvider } from "../../../state/bookmarks/BookmarksProvider";

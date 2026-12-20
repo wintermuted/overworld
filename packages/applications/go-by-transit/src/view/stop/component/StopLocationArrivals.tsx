@@ -1,5 +1,5 @@
 import React from "react";
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router";
 import { ArrivalData } from "../../../api/trimet/interfaces/arrivals";
 import StopLocationArrivalsTable from "./StopLocationArrivalsTable";
 

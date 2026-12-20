@@ -4,7 +4,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { useStopCatalog } from "@overworld/trimet-client/react";
 import { useFormatters } from "@overworld/i18n";
 import { useTimeDisplay } from "@overworld/ui";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import {
   getStopCatalog,
   searchStopCatalog,

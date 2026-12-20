@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import React, { act } from "react";
 import { createRoot, Root } from "react-dom/client";
-import { MemoryRouter, useLocation } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router";
 import {
   readSavedPlaces,
   SAVED_PLACES_KEY,

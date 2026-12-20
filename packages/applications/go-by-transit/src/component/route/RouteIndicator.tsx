@@ -1,6 +1,6 @@
 import React from "react";
 import { RouteIndicator as Indicator } from "@overworld/ui/transit";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { ROUTE_DISPLAY } from "../../api/trimet/constants";
 import { TrimetRoute } from "../../api/trimet/interfaces/types";
 import "./RouteIndicator.scss";

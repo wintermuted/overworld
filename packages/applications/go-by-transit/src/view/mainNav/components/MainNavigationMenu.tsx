@@ -2,7 +2,7 @@ import { Button, Nav } from "@wintermuted/ui-react";
 import React, { useEffect, useId, useRef, useState } from "react";
 import FontAwesome from "react-fontawesome";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router";
 import TimeDisplayMenu from "../../../component/time/TimeDisplayMenu";
 import GlobalPlacesSearch from "./GlobalPlacesSearch";
 import "./MainNavigationMenu.scss";
