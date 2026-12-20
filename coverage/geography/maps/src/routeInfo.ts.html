@@ -237,7 +237,39 @@
 <a name='L161'></a><a href='#L161'>161</a>
 <a name='L162'></a><a href='#L162'>162</a>
 <a name='L163'></a><a href='#L163'>163</a>
-<a name='L164'></a><a href='#L164'>164</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L164'></a><a href='#L164'>164</a>
+<a name='L165'></a><a href='#L165'>165</a>
+<a name='L166'></a><a href='#L166'>166</a>
+<a name='L167'></a><a href='#L167'>167</a>
+<a name='L168'></a><a href='#L168'>168</a>
+<a name='L169'></a><a href='#L169'>169</a>
+<a name='L170'></a><a href='#L170'>170</a>
+<a name='L171'></a><a href='#L171'>171</a>
+<a name='L172'></a><a href='#L172'>172</a>
+<a name='L173'></a><a href='#L173'>173</a>
+<a name='L174'></a><a href='#L174'>174</a>
+<a name='L175'></a><a href='#L175'>175</a>
+<a name='L176'></a><a href='#L176'>176</a>
+<a name='L177'></a><a href='#L177'>177</a>
+<a name='L178'></a><a href='#L178'>178</a>
+<a name='L179'></a><a href='#L179'>179</a>
+<a name='L180'></a><a href='#L180'>180</a>
+<a name='L181'></a><a href='#L181'>181</a>
+<a name='L182'></a><a href='#L182'>182</a>
+<a name='L183'></a><a href='#L183'>183</a>
+<a name='L184'></a><a href='#L184'>184</a>
+<a name='L185'></a><a href='#L185'>185</a>
+<a name='L186'></a><a href='#L186'>186</a>
+<a name='L187'></a><a href='#L187'>187</a>
+<a name='L188'></a><a href='#L188'>188</a>
+<a name='L189'></a><a href='#L189'>189</a>
+<a name='L190'></a><a href='#L190'>190</a>
+<a name='L191'></a><a href='#L191'>191</a>
+<a name='L192'></a><a href='#L192'>192</a>
+<a name='L193'></a><a href='#L193'>193</a>
+<a name='L194'></a><a href='#L194'>194</a>
+<a name='L195'></a><a href='#L195'>195</a>
+<a name='L196'></a><a href='#L196'>196</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -246,6 +278,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">13x</span>
 <span class="cline-any cline-yes">13x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">8x</span>
@@ -256,9 +289,40 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -410,6 +474,7 @@ import type { RouteGeometryLoader } from "./transitTypes";
 const STOPS = "route-info-stops";
 const routeInfoControls = new WeakMap&lt;MapboxMap, { highlight: (stopId?: number) =&gt; void }&gt;();
 &nbsp;
+/** Sets the color and size of the route stops to highlight one stop. */
 function paintHighlight(map: MapboxMap, stopId?: number) {
   if (!map?.getLayer(STOPS)) return;
   map.setPaintProperty(STOPS, "circle-color", stopId === undefined
@@ -418,12 +483,43 @@ function paintHighlight(map: MapboxMap, stopId?: number) {
     ? 6 : ["case", ["==", ["get", "locid"], stopId], 12, 6]);
 }
 &nbsp;
+/**
+ * Highlights one of the stops drawn by {@link showRouteInfo} and shows its
+ * name in a popup, as when the user points at it in a list.
+ *
+ * A stop the user hovers on the map takes priority over this one.
+ *
+ * @param map - The map the route is shown on.
+ * @param stopId - The TriMet stop id to highlight. Leave it out to clear the
+ *   highlight.
+ */
 export function highlightRouteInfoStop(map: MapboxMap, stopId?: number) {
   const controls = map &amp;&amp; routeInfoControls.get(map);
   if (controls) controls.highlight(stopId);
   else paintHighlight(map, stopId);
 }
 &nbsp;
+/**
+ * Shows a whole route on a map: its stops and the shape of each direction.
+ *
+ * Hides the nearby-stops layer while shown, fits the camera to the route, and
+ * shows a stop's name in a popup when the user hovers it. Route shapes load in
+ * the background.
+ *
+ * @param map - The map to draw on. It must have finished loading.
+ * @param route - The route to show, with its directions and stops.
+ * @param onError - Called when a direction's shape fails to load.
+ * @param getRouteGeometry - Loads the shape of a route direction.
+ * @param onStopClick - Called when the user clicks a stop, with its TriMet
+ *   stop id. Leave it out to ignore clicks.
+ * @param canFit - Returns whether the camera may move to fit the route.
+ *   Defaults to always.
+ * @param isActive - Returns whether the route is still the one on screen.
+ *   While it returns `false`, hovers and clicks are ignored and closing
+ *   doesn't restore the camera. Defaults to always.
+ * @returns A function that removes the route, cancels its requests, shows the
+ *   nearby-stops layer again and moves the camera back to where it was.
+ */
 export function showRouteInfo(
   map: MapboxMap,
   route: TrimetRoute,
@@ -570,7 +666,7 @@ export function showRouteInfo(
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-20T00:19:14.450Z
+                at 2026-12-20T00:22:15.240Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

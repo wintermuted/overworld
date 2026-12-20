@@ -469,7 +469,31 @@
 <a name='L393'></a><a href='#L393'>393</a>
 <a name='L394'></a><a href='#L394'>394</a>
 <a name='L395'></a><a href='#L395'>395</a>
-<a name='L396'></a><a href='#L396'>396</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L396'></a><a href='#L396'>396</a>
+<a name='L397'></a><a href='#L397'>397</a>
+<a name='L398'></a><a href='#L398'>398</a>
+<a name='L399'></a><a href='#L399'>399</a>
+<a name='L400'></a><a href='#L400'>400</a>
+<a name='L401'></a><a href='#L401'>401</a>
+<a name='L402'></a><a href='#L402'>402</a>
+<a name='L403'></a><a href='#L403'>403</a>
+<a name='L404'></a><a href='#L404'>404</a>
+<a name='L405'></a><a href='#L405'>405</a>
+<a name='L406'></a><a href='#L406'>406</a>
+<a name='L407'></a><a href='#L407'>407</a>
+<a name='L408'></a><a href='#L408'>408</a>
+<a name='L409'></a><a href='#L409'>409</a>
+<a name='L410'></a><a href='#L410'>410</a>
+<a name='L411'></a><a href='#L411'>411</a>
+<a name='L412'></a><a href='#L412'>412</a>
+<a name='L413'></a><a href='#L413'>413</a>
+<a name='L414'></a><a href='#L414'>414</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -488,6 +512,17 @@
 <span class="cline-any cline-yes">37x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -864,6 +899,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { endpointLabelForRequest, resolveStopReference, sameEndpoint, endpointParams, locationEndpoint, sameEndpointMessage } from "@overworld/journeys";
 import type { EndpointField } from "@overworld/journeys";
 import { useStopCatalog } from "@overworld/trimet-client/react";
@@ -878,6 +914,12 @@ import { planTrip, parsePlannerCoordinates, type TripPlannerItinerary, type Trip
 import { PLACE_CATEGORIES, placeCategoryForId, usePlaceCatalog, type InterestPlace } from "@overworld/places/catalog";
 import { EMPTY_STOPS, coordinateHelp, type PlannedSearch, type TripState, type TripPlannerProps } from "./TripPlannerModel";
 &nbsp;
+/**
+ * Reads recent stop-to-stop journeys from local storage.
+ *
+ * @returns The journeys, and whether storage was unavailable (in which case
+ * `journeys` is empty).
+ */
 function loadRecentTrips() {
   try {
     return { journeys: readRecentJourneys(), unavailable: false };
@@ -886,6 +928,17 @@ function loadRecentTrips() {
   }
 }
 &nbsp;
+/**
+ * Returns the state and actions for the trip planner, driven by the `from`,
+ * `to`, `fromCoord`, `toCoord`, `fromPlace`, `toPlace`, `fromPlaceId`,
+ * `toPlaceId` and `confirmPlace` URL search parameters.
+ *
+ * Whenever the linked endpoints change, it requests trips from TriMet and
+ * cancels any earlier request. Successful stop-to-stop searches are saved to
+ * recent journeys in local storage. It also moves focus and scroll position
+ * as the user switches between editing, choosing a trip and following
+ * directions.
+ */
 export default function useTripPlannerState({ inSidebar = false, directionsFooter }: Pick&lt;TripPlannerProps, "inSidebar" | "directionsFooter"&gt;) {
   const [searchParams, setSearchParams] = useSearchParams();
   const fromParam = searchParams.get("from") || "";
@@ -1258,6 +1311,7 @@ export default function useTripPlannerState({ inSidebar = false, directionsFoote
   };
 }
 &nbsp;
+/** The state and actions returned by {@link useTripPlannerState}. */
 export type TripPlannerState = ReturnType&lt;typeof useTripPlannerState&gt;;
 &nbsp;</pre></td></tr></table></pre>
 
@@ -1266,7 +1320,7 @@ export type TripPlannerState = ReturnType&lt;typeof useTripPlannerState&gt;;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-20T00:19:14.560Z
+                at 2026-12-20T00:22:15.330Z
             </div>
         <script src="../../../../../prettify.js"></script>
         <script>

@@ -127,7 +127,28 @@
 <a name='L51'></a><a href='#L51'>51</a>
 <a name='L52'></a><a href='#L52'>52</a>
 <a name='L53'></a><a href='#L53'>53</a>
-<a name='L54'></a><a href='#L54'>54</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">15x</span>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">15x</span>
 <span class="cline-any cline-yes">15x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -141,6 +162,13 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">74x</span>
 <span class="cline-any cline-yes">74x</span>
 <span class="cline-any cline-yes">74x</span>
@@ -153,9 +181,17 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">37x</span>
 <span class="cline-any cline-yes">37x</span>
 <span class="cline-any cline-yes">37x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -164,6 +200,12 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">68x</span>
 <span class="cline-any cline-yes">64x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -183,16 +225,23 @@
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">const STORAGE_KEY = "overworld:recent-journeys";
 const LIMIT = 5;
 &nbsp;
+/** A stop at one end of a recent journey. */
 interface JourneyStop {
+  /** The stop's location ID. */
   locid: number;
+  /** The stop's name. */
   desc: string;
 }
 &nbsp;
+/** A trip between two stops that the user planned recently. */
 export interface RecentJourney {
+  /** The stop the trip starts at. */
   from: JourneyStop;
+  /** The stop the trip ends at. */
   to: JourneyStop;
 }
 &nbsp;
+/** Returns whether a stored value is a valid journey stop. */
 function isJourneyStop(value: unknown): value is JourneyStop {
   <span class="missing-if-branch" title="if path not taken" >I</span>if (!value || typeof value !== "object") <span class="cstat-no" title="statement not covered" >return false;</span>
   const { locid, desc } = value as Partial&lt;JourneyStop&gt;;
@@ -205,12 +254,20 @@ function isJourneyStop(value: unknown): value is JourneyStop {
   );
 }
 &nbsp;
+/** Returns whether a stored value is a valid journey between two stops. */
 function isJourney(value: unknown): value is RecentJourney {
   <span class="missing-if-branch" title="if path not taken" >I</span>if (!value || typeof value !== "object") <span class="cstat-no" title="statement not covered" >return false;</span>
   const { from, to } = value as Partial&lt;RecentJourney&gt;;
   return isJourneyStop(from) &amp;&amp; isJourneyStop(to) &amp;&amp; from.locid !== to.locid;
 }
 &nbsp;
+/**
+ * Returns the recent journeys saved in local storage, newest first. Skips
+ * invalid entries and returns at most five.
+ *
+ * @throws `SyntaxError` if the stored value is not valid JSON.
+ * @throws `Error` if the stored value is not an array.
+ */
 export function readRecentJourneys(): RecentJourney[] {
   const journeys: unknown = JSON.parse(
     localStorage.getItem(STORAGE_KEY) ?? "[]",
@@ -219,6 +276,12 @@ export function readRecentJourneys(): RecentJourney[] {
   return journeys.filter(isJourney).slice(0, LIMIT);
 }
 &nbsp;
+/**
+ * Saves a journey to local storage as the most recent one, moving it to the
+ * front if it was already saved and dropping the oldest beyond five.
+ *
+ * @throws `Error` if the saved journeys can't be read.
+ */
 export function recordRecentJourney(from: JourneyStop, to: JourneyStop) {
   const previous = readRecentJourneys().filter(
     (journey) =&gt;
@@ -240,7 +303,7 @@ export function recordRecentJourney(from: JourneyStop, to: JourneyStop) {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-20T00:19:14.560Z
+                at 2026-12-20T00:22:15.330Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
