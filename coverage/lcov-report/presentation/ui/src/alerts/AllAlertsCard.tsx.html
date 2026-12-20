@@ -273,7 +273,27 @@
 <a name='L197'></a><a href='#L197'>197</a>
 <a name='L198'></a><a href='#L198'>198</a>
 <a name='L199'></a><a href='#L199'>199</a>
-<a name='L200'></a><a href='#L200'>200</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L200'></a><a href='#L200'>200</a>
+<a name='L201'></a><a href='#L201'>201</a>
+<a name='L202'></a><a href='#L202'>202</a>
+<a name='L203'></a><a href='#L203'>203</a>
+<a name='L204'></a><a href='#L204'>204</a>
+<a name='L205'></a><a href='#L205'>205</a>
+<a name='L206'></a><a href='#L206'>206</a>
+<a name='L207'></a><a href='#L207'>207</a>
+<a name='L208'></a><a href='#L208'>208</a>
+<a name='L209'></a><a href='#L209'>209</a>
+<a name='L210'></a><a href='#L210'>210</a>
+<a name='L211'></a><a href='#L211'>211</a>
+<a name='L212'></a><a href='#L212'>212</a>
+<a name='L213'></a><a href='#L213'>213</a>
+<a name='L214'></a><a href='#L214'>214</a>
+<a name='L215'></a><a href='#L215'>215</a>
+<a name='L216'></a><a href='#L216'>216</a>
+<a name='L217'></a><a href='#L217'>217</a>
+<a name='L218'></a><a href='#L218'>218</a>
+<a name='L219'></a><a href='#L219'>219</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -308,6 +328,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -347,6 +368,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -357,10 +379,22 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -462,6 +496,10 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">18x</span>
 <span class="cline-any cline-yes">18x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -491,6 +529,7 @@ import { useTimeDisplay } from "../TimeDisplay";
 import type { AlertFeedState } from "./types";
 import "./Alerts.scss";
 &nbsp;
+/** Returns a table of the stops an alert closes, with a link for each stop. */
 function getStopClosureTable(
   locations: AlertLocation[],
   renderLink: AllAlertsCardProps["renderStopLink"],
@@ -519,6 +558,7 @@ function getStopClosureTable(
   );
 }
 &nbsp;
+/** Returns a table of the routes an alert affects, with a link for each. */
 function getRouteAlertTable(
   routes: RouteConfigRoute[],
   renderLink: AllAlertsCardProps["renderRouteLink"],
@@ -545,6 +585,7 @@ function getRouteAlertTable(
   );
 }
 &nbsp;
+/** Returns a badge with the ID of each route an alert affects. */
 function getImpactedRoutes(routes: RouteConfigRoute[]) {
   return routes.map((route) =&gt; {
     return (
@@ -555,6 +596,10 @@ function getImpactedRoutes(routes: RouteConfigRoute[]) {
   });
 }
 &nbsp;
+/**
+ * Returns an alert's start and end dates for its heading. The end date reads
+ * "Unknown" when the alert has no end.
+ */
 function getHeader(alert: Alert, formatDate: (timestamp: number) =&gt; string) {
   const startDate = formatDate(alert.begin);
   const endDate = alert.end ? formatDate(alert.end) : undefined;
@@ -566,12 +611,20 @@ function getHeader(alert: Alert, formatDate: (timestamp: number) =&gt; string) {
   );
 }
 &nbsp;
+/** Props for {@link AllAlertsCard}. */
 export interface AllAlertsCardProps extends AlertFeedState {
+  /** The route and stop alerts to show, or `undefined` if none have loaded. */
   alertsData: Alert[] | undefined;
+  /** Called with a stop ID to render the link shown for that stop. */
   renderStopLink: (stopId: number) =&gt; React.ReactNode;
+  /** Called with a route ID to render the link shown for that route. */
   renderRouteLink: (routeId: number) =&gt; React.ReactNode;
 }
 &nbsp;
+/**
+ * Returns the card's content: the loading content, an empty or error
+ * message, or one accordion per alert, along with a refresh button.
+ */
 function getAlertsAccordion(
   {
     alertsData,
@@ -660,6 +713,10 @@ function getAlertsAccordion(
   );
 }
 &nbsp;
+/**
+ * Shows every route and stop alert as an accordion, with the affected routes
+ * and closed stops, and lets the user refresh the list.
+ */
 function AllAlertsCard(props: AllAlertsCardProps) {
   const { formatDate } = useTimeDisplay();
   return (
@@ -678,7 +735,7 @@ export default AllAlertsCard;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-20T03:06:28.093Z
+                at 2026-12-20T03:09:26.222Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

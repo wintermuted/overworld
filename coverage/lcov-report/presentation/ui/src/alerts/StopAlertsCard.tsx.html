@@ -228,7 +228,28 @@
 <a name='L152'></a><a href='#L152'>152</a>
 <a name='L153'></a><a href='#L153'>153</a>
 <a name='L154'></a><a href='#L154'>154</a>
-<a name='L155'></a><a href='#L155'>155</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L155'></a><a href='#L155'>155</a>
+<a name='L156'></a><a href='#L156'>156</a>
+<a name='L157'></a><a href='#L157'>157</a>
+<a name='L158'></a><a href='#L158'>158</a>
+<a name='L159'></a><a href='#L159'>159</a>
+<a name='L160'></a><a href='#L160'>160</a>
+<a name='L161'></a><a href='#L161'>161</a>
+<a name='L162'></a><a href='#L162'>162</a>
+<a name='L163'></a><a href='#L163'>163</a>
+<a name='L164'></a><a href='#L164'>164</a>
+<a name='L165'></a><a href='#L165'>165</a>
+<a name='L166'></a><a href='#L166'>166</a>
+<a name='L167'></a><a href='#L167'>167</a>
+<a name='L168'></a><a href='#L168'>168</a>
+<a name='L169'></a><a href='#L169'>169</a>
+<a name='L170'></a><a href='#L170'>170</a>
+<a name='L171'></a><a href='#L171'>171</a>
+<a name='L172'></a><a href='#L172'>172</a>
+<a name='L173'></a><a href='#L173'>173</a>
+<a name='L174'></a><a href='#L174'>174</a>
+<a name='L175'></a><a href='#L175'>175</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -252,6 +273,10 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -263,6 +288,10 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -301,6 +330,13 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-no">&nbsp;</span>
@@ -344,6 +380,10 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -397,6 +437,7 @@ import type { Alert } from "@overworld/trimet-client";
 import { useTimeDisplay } from "../TimeDisplay";
 import type { AlertFeedState } from "./types";
 &nbsp;
+/** Returns a link to an alert's info page, or `null` if it has none. */
 function getLink(alert: Alert) {
   if (!alert.info_link_url) {
     return null;
@@ -405,6 +446,10 @@ function getLink(alert: Alert) {
   return &lt;a href={alert.info_link_url}&gt;{alert.info_link_url}&lt;/a&gt;;
 }
 &nbsp;
+/**
+ * Returns an alert's heading: its header text, or "No Service" with its ID
+ * when it has none, prefixed with "System Alert" for system-wide alerts.
+ */
 function getHeader(alert: Alert) {
   const title = alert.header_text ? (
     alert.header_text
@@ -424,6 +469,10 @@ function getHeader(alert: Alert) {
   );
 }
 &nbsp;
+/**
+ * Returns an alert's start and end dates, or only its start date when it has
+ * no end.
+ */
 function getDates(alert: Alert, formatDate: (timestamp: number) =&gt; string) {
   const startDate = formatDate(alert.begin);
   const endDate = alert.end ? <span class="branch-0 cbranch-no" title="branch not covered" >formatDate(alert.end) : u</span>ndefined;
@@ -439,11 +488,18 @@ function getDates(alert: Alert, formatDate: (timestamp: number) =&gt; string) {
   return &lt;&gt;Starting: {startDate}&lt;/&gt;;
 }
 &nbsp;
+/** Props for {@link StopAlertsCard}. */
 export interface StopAlertsCardProps extends AlertFeedState {
+  /** The alerts for the stop, or `undefined` if none have loaded. */
   alertsData: Alert[] | undefined;
+  /** Called with a route ID to render the indicator shown for that route. */
   renderRouteIndicator: (routeId: number) =&gt; React.ReactNode;
 }
 &nbsp;
+/**
+ * Returns the section's content: the loading content, or a card per alert
+ * with an empty or error message as needed, followed by a refresh button.
+ */
 function getAlertsContent(
   {
     alertsData,
@@ -527,6 +583,10 @@ function getAlertsContent(
   );
 }
 &nbsp;
+/**
+ * Shows the alerts for a stop, with the routes and stops each one affects,
+ * and lets the user refresh them.
+ */
 export function StopAlertsCard(props: StopAlertsCardProps) {
   const { formatDate } = useTimeDisplay();
   return (
@@ -543,7 +603,7 @@ export function StopAlertsCard(props: StopAlertsCardProps) {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-20T03:06:28.093Z
+                at 2026-12-20T03:09:26.222Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>
