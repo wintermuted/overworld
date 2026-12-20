@@ -134,7 +134,59 @@
 <a name='L58'></a><a href='#L58'>58</a>
 <a name='L59'></a><a href='#L59'>59</a>
 <a name='L60'></a><a href='#L60'>60</a>
-<a name='L61'></a><a href='#L61'>61</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a>
+<a name='L87'></a><a href='#L87'>87</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -198,10 +250,36 @@
 import type { VehicleTripSnapshot } from "./vehicleTrip";
 import { VehicleRequestError } from "./vehicles";
 &nbsp;
+/**
+ * Fetches the stop-by-stop progress of a trip for {@link useVehicleTrip}, such as a bound
+ * `getVehicleTrip`. It should reject with a {@link VehicleRequestError} to control retries.
+ */
 export type VehicleTripRequest = (
   blockId: string, tripId: string, signal: AbortSignal
 ) =&gt; Promise&lt;VehicleTripSnapshot&gt;;
 &nbsp;
+/**
+ * Returns the stop-by-stop progress of the trip a vehicle is running.
+ *
+ * Loads the trip again each time `updatedAt` changes, unless the tab is hidden. Each request times
+ * out after 12 seconds. After a failure, requests are skipped for a backoff from 15 seconds up to
+ * 2 minutes, or longer if the server asks; after a permanent failure they stop until `retry` is
+ * called.
+ *
+ * @param blockId - The TriMet block ID of the vehicle.
+ * @param tripId - The TriMet trip ID to show.
+ * @param updatedAt - When the vehicle's position last updated, in epoch milliseconds. Nothing is
+ *   loaded while it is `undefined` or `0`.
+ * @param enabled - Whether to load the trip.
+ * @param getVehicleTrip - Fetches the trip. A new function triggers a new request.
+ * @returns The state for the current block and trip:
+ *   - `key`: the `blockId:tripId` the state belongs to, once a request has started.
+ *   - `data`: the latest snapshot, or `undefined` before the first success.
+ *   - `receivedAt`: when `data` arrived, in epoch milliseconds.
+ *   - `loading`: whether a request is in progress or nothing has loaded yet.
+ *   - `error`: a message for the user when the latest request failed.
+ *   - `retry`: clears any backoff and requests the trip again.
+ */
 export function useVehicleTrip(
   blockId: string,
   tripId: string,
@@ -261,7 +339,7 @@ export function useVehicleTrip(
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-20T00:22:15.240Z
+                at 2026-12-20T03:06:28.015Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

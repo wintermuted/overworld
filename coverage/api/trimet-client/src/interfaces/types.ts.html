@@ -120,7 +120,40 @@
 <a name='L44'></a><a href='#L44'>44</a>
 <a name='L45'></a><a href='#L45'>45</a>
 <a name='L46'></a><a href='#L46'>46</a>
-<a name='L47'></a><a href='#L47'>47</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -166,50 +199,116 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">export interface Location {
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">/** A position on the map, shaped like a browser `GeolocationPosition`. */
+export interface Location {
+  /** The position's coordinates. */
   coords: Coords;
 }
 &nbsp;
+/** A latitude and longitude. */
 export interface Coords {
+  /** The latitude, in degrees. */
   latitude: number;
+  /** The longitude, in degrees. */
   longitude: number;
 }
 &nbsp;
+/** A direction of a route that serves a stop. */
 export interface Direction {
+  /** A description of the direction, such as `To Gresham`. */
   desc: string;
+  /** The direction, `0` or `1`. */
   dir: number;
 }
 &nbsp;
+/** A route that serves a stop, from a TriMet stops request. */
 export interface TrimetRoute {
+  /** The route's name, such as `15-Belmont/NW 23rd`. */
   desc: string;
+  /** The route number. */
   route: number;
+  /** The kind of route, such as `B` for bus or `R` for rail. */
   type: string;
+  /** The directions of the route that serve the stop. */
   dir: Direction[];
 }
 &nbsp;
+/** A stop from a TriMet stops request. */
 export interface StopLocation {
+  /** The stop's name, such as `SW 5th &amp; Oak`. */
   desc: string;
+  /** The direction of travel at the stop, such as `Westbound`. */
   dir: string;
+  /** The stop's latitude, in degrees. */
   lat: number;
+  /** The stop's longitude, in degrees. */
   lng: number;
+  /** The stop's location ID, as the stops API sends it. Missing when the stop uses `id` instead. */
   locid?: number;
+  /** The stop's location ID, when the response uses `id` rather than `locid`. */
   id?: number;
+  /** The routes that serve the stop. Missing unless the request asks for routes. */
   route?: TrimetRoute[];
 }
 &nbsp;
+/** The result set of a TriMet stops request. */
 export interface StopData {
+  /** When TriMet answered the request, as TriMet formats it. */
   queryTime: string;
+  /** The stops that match the request. */
   location: StopLocation[];
 }
 &nbsp;
+/** A trip in a vehicle's block, as sent in an arrival's `blockPosition`. */
 export interface Trip {
+  /** The trip's destination, such as `Gresham`. */
   desc: string;
+  /** How far along the trip the stop of the arrival is, in feet from the start of the trip. */
   destDist: number;
+  /** The direction of the route the trip runs in, `0` or `1`. */
   dir: number;
+  /** The trip ID. */
   id: string;
+  /** Whether the vehicle hasn't started this trip yet. */
   newTrip: boolean;
+  /** The ID of the stop pattern the trip follows. */
   pattern: number;
+  /** How far the vehicle has traveled along the trip, in feet. */
   progress: number;
+  /** The route number. */
   route: number;
 }
 &nbsp;</pre></td></tr></table></pre>
@@ -219,7 +318,7 @@ export interface Trip {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-20T00:22:15.240Z
+                at 2026-12-20T03:06:28.015Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

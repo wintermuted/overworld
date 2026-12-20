@@ -128,10 +128,50 @@
 <a name='L52'></a><a href='#L52'>52</a>
 <a name='L53'></a><a href='#L53'>53</a>
 <a name='L54'></a><a href='#L54'>54</a>
-<a name='L55'></a><a href='#L55'>55</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">11x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">100x</span>
@@ -149,10 +189,30 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">82x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -185,8 +245,18 @@
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { useEffect, useState } from "react";
 import { InterestPlace, placeCategoryForId } from "./places";
 &nbsp;
+/** The `localStorage` key that saved places are stored under, as a JSON array of `{ id, name }`. */
 export const SAVED_PLACES_KEY = "SAVED_PLACES_V1";
+/** The user's saved places, mapping each place id to the place's name when it was saved. */
 export type SavedPlaces = Record&lt;string, string&gt;;
+/**
+ * Reads the saved places from `localStorage`.
+ *
+ * @returns The saved places, or an empty object if none have been stored.
+ * @throws `SyntaxError` if the stored value is not valid JSON.
+ * @throws `Error` if the stored value is not a list of places with known, unique ids and non-empty
+ * names.
+ */
 export function readSavedPlaces(): SavedPlaces {
   const value: unknown = JSON.parse(localStorage.getItem(SAVED_PLACES_KEY) ?? "[]");
   if (!Array.isArray(value) || !value.every(entry =&gt; entry &amp;&amp; typeof entry === "object" &amp;&amp;
@@ -195,13 +265,25 @@ export function readSavedPlaces(): SavedPlaces {
     new Set(value.map(entry =&gt; entry.id)).size !== value.length) throw new Error("Invalid saved places");
   return Object.fromEntries(value.map(entry =&gt; [entry.id, entry.name]));
 }
+/** The saved places and the actions that change them, returned by {@link useSavedPlaces}. */
 export interface SavedPlaceControls {
+  /** The saved places. Empty when they could not be read. */
   saved: SavedPlaces;
+  /** A message to show the user when reading or writing saved places failed, or `undefined`. */
   error?: string;
+  /** Saves a place, or removes it if it is already saved. */
   toggle: (place: InterestPlace) =&gt; void;
+  /** Removes the place with an id from the saved places. */
   remove: (id: string) =&gt; void;
+  /** Reads the saved places from `localStorage` again and clears any error. */
   retry: () =&gt; void;
 }
+/**
+ * Reads the saved places for {@link useSavedPlaces}, catching and logging read errors.
+ *
+ * @returns The saved places; or, if they could not be read, no places, an `error` message to show,
+ * and `unreadable` set so the hook doesn't overwrite the stored data.
+ */
 function readState(): { saved: SavedPlaces; error?: string; unreadable?: boolean } {
   try { return { saved: readSavedPlaces() }; }
   catch (error) {
@@ -209,6 +291,14 @@ function readState(): { saved: SavedPlaces; error?: string; unreadable?: boolean
     return { saved: {}, unreadable: true, error: "Saved places could not be read on this device. Existing data has not been overwritten. Retry to read it again." };
   }
 }
+/**
+ * Returns the user's saved places and actions to change them.
+ *
+ * Changes are written to `localStorage` under {@link SAVED_PLACES_KEY}, after reading it again so
+ * changes made in other tabs are kept. Changes from other tabs are picked up through `storage`
+ * events. While the stored data can't be read, `toggle` and `remove` do nothing, so the data is
+ * not overwritten.
+ */
 export function useSavedPlaces(): SavedPlaceControls {
   const [state, setState] = useState(readState);
   const retry = () =&gt; setState(readState());
@@ -243,7 +333,7 @@ export function useSavedPlaces(): SavedPlaceControls {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-20T00:22:15.330Z
+                at 2026-12-20T03:06:28.093Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

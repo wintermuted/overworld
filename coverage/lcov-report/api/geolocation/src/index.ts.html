@@ -107,14 +107,57 @@
 <a name='L31'></a><a href='#L31'>31</a>
 <a name='L32'></a><a href='#L32'>32</a>
 <a name='L33'></a><a href='#L33'>33</a>
-<a name='L34'></a><a href='#L34'>34</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">156x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">19x</span>
 <span class="cline-any cline-yes">24x</span>
 <span class="cline-any cline-yes">24x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">8x</span>
@@ -122,7 +165,24 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">57x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -144,20 +204,50 @@
 &nbsp;
 let sharedDeviceLocation: readonly [number, number] | undefined;
 const locationListeners = new Set&lt;() =&gt; void&gt;();
+/** Returns the last known device location as `[longitude, latitude]`, or `undefined` if there is none. */
 const getSharedDeviceLocation = () =&gt; sharedDeviceLocation;
+/**
+ * Registers a listener that is called whenever the shared device location changes.
+ *
+ * @param listener - Called with no arguments after each change.
+ * @returns A function that removes the listener.
+ */
 const subscribeToDeviceLocation = (listener: () =&gt; void) =&gt; {
   locationListeners.add(listener);
   return () =&gt; { locationListeners.delete(listener); };
 };
+/**
+ * Stores the device location shared by every {@link useSharedDeviceLocation} caller and notifies
+ * their listeners.
+ *
+ * @param coordinates - The location as `[longitude, latitude]`. Leave it out to clear the location.
+ */
 function updateSharedDeviceLocation(coordinates?: readonly [number, number]) {
   sharedDeviceLocation = coordinates;
   locationListeners.forEach(listener =&gt; listener());
 }
 &nbsp;
+/**
+ * Returns the device location from the most recent successful {@link geoLocateCurrentPosition}
+ * call, as `[longitude, latitude]`.
+ *
+ * The value is shared by every component that calls the hook. It is `undefined` before the first
+ * successful lookup, after the user denies permission, and during server rendering.
+ */
 export function useSharedDeviceLocation() {
   return useSyncExternalStore(subscribeToDeviceLocation, <span class="fstat-no" title="function not covered" >getSharedDeviceLocation, () =&gt; <span class="cstat-no" title="statement not covered" >u</span>ndefined)</span>;
 }
 &nbsp;
+/**
+ * Asks the browser for the device's current position and shares it with
+ * {@link useSharedDeviceLocation}.
+ *
+ * The lookup times out after 15 seconds. If the user denies permission, the shared location is
+ * cleared.
+ *
+ * @returns A promise that resolves to the browser's position, or rejects with the browser's
+ * `GeolocationPositionError`, or with an `Error` if the browser has no geolocation API.
+ */
 export function geoLocateCurrentPosition(): Promise&lt;GeolocationPosition&gt; {
   if (!navigator.geolocation) {
     return Promise.reject(new Error("Geolocation is unavailable."));
@@ -180,7 +270,7 @@ export function geoLocateCurrentPosition(): Promise&lt;GeolocationPosition&gt; {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-20T00:22:15.330Z
+                at 2026-12-20T03:06:28.093Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
