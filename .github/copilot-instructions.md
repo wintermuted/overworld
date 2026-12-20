@@ -3,6 +3,10 @@
 - Use npm and the single root `package-lock.json`. Keep dependency manifests and
   lockfile entries on normal npm version specs and registry URLs; do not introduce
   machine-specific URLs, alternate lockfiles, or sibling-checkout dependencies.
+- After any `npm install` or dependency change, run `npm run lockfile:normalize`
+  before committing. Installs through a private registry mirror write the
+  mirror's URLs into `package-lock.json`, and CI rejects lockfiles that resolve
+  from registries other than `https://registry.npmjs.org/`.
 - Use the Node version in `.nvmrc` and the matching `package.json` Volta pin.
   Resolve an engine mismatch by selecting that runtime, not weakening engines.
 - Start with `npm ci`. Distinguish registry HTTP errors, TLS/network failures,
