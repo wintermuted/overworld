@@ -348,7 +348,30 @@
 <a name='L272'></a><a href='#L272'>272</a>
 <a name='L273'></a><a href='#L273'>273</a>
 <a name='L274'></a><a href='#L274'>274</a>
-<a name='L275'></a><a href='#L275'>275</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L275'></a><a href='#L275'>275</a>
+<a name='L276'></a><a href='#L276'>276</a>
+<a name='L277'></a><a href='#L277'>277</a>
+<a name='L278'></a><a href='#L278'>278</a>
+<a name='L279'></a><a href='#L279'>279</a>
+<a name='L280'></a><a href='#L280'>280</a>
+<a name='L281'></a><a href='#L281'>281</a>
+<a name='L282'></a><a href='#L282'>282</a>
+<a name='L283'></a><a href='#L283'>283</a>
+<a name='L284'></a><a href='#L284'>284</a>
+<a name='L285'></a><a href='#L285'>285</a>
+<a name='L286'></a><a href='#L286'>286</a>
+<a name='L287'></a><a href='#L287'>287</a>
+<a name='L288'></a><a href='#L288'>288</a>
+<a name='L289'></a><a href='#L289'>289</a>
+<a name='L290'></a><a href='#L290'>290</a>
+<a name='L291'></a><a href='#L291'>291</a>
+<a name='L292'></a><a href='#L292'>292</a>
+<a name='L293'></a><a href='#L293'>293</a>
+<a name='L294'></a><a href='#L294'>294</a>
+<a name='L295'></a><a href='#L295'>295</a>
+<a name='L296'></a><a href='#L296'>296</a>
+<a name='L297'></a><a href='#L297'>297</a>
+<a name='L298'></a><a href='#L298'>298</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -367,18 +390,33 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">43x</span>
 <span class="cline-any cline-yes">43x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">43x</span>
 <span class="cline-any cline-yes">43x</span>
 <span class="cline-any cline-yes">43x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">11x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -396,6 +434,14 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">23x</span>
 <span class="cline-any cline-yes">20x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -640,17 +686,23 @@ const routeIcons: Record&lt;StopMode, typeof faBus&gt; = {
   Bus: faBus, Rail: faTrain, Streetcar: faTrainTram, "Aerial tram": faCableCar
 };
 &nbsp;
+/** Shows a stop time as a clock time in the user's chosen time zone. */
 function TripClock({ time }: { time: StopTime }) {
   const { formatTime } = useTimeDisplay();
   return &lt;time dateTime={new Date(time.at).toISOString()}&gt;{formatTime(time.at, "America/Los_Angeles")}&lt;/time&gt;;
 }
 &nbsp;
+/**
+ * Shows whether a stop time is estimated or scheduled, plus its day when that
+ * isn't `today`.
+ */
 function TripTimeStatus({ time, today }: { time: StopTime; today: string }) {
   const { formatDay } = useTimeDisplay();
   const day = formatDay(time.at, "America/Los_Angeles");
   return &lt;&gt;{time.kind}{day !== today &amp;&amp; ` · ${day}`}&lt;/&gt;;
 }
 &nbsp;
+/** Shows a stop time's clock time with its status underneath. */
 function TripStopTime({ time, today }: { time: StopTime; today: string }) {
   return (
     &lt;&gt;
@@ -660,18 +712,35 @@ function TripStopTime({ time, today }: { time: StopTime; today: string }) {
   );
 }
 &nbsp;
+/** The arrivals request state for one route, direction and stop pair. */
 interface TimesState {
+  /** The route, direction and stops the state belongs to. */
   key: string;
+  /** The last arrivals received, or `null` before any have loaded. */
   data: ArrivalData | null;
+  /** Whether a request is in progress. */
   loading: boolean;
+  /** Whether the last request failed. */
   error: boolean;
 }
 &nbsp;
+/**
+ * Returns a trip's ride time in whole minutes for display, such as "12 min",
+ * "&lt;1 min" or "Travel time unavailable".
+ */
 function rideDuration(trip: TripTime): string {
   if (trip.durationMs === undefined) return "Travel time unavailable";
   return trip.durationMs &lt; 60000 ? <span class="branch-0 cbranch-no" title="branch not covered" >"&lt;1 min" : `</span>${Math.round(trip.durationMs / 60000)} min`;
 }
 &nbsp;
+/**
+ * Shows upcoming trips on a route from one stop to another, with departure
+ * and arrival times, or the details of one `selectedTrip`.
+ *
+ * Fetches arrivals for both stops and refreshes them every 30 seconds. With
+ * `inline`, it shows only a heading and the times, for use inside another
+ * view; otherwise it adds a top bar that links back to `backTo`.
+ */
 export default function NearbyTripTimes({
   routeId, direction, origin, destination, routeName, routeMode, directionName, backTo, inline = false, selectedTrip
 }: {
@@ -903,7 +972,7 @@ export default function NearbyTripTimes({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-19T21:56:54.801Z
+                at 2026-12-20T00:19:14.450Z
             </div>
         <script src="../../../../../../prettify.js"></script>
         <script>

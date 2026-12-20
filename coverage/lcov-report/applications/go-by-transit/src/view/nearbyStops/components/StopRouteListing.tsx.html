@@ -156,7 +156,25 @@
 <a name='L80'></a><a href='#L80'>80</a>
 <a name='L81'></a><a href='#L81'>81</a>
 <a name='L82'></a><a href='#L82'>82</a>
-<a name='L83'></a><a href='#L83'>83</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a>
+<a name='L87'></a><a href='#L87'>87</a>
+<a name='L88'></a><a href='#L88'>88</a>
+<a name='L89'></a><a href='#L89'>89</a>
+<a name='L90'></a><a href='#L90'>90</a>
+<a name='L91'></a><a href='#L91'>91</a>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -172,10 +190,24 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -209,7 +241,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -245,6 +279,7 @@ import { TrimetRoute } from "../../../api/trimet/interfaces/types";
 import RouteIndicator from "../../../component/route/RouteIndicator";
 import "./StopRouteListing.scss";
 &nbsp;
+/** Returns an indicator for each route. */
 function getSimpleRouteList(routes: TrimetRoute[]) {
   return map(<span class="fstat-no" title="function not covered" >routes, (r</span>oute: TrimetRoute) =&gt; {
 <span class="cstat-no" title="statement not covered" >    return (</span>
@@ -253,6 +288,10 @@ function getSimpleRouteList(routes: TrimetRoute[]) {
   });
 }
 &nbsp;
+/**
+ * Returns a list item for each route with its indicator, description and
+ * first direction. `onClick` is not used.
+ */
 function <span class="fstat-no" title="function not covered" >getDetailedRouteList(r</span>outes: TrimetRoute[], onClick) {
 <span class="cstat-no" title="statement not covered" >  return map(<span class="fstat-no" title="function not covered" >routes, (r</span>oute: TrimetRoute) =&gt; {</span>
     const description = <span class="cstat-no" title="statement not covered" >split(route.desc, "-")[1];</span>
@@ -270,16 +309,26 @@ function <span class="fstat-no" title="function not covered" >getDetailedRouteLi
   });
 }
 &nbsp;
+/** Props for {@link StopRouteListing}. */
 interface Props {
+  /** The routes that serve the stop. */
   routes: TrimetRoute[];
+  /** Called when the user clicks a route. Currently never called. */
   onClick: (route: TrimetRoute) =&gt; void;
 }
 &nbsp;
+/** The state of {@link StopRouteListing}. */
 interface State {
+  /** Whether the detailed route list is shown. */
   expanded: boolean;
 }
 &nbsp;
+/**
+ * Shows the routes that serve a stop, with a button that switches between
+ * a compact list and a detailed one.
+ */
 export default class StopRouteListing extends Component&lt;Props, State&gt; {
+  /** Creates the listing, collapsed. */
   constructor(props) {
     super(props);
 &nbsp;
@@ -290,12 +339,14 @@ export default class StopRouteListing extends Component&lt;Props, State&gt; {
     this.toggleDetails = this.toggleDetails.bind(this);
   }
 &nbsp;
+  /** Switches between the compact and detailed route lists. */
 <span class="fstat-no" title="function not covered" >  public t</span>oggleDetails() {
 <span class="cstat-no" title="statement not covered" >    this.setState({</span>
       expanded: !this.state.expanded
     });
   }
 &nbsp;
+  /** Shows the compact or detailed route list. */
   public render() {
     const { routes, onClick } = this.props;
     const { expanded } = this.state;
@@ -327,7 +378,7 @@ export default class StopRouteListing extends Component&lt;Props, State&gt; {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-19T21:56:54.884Z
+                at 2026-12-20T00:19:14.560Z
             </div>
         <script src="../../../../../../prettify.js"></script>
         <script>
