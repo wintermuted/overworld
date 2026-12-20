@@ -1,5 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -25,10 +27,18 @@ function checkStagedFiles() {
   if (files.length === 0) return;
 
   const snapshot = mkdtempSync(path.join(tmpdir(), "overworld-staged-"));
+  const modules = path.join(snapshot, "node_modules");
   try {
     for (const config of [".oxfmtrc.json", ".oxlintrc.json", ".gitignore"]) {
       copyFileSync(path.join(root, config), path.join(snapshot, config));
     }
+    for (const config of [".oxlintrc.jsdoc.json", "tools/jsdoc-scope-plugin.mjs"]) {
+      if (!existsSync(path.join(root, config))) continue;
+      mkdirSync(path.dirname(path.join(snapshot, config)), { recursive: true });
+      copyFileSync(path.join(root, config), path.join(snapshot, config));
+    }
+    // Oxlint resolves JS plugin specifiers from the config's directory.
+    symlinkSync(path.join(root, "node_modules"), modules, "junction");
     for (const file of files) {
       const target = path.join(snapshot, file);
       mkdirSync(path.dirname(target), { recursive: true });
@@ -46,6 +56,8 @@ function checkStagedFiles() {
       }
     }
   } finally {
+    // Remove the link itself first so cleanup never descends into the real node_modules.
+    rmSync(modules, { force: true });
     rmSync(snapshot, { recursive: true, force: true });
   }
 }

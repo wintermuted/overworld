@@ -205,8 +205,16 @@ Redux provider.
 The native-only configuration enables 78 rules, including
 `react/require-render-return` from Oxlint's nursery rules. It intentionally drops
 interface naming conventions and `react/no-deprecated`, which have no equivalent
-in this non-type-aware configuration. No JavaScript plugin bridge or additional
-type-aware backend is enabled.
+in this non-type-aware configuration. No additional type-aware backend is
+enabled.
+
+`.oxlintrc.json` extends `.oxlintrc.jsdoc.json`, so `npm run lint` and the
+staged-file hook also require doc comments as described in the
+[wintermuted JSDoc standard](https://github.com/wintermuted/corpo/blob/main/jsdoc/STANDARD.md).
+Those rules run through Oxlint's JavaScript plugin bridge with
+`eslint-plugin-jsdoc` and the local `tools/jsdoc-scope-plugin.mjs`. Run
+`node --test tools/*.test.mjs` after upgrading either plugin; PR CI runs it to
+catch rules that stop reporting.
 
 Use `npm run lint` (or the Nx `lint` target) for checks and `npm run lint:fix`
 for fixes. Both Pages workflows run lint before tests. Agent-run local
