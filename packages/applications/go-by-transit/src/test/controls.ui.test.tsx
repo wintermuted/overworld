@@ -6,7 +6,10 @@ import { MemoryRouter } from "react-router-dom";
 import { StopLocation } from "../api/trimet/interfaces/types";
 import BookmarkButton from "../component/buttons/BookmarkButton";
 import AppFooter from "../component/footer/AppFooter";
-import { FeatureFlagsProvider, useFeatureFlags } from "../component/feature-flags/FeatureFlags";
+import {
+  FeatureFlagsProvider,
+  useFeatureFlags,
+} from "../component/feature-flags/FeatureFlags";
 import AddBookmarkSectionControl from "../view/bookmarks/component/bookmarkSections/AddBookmarkSectionControl";
 import BookmarksInSectionSelectionHandler from "../view/bookmarks/component/bookmarkSections/sectionSelector/BookmarksInSectionSelectionHandler";
 import MainNavigationMenu from "../view/mainNav/components/MainNavigationMenu";
@@ -18,7 +21,7 @@ const stop: StopLocation = {
   desc: "SW Broadway & Main",
   dir: "Eastbound",
   lat: 45.52,
-  lng: -122.68
+  lng: -122.68,
 };
 
 function FeatureFlagState() {
@@ -33,7 +36,7 @@ describe("Wintermuted control integration", () => {
 
   beforeEach(() => {
     localStorage.clear();
-    window.matchMedia = media => ({
+    window.matchMedia = (media) => ({
       media,
       matches: false,
       onchange: null,
@@ -41,7 +44,7 @@ describe("Wintermuted control integration", () => {
       removeEventListener: vi.fn(),
       addListener: vi.fn(),
       removeListener: vi.fn(),
-      dispatchEvent: () => false
+      dispatchEvent: () => false,
     });
     container = document.createElement("div");
     document.body.appendChild(container);
@@ -58,20 +61,20 @@ describe("Wintermuted control integration", () => {
 
   it("offers labeled radius choices and forwards changes without an inert search action", () => {
     const handleRadiusSelectionChange = vi.fn(
-      (event: React.ChangeEvent<HTMLSelectElement>) => event.target.value
+      (event: React.ChangeEvent<HTMLSelectElement>) => event.target.value,
     );
     act(() =>
       root.render(
         <SearchRadiusSelection
           radiusSize={1000}
           handleRadiusSelectionChange={handleRadiusSelectionChange}
-        />
-      )
+        />,
+      ),
     );
     const select = container.querySelector("select");
     expect(container.querySelector("label").htmlFor).toBe(select.id);
     expect(select.value).toBe("1000");
-    expect(Array.from(select.options).map(option => option.value)).toEqual([
+    expect(Array.from(select.options).map((option) => option.value)).toEqual([
       "250",
       "500",
       "750",
@@ -79,7 +82,7 @@ describe("Wintermuted control integration", () => {
       "1500",
       "2000",
       "2500",
-      "5000"
+      "5000",
     ]);
     expect(select.selectedOptions[0].textContent).toBe("1,000 ft");
     expect(container.querySelector("button")).toBeNull();
@@ -100,8 +103,8 @@ describe("Wintermuted control integration", () => {
             stopLocation={stop}
             stopIsBookmarked={saved}
             onBookmarkClick={onBookmarkClick}
-          />
-        )
+          />,
+        ),
       );
 
     render(false);
@@ -123,8 +126,8 @@ describe("Wintermuted control integration", () => {
           bookmarkSectionName="Morning commute"
           onSectionNameUpdate={vi.fn()}
           createBookmarkSection={createBookmarkSection}
-        />
-      )
+        />,
+      ),
     );
 
     const submit = container.querySelector("button");
@@ -132,7 +135,9 @@ describe("Wintermuted control integration", () => {
     act(() =>
       container
         .querySelector("form")
-        .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }))
+        .dispatchEvent(
+          new Event("submit", { bubbles: true, cancelable: true }),
+        ),
     );
     expect(createBookmarkSection).toHaveBeenCalledTimes(1);
   });
@@ -148,12 +153,12 @@ describe("Wintermuted control integration", () => {
           removeBookmarkFromSection={removeBookmarkFromSection}
           addBookmarkToBookmarkSection={vi.fn()}
           removeAllBookmarksFromSection={vi.fn()}
-        />
-      )
+        />,
+      ),
     );
 
     const remove = container.querySelector<HTMLElement>(
-      '[aria-label="Remove 368: SW Broadway & Main"]'
+      '[aria-label="Remove 368: SW Broadway & Main"]',
     );
     expect(remove).not.toBeNull();
     act(() => remove.click());
@@ -183,14 +188,14 @@ describe("Wintermuted control integration", () => {
                     lat: stop.lat,
                     lng: stop.lng,
                     no_service_flag: true,
-                    passengerCode: "E"
-                  }
-                ]
-              }
+                    passengerCode: "E",
+                  },
+                ],
+              },
             ]}
           />
-        </MemoryRouter>
-      )
+        </MemoryRouter>,
+      ),
     );
     const details = container.querySelector("details");
     const summary = details.querySelector("summary");
@@ -210,14 +215,14 @@ describe("Wintermuted control integration", () => {
           <MemoryRouter initialEntries={["/nearby/stops/368"]}>
             <MainNavigationMenu numberOfBookmarks={0} timeOfLastLoad="" />
           </MemoryRouter>
-        </ThemeProvider>
-      )
+        </ThemeProvider>,
+      ),
     );
     const home = container.querySelector(
-      'nav[aria-label="Primary navigation"] a[href="/"]'
+      'nav[aria-label="Primary navigation"] a[href="/"]',
     );
     const nearby = container.querySelector(
-      'nav[aria-label="Primary navigation"] a[href="/nearby"]'
+      'nav[aria-label="Primary navigation"] a[href="/nearby"]',
     );
     expect(home.getAttribute("aria-current")).toBeNull();
     expect(nearby.getAttribute("aria-current")).toBe("page");
@@ -230,21 +235,25 @@ describe("Wintermuted control integration", () => {
           <ThemeProvider>
             <MemoryRouter>
               <MainNavigationMenu numberOfBookmarks={0} timeOfLastLoad="" />
-              <FeatureFlagsProvider><AppFooter /></FeatureFlagsProvider>
+              <FeatureFlagsProvider>
+                <AppFooter />
+              </FeatureFlagsProvider>
             </MemoryRouter>
-          </ThemeProvider>
-        )
+          </ThemeProvider>,
+        ),
       );
     render();
     expect(container.querySelector("footer select")).toBeNull();
     expect(
-      container.querySelectorAll(".transit-time-settings select")
+      container.querySelectorAll(".transit-time-settings select"),
     ).toHaveLength(2);
     const button = container.querySelector<HTMLButtonElement>(
-      'footer button[aria-label="Toggle dark mode"]'
+      'footer button[aria-label="Toggle dark mode"]',
     );
     expect(button.textContent).toBe("Dark");
-    expect(button.querySelector("svg").getAttribute("aria-hidden")).toBe("true");
+    expect(button.querySelector("svg").getAttribute("aria-hidden")).toBe(
+      "true",
+    );
 
     act(() => button.click());
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
@@ -255,62 +264,107 @@ describe("Wintermuted control integration", () => {
     render();
     expect(container.querySelector("footer button").textContent).toBe("Light");
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
-    act(() => container.querySelector<HTMLButtonElement>("footer button").click());
+    act(() =>
+      container.querySelector<HTMLButtonElement>("footer button").click(),
+    );
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
     expect(container.querySelector("footer button").textContent).toBe("Dark");
   });
 
   it("opens feature flags from the footer, shares changes immediately and resets flags on reload", () => {
-    const render = () => act(() => root.render(
-      <ThemeProvider>
-        <FeatureFlagsProvider>
-          <FeatureFlagState />
-          <AppFooter />
-        </FeatureFlagsProvider>
-      </ThemeProvider>
-    ));
+    const render = () =>
+      act(() =>
+        root.render(
+          <ThemeProvider>
+            <FeatureFlagsProvider>
+              <FeatureFlagState />
+              <AppFooter />
+            </FeatureFlagsProvider>
+          </ThemeProvider>,
+        ),
+      );
     render();
     const storedPreferences = JSON.stringify({ ...localStorage });
-    const trigger = container.querySelector<HTMLButtonElement>('[aria-haspopup="dialog"]');
+    const trigger = container.querySelector<HTMLButtonElement>(
+      '[aria-haspopup="dialog"]',
+    );
     expect(document.querySelector("dialog")).toBeNull();
-    expect(container.querySelector("output").getAttribute("data-walking-enabled")).toBe("false");
+    expect(
+      container.querySelector("output").getAttribute("data-walking-enabled"),
+    ).toBe("false");
     act(() => trigger.click());
     let dialog = document.querySelector("dialog");
     expect(dialog.textContent).toContain("Feature flags");
-    const walkingDescription = dialog.querySelector("#feature-walking-description").textContent;
-    expect(walkingDescription).toContain("current location and stop coordinates");
-    expect(walkingDescription).toContain("endpoints of trip-planner walking legs");
+    const walkingDescription = dialog.querySelector(
+      "#feature-walking-description",
+    ).textContent;
+    expect(walkingDescription).toContain(
+      "current location and stop coordinates",
+    );
+    expect(walkingDescription).toContain(
+      "endpoints of trip-planner walking legs",
+    );
     expect(walkingDescription).toContain("to Mapbox");
-    expect(dialog.querySelector<HTMLInputElement>('[role="switch"]').checked).toBe(false);
-    act(() => dialog.querySelector<HTMLInputElement>('[role="switch"]').click());
-    expect(container.querySelector("output").getAttribute("data-walking-enabled")).toBe("true");
+    expect(
+      dialog.querySelector<HTMLInputElement>("#feature-walking-estimates")
+        .checked,
+    ).toBe(false);
+    act(() =>
+      dialog
+        .querySelector<HTMLInputElement>("#feature-walking-estimates")
+        .click(),
+    );
+    expect(
+      container.querySelector("output").getAttribute("data-walking-enabled"),
+    ).toBe("true");
     expect(JSON.stringify({ ...localStorage })).toBe(storedPreferences);
     act(() => dialog.querySelector("button").click());
     expect(document.querySelector("dialog")).toBeNull();
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     act(() => trigger.click());
     dialog = document.querySelector("dialog");
-    expect(dialog.querySelector<HTMLInputElement>('[role="switch"]').checked).toBe(true);
-    act(() => dialog.querySelector<HTMLInputElement>('[role="switch"]').click());
-    expect(container.querySelector("output").getAttribute("data-walking-enabled")).toBe("false");
-    act(() => dialog.dispatchEvent(new Event("cancel", { bubbles: true, cancelable: true })));
+    expect(
+      dialog.querySelector<HTMLInputElement>("#feature-walking-estimates")
+        .checked,
+    ).toBe(true);
+    act(() =>
+      dialog
+        .querySelector<HTMLInputElement>("#feature-walking-estimates")
+        .click(),
+    );
+    expect(
+      container.querySelector("output").getAttribute("data-walking-enabled"),
+    ).toBe("false");
+    act(() =>
+      dialog.dispatchEvent(
+        new Event("cancel", { bubbles: true, cancelable: true }),
+      ),
+    );
     expect(document.querySelector("dialog")).toBeNull();
     act(() => trigger.click());
-    act(() => document.querySelector<HTMLInputElement>('dialog [role="switch"]').click());
+    act(() =>
+      document
+        .querySelector<HTMLInputElement>("dialog #feature-walking-estimates")
+        .click(),
+    );
     act(() => root.render(null));
     render();
-    expect(container.querySelector("output").getAttribute("data-walking-enabled")).toBe("false");
+    expect(
+      container.querySelector("output").getAttribute("data-walking-enabled"),
+    ).toBe("false");
   });
 
   it("toggles from the resolved system theme rather than the system preference", () => {
     const matchMedia = window.matchMedia;
-    window.matchMedia = media => ({ ...matchMedia(media), matches: true });
+    window.matchMedia = (media) => ({ ...matchMedia(media), matches: true });
     act(() =>
       root.render(
         <ThemeProvider>
-          <FeatureFlagsProvider><AppFooter /></FeatureFlagsProvider>
-        </ThemeProvider>
-      )
+          <FeatureFlagsProvider>
+            <AppFooter />
+          </FeatureFlagsProvider>
+        </ThemeProvider>,
+      ),
     );
     const button = container.querySelector<HTMLButtonElement>("footer button");
     expect(button.textContent).toBe("Light");

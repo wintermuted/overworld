@@ -32,7 +32,7 @@ function checkStagedFiles() {
     for (const config of [".oxfmtrc.json", ".oxlintrc.json", ".gitignore"]) {
       copyFileSync(path.join(root, config), path.join(snapshot, config));
     }
-    for (const config of [".oxlintrc.jsdoc.json", "tools/jsdoc-scope-plugin.mjs"]) {
+    for (const config of [".oxlintrc.jsdoc.json", ".oxlintrc.a11y.json", "tools/jsdoc-scope-plugin.mjs"]) {
       if (!existsSync(path.join(root, config))) continue;
       mkdirSync(path.dirname(path.join(snapshot, config)), { recursive: true });
       copyFileSync(path.join(root, config), path.join(snapshot, config));

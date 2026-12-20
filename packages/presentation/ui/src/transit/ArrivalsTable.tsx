@@ -33,7 +33,7 @@ export default class ArrivalsTable extends React.Component<ArrivalsTableProps> {
       renderRouteIndicator,
       formatDistance,
       stopLocation,
-      showMore
+      showMore,
     } = this.props;
 
     if (!arrivals) {
@@ -44,7 +44,9 @@ export default class ArrivalsTable extends React.Component<ArrivalsTableProps> {
       <Table responsive={true}>
         <thead>
           <tr>
-            <th />
+            <th>
+              <span className="wm-sr-only">Route</span>
+            </th>
             <th>Name</th>
             <th>Arrival</th>
             <th>On Time</th>

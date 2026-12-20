@@ -100,7 +100,6 @@ export default function AppFooter() {
               <input
                 id="feature-walking-estimates"
                 type="checkbox"
-                role="switch"
                 checked={walkingEnabled}
                 aria-describedby="feature-walking-description"
                 onChange={changeWalkingEnabled}
@@ -110,8 +109,8 @@ export default function AppFooter() {
             <p id="feature-walking-description">
               Nearby sends your current location and stop coordinates, or the
               endpoints of trip-planner walking legs, to Mapbox to estimate
-              walking distances and paths. GPS and mapped paths may
-              be inaccurate; accessibility is not verified. Turning this off
+              walking distances and paths. GPS and mapped paths may be
+              inaccurate; accessibility is not verified. Turning this off
               cancels requests and removes the walking path.
             </p>
           </div>

@@ -34,7 +34,11 @@ describe("DetailHeader", () => {
       <DetailHeader
         title="Stop 101"
         backLabel="Return to stops"
-        renderBack={(props) => <a {...props} href="/stops" />}
+        renderBack={({ children, ...props }) => (
+          <a {...props} href="/stops">
+            {children}
+          </a>
+        )}
       />,
     );
     const link = screen.getByRole("link", { name: "Return to stops" });

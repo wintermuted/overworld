@@ -41,7 +41,9 @@ const meta = {
         swatch: { kind: "line", color: "var(--wm-color-accent)", dashed: true },
         help: (
           <details style={{ position: "relative" }}>
-            <summary aria-label="About example trails">Help</summary>
+            <summary>
+              Help<span className="wm-sr-only"> about example trails</span>
+            </summary>
             <p
               style={{
                 position: "absolute",
@@ -90,14 +92,14 @@ export const LineAndPointLegends: Story = {
     await expect(
       canvas.getByRole("checkbox", { name: "Example crossings" }),
     ).toBeChecked();
-    await userEvent.click(canvas.getByLabelText("About example trails"));
+    await userEvent.click(canvas.getByText("Help", { selector: "summary" }));
     await expect(
       canvas.getByText("Reference lines, not turn-by-turn routes."),
     ).toBeVisible();
     await expect(
       canvas.getByRole("checkbox", { name: "Example trails" }),
     ).toBeChecked();
-    await userEvent.click(canvas.getByLabelText("About example trails"));
+    await userEvent.click(canvas.getByText("Help", { selector: "summary" }));
   },
 };
 const retry = fn();

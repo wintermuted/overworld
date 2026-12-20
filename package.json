@@ -32,6 +32,8 @@
     "test:coverage": "vitest run --coverage",
     "test:coverage-report": "node --test scripts/report-coverage.test.mjs",
     "test:hooks": "node --test scripts/check-staged.test.mjs",
+    "test:a11y": "playwright test",
+    "test:storybook": "npm run test:storybook --workspace @overworld/storybook",
     "coverage:report": "node scripts/report-coverage.mjs",
     "format": "oxfmt --check \"packages/applications/go-by-transit/src/**/*.ts*\"",
     "format:fix": "oxfmt --write \"packages/applications/go-by-transit/src/**/*.ts*\"",
@@ -52,8 +54,10 @@
     "not op_mini all"
   ],
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
+    "@playwright/test": "1.66.0",
     "@types/node": "26.6.6",
     "@vitejs/plugin-react": "^6.3.0",
     "@vitest/coverage-v8": "5.1.0",

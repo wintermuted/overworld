@@ -13,7 +13,11 @@ const places: SavedPlaceItem[] = ["Example Garden", "Example Park"].map(
     id: String(index),
     name,
     secondary: index ? "Park" : "Garden",
-    renderLink: (props) => <a {...props} href="#example-place" />,
+    renderLink: ({ children, ...props }) => (
+      <a {...props} href="#example-place">
+        {children}
+      </a>
+    ),
   }),
 );
 function ControlledSavedPlaces(args: SavedPlacesListProps) {

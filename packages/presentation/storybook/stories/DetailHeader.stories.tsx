@@ -51,7 +51,11 @@ export const NarrowTruncatedTitle: Story = {
 export const HostNavigation: Story = {
   args: {
     onBack: undefined,
-    renderBack: (props) => <a {...props} href="#example-stop-list" />,
+    renderBack: ({ children, ...props }) => (
+      <a {...props} href="#example-stop-list">
+        {children}
+      </a>
+    ),
   },
 };
 export const WithoutBackControl: Story = {
