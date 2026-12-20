@@ -34,7 +34,9 @@ function fixture(t) {
       const files = args.slice(args.indexOf("--") + 1);
       fs.appendFileSync(process.env.HOOK_LOG, JSON.stringify({
         tool: ${JSON.stringify(tool)}, args, cwd: process.cwd(),
-        files: files.map(file => [file, fs.readFileSync(file, "utf8")])
+        files: files.map(file => [file, fs.readFileSync(file, "utf8")]),
+        present: [".oxlintrc.jsdoc.json", "tools/jsdoc-scope-plugin.mjs", "node_modules/oxlint/cli.cjs"]
+          .filter(file => fs.existsSync(file))
       }) + "\\n");
       process.exit(process.env.HOOK_FAIL === ${JSON.stringify(tool)} ? 1 : 0);
     `);
@@ -87,6 +89,23 @@ test("blocks formatter or linter failures without modifying files and cleans sna
     assert.equal(git("show", `:${file}`), index);
     assert.equal(readFileSync(path.join(root, file), "utf8"), index);
   }
+});
+
+test("gives the linter the JSDoc config, its local plugin, and node_modules", t => {
+  const { root, git, check, checks } = fixture(t);
+  writeFileSync(path.join(root, ".oxlintrc.jsdoc.json"), "{}");
+  mkdirSync(path.join(root, "tools"));
+  writeFileSync(path.join(root, "tools", "jsdoc-scope-plugin.mjs"), "export default {};\n");
+  writeFileSync(path.join(root, "staged.ts"), "export const staged = true;\n");
+  git("add", "--", "staged.ts");
+  const result = check();
+  assert.equal(result.status, 0, result.stderr);
+  const lint = checks().find(record => record.tool === "oxlint");
+  assert.deepEqual(lint.present, [
+    ".oxlintrc.jsdoc.json", "tools/jsdoc-scope-plugin.mjs", "node_modules/oxlint/cli.cjs"
+  ]);
+  assert.equal(existsSync(lint.cwd), false, "temporary snapshot was not removed");
+  assert.ok(existsSync(path.join(root, "node_modules", "oxlint", "cli.cjs")), "cleanup removed real node_modules");
 });
 
 test("skips non-TypeScript commits without running either tool", t => {
