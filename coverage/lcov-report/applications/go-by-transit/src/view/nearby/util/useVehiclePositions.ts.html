@@ -57,7 +57,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>13/13</span>
+                <span class='fraction'>16/16</span>
             </div>
         
             
@@ -124,7 +124,22 @@
 <a name='L48'></a><a href='#L48'>48</a>
 <a name='L49'></a><a href='#L49'>49</a>
 <a name='L50'></a><a href='#L50'>50</a>
-<a name='L51'></a><a href='#L51'>51</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -140,10 +155,17 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">17x</span>
 <span class="cline-any cline-yes">34x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">17x</span>
 <span class="cline-any cline-yes">17x</span>
 <span class="cline-any cline-yes">17x</span>
 <span class="cline-any cline-yes">17x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -162,14 +184,22 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">53x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">10x</span>
 <span class="cline-any cline-yes">17x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">10x</span>
 <span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">12x</span>
 <span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">53x</span>
@@ -189,13 +219,16 @@ export type { VehicleFeed } from "@overworld/trimet-client/react";
  */
 function viewportBounds(map: MapboxMap): VehicleBounds {
   const bounds = map.getBounds();
-  const wrap = (longitude: number) =&gt; ((longitude + 180) % 360 + 360) % 360 - 180;
+  const wrap = (longitude: number) =&gt;
+    ((((longitude + 180) % 360) + 360) % 360) - 180;
   const west = wrap(bounds.getWest());
   const east = wrap(bounds.getEast());
   const wholeWorld = bounds.getEast() - bounds.getWest() &gt;= 360 || west &gt; east;
   return [
-    wholeWorld ? <span class="branch-0 cbranch-no" title="branch not covered" >-180 : w</span>est, Math.max(-90, bounds.getSouth()),
-    wholeWorld ? <span class="branch-0 cbranch-no" title="branch not covered" >180 : e</span>ast, Math.min(90, bounds.getNorth()),
+    wholeWorld ? <span class="branch-0 cbranch-no" title="branch not covered" >-180 : w</span>est,
+    Math.max(-90, bounds.getSouth()),
+    wholeWorld ? <span class="branch-0 cbranch-no" title="branch not covered" >180 : e</span>ast,
+    Math.min(90, bounds.getNorth()),
   ];
 }
 &nbsp;
@@ -210,18 +243,30 @@ function viewportBounds(map: MapboxMap): VehicleBounds {
  *   being followed. When left out, all vehicles in the area are loaded.
  * @returns The vehicle feed and its status, with a `retry` function.
  */
-export function useVehiclePositions(map: MapboxMap | undefined, enabled: boolean, vehicleId?: string) {
-  const viewport = useMemo&lt;VehicleViewport | undefined&gt;(() =&gt; map &amp;&amp; ({
-    getBounds: () =&gt; viewportBounds(map),
-    subscribeMove(listener) {
-      map.on("moveend", listener);
-      return () =&gt; { map.off("moveend", listener); };
-    },
-    subscribeRemove(listener) {
-      map.on("remove", listener);
-      return () =&gt; { map.off("remove", listener); };
-    }
-  }), [map]);
+export function useVehiclePositions(
+  map: MapboxMap | undefined,
+  enabled: boolean,
+  vehicleId?: string,
+) {
+  const viewport = useMemo&lt;VehicleViewport | undefined&gt;(
+    () =&gt;
+      map &amp;&amp; {
+        getBounds: () =&gt; viewportBounds(map),
+        subscribeMove(listener) {
+          map.on("moveend", listener);
+          return () =&gt; {
+            map.off("moveend", listener);
+          };
+        },
+        subscribeRemove(listener) {
+          map.on("remove", listener);
+          return () =&gt; {
+            map.off("remove", listener);
+          };
+        },
+      },
+    [map],
+  );
   return usePositions(viewport, enabled, getVehicles, vehicleId);
 }
 &nbsp;</pre></td></tr></table></pre>
@@ -231,7 +276,7 @@ export function useVehiclePositions(map: MapboxMap | undefined, enabled: boolean
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T20:44:38.410Z
+                at 2026-12-21T22:21:45.061Z
             </div>
         <script src="../../../../../../prettify.js"></script>
         <script>

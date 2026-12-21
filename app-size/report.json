@@ -1,6 +1,6 @@
 {
-  "rawBytes": 2663516,
-  "gzipBytes": 731892,
+  "rawBytes": 2663922,
+  "gzipBytes": 732001,
   "files": [
     {
       "file": "assets/index-D97GErxe.css",
@@ -14,8 +14,8 @@
     },
     {
       "file": "index.html",
-      "rawBytes": 2820,
-      "gzipBytes": 1127
+      "rawBytes": 3226,
+      "gzipBytes": 1236
     }
   ]
 }
