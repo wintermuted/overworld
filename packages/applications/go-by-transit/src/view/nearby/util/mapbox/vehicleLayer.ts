@@ -20,7 +20,10 @@ export type { VehicleFollowView } from "@overworld/maps/transit";
 export function createVehicleLayer(
   map: Map,
   onError: (failed: boolean) => void,
-  onFollow: (vehicle: VehiclePosition) => void
+  onFollow: (vehicle: VehiclePosition) => void,
 ) {
-  return createLayer(map, onError, onFollow, { routeDisplay: ROUTE_DISPLAY, createTooltips: createVehicleTooltips });
+  return createLayer(map, onError, onFollow, {
+    routeDisplay: ROUTE_DISPLAY,
+    createTooltips: createVehicleTooltips,
+  });
 }

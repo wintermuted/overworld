@@ -1,4 +1,10 @@
-import { Feature, Geometry, LineString, MultiLineString, Position } from "geojson";
+import {
+  Feature,
+  Geometry,
+  LineString,
+  MultiLineString,
+  Position,
+} from "geojson";
 
 /** Options for {@link getRouteGeometry}. */
 export interface RouteGeometryOptions {
@@ -45,17 +51,17 @@ function withoutTrailingSlashes(url: string) {
 export async function getRouteGeometry(
   routeId: string,
   directionId: number,
-  { baseUrl, signal }: RouteGeometryOptions
+  { baseUrl, signal }: RouteGeometryOptions,
 ): Promise<Feature<LineString | MultiLineString>> {
   const routePath = `${routeId}/${routeId}_${directionId}.json`;
   const response = await fetch(
     `${withoutTrailingSlashes(baseUrl)}/data/trimet/geoJSON/${routePath}`,
-    { signal }
+    { signal },
   );
 
   if (!response.ok) {
     throw new Error(
-      `Unable to load route geometry ${routePath}: ${response.status} ${response.statusText}`
+      `Unable to load route geometry ${routePath}: ${response.status} ${response.statusText}`,
     );
   }
   const feature: Feature = await response.json();
@@ -68,8 +74,7 @@ export async function getRouteGeometry(
     return { ...feature, geometry: { type: "MultiLineString", coordinates } };
   }
   if (
-    (geometry?.type !== "LineString" &&
-      geometry?.type !== "MultiLineString") ||
+    (geometry?.type !== "LineString" && geometry?.type !== "MultiLineString") ||
     !geometry.coordinates.length
   ) {
     throw new Error(`Invalid route geometry ${routePath}`);

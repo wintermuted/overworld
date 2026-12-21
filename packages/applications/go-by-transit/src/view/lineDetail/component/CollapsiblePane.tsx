@@ -39,7 +39,7 @@ export default class CollapsiblePane extends React.Component<Props, State> {
     super(props);
 
     this.state = {
-      open: this.props.open || true
+      open: this.props.open || true,
     };
 
     this.handleToggleClick = this.handleToggleClick.bind(this);
@@ -48,7 +48,7 @@ export default class CollapsiblePane extends React.Component<Props, State> {
   /** Toggles whether the pane is open. */
   public handleToggleClick() {
     this.setState({
-      open: !this.state.open
+      open: !this.state.open,
     });
   }
 

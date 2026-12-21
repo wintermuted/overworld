@@ -1,6 +1,10 @@
 /** @vitest-environment jsdom */
 import { vi } from "vitest";
-import { parsePlannerCoordinates, parseTripPlannerResponse, planTrip } from "./index";
+import {
+  parsePlannerCoordinates,
+  parseTripPlannerResponse,
+  planTrip,
+} from "./index";
 
 const response = `<?xml version="1.0" encoding="UTF-8"?>
 <response success="true" xmlns="http://maps.trimet.org/maps/model/xml">
@@ -20,7 +24,9 @@ const response = `<?xml version="1.0" encoding="UTF-8"?>
 describe("TriMet trip planner response", () => {
   it("encodes mixed endpoints with the corresponding TriMet parameters", async () => {
     const originalFetch = globalThis.fetch;
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, text: async () => response });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({ ok: true, text: async () => response });
     const { signal } = new AbortController();
     globalThis.fetch = fetchMock;
     try {
@@ -31,7 +37,9 @@ describe("TriMet trip planner response", () => {
       const [requestUrl] = fetchMock.mock.calls[0];
       expect(fetchMock).toHaveBeenCalledWith(requestUrl, { signal });
       const { origin, pathname, searchParams } = new URL(requestUrl);
-      expect(`${origin}${pathname}`).toBe("https://example.test/ws/V1/trips/tripplanner");
+      expect(`${origin}${pathname}`).toBe(
+        "https://example.test/ws/V1/trips/tripplanner",
+      );
       expect(searchParams.get("appID")).toBe("test-id");
       expect(searchParams.get("format")).toBe("xml");
       expect(searchParams.get("maxIntineraries")).toBe("6");
@@ -45,8 +53,16 @@ describe("TriMet trip planner response", () => {
   });
 
   it("validates longitude, latitude before using a coordinate endpoint", () => {
-    expect(parsePlannerCoordinates(" -122.68 , 45.52 ")).toEqual([-122.68, 45.52]);
-    for (const invalid of ["45,-122", "181,45", "-122,", "0x12,45", "-122,45,2"]) {
+    expect(parsePlannerCoordinates(" -122.68 , 45.52 ")).toEqual([
+      -122.68, 45.52,
+    ]);
+    for (const invalid of [
+      "45,-122",
+      "181,45",
+      "-122,",
+      "0x12,45",
+      "-122,45,2",
+    ]) {
       expect(parsePlannerCoordinates(invalid)).toBeUndefined();
     }
   });

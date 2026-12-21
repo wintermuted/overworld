@@ -3,13 +3,6 @@
   "version": "0.0.0",
   "private": true,
   "description": "Mapbox lifecycle and transit, place, and planner overlays with injected providers.",
-  "exports": {
-    ".": "./src/index.ts",
-    "./transit": "./src/transit.ts",
-    "./places": "./src/places.ts",
-    "./planner": "./src/planner.ts",
-    "./i18n": "./src/catalog.ts"
-  },
   "types": "./src/index.ts",
   "typesVersions": {
     "*": {
@@ -26,6 +19,13 @@
         "src/catalog.ts"
       ]
     }
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./transit": "./src/transit.ts",
+    "./places": "./src/places.ts",
+    "./planner": "./src/planner.ts",
+    "./i18n": "./src/catalog.ts"
   },
   "dependencies": {
     "@fortawesome/free-solid-svg-icons": "^7.3.1",

@@ -3,5 +3,5 @@ export type {
   ArrivalData,
   ArrivalLocation,
   BlockPosition,
-  Detour
+  Detour,
 } from "@overworld/trimet-client";

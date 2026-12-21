@@ -3,8 +3,13 @@
   "version": "0.0.0",
   "private": true,
   "description": "Browser device location requests and shared React location subscription.",
-  "exports": "./src/index.ts",
   "types": "./src/index.ts",
+  "exports": "./src/index.ts",
+  "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.0",
+    "react": "^19.3.1"
+  },
   "peerDependencies": {
     "react": "^18.3.1 || ^19.0.0"
   },
@@ -19,10 +24,5 @@
         "cache": false
       }
     }
-  },
-  "devDependencies": {
-    "@testing-library/react": "^16.3.3",
-    "@types/react": "^19.3.0",
-    "react": "^19.3.1"
   }
 }

@@ -3,7 +3,10 @@ import { act } from "react";
 import { createRoot, Root } from "react-dom/client";
 import { MemoryRouter, useLocation, useNavigate } from "react-router-dom";
 import { RouteDataResultSet } from "../api/trimet/interfaces/routes";
-import { getAllRoutes, getRouteByIdAndDirection } from "../api/trimet/routeConfig";
+import {
+  getAllRoutes,
+  getRouteByIdAndDirection,
+} from "../api/trimet/routeConfig";
 import { getArrivals } from "../api/trimet/arrivals";
 import NearbyDirections from "../view/nearby/components/NearbyDirections";
 
@@ -13,20 +16,52 @@ const loadRoute = vi.mocked(getRouteByIdAndDirection);
 const loadAllRoutes = vi.mocked(getAllRoutes);
 const loadArrivals = vi.mocked(getArrivals);
 const stops = [
-  { locid: 101, seq: 10, desc: "Example First", dir: "E", tp: true, lat: 0, lng: 0 },
-  { locid: 102, seq: 20, desc: "Example Middle", dir: "E", tp: false, lat: 1, lng: 1 },
-  { locid: 103, seq: 30, desc: "Example Terminal", dir: "E", tp: true, lat: 2, lng: 2 }
+  {
+    locid: 101,
+    seq: 10,
+    desc: "Example First",
+    dir: "E",
+    tp: true,
+    lat: 0,
+    lng: 0,
+  },
+  {
+    locid: 102,
+    seq: 20,
+    desc: "Example Middle",
+    dir: "E",
+    tp: false,
+    lat: 1,
+    lng: 1,
+  },
+  {
+    locid: 103,
+    seq: 30,
+    desc: "Example Terminal",
+    dir: "E",
+    tp: true,
+    lat: 2,
+    lng: 2,
+  },
 ];
 const route: RouteDataResultSet = {
-  route: [{
-    route: 54,
-    id: 54,
-    desc: "54 Example route",
-    routeColor: "000000",
-    routeSortOrder: 54,
-    type: "B",
-    dir: [{ dir: 1, desc: "To Example Terminal", stop: [stops[2], stops[0], stops[1]] }]
-  }]
+  route: [
+    {
+      route: 54,
+      id: 54,
+      desc: "54 Example route",
+      routeColor: "000000",
+      routeSortOrder: 54,
+      type: "B",
+      dir: [
+        {
+          dir: 1,
+          desc: "To Example Terminal",
+          stop: [stops[2], stops[0], stops[1]],
+        },
+      ],
+    },
+  ],
 };
 const connectingRoute = {
   ...route.route[0],
@@ -35,8 +70,8 @@ const connectingRoute = {
   desc: "12 Example Crosstown",
   dir: [
     { dir: 0, desc: "Outbound", stop: [stops[1]] },
-    { dir: 1, desc: "Inbound", stop: [stops[1], { ...stops[2], locid: 999 }] }
-  ]
+    { dir: 1, desc: "Inbound", stop: [stops[1], { ...stops[2], locid: 999 }] },
+  ],
 };
 
 function NavigationProbe() {
@@ -44,7 +79,11 @@ function NavigationProbe() {
   return (
     <>
       <output>{useLocation().search}</output>
-      <button onClick={() => navigate("/nearby/directions?route=12&direction=0&from=201")}>
+      <button
+        onClick={() =>
+          navigate("/nearby/directions?route=12&direction=0&from=201")
+        }
+      >
         Another route
       </button>
     </>
@@ -61,10 +100,15 @@ describe("Route-aware destination selection and connecting routes", () => {
     loadRoute.mockReset();
     loadRoute.mockResolvedValue(route);
     loadAllRoutes.mockReset();
-    loadAllRoutes.mockResolvedValue({ route: [...route.route, connectingRoute] });
+    loadAllRoutes.mockResolvedValue({
+      route: [...route.route, connectingRoute],
+    });
     loadArrivals.mockReset();
     loadArrivals.mockResolvedValue({
-      arrival: [], queryTime: String(Date.now()), location: [], detour: []
+      arrival: [],
+      queryTime: String(Date.now()),
+      location: [],
+      detour: [],
     });
     onSelectionChanged.mockReset();
     onStopHighlightChanged.mockReset();
@@ -78,13 +122,24 @@ describe("Route-aware destination selection and connecting routes", () => {
     container.remove();
   });
 
-  async function render(query = "route=54&direction=1&from=101", showTripTimes = false, showTrip = false) {
-    await act(async () => root.render(
-      <MemoryRouter initialEntries={[`/nearby/directions?${query}`]}>
-        <NearbyDirections onSelectionChanged={onSelectionChanged} onStopHighlightChanged={onStopHighlightChanged} showTripTimes={showTripTimes} showTrip={showTrip} />
-        <NavigationProbe />
-      </MemoryRouter>
-    ));
+  async function render(
+    query = "route=54&direction=1&from=101",
+    showTripTimes = false,
+    showTrip = false,
+  ) {
+    await act(async () =>
+      root.render(
+        <MemoryRouter initialEntries={[`/nearby/directions?${query}`]}>
+          <NearbyDirections
+            onSelectionChanged={onSelectionChanged}
+            onStopHighlightChanged={onStopHighlightChanged}
+            showTripTimes={showTripTimes}
+            showTrip={showTrip}
+          />
+          <NavigationProbe />
+        </MemoryRouter>,
+      ),
+    );
   }
 
   function openDestinations() {
@@ -96,93 +151,180 @@ describe("Route-aware destination selection and connecting routes", () => {
   function chooseDestination(value: string) {
     if (!container.querySelector("#trip-destination-options")) {
       openDestinations();
-      expect(container.querySelector(".scrollarea").classList.contains("transit-directions-picking")).toBe(true);
+      expect(
+        container
+          .querySelector(".scrollarea")
+          .classList.contains("transit-directions-picking"),
+      ).toBe(true);
     }
-    act(() => document.querySelector<HTMLButtonElement>(`[data-stop-id="${value}"]`).click());
+    act(() =>
+      document
+        .querySelector<HTMLButtonElement>(`[data-stop-id="${value}"]`)
+        .click(),
+    );
   }
 
   function searchDestinations(value: string) {
-    const input = container.querySelector<HTMLInputElement>('#trip-destination-options input[type="search"]');
+    const input = container.querySelector<HTMLInputElement>(
+      '#trip-destination-options input[type="search"]',
+    );
     act(() => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, value);
+      Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        "value",
+      ).set.call(input, value);
       input.dispatchEvent(new Event("input", { bubbles: true }));
     });
   }
 
   it("truncates the route title without changing its subtitle or back link", async () => {
     const name = "54 Example route with a long descriptive name";
-    loadRoute.mockResolvedValueOnce({ route: [{ ...route.route[0], desc: name }] });
+    loadRoute.mockResolvedValueOnce({
+      route: [{ ...route.route[0], desc: name }],
+    });
     await render();
     const title = container.querySelector<HTMLHeadingElement>("header h3");
     expect(title.textContent).toBe(name);
     expect(title.title).toBe(name);
-    expect(title.classList.contains("transit-detail-title-truncated")).toBe(true);
-    expect(container.querySelector("header .transit-detail-subtitle").textContent).toBe("To Example Terminal");
-    expect(container.querySelector('header a[aria-label="Back"]').getAttribute("href"))
-      .toBe("/nearby/simple-routes/54?stop=101&direction=1");
+    expect(title.classList.contains("transit-detail-title-truncated")).toBe(
+      true,
+    );
+    expect(
+      container.querySelector("header .transit-detail-subtitle").textContent,
+    ).toBe("To Example Terminal");
+    expect(
+      container
+        .querySelector('header a[aria-label="Back"]')
+        .getAttribute("href"),
+    ).toBe("/nearby/simple-routes/54?stop=101&direction=1");
     chooseDestination("102");
-    expect(container.querySelector("header .transit-detail-subtitle").textContent).toBe("To Example Middle");
+    expect(
+      container.querySelector("header .transit-detail-subtitle").textContent,
+    ).toBe("To Example Middle");
   });
 
   it("orders downstream choices and keeps destination, map focus and arrivals in sync", async () => {
     await render();
     expect(loadRoute).toHaveBeenCalledWith(54, 1);
-    expect(container.querySelector("header h3").textContent).toBe("54 Example route");
-    expect(container.querySelector("header .transit-detail-subtitle").textContent).toBe("To Example Terminal");
-    expect(container.querySelector(".transit-directions > div > h4")).toBeNull();
-    expect(container.querySelector("#trip-origin")).toBeNull();
-    expect(container.querySelector(".transit-boarding-stop").textContent).toContain("Board atExample First (101)");
-    expect(container.querySelector(".transit-boarding-stop a").getAttribute("href")).toBe(
-      "/nearby/simple-routes/54?stop=101&direction=1"
+    expect(container.querySelector("header h3").textContent).toBe(
+      "54 Example route",
     );
-    const destination = container.querySelector<HTMLButtonElement>("#trip-destination");
+    expect(
+      container.querySelector("header .transit-detail-subtitle").textContent,
+    ).toBe("To Example Terminal");
+    expect(
+      container.querySelector(".transit-directions > div > h4"),
+    ).toBeNull();
+    expect(container.querySelector("#trip-origin")).toBeNull();
+    expect(
+      container.querySelector(".transit-boarding-stop").textContent,
+    ).toContain("Board atExample First (101)");
+    expect(
+      container.querySelector(".transit-boarding-stop a").getAttribute("href"),
+    ).toBe("/nearby/simple-routes/54?stop=101&direction=1");
+    const destination =
+      container.querySelector<HTMLButtonElement>("#trip-destination");
     expect(container.querySelector("select")).toBeNull();
     expect(onSelectionChanged).toHaveBeenLastCalledWith(
-      { routeId: 54, direction: 1, origin: stops[0], destination: undefined, destinationStops: stops.slice(1), onChooseDestination: expect.any(Function) },
-      expect.any(Function)
+      {
+        routeId: 54,
+        direction: 1,
+        origin: stops[0],
+        destination: undefined,
+        destinationStops: stops.slice(1),
+        onChooseDestination: expect.any(Function),
+      },
+      expect.any(Function),
     );
     const mapUpdates = onSelectionChanged.mock.calls.length;
     openDestinations();
     expect(onSelectionChanged).toHaveBeenCalledTimes(mapUpdates);
     expect(container.querySelector("#trip-destination-options")).not.toBeNull();
     expect(document.querySelector("dialog")).toBeNull();
-    expect(Array.from(document.querySelectorAll("[data-stop-id]")).map(option => option.getAttribute("data-stop-id")))
-      .toEqual(["102", "103"]);
+    expect(
+      Array.from(document.querySelectorAll("[data-stop-id]")).map((option) =>
+        option.getAttribute("data-stop-id"),
+      ),
+    ).toEqual(["102", "103"]);
     expect(onSelectionChanged).toHaveBeenLastCalledWith(
-      { routeId: 54, direction: 1, origin: stops[0], destination: undefined, destinationStops: stops.slice(1), onChooseDestination: expect.any(Function) },
-      expect.any(Function)
+      {
+        routeId: 54,
+        direction: 1,
+        origin: stops[0],
+        destination: undefined,
+        destinationStops: stops.slice(1),
+        onChooseDestination: expect.any(Function),
+      },
+      expect.any(Function),
     );
     chooseDestination("103");
-    expect(container.querySelector(".scrollarea").classList.contains("transit-directions-picking")).toBe(false);
+    expect(
+      container
+        .querySelector(".scrollarea")
+        .classList.contains("transit-directions-picking"),
+    ).toBe(false);
     expect(container.querySelector("#trip-destination-options")).toBeNull();
-    expect(container.querySelector('[role="status"]').textContent).toBe("2 stops to Example Terminal.");
-    expect(container.querySelector("output").textContent).toContain("from=101&to=103");
+    expect(container.querySelector('[role="status"]').textContent).toBe(
+      "2 stops to Example Terminal.",
+    );
+    expect(container.querySelector("output").textContent).toContain(
+      "from=101&to=103",
+    );
     expect(onSelectionChanged).toHaveBeenLastCalledWith(
-      { routeId: 54, direction: 1, origin: stops[0], destination: stops[2], destinationStops: stops.slice(1), onChooseDestination: expect.any(Function) },
-      expect.any(Function)
+      {
+        routeId: 54,
+        direction: 1,
+        origin: stops[0],
+        destination: stops[2],
+        destinationStops: stops.slice(1),
+        onChooseDestination: expect.any(Function),
+      },
+      expect.any(Function),
     );
-    expect(container.querySelector(".wm-btn-primary").getAttribute("href")).toBe(
-      "/nearby/directions/arrivals?route=54&direction=1&from=101&to=103"
-    );
+    expect(
+      container.querySelector(".wm-btn-primary").getAttribute("href"),
+    ).toBe("/nearby/directions/arrivals?route=54&direction=1&from=101&to=103");
 
     chooseDestination("102");
     expect(onSelectionChanged).toHaveBeenLastCalledWith(
-      { routeId: 54, direction: 1, origin: stops[0], destination: stops[1], destinationStops: stops.slice(1), onChooseDestination: expect.any(Function) },
-      expect.any(Function)
+      {
+        routeId: 54,
+        direction: 1,
+        origin: stops[0],
+        destination: stops[1],
+        destinationStops: stops.slice(1),
+        onChooseDestination: expect.any(Function),
+      },
+      expect.any(Function),
     );
     expect(destination.textContent).toBe("Example Middle (102)");
-    expect(container.querySelector("header .transit-detail-subtitle").textContent).toBe("To Example Middle");
-    expect(container.querySelector("output").textContent).toContain("from=101&to=102");
-    expect(container.querySelector('[role="status"]').textContent).toBe("1 stop to Example Middle.");
+    expect(
+      container.querySelector("header .transit-detail-subtitle").textContent,
+    ).toBe("To Example Middle");
+    expect(container.querySelector("output").textContent).toContain(
+      "from=101&to=102",
+    );
+    expect(container.querySelector('[role="status"]').textContent).toBe(
+      "1 stop to Example Middle.",
+    );
     expect(loadRoute).toHaveBeenCalledTimes(1);
   });
 
   it("restores a valid selection from the URL", async () => {
     await render("route=54&direction=1&from=101&to=102");
-    expect(container.querySelector("#trip-destination").textContent).toBe("Example Middle (102)");
+    expect(container.querySelector("#trip-destination").textContent).toBe(
+      "Example Middle (102)",
+    );
     expect(onSelectionChanged).toHaveBeenLastCalledWith(
-      { routeId: 54, direction: 1, origin: stops[0], destination: stops[1], destinationStops: stops.slice(1), onChooseDestination: expect.any(Function) },
-      expect.any(Function)
+      {
+        routeId: 54,
+        direction: 1,
+        origin: stops[0],
+        destination: stops[1],
+        destinationStops: stops.slice(1),
+        onChooseDestination: expect.any(Function),
+      },
+      expect.any(Function),
     );
   });
 
@@ -194,45 +336,86 @@ describe("Route-aware destination selection and connecting routes", () => {
     expect(selection.destinationStops).toEqual(stops.slice(1));
     act(() => selection.onChooseDestination(stops[1]));
     expect(container.querySelector("#trip-destination-options")).toBeNull();
-    expect(onSelectionChanged.mock.calls.slice(-1)[0][0].showDestinationChoices).toBeUndefined();
-    expect(container.querySelector("#trip-destination").textContent).toBe("Example Middle (102)");
-    expect(container.querySelector("output").textContent).toContain("route=54&direction=1&from=101&to=102");
+    expect(
+      onSelectionChanged.mock.calls.slice(-1)[0][0].showDestinationChoices,
+    ).toBeUndefined();
+    expect(container.querySelector("#trip-destination").textContent).toBe(
+      "Example Middle (102)",
+    );
+    expect(container.querySelector("output").textContent).toContain(
+      "route=54&direction=1&from=101&to=102",
+    );
   });
 
   it("links pointer and keyboard stop highlights without redrawing the route, clearing on search and dismissal", async () => {
     await render("route=54&direction=1&from=102&to=103");
     await act(async () => openDestinations());
-    expect(Array.from(container.querySelectorAll("[data-stop-id]"))
-      .map(row => row.getAttribute("data-stop-id"))).toEqual(["103"]);
+    expect(
+      Array.from(container.querySelectorAll("[data-stop-id]")).map((row) =>
+        row.getAttribute("data-stop-id"),
+      ),
+    ).toEqual(["103"]);
     expect(onSelectionChanged).toHaveBeenLastCalledWith(
-      { routeId: 54, direction: 1, origin: stops[1], destination: stops[2], destinationStops: [stops[2]], showDestinationChoices: true, onChooseDestination: expect.any(Function) },
-      expect.any(Function)
+      {
+        routeId: 54,
+        direction: 1,
+        origin: stops[1],
+        destination: stops[2],
+        destinationStops: [stops[2]],
+        showDestinationChoices: true,
+        onChooseDestination: expect.any(Function),
+      },
+      expect.any(Function),
     );
     const selections = onSelectionChanged.mock.calls.length;
-    const terminal = container.querySelector<HTMLButtonElement>('[data-stop-id="103"]');
-    act(() => terminal.dispatchEvent(new MouseEvent("mouseover", { bubbles: true })));
+    const terminal = container.querySelector<HTMLButtonElement>(
+      '[data-stop-id="103"]',
+    );
+    act(() =>
+      terminal.dispatchEvent(new MouseEvent("mouseover", { bubbles: true })),
+    );
     expect(onStopHighlightChanged).toHaveBeenLastCalledWith(103);
-    act(() => terminal.dispatchEvent(new MouseEvent("mouseout", { bubbles: true })));
+    act(() =>
+      terminal.dispatchEvent(new MouseEvent("mouseout", { bubbles: true })),
+    );
     expect(onStopHighlightChanged).toHaveBeenLastCalledWith(undefined);
     act(() => terminal.focus());
     expect(onStopHighlightChanged).toHaveBeenLastCalledWith(103);
-    act(() => terminal.dispatchEvent(new MouseEvent("mouseover", { bubbles: true })));
-    act(() => terminal.dispatchEvent(new MouseEvent("mouseout", { bubbles: true })));
+    act(() =>
+      terminal.dispatchEvent(new MouseEvent("mouseover", { bubbles: true })),
+    );
+    act(() =>
+      terminal.dispatchEvent(new MouseEvent("mouseout", { bubbles: true })),
+    );
     expect(onStopHighlightChanged).toHaveBeenLastCalledWith(103);
     act(() => terminal.blur());
     expect(onStopHighlightChanged).toHaveBeenLastCalledWith(undefined);
-    act(() => terminal.dispatchEvent(new MouseEvent("mouseover", { bubbles: true })));
+    act(() =>
+      terminal.dispatchEvent(new MouseEvent("mouseover", { bubbles: true })),
+    );
     searchDestinations("not a stop");
     expect(container.querySelector("[data-stop-id]")).toBeNull();
     expect(onStopHighlightChanged).toHaveBeenLastCalledWith();
     expect(onSelectionChanged).toHaveBeenCalledTimes(selections);
-    act(() => container.querySelector<HTMLInputElement>('input[type="search"]')
-      .dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+    act(() =>
+      container
+        .querySelector<HTMLInputElement>('input[type="search"]')
+        .dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+        ),
+    );
     expect(onStopHighlightChanged).toHaveBeenLastCalledWith();
     expect(onSelectionChanged).toHaveBeenCalledTimes(selections + 1);
     expect(onSelectionChanged).toHaveBeenLastCalledWith(
-      { routeId: 54, direction: 1, origin: stops[1], destination: stops[2], destinationStops: [stops[2]], onChooseDestination: expect.any(Function) },
-      expect.any(Function)
+      {
+        routeId: 54,
+        direction: 1,
+        origin: stops[1],
+        destination: stops[2],
+        destinationStops: [stops[2]],
+        onChooseDestination: expect.any(Function),
+      },
+      expect.any(Function),
     );
   });
 
@@ -241,8 +424,12 @@ describe("Route-aware destination selection and connecting routes", () => {
       route: [
         ...route.route,
         connectingRoute,
-        { ...connectingRoute, route: 208, dir: [{ ...connectingRoute.dir[0], stop: undefined }] }
-      ]
+        {
+          ...connectingRoute,
+          route: 208,
+          dir: [{ ...connectingRoute.dir[0], stop: undefined }],
+        },
+      ],
     });
     await render("route=54&direction=1&from=101&to=103");
     expect(loadAllRoutes).not.toHaveBeenCalled();
@@ -264,67 +451,124 @@ describe("Route-aware destination selection and connecting routes", () => {
     expect(document.querySelector('[data-stop-id="103"]')).toBeNull();
     chooseDestination("102");
     expect(container.querySelector("#trip-destination-options")).toBeNull();
-    expect(container.querySelector("output").textContent).toContain("from=101&to=102");
-    expect(container.querySelector("header .transit-detail-subtitle").textContent).toBe("To Example Middle");
+    expect(container.querySelector("output").textContent).toContain(
+      "from=101&to=102",
+    );
+    expect(
+      container.querySelector("header .transit-detail-subtitle").textContent,
+    ).toBe("To Example Middle");
   });
 
-  it.each(["Back", "Escape", "toggle"])("collapses with %s without changing selection and restores focus", async method => {
-    await render("route=54&direction=1&from=101&to=103");
-    const trigger = container.querySelector<HTMLButtonElement>("#trip-destination");
-    trigger.focus();
-    await act(async () => openDestinations());
-    const input = container.querySelector<HTMLInputElement>('input[type="search"]');
-    expect(document.activeElement).toBe(input);
-    await act(async () => {
-      if (method === "Escape") {
-        input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-      } else if (method === "toggle") {
-        trigger.click();
+  it.each(["Back", "Escape", "toggle"])(
+    "collapses with %s without changing selection and restores focus",
+    async (method) => {
+      await render("route=54&direction=1&from=101&to=103");
+      const trigger =
+        container.querySelector<HTMLButtonElement>("#trip-destination");
+      trigger.focus();
+      await act(async () => openDestinations());
+      const input = container.querySelector<HTMLInputElement>(
+        'input[type="search"]',
+      );
+      expect(document.activeElement).toBe(input);
+      await act(async () => {
+        if (method === "Escape") {
+          input.dispatchEvent(
+            new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+          );
+        } else if (method === "toggle") {
+          trigger.click();
+        } else {
+          const panel = container.querySelector("#trip-destination-options");
+          expect(panel.textContent).not.toContain(
+            "Stops ahead of your boarding stop",
+          );
+          panel
+            .querySelector<HTMLButtonElement>(
+              'header button[aria-label="Back"]',
+            )
+            .click();
+        }
+      });
+      expect(container.querySelector("#trip-destination-options")).toBeNull();
+      expect(document.activeElement).toBe(trigger);
+      expect(
+        container
+          .querySelector(".scrollarea")
+          .classList.contains("transit-directions-picking"),
+      ).toBe(false);
+      expect(container.querySelector("output").textContent).toContain(
+        "from=101&to=103",
+      );
+      await act(async () => openDestinations());
+      expect(loadAllRoutes).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it.each(["network failure", "invalid response"])(
+    "reports %s for other routes and supports retry",
+    async (reason) => {
+      if (reason === "network failure") {
+        loadAllRoutes.mockRejectedValueOnce(new Error("Offline"));
       } else {
-        const panel = container.querySelector("#trip-destination-options");
-        expect(panel.textContent).not.toContain("Stops ahead of your boarding stop");
-        panel.querySelector<HTMLButtonElement>('header button[aria-label="Back"]').click();
+        loadAllRoutes.mockResolvedValueOnce({ route: [] });
       }
-    });
-    expect(container.querySelector("#trip-destination-options")).toBeNull();
-    expect(document.activeElement).toBe(trigger);
-    expect(container.querySelector(".scrollarea").classList.contains("transit-directions-picking")).toBe(false);
-    expect(container.querySelector("output").textContent).toContain("from=101&to=103");
-    await act(async () => openDestinations());
-    expect(loadAllRoutes).toHaveBeenCalledTimes(1);
-  });
-
-  it.each(["network failure", "invalid response"])("reports %s for other routes and supports retry", async reason => {
-    if (reason === "network failure") {
-      loadAllRoutes.mockRejectedValueOnce(new Error("Offline"));
-    } else {
-      loadAllRoutes.mockResolvedValueOnce({ route: [] });
-    }
-    await render();
-    await act(async () => openDestinations());
-    expect(container.querySelector('#trip-destination-options [role="alert"]').textContent).toContain("Could not load other routes");
-    expect(document.querySelector<HTMLButtonElement>('[data-stop-id="102"]').disabled).toBe(false);
-    expect(container.querySelector("#trip-destination-options .wm-badge")).toBeNull();
-    const retry = Array.from(container.querySelectorAll<HTMLButtonElement>("#trip-destination-options button"))
-      .find(button => button.textContent === "Retry routes");
-    await act(async () => retry.click());
-    expect(loadAllRoutes).toHaveBeenCalledTimes(2);
-    expect(container.querySelector('#trip-destination-options [role="alert"]')).toBeNull();
-    expect(document.querySelector('[data-stop-id="102"] .wm-badge').getAttribute("title"))
-      .toBe("12 Example Crosstown");
-    chooseDestination("102");
-    expect(container.querySelector("output").textContent).toContain("from=101&to=102");
-  });
+      await render();
+      await act(async () => openDestinations());
+      expect(
+        container.querySelector('#trip-destination-options [role="alert"]')
+          .textContent,
+      ).toContain("Could not load other routes");
+      expect(
+        document.querySelector<HTMLButtonElement>('[data-stop-id="102"]')
+          .disabled,
+      ).toBe(false);
+      expect(
+        container.querySelector("#trip-destination-options .wm-badge"),
+      ).toBeNull();
+      const retry = Array.from(
+        container.querySelectorAll<HTMLButtonElement>(
+          "#trip-destination-options button",
+        ),
+      ).find((button) => button.textContent === "Retry routes");
+      await act(async () => retry.click());
+      expect(loadAllRoutes).toHaveBeenCalledTimes(2);
+      expect(
+        container.querySelector('#trip-destination-options [role="alert"]'),
+      ).toBeNull();
+      expect(
+        document
+          .querySelector('[data-stop-id="102"] .wm-badge')
+          .getAttribute("title"),
+      ).toBe("12 Example Crosstown");
+      chooseDestination("102");
+      expect(container.querySelector("output").textContent).toContain(
+        "from=101&to=102",
+      );
+    },
+  );
 
   it("allows stop selection before other-route data loads and ignores its late response", async () => {
     let resolveRoutes: (data: RouteDataResultSet) => void;
-    loadAllRoutes.mockImplementationOnce(() => new Promise(resolve => { resolveRoutes = resolve; }));
+    loadAllRoutes.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveRoutes = resolve;
+        }),
+    );
     await render();
     openDestinations();
-    expect(container.querySelector('#trip-destination-options [role="status"]').textContent).toContain("Loading other routes");
+    expect(
+      container.querySelector('#trip-destination-options [role="status"]')
+        .textContent,
+    ).toContain("Loading other routes");
     chooseDestination("103");
-    await act(async () => resolveRoutes({ route: [...route.route, connectingRoute] }));
+    await act(async () =>
+      resolveRoutes({ route: [...route.route, connectingRoute] }),
+    );
     expect(container.querySelector("#trip-destination-options")).toBeNull();
-    expect(container.querySelector("output").textContent).toContain("from=101&to=103");
+    expect(container.querySelector("output").textContent).toContain(
+      "from=101&to=103",
+    );
   });
 });

@@ -6,5 +6,5 @@ export {
   removeStoredBookmarkSection,
   storeBookmarkSection,
   updateStoredBookmarkSection,
-  updateStoredBookmarkSectionName
+  updateStoredBookmarkSectionName,
 } from "@overworld/bookmarks";

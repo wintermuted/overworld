@@ -1,5 +1,9 @@
 import { filterRouteStructures, getRouteArrivals } from "./nearbyRouteArrivals";
-import { nearbyStops, arrival, response } from "../../../test/fixtures/nearbySimpleRoutes";
+import {
+  nearbyStops,
+  arrival,
+  response,
+} from "../../../test/fixtures/nearbySimpleRoutes";
 
 describe("Nearby route arrival grouping", () => {
   it("groups both directions, keeps multiple stops, and orders stops by distance", () => {
@@ -10,7 +14,7 @@ describe("Nearby route arrival grouping", () => {
         arrival({ id: "other-route", route: 12, dir: 0 }),
       ]),
       nearbyStops,
-      [0, 0]
+      [0, 0],
     );
 
     expect(routes.map((item) => item.key)).toEqual(["54-0", "54-1"]);
@@ -24,6 +28,4 @@ describe("Nearby route arrival grouping", () => {
     ]);
     expect(filterRouteStructures(routes, ["route:54"])).toEqual(routes);
   });
-
-
 });

@@ -3,7 +3,7 @@ import {
   GREEN_LINE_NUMBER,
   ORANGE_LINE_NUMBER,
   RED_LINE_NUMBER,
-  YELLOW_LINE_NUMBER
+  YELLOW_LINE_NUMBER,
 } from "../../../api/trimet/constants";
 
 /** The service schedule for one direction of a line on one kind of day. */
@@ -68,21 +68,21 @@ export const maxLightRail: ScheduleDictionary = {
               detailTimeFrames: [
                 {
                   frequency: 20,
-                  timeFrame: ["5:30", "10:00"]
+                  timeFrame: ["5:30", "10:00"],
                 },
                 {
                   frequency: 10,
-                  timeFrame: ["10:00", "7:00"]
+                  timeFrame: ["10:00", "7:00"],
                 },
                 {
                   frequency: 20,
-                  timeFrame: ["7:00", "11:30"]
-                }
+                  timeFrame: ["7:00", "11:30"],
+                },
               ],
               id: 1,
-              serviceRange: ["5:30", "11:30"]
-            }
-          ]
+              serviceRange: ["5:30", "11:30"],
+            },
+          ],
         },
         saturday: {
           directions: [
@@ -90,21 +90,21 @@ export const maxLightRail: ScheduleDictionary = {
               detailTimeFrames: [
                 {
                   frequency: 20,
-                  timeFrame: ["7:30", "10:00"]
+                  timeFrame: ["7:30", "10:00"],
                 },
                 {
                   frequency: 15,
-                  timeFrame: ["10:00", "7:00"]
+                  timeFrame: ["10:00", "7:00"],
                 },
                 {
                   frequency: 20,
-                  timeFrame: ["7:00", "11:30"]
-                }
+                  timeFrame: ["7:00", "11:30"],
+                },
               ],
               id: 1,
-              serviceRange: ["7:30", "11:30"]
-            }
-          ]
+              serviceRange: ["7:30", "11:30"],
+            },
+          ],
         },
         sunday: {
           directions: [
@@ -112,44 +112,44 @@ export const maxLightRail: ScheduleDictionary = {
               detailTimeFrames: [
                 {
                   frequency: 20,
-                  timeFrame: ["7:30", "10:00"]
+                  timeFrame: ["7:30", "10:00"],
                 },
                 {
                   frequency: 15,
-                  timeFrame: ["10:00", "7:00"]
+                  timeFrame: ["10:00", "7:00"],
                 },
                 {
                   frequency: 20,
-                  timeFrame: ["7:00", "11:30"]
-                }
+                  timeFrame: ["7:00", "11:30"],
+                },
               ],
               id: 1,
-              serviceRange: ["7:30", "11:30"]
-            }
-          ]
-        }
-      }
+              serviceRange: ["7:30", "11:30"],
+            },
+          ],
+        },
+      },
     },
-    twentyFourHourService: false
+    twentyFourHourService: false,
   },
   [RED_LINE_NUMBER]: {
     frequentService: true,
     schedules: {},
-    twentyFourHourService: false
+    twentyFourHourService: false,
   },
   [GREEN_LINE_NUMBER]: {
     frequentService: true,
     schedules: {},
-    twentyFourHourService: false
+    twentyFourHourService: false,
   },
   [YELLOW_LINE_NUMBER]: {
     frequentService: true,
     schedules: {},
-    twentyFourHourService: false
+    twentyFourHourService: false,
   },
   [ORANGE_LINE_NUMBER]: {
     frequentService: true,
     schedules: {},
-    twentyFourHourService: false
-  }
+    twentyFourHourService: false,
+  },
 };

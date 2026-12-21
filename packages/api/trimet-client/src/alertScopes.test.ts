@@ -10,7 +10,7 @@ const alert = (overrides: Partial<Alert>): Alert => ({
   info_link_url: "",
   system_wide_flag: false,
   route: [],
-  ...overrides
+  ...overrides,
 });
 
 const route = (id: number): RouteConfigRoute => ({
@@ -20,7 +20,7 @@ const route = (id: number): RouteConfigRoute => ({
   routeColor: "000000",
   routeSortOrder: id,
   type: "bus",
-  dir: []
+  dir: [],
 });
 
 const location = (id: number): AlertLocation => ({
@@ -30,7 +30,7 @@ const location = (id: number): AlertLocation => ({
   lat: 45,
   lng: -122,
   no_service_flag: false,
-  passengerCode: String(id)
+  passengerCode: String(id),
 });
 
 describe("alert scope", () => {
@@ -38,17 +38,21 @@ describe("alert scope", () => {
     const alerts = [
       alert({ id: 1, route: [route(54)] }),
       alert({ id: 2, route: [route(8)] }),
-      alert({ id: 3, system_wide_flag: true })
+      alert({ id: 3, system_wide_flag: true }),
     ];
-    expect(getAlertsForRoute(alerts, 54).map(item => item.id)).toEqual([1, 3]);
+    expect(getAlertsForRoute(alerts, 54).map((item) => item.id)).toEqual([
+      1, 3,
+    ]);
   });
 
   it("keeps system and matching-stop alerts without other stop closures", () => {
     const alerts = [
       alert({ id: 1, location: [location(123)] }),
       alert({ id: 2, location: [location(456)] }),
-      alert({ id: 3, system_wide_flag: true })
+      alert({ id: 3, system_wide_flag: true }),
     ];
-    expect(getAlertsForStop(alerts, 123).map(item => item.id)).toEqual([1, 3]);
+    expect(getAlertsForStop(alerts, 123).map((item) => item.id)).toEqual([
+      1, 3,
+    ]);
   });
 });

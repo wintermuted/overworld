@@ -11,7 +11,7 @@ const route = (id: number): TrimetRoute => ({
   desc: `Route ${id}`,
   routeColor: "000000",
   type: "bus",
-  dir: []
+  dir: [],
 });
 
 const alert = (id: number, routeIds: number[] = []): Alert => ({
@@ -22,7 +22,7 @@ const alert = (id: number, routeIds: number[] = []): Alert => ({
   header_text: `Notice ${id}`,
   info_link_url: "",
   system_wide_flag: false,
-  route: routeIds.map(route)
+  route: routeIds.map(route),
 });
 
 describe("route alerts states", () => {
@@ -50,7 +50,7 @@ describe("route alerts states", () => {
       alerts: [],
       loading: false,
       error: false,
-      onRetry: vi.fn()
+      onRetry: vi.fn(),
     });
     expect(container.textContent).toContain("No active alerts for this route.");
     expect(container.textContent).not.toContain("Loading route alerts");
@@ -62,7 +62,7 @@ describe("route alerts states", () => {
       alerts: [alert(1, [54]), alert(2, [8])],
       loading: false,
       error: true,
-      onRetry: vi.fn()
+      onRetry: vi.fn(),
     });
     expect(container.textContent).toContain("Could not refresh alerts");
     expect(container.textContent).toContain("Route notice 1");
@@ -76,7 +76,7 @@ describe("route alerts states", () => {
       alerts: undefined,
       loading: false,
       error: true,
-      onRetry
+      onRetry,
     });
     expect(container.textContent).toContain("Could not load alerts");
     act(() => container.querySelector("button").click());

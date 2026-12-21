@@ -1,7 +1,11 @@
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Arrival, ArrivalData } from "../../api/trimet/interfaces/arrivals";
-import { StopData, StopLocation, TrimetRoute } from "../../api/trimet/interfaces/types";
+import {
+  StopData,
+  StopLocation,
+  TrimetRoute,
+} from "../../api/trimet/interfaces/types";
 import { arrival1 } from "../../api/trimet/fixture/arrival";
 
 export const now = Date.parse("2026-11-15T10:00:00Z");
@@ -74,4 +78,3 @@ export function BrowserHistory() {
     </>
   );
 }
-

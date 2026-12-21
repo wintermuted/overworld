@@ -9,7 +9,7 @@ const route1 = {
   route: 1,
   routeColor: "string",
   routeSortOrder: 123,
-  type: "B"
+  type: "B",
 };
 
 const route2 = {
@@ -19,7 +19,7 @@ const route2 = {
   route: 2,
   routeColor: "string",
   routeSortOrder: 123,
-  type: "B"
+  type: "B",
 };
 
 const route3 = {
@@ -29,7 +29,7 @@ const route3 = {
   route: 3,
   routeColor: "string",
   routeSortOrder: 123,
-  type: "B"
+  type: "B",
 };
 
 const route4 = {
@@ -39,7 +39,7 @@ const route4 = {
   route: 3,
   routeColor: "string",
   routeSortOrder: 123,
-  type: "B"
+  type: "B",
 };
 
 const blueLine = {
@@ -49,7 +49,7 @@ const blueLine = {
   route: 100,
   routeColor: "string",
   routeSortOrder: 123,
-  type: "T"
+  type: "T",
 };
 
 const redLine = {
@@ -59,7 +59,7 @@ const redLine = {
   route: 90,
   routeColor: "string",
   routeSortOrder: 123,
-  type: "T"
+  type: "T",
 };
 
 const greenLine = {
@@ -69,7 +69,7 @@ const greenLine = {
   route: 200,
   routeColor: "string",
   routeSortOrder: 123,
-  type: "T"
+  type: "T",
 };
 
 const yellowLine = {
@@ -79,7 +79,7 @@ const yellowLine = {
   route: 190,
   routeColor: "string",
   routeSortOrder: 123,
-  type: "T"
+  type: "T",
 };
 
 const orangeLine = {
@@ -89,7 +89,7 @@ const orangeLine = {
   route: 290,
   routeColor: "string",
   routeSortOrder: 123,
-  type: "T"
+  type: "T",
 };
 
 const streetCarSLine = {
@@ -99,7 +99,7 @@ const streetCarSLine = {
   route: 193,
   routeColor: "string",
   routeSortOrder: 123,
-  type: "S"
+  type: "S",
 };
 
 const streetCarBLoop = {
@@ -109,7 +109,7 @@ const streetCarBLoop = {
   route: 195,
   routeColor: "string",
   routeSortOrder: 123,
-  type: "S"
+  type: "S",
 };
 
 const streetCarALoop = {
@@ -119,7 +119,7 @@ const streetCarALoop = {
   route: 194,
   routeColor: "string",
   routeSortOrder: 123,
-  type: "S"
+  type: "S",
 };
 
 /** Returns a sample route config result set with a few bus, MAX and streetcar routes. */
@@ -137,8 +137,8 @@ export function allRoutesFixtureData(): Promise<RouteDataResultSet> {
       orangeLine,
       streetCarSLine,
       streetCarBLoop,
-      streetCarALoop
-    ]
+      streetCarALoop,
+    ],
   };
 
   return Promise.resolve(routeData);

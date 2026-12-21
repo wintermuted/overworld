@@ -14,6 +14,6 @@ export function getArrivals(stopLocationIds: string, minutes: number) {
   return requestArrivals(stopLocationIds, minutes, {
     baseUrl: BASE_URL,
     appId: API_ID,
-    useFixtures: fixtureEnabled() === true
+    useFixtures: fixtureEnabled() === true,
   });
 }

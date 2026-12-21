@@ -3,10 +3,10 @@ export {
   getWalkingEstimates,
   getWalkingPath,
   getWalkingRoute,
-  setWalkingAccessToken
+  setWalkingAccessToken,
 } from "@overworld/routing";
 export type {
   WalkingEstimate,
   WalkingRoute,
-  WalkingStop
+  WalkingStop,
 } from "@overworld/routing";

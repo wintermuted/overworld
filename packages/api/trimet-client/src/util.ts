@@ -8,8 +8,11 @@
  * @param signal - Cancels the request when aborted. Leave it out to make an uncancelable request.
  * @returns The response's `resultSet`, typed as `T` without being checked.
  */
-export async function getTrimetData<T>(requestURI: string, signal?: AbortSignal): Promise<T> {
+export async function getTrimetData<T>(
+  requestURI: string,
+  signal?: AbortSignal,
+): Promise<T> {
   return fetch(requestURI, signal ? { signal } : undefined)
-    .then(res => res.json())
-    .then(json => json.resultSet);
+    .then((res) => res.json())
+    .then((json) => json.resultSet);
 }

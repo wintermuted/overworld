@@ -23,9 +23,15 @@ interface Props {
 export default function RouteIndicator({
   routeId,
   verbose,
-  linked = true
+  linked = true,
 }: Props) {
-  const display = <Indicator routeId={routeId} routeLabel={ROUTE_DISPLAY[routeId]} verbose={verbose} />;
+  const display = (
+    <Indicator
+      routeId={routeId}
+      routeLabel={ROUTE_DISPLAY[routeId]}
+      verbose={verbose}
+    />
+  );
   if (!linked) {
     return <>{display}</>;
   }

@@ -4,7 +4,7 @@ import {
   storeTimeFormat,
   storeTimezone,
   TIME_FORMAT_KEY,
-  TIMEZONE_KEY
+  TIMEZONE_KEY,
 } from "./timePreferences";
 
 describe("time display preferences", () => {
@@ -26,7 +26,7 @@ describe("time display preferences", () => {
     expect(fetchStoredTimeFormat()).toBe("24h");
     expect(fetchStoredTimezone()).toBe("utc");
     expect(localStorage.getItem("BOOKMARKS")).toBe(
-      JSON.stringify({ saved: true })
+      JSON.stringify({ saved: true }),
     );
     storeTimezone("default");
     expect(fetchStoredTimezone()).toBe("default");

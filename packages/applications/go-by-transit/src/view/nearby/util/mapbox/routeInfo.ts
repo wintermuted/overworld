@@ -25,7 +25,15 @@ export function showRouteInfo(
   onError: () => void,
   onStopClick?: (stopId: number) => void,
   canFit = () => true,
-  isActive = () => true
+  isActive = () => true,
 ) {
-  return showInfo(map, route, onError, getRouteGeometry, onStopClick, canFit, isActive);
+  return showInfo(
+    map,
+    route,
+    onError,
+    getRouteGeometry,
+    onStopClick,
+    canFit,
+    isActive,
+  );
 }

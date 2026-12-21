@@ -13,7 +13,7 @@ const alert: AlertData = {
   header_text: "Service notice",
   info_link_url: "",
   system_wide_flag: true,
-  route: []
+  route: [],
 };
 
 describe("home alert feeds", () => {
@@ -32,39 +32,47 @@ describe("home alert feeds", () => {
   });
 
   it("distinguishes no global alerts from a failed request and offers retry", () => {
-    act(() => root.render(
-      <AllAlertsCard
-        alertsData={[]}
-        loading={false}
-        error={false}
-        onRefresh={vi.fn()}
-      />
-    ));
-    expect(container.textContent).toContain("No route or stop alerts right now.");
+    act(() =>
+      root.render(
+        <AllAlertsCard
+          alertsData={[]}
+          loading={false}
+          error={false}
+          onRefresh={vi.fn()}
+        />,
+      ),
+    );
+    expect(container.textContent).toContain(
+      "No route or stop alerts right now.",
+    );
 
     const onRefresh = vi.fn();
-    act(() => root.render(
-      <AllAlertsCard
-        alertsData={undefined}
-        loading={false}
-        error={true}
-        onRefresh={onRefresh}
-      />
-    ));
+    act(() =>
+      root.render(
+        <AllAlertsCard
+          alertsData={undefined}
+          loading={false}
+          error={true}
+          onRefresh={onRefresh}
+        />,
+      ),
+    );
     expect(container.textContent).toContain("Could not load alerts");
     act(() => container.querySelector("button").click());
     expect(onRefresh).toHaveBeenCalledTimes(1);
   });
 
   it("keeps last received system alerts visible after a refresh failure", () => {
-    act(() => root.render(
-      <SystemAlertsCard
-        systemAlertsData={[alert]}
-        loading={false}
-        error={true}
-        onRefresh={vi.fn()}
-      />
-    ));
+    act(() =>
+      root.render(
+        <SystemAlertsCard
+          systemAlertsData={[alert]}
+          loading={false}
+          error={true}
+          onRefresh={vi.fn()}
+        />,
+      ),
+    );
     expect(container.textContent).toContain("Could not refresh system alerts");
     expect(container.textContent).toContain("Synthetic system notice");
   });

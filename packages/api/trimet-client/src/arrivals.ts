@@ -15,7 +15,7 @@ import { getTrimetData } from "./util";
 export async function getArrivals(
   stopLocationIds: string, // should be an ',' joined string of stop location ids like 123,456,789
   minutes: number,
-  { baseUrl, appId, useFixtures }: TrimetClientOptions
+  { baseUrl, appId, useFixtures }: TrimetClientOptions,
 ): Promise<ArrivalData> {
   if (useFixtures) {
     return arrivalsFixtureData();

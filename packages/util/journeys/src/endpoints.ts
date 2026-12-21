@@ -18,7 +18,9 @@ interface StopReference {
  * stop's location ID, or the place or coordinate value.
  */
 export function endpointLabelForRequest(endpoint: Endpoint) {
-  return endpoint.kind === "stop" ? String(endpoint.stop.locid) : endpoint.value;
+  return endpoint.kind === "stop"
+    ? String(endpoint.stop.locid)
+    : endpoint.value;
 }
 
 /**
@@ -26,8 +28,11 @@ export function endpointLabelForRequest(endpoint: Endpoint) {
  * request text, ignoring case.
  */
 export function sameEndpoint(from: Endpoint, to: Endpoint) {
-  return from.kind === to.kind &&
-    endpointLabelForRequest(from).toLowerCase() === endpointLabelForRequest(to).toLowerCase();
+  return (
+    from.kind === to.kind &&
+    endpointLabelForRequest(from).toLowerCase() ===
+      endpointLabelForRequest(to).toLowerCase()
+  );
 }
 
 /**

@@ -4,17 +4,25 @@ import React from "react";
 import App from "./App";
 
 vi.mock("./view/nearby/util/mapbox/initializeMap", () => ({
-  initializeMap: vi.fn(() => { throw new Error("No WebGL in JSDOM"); })
+  initializeMap: vi.fn(() => {
+    throw new Error("No WebGL in JSDOM");
+  }),
 }));
 vi.mock("./api/trimet/stopCatalog", async () => ({
-  ...(await vi.importActual<typeof import("./api/trimet/stopCatalog")>("./api/trimet/stopCatalog")),
-  getStopCatalog: () => Promise.resolve({ stops: [] })
+  ...(await vi.importActual<typeof import("./api/trimet/stopCatalog")>(
+    "./api/trimet/stopCatalog",
+  )),
+  getStopCatalog: () => Promise.resolve({ stops: [] }),
 }));
 vi.mock("./api/trimet/alerts", () => ({
-  getSystemAlerts: () => Promise.resolve({ alert: [], queryTime: "" })
+  getSystemAlerts: () => Promise.resolve({ alert: [], queryTime: "" }),
 }));
 
 it("renders the app navigation with its providers and routes", async () => {
-  await act(async () => { render(<App />); });
-  expect(screen.getByRole("navigation", { name: "Primary navigation" })).toBeInTheDocument();
+  await act(async () => {
+    render(<App />);
+  });
+  expect(
+    screen.getByRole("navigation", { name: "Primary navigation" }),
+  ).toBeInTheDocument();
 });

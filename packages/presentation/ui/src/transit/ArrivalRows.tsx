@@ -1,6 +1,10 @@
 import { sortBy } from "lodash";
 import React from "react";
-import type { Arrival, StopLocation, TrimetRoute } from "@overworld/trimet-client";
+import type {
+  Arrival,
+  StopLocation,
+  TrimetRoute,
+} from "@overworld/trimet-client";
 import ArrivalRow, { type ArrivalRowProps } from "./ArrivalRow";
 import "./Arrivals.css";
 
@@ -17,7 +21,7 @@ function getArrivalRoute(routes: TrimetRoute[], routeId: number) {
 /** Returns the arrivals to show: all of them, or only the first five. */
 function getVisibleArrivals(
   arrivals: Arrival[],
-  showAllArrivals: boolean
+  showAllArrivals: boolean,
 ): Arrival[] {
   return showAllArrivals ? arrivals : arrivals.slice(0, 5);
 }
@@ -50,7 +54,7 @@ export default class ArrivalRows extends React.Component<ArrivalRowsProps> {
     renderRouteIndicator: ArrivalRowProps["renderRouteIndicator"],
     stopLocation: StopLocation,
     showAllArrivals: boolean,
-    formatDistance: ArrivalRowProps["formatDistance"]
+    formatDistance: ArrivalRowProps["formatDistance"],
   ) {
     const sortedArrivals = sortArrivalsByEstimatedTime(arrivals);
     const visibleArrivals = getVisibleArrivals(sortedArrivals, showAllArrivals);
@@ -62,7 +66,7 @@ export default class ArrivalRows extends React.Component<ArrivalRowsProps> {
         feet,
         route: routeId,
         shortSign,
-        id
+        id,
       } = arrival;
 
       return (
@@ -90,7 +94,7 @@ export default class ArrivalRows extends React.Component<ArrivalRowsProps> {
       renderRouteIndicator,
       formatDistance,
       stopLocation,
-      showAllArrivals
+      showAllArrivals,
     } = this.props;
 
     return (
@@ -101,7 +105,7 @@ export default class ArrivalRows extends React.Component<ArrivalRowsProps> {
           renderRouteIndicator,
           stopLocation,
           showAllArrivals,
-          formatDistance
+          formatDistance,
         )}
       </tbody>
     );

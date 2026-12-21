@@ -14,6 +14,6 @@ export function getNearbyStops(location: Location, radiusInFeet: number) {
   return requestNearbyStops(location, radiusInFeet, {
     baseUrl: BASE_URL,
     appId: API_ID,
-    useFixtures: fixtureEnabled() === true
+    useFixtures: fixtureEnabled() === true,
   });
 }

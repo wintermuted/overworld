@@ -5,5 +5,5 @@ export type {
   StopData,
   StopLocation,
   TrimetRoute,
-  Trip
+  Trip,
 } from "@overworld/trimet-client";

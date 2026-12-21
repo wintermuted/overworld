@@ -1,12 +1,12 @@
 .header-router-indicator {
-    margin-inline-end: 5px;
+  margin-inline-end: 5px;
 }
 
 .stop-info-header {
-    flex: 4
+  flex: 4;
 }
 
 .serving-label {
-    line-height: 22px;
-    font-size: 14px;
+  line-height: 22px;
+  font-size: 14px;
 }

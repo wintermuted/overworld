@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Let Vite load its own mode-specific environment files.
-      NX_LOAD_DOT_ENV_FILES: 'false'
+      NX_LOAD_DOT_ENV_FILES: "false"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -21,8 +21,8 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version-file: '.nvmrc'
-          cache: 'npm'
+          node-version-file: ".nvmrc"
+          cache: "npm"
 
       - name: Check lockfile registry URLs
         run: npm run lockfile:check
@@ -108,21 +108,21 @@ jobs:
           script: |
             const prNumber = context.issue.number;
             const previewUrl = `https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/pr-${prNumber}/`;
-            
+
             const body = `🚀 Preview deployment ready!\n\nView your changes at: ${previewUrl}\n\n[Storybook component library](${previewUrl}storybook/)\n\n[Coverage report](${previewUrl}coverage/)\n\nThis preview will be automatically cleaned up when the PR is closed.`;
-            
+
             // Find existing comment
             const { data: comments } = await github.rest.issues.listComments({
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: prNumber,
             });
-            
+
             const botComment = comments.find(comment => 
               comment.user.type === 'Bot' && 
               comment.body.includes('Preview deployment ready!')
             );
-            
+
             if (botComment) {
               // Update existing comment
               await github.rest.issues.updateComment({

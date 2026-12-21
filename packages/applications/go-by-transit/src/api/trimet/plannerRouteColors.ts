@@ -23,6 +23,9 @@ export function plannerRouteId(leg: TripPlannerLeg): number {
  * @param colors - Known route colors. When left out, or when the leg's route
  *   isn't in it, {@link PLANNER_BUS_COLOR} is used.
  */
-export function plannerTransitColor(leg: TripPlannerLeg, colors?: PlannerRouteColors): string {
+export function plannerTransitColor(
+  leg: TripPlannerLeg,
+  colors?: PlannerRouteColors,
+): string {
   return colors?.get(plannerRouteId(leg)) ?? PLANNER_BUS_COLOR;
 }

@@ -46,13 +46,13 @@ the npm and Nx commands stay at the repository root.
 Workspace folders are grouped by capability domain. Packages use the
 `@overworld` namespace:
 
-| Domain folder | Workspaces |
-| --- | --- |
-| `packages/applications` | `go-by-transit` |
-| `packages/api` | `trimet-client`, `geolocation`, `places` |
-| `packages/util` | `bookmarks`, `i18n`, `journeys`, `routing` |
-| `packages/geography` | `maps` |
-| `packages/presentation` | `ui`, `storybook` |
+| Domain folder           | Workspaces                                 |
+| ----------------------- | ------------------------------------------ |
+| `packages/applications` | `go-by-transit`                            |
+| `packages/api`          | `trimet-client`, `geolocation`, `places`   |
+| `packages/util`         | `bookmarks`, `i18n`, `journeys`, `routing` |
+| `packages/geography`    | `maps`                                     |
+| `packages/presentation` | `ui`, `storybook`                          |
 
 Domain folders are organizational containers, not packages. Maps and UI retain
 their existing cross-domain public subpaths rather than being split further.
@@ -96,19 +96,19 @@ flowchart TD
     ui -->|Stop search and types| trimet
 ```
 
-| Package | Description |
-| --- | --- |
-| [`@overworld/go-by-transit`](../packages/applications/go-by-transit/README.md) | The Go By Transit web app: screens, navigation, React state, and map rendering. |
-| [`@overworld/bookmarks`](../packages/util/bookmarks/README.md) | Browser storage for stop and route bookmarks, sections, route groups, and shortcuts, plus optional React shortcut subscriptions. |
-| [`@overworld/geolocation`](../packages/api/geolocation/README.md) | Browser device-location requests and shared React location subscription. |
-| [`@overworld/i18n`](../packages/util/i18n/README.md) | i18next setup with language detection, `<html lang>` and `dir` syncing, locale-aware formatters, and pseudo-locales. See [internationalization](internationalization.md). |
-| [`@overworld/journeys`](../packages/util/journeys/README.md) | Recent journey storage, planner endpoint model, parsing, labels, and query serialization. |
-| [`@overworld/maps`](../packages/geography/maps/README.md) | Mapbox lifecycle and transit overlays, plus React place/reference and itinerary renderers through `maps/places` and `maps/planner`. |
-| [`@overworld/places`](../packages/api/places/README.md) | Portland place discovery, saved places, and reference-layer snapshots and loading. |
-| [`@overworld/routing`](../packages/util/routing/README.md) | Walking client and React estimate hook, route assets, planner path assembly, and vehicle interpolation. |
-| [`@overworld/storybook`](../packages/presentation/storybook/README.md) | Storybook catalog of the `@overworld/ui` components, built from its public entry points and published under `/storybook/`. The app does not depend on it. |
-| [`@overworld/trimet-client`](../packages/api/trimet-client/README.md) | TriMet clients, stop catalog search, freshness rules, vehicle trip-leg derivation, and optional React catalog/vehicle hooks. |
-| [`@overworld/ui`](../packages/presentation/ui/README.md) | Time settings and router-free transit/arrival, itinerary/directions, disclosure, alert, vehicle-progress, and stop-search presentation. |
+| Package                                                                        | Description                                                                                                                                                               |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`@overworld/go-by-transit`](../packages/applications/go-by-transit/README.md) | The Go By Transit web app: screens, navigation, React state, and map rendering.                                                                                           |
+| [`@overworld/bookmarks`](../packages/util/bookmarks/README.md)                 | Browser storage for stop and route bookmarks, sections, route groups, and shortcuts, plus optional React shortcut subscriptions.                                          |
+| [`@overworld/geolocation`](../packages/api/geolocation/README.md)              | Browser device-location requests and shared React location subscription.                                                                                                  |
+| [`@overworld/i18n`](../packages/util/i18n/README.md)                           | i18next setup with language detection, `<html lang>` and `dir` syncing, locale-aware formatters, and pseudo-locales. See [internationalization](internationalization.md). |
+| [`@overworld/journeys`](../packages/util/journeys/README.md)                   | Recent journey storage, planner endpoint model, parsing, labels, and query serialization.                                                                                 |
+| [`@overworld/maps`](../packages/geography/maps/README.md)                      | Mapbox lifecycle and transit overlays, plus React place/reference and itinerary renderers through `maps/places` and `maps/planner`.                                       |
+| [`@overworld/places`](../packages/api/places/README.md)                        | Portland place discovery, saved places, and reference-layer snapshots and loading.                                                                                        |
+| [`@overworld/routing`](../packages/util/routing/README.md)                     | Walking client and React estimate hook, route assets, planner path assembly, and vehicle interpolation.                                                                   |
+| [`@overworld/storybook`](../packages/presentation/storybook/README.md)         | Storybook catalog of the `@overworld/ui` components, built from its public entry points and published under `/storybook/`. The app does not depend on it.                 |
+| [`@overworld/trimet-client`](../packages/api/trimet-client/README.md)          | TriMet clients, stop catalog search, freshness rules, vehicle trip-leg derivation, and optional React catalog/vehicle hooks.                                              |
+| [`@overworld/ui`](../packages/presentation/ui/README.md)                       | Time settings and router-free transit/arrival, itinerary/directions, disclosure, alert, vehicle-progress, and stop-search presentation.                                   |
 
 ## App and library boundaries
 

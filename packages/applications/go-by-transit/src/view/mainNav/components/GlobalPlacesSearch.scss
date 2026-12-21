@@ -4,6 +4,12 @@
   min-width: 12rem;
 }
 @media (max-width: 72rem) {
-  .transit-header-inner { flex-wrap: wrap; }
-  .transit-global-place-search { flex: 1 0 100%; order: 4; min-width: 0; }
+  .transit-header-inner {
+    flex-wrap: wrap;
+  }
+  .transit-global-place-search {
+    flex: 1 0 100%;
+    order: 4;
+    min-width: 0;
+  }
 }

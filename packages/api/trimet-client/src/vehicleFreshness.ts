@@ -10,7 +10,10 @@ const MAX_AGE_MS = 90_000;
  * @param now - The current time, in epoch milliseconds. Use TriMet's clock, such as a snapshot's
  *   `queryTime`, to avoid skew from the device's clock.
  */
-export function vehicleIsFresh(vehicle: Pick<VehiclePosition, "expires" | "time">, now: number): boolean {
+export function vehicleIsFresh(
+  vehicle: Pick<VehiclePosition, "expires" | "time">,
+  now: number,
+): boolean {
   return vehicle.expires > now && now - vehicle.time < MAX_AGE_MS;
 }
 
@@ -22,6 +25,9 @@ export function vehicleIsFresh(vehicle: Pick<VehiclePosition, "expires" | "time"
  *   hasn't been.
  * @param now - The current time, in epoch milliseconds, on the same clock as `receivedAt`.
  */
-export function isVehicleTripStale(receivedAt: number | undefined, now: number): boolean {
+export function isVehicleTripStale(
+  receivedAt: number | undefined,
+  now: number,
+): boolean {
   return !receivedAt || now - receivedAt >= MAX_AGE_MS;
 }

@@ -9,11 +9,11 @@ import { StopLocation } from "../../../../../api/trimet/interfaces/types";
  * @returns One option per stop, with the location ID as its value.
  */
 export function formatStopLocations(bookmarks: StopLocation[]) {
-  return map(bookmarks, stop => {
+  return map(bookmarks, (stop) => {
     return {
       color: "#FF5630",
       label: `${stop.locid}: ${stop.desc}`,
-      value: stop.locid
+      value: stop.locid,
     };
   });
 }

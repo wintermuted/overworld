@@ -5,7 +5,7 @@ const now = Date.UTC(2026, 0, 15, 17);
 const meta = {
   title: "Time/Arrival countdown",
   component: TimeToArrivalIndicator,
-  args: { now, estimated: now + 330_000 }
+  args: { now, estimated: now + 330_000 },
 } satisfies Meta<typeof TimeToArrivalIndicator>;
 
 export default meta;

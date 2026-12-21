@@ -11,13 +11,23 @@ import Loading from "../../loading/Loading";
  * - `stopId`: the TriMet location ID of the stop. Only alerts that apply to
  *   this stop are shown.
  */
-type Props = Omit<StopAlertsCardProps, "loadingContent" | "renderRouteIndicator"> & { stopId: number };
+type Props = Omit<
+  StopAlertsCardProps,
+  "loadingContent" | "renderRouteIndicator"
+> & { stopId: number };
 
 /** Shows the service alerts that apply to one stop. */
 export function AlertsCard({ alertsData, stopId, ...props }: Props) {
-  return <StopAlertsCard {...props}
-    alertsData={alertsData === undefined ? undefined : getAlertsForStop(alertsData, stopId)}
-    loadingContent={<Loading />}
-    renderRouteIndicator={id => <RouteIndicator routeId={id} />}
-  />;
+  return (
+    <StopAlertsCard
+      {...props}
+      alertsData={
+        alertsData === undefined
+          ? undefined
+          : getAlertsForStop(alertsData, stopId)
+      }
+      loadingContent={<Loading />}
+      renderRouteIndicator={(id) => <RouteIndicator routeId={id} />}
+    />
+  );
 }

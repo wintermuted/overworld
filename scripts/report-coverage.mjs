@@ -4,13 +4,25 @@ import { pathToFileURL } from "node:url";
 
 const metrics = ["statements", "branches", "functions", "lines"];
 
-export async function reportCoverage(directory = "coverage", summaryFile = process.env.GITHUB_STEP_SUMMARY) {
-  const { total } = JSON.parse(await readFile(path.join(directory, "coverage-summary.json"), "utf8"));
+export async function reportCoverage(
+  directory = "coverage",
+  summaryFile = process.env.GITHUB_STEP_SUMMARY,
+) {
+  const { total } = JSON.parse(
+    await readFile(path.join(directory, "coverage-summary.json"), "utf8"),
+  );
   for (const metric of metrics) {
     const result = total?.[metric];
-    if (!Number.isInteger(result?.total) || result.total <= 0 ||
-        !Number.isInteger(result.covered) || result.covered < 0 || result.covered > result.total ||
-        !Number.isFinite(result.pct) || result.pct < 0 || result.pct > 100) {
+    if (
+      !Number.isInteger(result?.total) ||
+      result.total <= 0 ||
+      !Number.isInteger(result.covered) ||
+      result.covered < 0 ||
+      result.covered > result.total ||
+      !Number.isFinite(result.pct) ||
+      result.pct < 0 ||
+      result.pct > 100
+    ) {
       throw new Error(`Invalid or empty ${metric} coverage`);
     }
   }
@@ -29,13 +41,20 @@ export async function reportCoverage(directory = "coverage", summaryFile = proce
   await writeFile(path.join(directory, "badge.svg"), badge);
 
   if (summaryFile) {
-    const rows = metrics.map(metric =>
-      `| ${metric} | ${total[metric].pct.toFixed(2)}% | ${total[metric].covered}/${total[metric].total} |`
+    const rows = metrics.map(
+      (metric) =>
+        `| ${metric} | ${total[metric].pct.toFixed(2)}% | ${total[metric].covered}/${total[metric].total} |`,
     );
-    await appendFile(summaryFile, `## Vitest coverage\n\nApp and workspace packages; place-data scripts are tested separately.\n\n| Metric | Coverage | Covered/total |\n| --- | ---: | ---: |\n${rows.join("\n")}\n\nDownload the coverage-report artifact for the browsable HTML report.\n`);
+    await appendFile(
+      summaryFile,
+      `## Vitest coverage\n\nApp and workspace packages; place-data scripts are tested separately.\n\n| Metric | Coverage | Covered/total |\n| --- | ---: | ---: |\n${rows.join("\n")}\n\nDownload the coverage-report artifact for the browsable HTML report.\n`,
+    );
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
+) {
   await reportCoverage();
 }

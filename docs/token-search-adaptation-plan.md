@@ -25,16 +25,16 @@ The following status reflects merged `master` through the service-wide catalog
 in [#970](https://github.com/wintermuted/overworld/pull/970), plus
 increment 7 on this feature branch:
 
-| Increment | Status | Current scope |
-| --- | --- | --- |
-| Selected-departure predictions | Implemented | Selected trips drive downstream stop predictions, with exact-trip matching, bounded requests and unavailable/error states. |
-| Richer Nearby route lists | Implemented | Grouped routes and directions, filters, multi-stop information, sorting and route navigation are available. |
-| Location and map controls | Implemented | Dropped-pin and search-this-area flows are integrated with the existing location, radius and map controls. |
-| Bookmarks and groups | Implemented | Existing stop bookmarks/sections are preserved; route bookmarks and route membership in mixed stop/route sections use separate versioned storage. |
-| Alerts and time displays | Implemented (#969) | System, route and stop alerts are scoped and expose refresh, empty and error states; persisted 12/24-hour and timezone preferences preserve the prior defaults. |
-| Service-wide stop catalog | Implemented (#970) | Searchable, deduplicated stop names and IDs are available from the Stops navigation without geolocation; missing route-direction data is surfaced. |
+| Increment                         | Status                        | Current scope                                                                                                                                                       |
+| --------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Selected-departure predictions    | Implemented                   | Selected trips drive downstream stop predictions, with exact-trip matching, bounded requests and unavailable/error states.                                          |
+| Richer Nearby route lists         | Implemented                   | Grouped routes and directions, filters, multi-stop information, sorting and route navigation are available.                                                         |
+| Location and map controls         | Implemented                   | Dropped-pin and search-this-area flows are integrated with the existing location, radius and map controls.                                                          |
+| Bookmarks and groups              | Implemented                   | Existing stop bookmarks/sections are preserved; route bookmarks and route membership in mixed stop/route sections use separate versioned storage.                   |
+| Alerts and time displays          | Implemented (#969)            | System, route and stop alerts are scoped and expose refresh, empty and error states; persisted 12/24-hour and timezone preferences preserve the prior defaults.     |
+| Service-wide stop catalog         | Implemented (#970)            | Searchable, deduplicated stop names and IDs are available from the Stops navigation without geolocation; missing route-direction data is surfaced.                  |
 | General stop-to-stop trip planner | Implemented in this increment | `/planner` accepts catalog stops by name or ID, resolves them to stop IDs, and presents normalized TriMet itineraries without using the route-specific Nearby flow. |
-| Search homepage | Implemented | `/` opens service-wide stop search with planner, arrivals, recent journeys, bookmarks, alerts, and Nearby entry points. |
+| Search homepage                   | Implemented                   | `/` opens service-wide stop search with planner, arrivals, recent journeys, bookmarks, alerts, and Nearby entry points.                                             |
 
 These statuses summarize the merged increments through the service-wide catalog
 in [#970](https://github.com/wintermuted/overworld/pull/970), plus the

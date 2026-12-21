@@ -19,8 +19,13 @@ import { getRouteById } from "../../../../api/trimet/routeConfig";
 export function createVehicleTooltips(
   map: Map,
   layer: string,
-  find: (id: string) => { vehicle: VehiclePosition; point: [number, number] } | undefined,
-  onFollow: (vehicle: VehiclePosition) => void
+  find: (
+    id: string,
+  ) => { vehicle: VehiclePosition; point: [number, number] } | undefined,
+  onFollow: (vehicle: VehiclePosition) => void,
 ) {
-  return createTooltips(map, layer, find, onFollow, { routeDisplay: ROUTE_DISPLAY, getRouteById });
+  return createTooltips(map, layer, find, onFollow, {
+    routeDisplay: ROUTE_DISPLAY,
+    getRouteById,
+  });
 }

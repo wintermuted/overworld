@@ -9,13 +9,13 @@ not a repository-wide product or a runtime multi-tenant service.
 
 ## Workspace development
 
-| Guide                             | What you will find                                                                                       |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| [Architecture](architecture.md)   | Application tenants, reusable libraries, package responsibilities, and dependency boundaries.            |
-| [ADRs](adr/README.md)             | Recorded architecture decisions and the reasons behind them.                                             |
-| [Development](development.md)     | Shared npm/Nx tooling, CI, test commands, Copilot app setup, and the current Go By Transit deployment.   |
-| [Accessibility](accessibility.md) | The WCAG 2.2 AA checks (lint, Storybook and page axe tests), how to run them, and what they don't cover. |
-| [Internationalization](internationalization.md) | The i18next setup, adding text, the lint, catalog and pseudo-locale checks, and what they don't cover. |
+| Guide                                           | What you will find                                                                                       |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| [Architecture](architecture.md)                 | Application tenants, reusable libraries, package responsibilities, and dependency boundaries.            |
+| [ADRs](adr/README.md)                           | Recorded architecture decisions and the reasons behind them.                                             |
+| [Development](development.md)                   | Shared npm/Nx tooling, CI, test commands, Copilot app setup, and the current Go By Transit deployment.   |
+| [Accessibility](accessibility.md)               | The WCAG 2.2 AA checks (lint, Storybook and page axe tests), how to run them, and what they don't cover. |
+| [Internationalization](internationalization.md) | The i18next setup, adding text, the lint, catalog and pseudo-locale checks, and what they don't cover.   |
 
 ## Using Go By Transit
 

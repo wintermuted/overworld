@@ -1,6 +1,6 @@
 import {
   geoLocateCurrentPosition,
-  useSharedDeviceLocation as useDeviceLocation
+  useSharedDeviceLocation as useDeviceLocation,
 } from "@overworld/geolocation";
 
 export default geoLocateCurrentPosition;

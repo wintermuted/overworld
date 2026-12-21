@@ -3,7 +3,17 @@
   "projectType": "application",
   "sourceRoot": "packages/applications/go-by-transit/src",
   "tags": ["domain:applications", "type:application"],
-  "implicitDependencies": ["@overworld/bookmarks", "@overworld/geolocation", "@overworld/i18n", "@overworld/journeys", "@overworld/maps", "@overworld/places", "@overworld/routing", "@overworld/trimet-client", "@overworld/ui"],
+  "implicitDependencies": [
+    "@overworld/bookmarks",
+    "@overworld/geolocation",
+    "@overworld/i18n",
+    "@overworld/journeys",
+    "@overworld/maps",
+    "@overworld/places",
+    "@overworld/routing",
+    "@overworld/trimet-client",
+    "@overworld/ui"
+  ],
   "targets": {
     "pseudo-locale": {
       "executor": "nx:run-commands",

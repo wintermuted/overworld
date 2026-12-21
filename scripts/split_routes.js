@@ -6,7 +6,7 @@ function samePoint(a, b) {
 }
 
 function joinConnectedLines(lines) {
-  const pending = lines.map(line => [...line]);
+  const pending = lines.map((line) => [...line]);
   const connected = [];
   while (pending.length) {
     let line = pending.shift();
@@ -48,36 +48,49 @@ function lineParts(geometry) {
 
 function mergeRouteFeatures(features) {
   const groups = new Map();
-  features.forEach(feature => {
+  features.forEach((feature) => {
     const key = `${feature.properties.route_number}_${feature.properties.direction}`;
     if (!groups.has(key)) {
       groups.set(key, []);
     }
     groups.get(key).push(feature);
   });
-  return [...groups.values()].map(parts => {
+  return [...groups.values()].map((parts) => {
     if (parts.length === 1) {
       return parts[0];
     }
-    const lines = parts.flatMap(part => lineParts(part.geometry));
+    const lines = parts.flatMap((part) => lineParts(part.geometry));
     const connected = joinConnectedLines(lines);
     return {
       ...parts[parts.length - 1],
-      geometry: connected.length === 1
-        ? { type: "LineString", coordinates: connected[0] }
-        : { type: "MultiLineString", coordinates: connected }
+      geometry:
+        connected.length === 1
+          ? { type: "LineString", coordinates: connected[0] }
+          : { type: "MultiLineString", coordinates: connected },
     };
   });
 }
 
 if (require.main === module) {
-  const data = JSON.parse(fs.readFileSync(path.join(__dirname, "tm_routes.json"), "utf8"));
-  const destination = path.resolve(__dirname, "..", "public", "data", "trimet", "geoJSON");
-  mergeRouteFeatures(data.features).forEach(feature => {
+  const data = JSON.parse(
+    fs.readFileSync(path.join(__dirname, "tm_routes.json"), "utf8"),
+  );
+  const destination = path.resolve(
+    __dirname,
+    "..",
+    "public",
+    "data",
+    "trimet",
+    "geoJSON",
+  );
+  mergeRouteFeatures(data.features).forEach((feature) => {
     const { route_number: route, direction } = feature.properties;
     const directory = path.join(destination, String(route));
     fs.mkdirSync(directory, { recursive: true });
-    fs.writeFileSync(path.join(directory, `${route}_${direction}.json`), JSON.stringify(feature));
+    fs.writeFileSync(
+      path.join(directory, `${route}_${direction}.json`),
+      JSON.stringify(feature),
+    );
   });
 }
 

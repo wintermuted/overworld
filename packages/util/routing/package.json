@@ -3,21 +3,27 @@
   "version": "0.0.0",
   "private": true,
   "description": "Walking estimates and React hook, route geometry, and vehicle interpolation.",
-  "exports": {
-    ".": "./src/index.ts",
-    "./react": "./src/react.ts"
-  },
   "types": "./src/index.ts",
-  "dependencies": {
-    "@overworld/trimet-client": "0.0.0",
-    "@turf/distance": "^7.4.0"
-  },
   "typesVersions": {
     "*": {
       "react": [
         "src/react.ts"
       ]
     }
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./react": "./src/react.ts"
+  },
+  "dependencies": {
+    "@overworld/trimet-client": "0.0.0",
+    "@turf/distance": "^7.4.0"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "@types/geojson": "^7946.0.16",
+    "@types/react": "^19.3.0",
+    "react": "^19.3.1"
   },
   "peerDependencies": {
     "react": "^18.3.1 || ^19.0.0"
@@ -26,12 +32,6 @@
     "react": {
       "optional": true
     }
-  },
-  "devDependencies": {
-    "@testing-library/react": "^16.3.3",
-    "@types/geojson": "^7946.0.16",
-    "@types/react": "^19.3.0",
-    "react": "^19.3.1"
   },
   "nx": {
     "tags": [

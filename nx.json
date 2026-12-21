@@ -36,7 +36,9 @@
         "{projectRoot}/package.json",
         "{projectRoot}/package-lock.json",
         { "runtime": "node --version" },
-        { "runtime": "node -p \"process.platform + ' ' + process.arch + ' ' + Intl.DateTimeFormat().resolvedOptions().timeZone\"" }
+        {
+          "runtime": "node -p \"process.platform + ' ' + process.arch + ' ' + Intl.DateTimeFormat().resolvedOptions().timeZone\""
+        }
       ],
       "outputs": []
     }

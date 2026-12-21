@@ -14,18 +14,18 @@ rule for labelling transit times.
 
 ## How it works
 
-| Piece                                    | Where                                                                                                   |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| i18next setup, document language, title  | `packages/util/i18n` (`@overworld/i18n`): `setupI18n`, `syncDocumentLanguage`, `syncDocumentTitle`      |
-| Formatters                               | `@overworld/i18n`: `useFormatters()` and `createFormatters(language)`, which use `Intl`, plus `formatDistance` and `needsTimeZoneLabel` |
-| The app's catalogs and instance          | `packages/applications/go-by-transit/src/i18n/`: `config.ts`, `locales/en.ts`, `i18next.d.ts`           |
-| Shared packages' catalogs               | `@overworld/ui/i18n` (namespace `ui`) and `@overworld/maps/i18n` (namespace `maps`), which the app adds to its resources |
-| Times                                    | `@overworld/ui`: `useTimeDisplay()` and `AGENCY_TIME_ZONE`                                              |
-| Storybook                                | `packages/presentation/storybook/.storybook/i18n.ts`, with a locale menu in the toolbar                 |
-| Pseudo-locales                           | `packages/util/i18n/src/pseudo-locale.ts`, copied unchanged from corpo                                  |
-| Catalog check                            | `src/i18n/catalogs.test.ts`, using `tools/i18n/catalog-check.ts`, copied unchanged from corpo           |
-| Page check                               | `e2e/pseudo-locale.e2e.ts`, using `tools/i18n/pseudo-locale-page.ts`, copied unchanged from corpo       |
-| Lint                                     | `.oxlintrc.i18n.json`, copied unchanged from corpo and extended by `.oxlintrc.json`                     |
+| Piece                                   | Where                                                                                                                                   |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| i18next setup, document language, title | `packages/util/i18n` (`@overworld/i18n`): `setupI18n`, `syncDocumentLanguage`, `syncDocumentTitle`                                      |
+| Formatters                              | `@overworld/i18n`: `useFormatters()` and `createFormatters(language)`, which use `Intl`, plus `formatDistance` and `needsTimeZoneLabel` |
+| The app's catalogs and instance         | `packages/applications/go-by-transit/src/i18n/`: `config.ts`, `locales/en.ts`, `i18next.d.ts`                                           |
+| Shared packages' catalogs               | `@overworld/ui/i18n` (namespace `ui`) and `@overworld/maps/i18n` (namespace `maps`), which the app adds to its resources                |
+| Times                                   | `@overworld/ui`: `useTimeDisplay()` and `AGENCY_TIME_ZONE`                                                                              |
+| Storybook                               | `packages/presentation/storybook/.storybook/i18n.ts`, with a locale menu in the toolbar                                                 |
+| Pseudo-locales                          | `packages/util/i18n/src/pseudo-locale.ts`, copied unchanged from corpo                                                                  |
+| Catalog check                           | `src/i18n/catalogs.test.ts`, using `tools/i18n/catalog-check.ts`, copied unchanged from corpo                                           |
+| Page check                              | `e2e/pseudo-locale.e2e.ts`, using `tools/i18n/pseudo-locale-page.ts`, copied unchanged from corpo                                       |
+| Lint                                    | `.oxlintrc.i18n.json`, copied unchanged from corpo and extended by `.oxlintrc.json`                                                     |
 
 The app uses [i18next](https://www.i18next.com/) with
 [react-i18next](https://react.i18next.com/) and
@@ -58,7 +58,7 @@ The app uses [i18next](https://www.i18next.com/) with
    the map's "Map" label, comes from its `controls` group.
 2. Render it with `t("group.key")` from `useTranslation()`, or with `<Trans>`
    for a message with markup, such as `"straight-line<hidden> from your shared
-location</hidden>"` with `components={{ hidden: <span className="wm-sr-only" /> }}`.
+   location</hidden>"` with `components={{ hidden: <span className="wm-sr-only" /> }}`.
    Don't name a `<Trans>` tag `link`.
 3. Use interpolation, never concatenation: `t("nav.timeSettings", { time })`
    with `"Time display settings, current time {{time}}"`. Values can't contain
@@ -185,14 +185,14 @@ transit data: it isn't translated and is shown in an element with
 
 ## What's checked
 
-| Check     | What it covers                                                                                                                                                                                                                                                   | Where it runs                                                           |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Lint      | oxlint's `react/jsx-no-literals`: text written in JSX, and string literals in `alt`, `aria-*`, `label`, `placeholder` and `title`, in every TSX file under `packages/`. Tests, stories and `e2e/` are exempt.                                                     | `npm run lint`, the pre-commit hook, and the CI workflow                |
-| Types     | `t()` and `<Trans i18nKey>` only take keys in the English catalog                                                                                                                                                                                                | `npm run typecheck`, in the CI workflow                                 |
-| Catalogs  | Every literal key that the app, `@overworld/ui` and `@overworld/maps` use is in English, and every other language has English's keys, plural forms and variables                                                                                                 | `npm test` (`src/i18n/catalogs.test.ts`), in the CI workflow           |
-| Pages     | Every route, in `en-XA` and `en-Arab`: `<html lang>` and `dir`, and that the title, visible text and user-facing attributes are pseudo-localized and the page doesn't scroll sideways                                                     | `npm run test:pseudo-locale`, in the CI workflow's Pseudo-locale page checks job |
-| Mirroring | The back caret mirrors in `en-Arab` and not in `en-XA`                                                                                                                                                                                                           | `npm run test:pseudo-locale`, in the CI workflow's Pseudo-locale page checks job |
-| Build     | The production build doesn't contain the pseudo-locales                                                                                                                                                                                                          | The CI workflow's Pseudo-locale page checks job                         |
+| Check     | What it covers                                                                                                                                                                                                | Where it runs                                                                    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Lint      | oxlint's `react/jsx-no-literals`: text written in JSX, and string literals in `alt`, `aria-*`, `label`, `placeholder` and `title`, in every TSX file under `packages/`. Tests, stories and `e2e/` are exempt. | `npm run lint`, the pre-commit hook, and the CI workflow                         |
+| Types     | `t()` and `<Trans i18nKey>` only take keys in the English catalog                                                                                                                                             | `npm run typecheck`, in the CI workflow                                          |
+| Catalogs  | Every literal key that the app, `@overworld/ui` and `@overworld/maps` use is in English, and every other language has English's keys, plural forms and variables                                              | `npm test` (`src/i18n/catalogs.test.ts`), in the CI workflow                     |
+| Pages     | Every route, in `en-XA` and `en-Arab`: `<html lang>` and `dir`, and that the title, visible text and user-facing attributes are pseudo-localized and the page doesn't scroll sideways                         | `npm run test:pseudo-locale`, in the CI workflow's Pseudo-locale page checks job |
+| Mirroring | The back caret mirrors in `en-Arab` and not in `en-XA`                                                                                                                                                        | `npm run test:pseudo-locale`, in the CI workflow's Pseudo-locale page checks job |
+| Build     | The production build doesn't contain the pseudo-locales                                                                                                                                                       | The CI workflow's Pseudo-locale page checks job                                  |
 
 The routes are listed once, in `e2e/routes.ts`, for the accessibility and
 pseudo-locale page checks. **Add new routes there.**
@@ -244,20 +244,20 @@ Current exceptions:
 
 ## Conversion status
 
-| Area                                                          | Routes                                                                                   | Issue                                                     |
-| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| App shell: navigation, footer, dialogs, buttons, page title   | All                                                                                      | Done                                                      |
-| Shared UI and maps, time and distance formatting              | All (the header uses the shared search and time display)                                 | Done                                                      |
-| Home and search                                               | `./`, `homepage-backup`                                                                  | Done                                                      |
-| Stops                                                         | `stops`, `stop/:id`                                                                      | Done                                                      |
-| Lines                                                         | `lines`, `lines/all`, `lines/max`, `lines/streetcar`, `lines/bus`, `lines/wes`, `lines/:id` | Done                                                      |
-| Trip planner                                                  | `planner`                                                                                | Done                                                      |
-| Bookmarks                                                     | `bookmarks`                                                                              | Done                                                      |
-| Nearby places                                                 | `nearby`, `nearby/places`, `nearby/places/:placeId`                                      | Done                                                      |
-| Nearby stops and routes                                       | `nearby/stops`, `nearby/routes`, `nearby/simple-routes` and their detail routes          | Done                                                      |
-| Nearby directions                                             | `nearby/planner`, `nearby/directions`, `nearby/directions/arrivals`, `nearby/directions/trip` | Done                                                      |
-| API error codes                                               | None                                                                                     | Done                                                      |
-| Logical CSS and mirrored icons                                | None                                                                                     | Done                                                      |
+| Area                                                        | Routes                                                                                        | Issue |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ----- |
+| App shell: navigation, footer, dialogs, buttons, page title | All                                                                                           | Done  |
+| Shared UI and maps, time and distance formatting            | All (the header uses the shared search and time display)                                      | Done  |
+| Home and search                                             | `./`, `homepage-backup`                                                                       | Done  |
+| Stops                                                       | `stops`, `stop/:id`                                                                           | Done  |
+| Lines                                                       | `lines`, `lines/all`, `lines/max`, `lines/streetcar`, `lines/bus`, `lines/wes`, `lines/:id`   | Done  |
+| Trip planner                                                | `planner`                                                                                     | Done  |
+| Bookmarks                                                   | `bookmarks`                                                                                   | Done  |
+| Nearby places                                               | `nearby`, `nearby/places`, `nearby/places/:placeId`                                           | Done  |
+| Nearby stops and routes                                     | `nearby/stops`, `nearby/routes`, `nearby/simple-routes` and their detail routes               | Done  |
+| Nearby directions                                           | `nearby/planner`, `nearby/directions`, `nearby/directions/arrivals`, `nearby/directions/trip` | Done  |
+| API error codes                                             | None                                                                                          | Done  |
+| Logical CSS and mirrored icons                              | None                                                                                          | Done  |
 
 ## What isn't covered
 
@@ -265,7 +265,7 @@ Current exceptions:
   `{label}`, literals inside larger expressions such as
   `{done ? "Done" : "To do"}`, thrown error messages or other props. The page
   check finds the ones it can reach.
-- **Keys built at runtime**, such as `` t(`status.${code}`) ``, aren't checked
+- **Keys built at runtime**, such as ``t(`status.${code}`)``, aren't checked
   by the catalog check or the types.
 - **States the page check doesn't reach:** open menus and dialogs, search
   results, selected map features and trip-planner results.

@@ -15,10 +15,19 @@ export { VehicleRequestError } from "@overworld/trimet-client";
  * @param vehicleId - Limits the result to one vehicle. When left out, all
  *   vehicles in `bounds` are returned.
  */
-export function getVehicles(bounds: VehicleBounds | undefined, signal?: AbortSignal, vehicleId?: string) {
-  return requestVehicles(bounds, {
-    baseUrl: BASE_URL,
-    appId: API_ID,
-    useFixtures: fixtureEnabled() === true
-  }, signal, vehicleId);
+export function getVehicles(
+  bounds: VehicleBounds | undefined,
+  signal?: AbortSignal,
+  vehicleId?: string,
+) {
+  return requestVehicles(
+    bounds,
+    {
+      baseUrl: BASE_URL,
+      appId: API_ID,
+      useFixtures: fixtureEnabled() === true,
+    },
+    signal,
+    vehicleId,
+  );
 }

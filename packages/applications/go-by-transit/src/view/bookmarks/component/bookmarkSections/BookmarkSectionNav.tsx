@@ -30,7 +30,7 @@ export const BookmarkSectionNav = ({
   editMode,
   updateBookmarkSectionName,
   toggleEditMode,
-  bookmarkSectionId
+  bookmarkSectionId,
 }: BookmarkSectionNavProps) => {
   return (
     <div className="bookmark-section-nav-wrapper">

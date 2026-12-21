@@ -3,19 +3,21 @@
   "version": "0.0.0",
   "private": true,
   "description": "TriMet clients, catalog search, freshness rules, and optional React catalog and vehicle hooks.",
+  "types": "./src/index.ts",
+  "typesVersions": {
+    "*": {
+      "react": [
+        "src/react.ts"
+      ],
+      "fixtures": [
+        "src/fixture/arrival.ts"
+      ]
+    }
+  },
   "exports": {
     ".": "./src/index.ts",
     "./react": "./src/react.ts",
     "./fixtures": "./src/fixture/arrival.ts"
-  },
-  "types": "./src/index.ts",
-  "peerDependencies": {
-    "react": "^18.3.1 || ^19.0.0"
-  },
-  "peerDependenciesMeta": {
-    "react": {
-      "optional": true
-    }
   },
   "dependencies": {
     "lodash": "4.18.1"
@@ -26,14 +28,12 @@
     "@types/react": "^19.3.0",
     "react": "^19.3.1"
   },
-  "typesVersions": {
-    "*": {
-      "react": [
-        "src/react.ts"
-      ],
-      "fixtures": [
-        "src/fixture/arrival.ts"
-      ]
+  "peerDependencies": {
+    "react": "^18.3.1 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
     }
   },
   "nx": {

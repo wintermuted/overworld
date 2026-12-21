@@ -44,23 +44,31 @@ it("resizes the map when its available panel changes and disposes it on unmount"
           vehicleFeed={{ vehicles: [], rejected: 0, status: "empty" }}
           vehicleMapError={false}
           onVehiclesRetry={vi.fn()}
-        />
-      )
+        />,
+      ),
     );
     expect(initializeMap).toHaveBeenCalledTimes(1);
     expect(observe).toHaveBeenCalledWith(mapContainerRef.current);
     const toolbar = container.querySelector(".transit-nearby-map-controls");
-    expect(mapContainerRef.current.parentElement.nextElementSibling).toBe(toolbar);
+    expect(mapContainerRef.current.parentElement.nextElementSibling).toBe(
+      toolbar,
+    );
     expect(toolbar.textContent).toContain("Near me");
-    const radius = container.querySelector<HTMLSelectElement>('[aria-label="Search radius"]');
+    const radius = container.querySelector<HTMLSelectElement>(
+      '[aria-label="Search radius"]',
+    );
     expect(radius.value).toBe("1000");
     act(() => {
       radius.value = "500";
       radius.dispatchEvent(new Event("change", { bubbles: true }));
     });
     expect(onRadiusChange).toHaveBeenCalledTimes(1);
-    expect(toolbar.querySelectorAll(".transit-map-control-button")).toHaveLength(3);
-    const vehicles = container.querySelector<HTMLButtonElement>(".transit-map-vehicles-toggle");
+    expect(
+      toolbar.querySelectorAll(".transit-map-control-button"),
+    ).toHaveLength(3);
+    const vehicles = container.querySelector<HTMLButtonElement>(
+      ".transit-map-vehicles-toggle",
+    );
     expect(vehicles.getAttribute("aria-pressed")).toBe("true");
     act(() => vehicles.click());
     expect(onVehiclesToggle).toHaveBeenCalledTimes(1);

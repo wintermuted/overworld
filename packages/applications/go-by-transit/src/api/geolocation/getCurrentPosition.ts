@@ -8,8 +8,8 @@ function portlandGeoLocation(): Promise<Location> {
   const location: Location = {
     coords: {
       latitude: 45.5122,
-      longitude: -122.6587
-    }
+      longitude: -122.6587,
+    },
   };
 
   return Promise.resolve(location);

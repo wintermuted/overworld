@@ -286,10 +286,10 @@ use stub format/lint tools rather than invoking local lint.
 
 Use `npm run format:check` to check formatting and `npm run format` to write
 fixes. Oxfmt covers the whole repository except the paths in `.oxfmtrc.json`'s
-`ignorePatterns`: generated place and route data, lint fixtures, files kept
-identical to their corpo copies, and the files listed under "Not formatted
-yet", which predate the repository-wide check. Format one of those with
-`npx oxfmt <file>` and remove it from the list; new files are always checked.
+`ignorePatterns`: generated place and route data, lint fixtures, and files kept
+identical to their corpo copies. `index.html`'s theme bootstrap script is
+marked `<!-- oxfmt-ignore -->`, because a test checks that it matches
+`@wintermuted/ui-react`'s `getThemeScript()` byte for byte.
 `.oxfmtrc.json` keeps the previous 80-column print width rather than Oxfmt's
 100-column default. Oxfmt writes LF line endings, and `.gitattributes` checks
 text files out with LF so the check also passes on Windows.

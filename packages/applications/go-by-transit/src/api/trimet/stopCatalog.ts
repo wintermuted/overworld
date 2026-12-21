@@ -1,4 +1,7 @@
-import { buildStopCatalog as indexStops, normalizeRouteColor } from "@overworld/trimet-client";
+import {
+  buildStopCatalog as indexStops,
+  normalizeRouteColor,
+} from "@overworld/trimet-client";
 import type { StopCatalog as IndexedStopCatalog } from "@overworld/trimet-client";
 import { ROUTE_DISPLAY } from "./constants";
 import type { RouteDataResultSet } from "./interfaces/routes";
@@ -31,9 +34,12 @@ let catalogRequest: Promise<StopCatalog> | undefined;
 export function buildStopCatalog(data: RouteDataResultSet): StopCatalog {
   const plannerRouteColors = new Map<number, string>();
   const catalog = indexStops(data, (route, mode) => {
-    if (mode === "Streetcar" ||
-        (mode === "Rail" && (route.route === 203 || Boolean(ROUTE_DISPLAY[route.route]))) ||
-        /^\s*FX\s*\d+\b/i.test(route.desc)) {
+    if (
+      mode === "Streetcar" ||
+      (mode === "Rail" &&
+        (route.route === 203 || Boolean(ROUTE_DISPLAY[route.route]))) ||
+      /^\s*FX\s*\d+\b/i.test(route.desc)
+    ) {
       const color = normalizeRouteColor(route.routeColor);
       if (color) {
         plannerRouteColors.set(route.route, color);
