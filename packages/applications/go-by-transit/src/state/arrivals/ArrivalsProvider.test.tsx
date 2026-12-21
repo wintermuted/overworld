@@ -137,12 +137,12 @@ it("retains metadata and the last successful timestamp on failure, then clears t
   await waitFor(() => expect(result.current.stop.loading).toBe(false));
   const time = result.current.time;
   await act(async () => result.current.stop.refresh());
-  expect(result.current.stop.error).toContain("Please try again");
+  expect(result.current.stop.loadFailed).toBe(true);
   expect(result.current.stop.stopLocation.desc).toBe("Stop 123");
   expect(result.current.stop.arrivals).toHaveLength(1);
   expect(result.current.time).toBe(time);
   await act(async () => result.current.stop.refresh());
-  expect(result.current.stop.error).toBeUndefined();
+  expect(result.current.stop.loadFailed).toBeUndefined();
   expect(result.current.stop.stopLocation.desc).toBe("Refreshed");
 });
 
@@ -157,7 +157,7 @@ it("replaces old arrivals with a successful empty response during refresh", asyn
   await waitFor(() => expect(result.current.arrivals).toHaveLength(1));
   await act(async () => result.current.refresh());
   expect(result.current.arrivals).toEqual([]);
-  expect(result.current.error).toBeUndefined();
+  expect(result.current.loadFailed).toBeUndefined();
 });
 
 it("reports a malformed response without publishing a successful empty result", async () => {
@@ -169,7 +169,7 @@ it("reports a malformed response without publishing a successful empty result", 
     }),
     { wrapper },
   );
-  await waitFor(() => expect(result.current.stop.error).toBeDefined());
+  await waitFor(() => expect(result.current.stop.loadFailed).toBe(true));
   expect(result.current.stop.loading).toBe(false);
   expect(result.current.stop.arrivals).toBeUndefined();
   expect(result.current.time).toBe("");

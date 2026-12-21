@@ -78,6 +78,7 @@ location</hidden>"` with `components={{ hidden: <span className="wm-sr-only" /> 
    directional icons when `dir` is `rtl`. See
    [Right-to-left layouts](#right-to-left-layouts).
 8. APIs return error codes, and the UI turns each one into a catalog message.
+   See [Error codes](#error-codes).
 
 ## Times and distances
 
@@ -140,6 +141,42 @@ disclosure's rotated caret, still apply. Icons that don't point, such as a
 clock or a bus, don't mirror. A `›` in a message, such as "View arrivals ›",
 mirrors on its own, because Unicode mirrors that character in right-to-left
 text.
+
+## Error codes
+
+Packages don't produce text for the reader. A package whose errors reach the
+UI exports a union of string codes, and its errors and hook state carry a code:
+
+| Package                    | Codes                                                                       |
+| -------------------------- | --------------------------------------------------------------------------- |
+| `@overworld/routing`       | `WalkingErrorCode`, on `WalkingError` and `useWalkingEstimates().errorCode` |
+| `@overworld/trimet-client` | `VehicleErrorCode`, `VehicleFeedMessageCode`, `VehicleTripErrorCode`        |
+| `@overworld/bookmarks`     | `BookmarkErrorCode`, on `BookmarkError`; `BookmarkShortcutsErrorCode`       |
+| `@overworld/places`        | `SavedPlacesErrorCode`, `PlacesViewErrorCode`                               |
+
+The app turns each code into catalog text in `src/i18n/errorText.ts`, and
+`@overworld/ui` does the same for the codes it shows. Each function is a
+`switch` with a literal key per code, so the catalog check sees every key and
+TypeScript flags a new code that has no text:
+
+```ts
+export function walkingErrorText(t: TFunction, code: WalkingErrorCode) {
+  switch (code) {
+    case "rateLimited":
+      return t("errors.walking.rateLimited");
+    // one case per code
+  }
+}
+```
+
+A message that explains an error takes the mapped text as a `{{reason}}`
+variable, such as `nearbyStops.walkingAccess.failed`. A code is kept as a
+boolean where the screen already shows one fixed message.
+
+Error messages stay in English for logs and the console; the UI doesn't show
+them. Text that comes from the agency, such as a TriMet trip planner error, is
+transit data: it isn't translated and is shown in an element with
+`translate="no"`.
 
 ## What's checked
 
@@ -214,7 +251,7 @@ Current exceptions:
 | Nearby places                                                 | `nearby`, `nearby/places`, `nearby/places/:placeId`                                      | Done                                                      |
 | Nearby stops and routes                                       | `nearby/stops`, `nearby/routes`, `nearby/simple-routes` and their detail routes          | Done                                                      |
 | Nearby directions                                             | `nearby/planner`, `nearby/directions`, `nearby/directions/arrivals`, `nearby/directions/trip` | Done                                                      |
-| API error codes                                               | None                                                                                     | [#1068](https://github.com/wintermuted/overworld/issues/1068) |
+| API error codes                                               | None                                                                                     | Done                                                      |
 | Logical CSS and mirrored icons                                | None                                                                                     | Done                                                      |
 
 ## What isn't covered

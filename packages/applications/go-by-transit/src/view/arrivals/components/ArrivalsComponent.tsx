@@ -17,10 +17,10 @@ interface Props {
   /** The arrivals to show. `undefined` until they have loaded. */
   arrivals?: Arrival[];
   /**
-   * The error from fetching arrivals. When set, the "No arrivals available."
+   * Whether fetching arrivals failed. When set, the "No arrivals available."
    * message is hidden.
    */
-  error?: string;
+  loadFailed?: boolean;
   /** Whether to show the arrivals and their status messages. */
   showArrivals: boolean;
   /** The current time, in milliseconds since the epoch. */
@@ -65,7 +65,7 @@ export default class ArrivalsComponent extends React.Component<Props> {
       <div className="arrivals-wrapper">
         {loading && showArrivals && !arrivals && <LoadingArrivals />}
         {!loading &&
-          !this.props.error &&
+          !this.props.loadFailed &&
           showArrivals &&
           arrivals?.length === 0 && <NoArrivals />}
         {showArrivals && arrivals && arrivals.length > 0 && (

@@ -20,10 +20,14 @@ const vehicles = {
       "Stop progress is schedule-based; live stop progress is unavailable.",
     lastKnown: "Showing the last reported trip progress.",
     nextStop: "Next stop: <stop>{{stop}}</stop>",
+    nextStopId: "Next stop: Stop <id>{{id}}</id>",
     allPassed: "All reported stops have been passed.",
   },
   loading: "Loading trip legs...",
-  error: "{{error}} Any displayed legs are from the last successful update.",
+  errorTimedOut:
+    "Trip progress timed out. Any displayed legs are from the last successful update.",
+  errorFailed:
+    "Trip progress could not be updated. Any displayed legs are from the last successful update.",
   retry: "Retry trip progress",
   noTrip: "This trip is no longer reported for the selected vehicle block.",
   partial: "Some stop names are unavailable; stop IDs are shown instead.",
@@ -34,6 +38,7 @@ const vehicles = {
   earlierLegsScheduled_other: "{{count, number}} earlier legs (schedule-based)",
   noLegs: "No public stop-to-stop legs are available for this trip.",
   stopId: "Stop <id>{{id}}</id>",
+  unnamedStop: "Name unavailable",
   lastEstimate: "Last estimate",
   timeNotReported: "Time not reported",
   dropOffOnly: "Drop-off only",

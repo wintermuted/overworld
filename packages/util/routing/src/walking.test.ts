@@ -56,7 +56,7 @@ describe("Mapbox walking routing", () => {
     const result = await getWalkingEstimates(
       origin,
       [stops[0], ...stops],
-      new AbortController().signal
+      new AbortController().signal,
     );
     const url = new URL(vi.mocked(global.fetch).mock.calls[0][0].toString());
     expect(url.pathname).toContain("/directions-matrix/v1/mapbox/walking/");
@@ -83,14 +83,13 @@ describe("Mapbox walking routing", () => {
       lng: 0,
       locid: index + 1,
     }));
-    vi
-      .mocked(global.fetch)
+    vi.mocked(global.fetch)
       .mockResolvedValueOnce(response(matrix(many.slice(0, 24))))
       .mockResolvedValueOnce(response(directions()));
     const result = await getWalkingEstimates(
       origin,
       many,
-      new AbortController().signal
+      new AbortController().signal,
     );
     expect(result.size).toBe(25);
     const urls = vi
@@ -107,7 +106,7 @@ describe("Mapbox walking routing", () => {
     await getWalkingEstimates(
       origin,
       [...stops].reverse(),
-      new AbortController().signal
+      new AbortController().signal,
     );
     expect(global.fetch).toHaveBeenCalledTimes(1);
     clock.mockReturnValue(62000);
@@ -129,7 +128,7 @@ describe("Mapbox walking routing", () => {
     const result = await getWalkingEstimates(
       origin,
       stops,
-      new AbortController().signal
+      new AbortController().signal,
     );
     expect(result.get(340)).toEqual({ status: "unreachable" });
     expect(result.get(367)).toEqual({ status: "uncertain" });
@@ -142,13 +141,13 @@ describe("Mapbox walking routing", () => {
       const result = await getWalkingEstimates(
         origin,
         stops,
-        new AbortController().signal
+        new AbortController().signal,
       );
       expect(Array.from(result.values())).toEqual([
         { status: code === "NoRoute" ? "unreachable" : "uncertain" },
         { status: code === "NoRoute" ? "unreachable" : "uncertain" },
       ]);
-    }
+    },
   );
 
   it.each([403, 429])(
@@ -156,26 +155,30 @@ describe("Mapbox walking routing", () => {
     async (status) => {
       vi.mocked(global.fetch).mockResolvedValue({ ok: false, status });
       await expect(
-        getWalkingEstimates(origin, stops, new AbortController().signal)
-      ).rejects.toThrow(status === 429 ? "limit reached" : "routing access");
+        getWalkingEstimates(origin, stops, new AbortController().signal),
+      ).rejects.toMatchObject({
+        code: status === 429 ? "rateLimited" : "rejected",
+        message: expect.stringContaining(
+          status === 429 ? "limit reached" : "routing access",
+        ),
+      });
       expect(global.fetch).toHaveBeenCalledTimes(1);
-    }
+    },
   );
 
   it("rejects malformed or negative results instead of caching them as success", async () => {
     const data = matrix();
     data.distances[0][0] = -1;
-    vi
-      .mocked(global.fetch)
+    vi.mocked(global.fetch)
       .mockResolvedValueOnce(response(data))
       .mockResolvedValueOnce(response(matrix()));
     await expect(
-      getWalkingEstimates(origin, stops, new AbortController().signal)
-    ).rejects.toThrow("invalid walking");
+      getWalkingEstimates(origin, stops, new AbortController().signal),
+    ).rejects.toMatchObject({ code: "invalidResponse" });
     expect(
       (
         await getWalkingEstimates(origin, stops, new AbortController().signal)
-      ).get(340).status
+      ).get(340).status,
     ).toBe("ready");
   });
 
@@ -185,7 +188,7 @@ describe("Mapbox walking routing", () => {
       () =>
         new Promise((resolve) => {
           resolveFetch = resolve;
-        })
+        }),
     );
     const control = new AbortController();
     const pending = getWalkingEstimates(origin, stops, control.signal);
@@ -198,17 +201,17 @@ describe("Mapbox walking routing", () => {
 
   it("does not fetch with invalid locations, missing configuration or an already aborted request", async () => {
     await expect(
-      getWalkingEstimates([NaN, 0], stops, new AbortController().signal)
-    ).rejects.toThrow("valid");
+      getWalkingEstimates([NaN, 0], stops, new AbortController().signal),
+    ).rejects.toMatchObject({ code: "invalidInput" });
     const control = new AbortController();
     control.abort();
     await expect(
-      getWalkingEstimates(origin, stops, control.signal)
+      getWalkingEstimates(origin, stops, control.signal),
     ).rejects.toMatchObject({ name: "AbortError" });
     setWalkingAccessToken("");
     await expect(
-      getWalkingEstimates(origin, stops, new AbortController().signal)
-    ).rejects.toThrow("not configured");
+      getWalkingEstimates(origin, stops, new AbortController().signal),
+    ).rejects.toMatchObject({ code: "notConfigured" });
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
@@ -217,7 +220,7 @@ describe("Mapbox walking routing", () => {
     const result = await getWalkingRoute(
       origin,
       stops[0],
-      new AbortController().signal
+      new AbortController().signal,
     );
     expect(result).toEqual(
       expect.objectContaining({
@@ -229,25 +232,26 @@ describe("Mapbox walking routing", () => {
         meters: 500,
         seconds: 400,
         status: "ready",
-      })
+      }),
     );
     clearWalkingCache();
     const data = directions();
     data.waypoints[0].distance = 51;
     vi.mocked(global.fetch).mockResolvedValueOnce(response(data));
     expect(
-      await getWalkingRoute(origin, stops[0], new AbortController().signal)
+      await getWalkingRoute(origin, stops[0], new AbortController().signal),
     ).toEqual({ status: "uncertain" });
   });
 
   it("sanitizes transport errors instead of exposing request URLs", async () => {
-    vi
-      .mocked(global.fetch)
-      .mockRejectedValue(
-        new Error("Request failed: https://example.invalid/private-coordinate")
-      );
+    vi.mocked(global.fetch).mockRejectedValue(
+      new Error("Request failed: https://example.invalid/private-coordinate"),
+    );
     await expect(
-      getWalkingEstimates(origin, stops, new AbortController().signal)
-    ).rejects.toThrow("Check your connection");
+      getWalkingEstimates(origin, stops, new AbortController().signal),
+    ).rejects.toMatchObject({
+      code: "network",
+      message: expect.not.stringContaining("example.invalid"),
+    });
   });
 });
