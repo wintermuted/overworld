@@ -1,4 +1,5 @@
 import React from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { Button, FieldGroup, Input } from "@wintermuted/ui-react";
 import FontAwesome from "react-fontawesome";
 import { resolveStopReference, type EndpointField } from "@overworld/journeys";
@@ -24,16 +25,39 @@ interface PlannerEndpointFieldProps {
  * or as an address, place or coordinates, or as the stop nearest their
  * location.
  */
-export default function PlannerEndpointField({ field, state, savedStops }: PlannerEndpointFieldProps) {
+export default function PlannerEndpointField({
+  field,
+  state,
+  savedStops,
+}: PlannerEndpointFieldProps) {
   const {
-    fromStop, toStop, fromLocation, toLocation, setFromLocation, setToLocation,
-    fromInterestPlace, toInterestPlace, setFromInterestPlace, setToInterestPlace,
-    fromParam, toParam, catalog, catalogState, locating, cancelLocationLookup,
-    setValidationError, chooseStop, useNearestStop, pendingEndpointFocus,
+    fromStop,
+    toStop,
+    fromLocation,
+    toLocation,
+    setFromLocation,
+    setToLocation,
+    fromInterestPlace,
+    toInterestPlace,
+    setFromInterestPlace,
+    setToInterestPlace,
+    fromParam,
+    toParam,
+    catalog,
+    catalogState,
+    locating,
+    cancelLocationLookup,
+    setValidationError,
+    chooseStop,
+    useNearestStop,
+    pendingEndpointFocus,
   } = state;
+  const { t } = useTranslation();
   const isFrom = field === "from";
   const selected = isFrom ? fromStop : toStop;
-  const label = isFrom ? "Boarding stop" : "Destination stop";
+  const label = isFrom
+    ? t("planner.form.boardingStop")
+    : t("planner.form.destinationStop");
   const id = isFrom ? "planner-from" : "planner-to";
   const location = isFrom ? fromLocation : toLocation;
   const setLocation = isFrom ? setFromLocation : setToLocation;
@@ -44,20 +68,35 @@ export default function PlannerEndpointField({ field, state, savedStops }: Plann
     catalog && reference
       ? resolveStopReference(catalog.stops, reference)
       : undefined;
-  const nearestStopLabel = `Use nearest stop to me for ${isFrom ? "boarding" : "destination"}`;
+  const nearestStopLabel = isFrom
+    ? t("planner.endpoint.nearestBoarding")
+    : t("planner.endpoint.nearestDestination");
 
   return (
     <div className="transit-planner-stop-field">
       <div className="transit-planner-endpoint-row">
         {location !== undefined ? (
-          <FieldGroup label={isFrom ? "Origin address, place, or coordinates" : "Destination address, place, or coordinates"} htmlFor={id}>
-            <Input id={id} value={location} maxLength={240} autoComplete="off" aria-describedby={`${id}-hint`}
-              onChange={event => {
+          <FieldGroup
+            label={
+              isFrom
+                ? t("planner.endpoint.originLocation")
+                : t("planner.endpoint.destinationLocation")
+            }
+            htmlFor={id}
+          >
+            <Input
+              id={id}
+              value={location}
+              maxLength={240}
+              autoComplete="off"
+              aria-describedby={`${id}-hint`}
+              onChange={(event) => {
                 cancelLocationLookup();
                 setLocation(event.target.value);
                 setInterestPlace(undefined);
-                setValidationError("");
-              }} />
+                setValidationError(undefined);
+              }}
+            />
           </FieldGroup>
         ) : (
           <FieldGroup label={label} htmlFor={id}>
@@ -67,64 +106,99 @@ export default function PlannerEndpointField({ field, state, savedStops }: Plann
               savedStops={savedStops}
               selected={selected}
               loading={catalogState.loading}
-              onChange={stop => {
+              onChange={(stop) => {
                 cancelLocationLookup();
                 chooseStop(stop, field);
               }}
             />
           </FieldGroup>
         )}
-        <Button type="button" size="sm" variant="secondary" className="transit-planner-nearest-stop"
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          className="transit-planner-nearest-stop"
           disabled={!catalog || Boolean(locating)}
           aria-label={nearestStopLabel}
           title={nearestStopLabel}
           aria-describedby="planner-location-privacy"
-          onClick={() => void useNearestStop(field)}>
-          <FontAwesome name={locating === field ? "spinner" : "location-arrow"} spin={locating === field} aria-hidden="true" />
+          onClick={() => void useNearestStop(field)}
+        >
+          <FontAwesome
+            name={locating === field ? "spinner" : "location-arrow"}
+            spin={locating === field}
+            aria-hidden="true"
+          />
         </Button>
       </div>
       {location !== undefined ? (
         <div className="transit-planner-location-field">
-          {interestPlace && <p><strong>{interestPlace.name}</strong><br />Approximate map point; entrance not verified. Confirm or edit these coordinates before finding trips.</p>}
+          {interestPlace && (
+            <p>
+              <strong translate="no">{interestPlace.name}</strong>
+              <br />
+              {t("planner.endpoint.approximatePoint")}
+            </p>
+          )}
           <p className="transit-planner-select-hint" id={`${id}-hint`}>
-            Try a street address without city or state, a place name, or longitude, latitude.
+            {t("planner.endpoint.locationHint")}
           </p>
-          <Button type="button" size="sm" variant="secondary" className="transit-planner-mode-button" onClick={() => {
-            cancelLocationLookup();
-            pendingEndpointFocus.current = field;
-            setLocation(undefined);
-            setInterestPlace(undefined);
-            setValidationError("");
-          }}>Use a {isFrom ? "boarding" : "destination"} stop</Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            className="transit-planner-mode-button"
+            onClick={() => {
+              cancelLocationLookup();
+              pendingEndpointFocus.current = field;
+              setLocation(undefined);
+              setInterestPlace(undefined);
+              setValidationError(undefined);
+            }}
+          >
+            {isFrom
+              ? t("planner.endpoint.useBoardingStop")
+              : t("planner.endpoint.useDestinationStop")}
+          </Button>
         </div>
-      ) : <>
-      <Button type="button" size="sm" variant="secondary" className="transit-planner-mode-button transit-planner-location-toggle"
-        onClick={() => {
-          cancelLocationLookup();
-          pendingEndpointFocus.current = field;
-          setLocation("");
-          setValidationError("");
-        }}>
-        {isFrom ? "Other origin options" : "Other destination options"}
-      </Button>
-      {!selected &&
-        referenceResolution &&
-        referenceResolution.matches.length > 1 && (
-        <p className="transit-planner-field-message" role="alert">
-          This stop name matches multiple platforms. Choose the correct stop
-          from the results.
-        </p>
+      ) : (
+        <>
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            className="transit-planner-mode-button transit-planner-location-toggle"
+            onClick={() => {
+              cancelLocationLookup();
+              pendingEndpointFocus.current = field;
+              setLocation("");
+              setValidationError(undefined);
+            }}
+          >
+            {isFrom
+              ? t("planner.endpoint.otherOrigin")
+              : t("planner.endpoint.otherDestination")}
+          </Button>
+          {!selected &&
+            referenceResolution &&
+            referenceResolution.matches.length > 1 && (
+              <p className="transit-planner-field-message" role="alert">
+                {t("planner.endpoint.multipleMatches")}
+              </p>
+            )}
+          {!selected &&
+            referenceResolution &&
+            referenceResolution.matches.length === 0 && (
+              <p className="transit-planner-field-message" role="alert">
+                <Trans
+                  i18nKey="planner.endpoint.notFound"
+                  components={{ reference: <span translate="no" /> }}
+                  values={{ reference }}
+                />
+              </p>
+            )}
+        </>
       )}
-      {!selected &&
-        referenceResolution &&
-        referenceResolution.matches.length === 0 && (
-          <p className="transit-planner-field-message" role="alert">
-            The linked stop “{reference}” was not found. Search by stop name
-            or ID and choose a result.
-          </p>
-        )}
-      </>}
     </div>
   );
 }
-
