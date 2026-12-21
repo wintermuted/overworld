@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Arrival } from "../../../api/trimet/interfaces/arrivals";
 import {
   StopLocation,
@@ -32,6 +33,18 @@ interface Props {
   onRouteIndicatorClick?: (route: TrimetRoute) => void;
 }
 
+/** Shows that a stop's arrivals are loading. */
+function LoadingArrivals() {
+  const { t } = useTranslation();
+  return <p role="status">{t("stops.arrivals.loading")}</p>;
+}
+
+/** Shows that a stop has no upcoming arrivals. */
+function NoArrivals() {
+  const { t } = useTranslation();
+  return <p className="no-arrivals">{t("stops.arrivals.none")}</p>;
+}
+
 /**
  * Shows a stop's arrivals table, or a loading or "No arrivals available."
  * message.
@@ -50,15 +63,11 @@ export default class ArrivalsComponent extends React.Component<Props> {
 
     return (
       <div className="arrivals-wrapper">
-        {loading && showArrivals && !arrivals && (
-          <p role="status">Loading arrivals...</p>
-        )}
+        {loading && showArrivals && !arrivals && <LoadingArrivals />}
         {!loading &&
           !this.props.error &&
           showArrivals &&
-          arrivals?.length === 0 && (
-            <p className="no-arrivals">No arrivals available.</p>
-          )}
+          arrivals?.length === 0 && <NoArrivals />}
         {showArrivals && arrivals && arrivals.length > 0 && (
           <ArrivalsTableLoadMore
             arrivals={arrivals}

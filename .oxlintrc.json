@@ -160,15 +160,6 @@
       "rules": { "react/jsx-no-literals": "off" }
     },
     {
-      // Temporary: the stop pages aren't converted yet. https://github.com/wintermuted/overworld/issues/1061
-      "files": [
-        "packages/applications/go-by-transit/src/view/stops/**",
-        "packages/applications/go-by-transit/src/view/stop/**",
-        "packages/applications/go-by-transit/src/view/arrivals/**"
-      ],
-      "rules": { "react/jsx-no-literals": "off" }
-    },
-    {
       // Temporary: the line pages aren't converted yet. https://github.com/wintermuted/overworld/issues/1062
       "files": [
         "packages/applications/go-by-transit/src/view/lines/**",

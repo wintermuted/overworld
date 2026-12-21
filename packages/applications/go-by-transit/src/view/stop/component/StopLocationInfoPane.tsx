@@ -3,9 +3,10 @@ import {
   Card,
   CardHeader,
   ListGroup,
-  ListItem
+  ListItem,
 } from "@wintermuted/ui-react";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { ArrivalData } from "../../../api/trimet/interfaces/arrivals";
 
 /** Props for {@link LocationInfoPane}. */
@@ -19,27 +20,36 @@ interface LocationInfoPaneProps {
  * and when its arrivals were queried.
  */
 function LocationInfoPane({ arrivalData }: LocationInfoPaneProps) {
+  const { t } = useTranslation();
   const location = arrivalData.location[0];
 
   return (
     <Card>
-      <CardHeader as="h5">Info</CardHeader>
+      <CardHeader as="h5">{t("stops.stop.info.title")}</CardHeader>
       <ListGroup>
         <ListItem>
-          <strong>ID:</strong>
-          <Badge>{location.id}</Badge>
+          <strong>{t("stops.stop.info.id")}</strong>
+          <Badge>
+            <span translate="no">{location.id}</span>
+          </Badge>
         </ListItem>
         <ListItem>
-          <strong>Direction:</strong> {location.dir}
+          <strong>{t("stops.stop.info.direction")}</strong>{" "}
+          <span translate="no">{location.dir}</span>
         </ListItem>
         <ListItem>
-          <strong>Queried:</strong> {arrivalData.queryTime}
+          <strong>{t("stops.stop.info.queried")}</strong>{" "}
+          <span translate="no">{arrivalData.queryTime}</span>
         </ListItem>
         <ListItem>
-          <strong>Lat / Lng:</strong> {location.lat} / {location.lng}
+          <strong>{t("stops.stop.info.latLng")}</strong>{" "}
+          <span translate="no">
+            {location.lat} / {location.lng}
+          </span>
         </ListItem>
         <ListItem>
-          <strong>Passenger Code:</strong> {location.passengerCode}
+          <strong>{t("stops.stop.info.passengerCode")}</strong>{" "}
+          <span translate="no">{location.passengerCode}</span>
         </ListItem>
       </ListGroup>
     </Card>
