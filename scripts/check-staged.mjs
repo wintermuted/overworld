@@ -46,7 +46,9 @@ function checkStagedFiles() {
     }
     // Files named on the command line bypass the formatter's ignore list, such as files copied
     // unchanged from corpo, so leave those out here.
-    const { ignorePatterns = [] } = JSON.parse(readFileSync(path.join(root, ".oxfmtrc.json"), "utf8"));
+    // .oxfmtrc.json allows comments, which JSON.parse doesn't; they sit on their own lines.
+    const config = readFileSync(path.join(root, ".oxfmtrc.json"), "utf8").replace(/^\s*\/\/.*$/gm, "");
+    const { ignorePatterns = [] } = JSON.parse(config);
     const formatted = files.filter(file => !ignorePatterns.some(pattern => path.posix.matchesGlob(file, pattern)));
     for (const [tool, options, targets] of [["oxfmt", ["--check"], formatted], ["oxlint", [], files]]) {
       const directory = path.join(root, "node_modules", tool);

@@ -66,7 +66,7 @@ Local build/type validation remains CI-owned.
   context a component actually requires; do not mount the whole application.
   Its own `vite-env.d.ts` supplies Vite's CSS/Sass module declarations to the
   catalog typecheck without importing the application's ambient types.
-- The Storybook workflow runs every story in Chromium with `npm run test:storybook`
+- The CI workflow's Storybook job runs every story in Chromium with `npm run test:storybook`
   (Vitest and `@storybook/addon-vitest`). A story fails if it throws, its play
   function fails, or axe finds a WCAG 2.2 AA violation
   (`parameters.a11y.test: "error"` in `.storybook/preview.tsx`). Give every new

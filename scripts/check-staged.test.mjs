@@ -140,7 +140,7 @@ test("gives the linter the accessibility config that .oxlintrc.json extends", t 
 
 test("leaves files the formatter ignores out of its check, and still lints them with the i18n config", t => {
   const { root, git, check, checks } = fixture(t);
-  writeFileSync(path.join(root, ".oxfmtrc.json"), JSON.stringify({ ignorePatterns: ["tools/i18n/**"] }));
+  writeFileSync(path.join(root, ".oxfmtrc.json"), '{\n  "ignorePatterns": [\n    // Copied from corpo.\n    "tools/i18n/**"\n  ]\n}\n');
   writeFileSync(path.join(root, ".oxlintrc.i18n.json"), "{}");
   mkdirSync(path.join(root, "tools", "i18n"), { recursive: true });
   for (const file of ["tools/i18n/copied.ts", "staged.ts"]) {

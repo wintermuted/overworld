@@ -123,13 +123,28 @@ node --test scripts/report-app-size.test.mjs
 
 ## Focused UI tests and CI
 
+The **CI** workflow (`.github/workflows/ci.yml`) runs on every pull request, with
+no `paths` filter, and on pushes to `master`. Its jobs check the lockfile
+registry URLs and run `npm run lint`, `npm run format:check`,
+`npm run typecheck`, `npm test` and `npm run build`; run the page axe checks;
+run the pseudo-locale page checks; and build and test Storybook. Its last job,
+`CI`, needs every other job and fails unless each one succeeded or was skipped,
+following the wintermuted
+[green builds standard](https://github.com/wintermuted/corpo/blob/main/docs/adr/0003-keep-pull-requests-and-default-branches-green.md).
+`CI` is the one check the default branch's "Green builds" ruleset requires, so
+add every new PR job to its `needs`; select only extra jobs, such as previews,
+by path. Workflows that run on both push and pull request put the event in
+their concurrency group and cancel in progress only for pull requests, so a new
+commit cancels its PR's superseded run while runs on `master` finish. The Deploy
+PR Preview workflow isn't part of `CI`.
+
 The product component catalog is a separate npm/Nx workspace. Start it with:
 
 ```powershell
 npm run storybook
 ```
 
-Open `http://localhost:6006`. The separate Storybook workflow runs
+Open `http://localhost:6006`. The CI workflow's Storybook job runs
 `npm run typecheck:storybook` and `npm run build:storybook`, retains its static
 output as an artifact, and runs every story as a Chromium test with
 `npm run test:storybook`, failing on WCAG 2.2 AA axe violations. See
@@ -269,10 +284,15 @@ The commit-msg hook validates the message with Commitlint. lint-staged is no
 longer used. Run `npm run test:hooks` for the isolated hook-runner tests, which
 use stub format/lint tools rather than invoking local lint.
 
-Use `npm run format` to check app TypeScript/TSX formatting and
-`npm run format:fix` to write fixes. `.oxfmtrc.json` keeps the previous 80-column
-print width rather than Oxfmt's 100-column default. Existing source files were
-not reformatted during migration.
+Use `npm run format:check` to check formatting and `npm run format` to write
+fixes. Oxfmt covers the whole repository except the paths in `.oxfmtrc.json`'s
+`ignorePatterns`: generated place and route data, lint fixtures, files kept
+identical to their corpo copies, and the files listed under "Not formatted
+yet", which predate the repository-wide check. Format one of those with
+`npx oxfmt <file>` and remove it from the list; new files are always checked.
+`.oxfmtrc.json` keeps the previous 80-column print width rather than Oxfmt's
+100-column default. Oxfmt writes LF line endings, and `.gitattributes` checks
+text files out with LF so the check also passes on Windows.
 
 Type checking uses TypeScript 7 with bundler
 module resolution, an ES2020 language target, and explicit Node/React ambient
