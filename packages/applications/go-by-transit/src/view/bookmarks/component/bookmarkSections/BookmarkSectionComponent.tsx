@@ -1,6 +1,7 @@
 import { Card, CardHeader, CardBody } from "@wintermuted/ui-react";
 import { isEmpty, map } from "lodash";
 import React, { Component } from "react";
+import { Trans } from "react-i18next";
 import { StopLocation } from "../../../../api/trimet/interfaces/types";
 import { RouteBookmark } from "../../../../api/localstorage/routeBookmarks";
 import { RemoveBookmarkButton } from "../../../../component/buttons/RemoveBookmarkButton";
@@ -29,23 +30,20 @@ interface Props {
    */
   removeBookmarkFromSection: (
     bookmarkSectionId: number,
-    stopId: number
+    stopId: number,
   ) => void;
   /**
    * Called when the user removes a route from the section, with the section ID
    * and the route number.
    */
-  removeRouteFromSection: (
-    bookmarkSectionId: number,
-    routeId: number
-  ) => void;
+  removeRouteFromSection: (bookmarkSectionId: number, routeId: number) => void;
   /**
    * Called when the user edits the section name, with the section ID and the
    * new name.
    */
   updateBookmarkSectionName: (
     bookmarkSectionId: number,
-    bookmarkSectionName: string
+    bookmarkSectionName: string,
   ) => void;
 }
 
@@ -65,7 +63,7 @@ export default class BookmarkSectionComponent extends Component<Props, State> {
     super(props);
 
     this.state = {
-      editMode: false
+      editMode: false,
     };
 
     this.toggleEditMode = this.toggleEditMode.bind(this);
@@ -84,7 +82,7 @@ export default class BookmarkSectionComponent extends Component<Props, State> {
   public getBookmarksInSection(
     bookmarkedStops: StopLocation[],
     id: number,
-    hasRoutes: boolean
+    hasRoutes: boolean,
   ) {
     if (isEmpty(bookmarkedStops)) {
       if (hasRoutes) {
@@ -92,7 +90,7 @@ export default class BookmarkSectionComponent extends Component<Props, State> {
       }
       return (
         <p className="bookmark-section-add-more">
-          Add stops or routes using the edit controls.
+          <Trans i18nKey="bookmarks.sections.empty" />
         </p>
       );
     }
@@ -101,7 +99,7 @@ export default class BookmarkSectionComponent extends Component<Props, State> {
       ? removeBookmarkFromSection.bind(this, id)
       : undefined;
 
-    return map(bookmarkedStops, stopLocation => {
+    return map(bookmarkedStops, (stopLocation) => {
       if (isEmpty(stopLocation)) {
         return null;
       }
@@ -146,7 +144,7 @@ export default class BookmarkSectionComponent extends Component<Props, State> {
       id,
       updateBookmarkSectionName,
       removeBookmarkSection,
-      removeRouteFromSection
+      removeRouteFromSection,
     } = this.props;
 
     const onUpdateBookmarkSectionName = updateBookmarkSectionName
@@ -172,15 +170,15 @@ export default class BookmarkSectionComponent extends Component<Props, State> {
             {this.getBookmarksInSection(
               bookmarksInSection,
               id,
-              routesInSection.length > 0
+              routesInSection.length > 0,
             )}
-            {routesInSection.map(route => (
+            {routesInSection.map((route) => (
               <BookmarkedRouteItem
                 key={route.route}
                 route={route}
                 onRemove={
                   this.state.editMode
-                    ? routeId => removeRouteFromSection(id, routeId)
+                    ? (routeId) => removeRouteFromSection(id, routeId)
                     : undefined
                 }
               />
@@ -194,7 +192,7 @@ export default class BookmarkSectionComponent extends Component<Props, State> {
   /** Turns edit mode on or off. */
   public toggleEditMode() {
     this.setState({
-      editMode: !this.state.editMode
+      editMode: !this.state.editMode,
     });
   }
 }
