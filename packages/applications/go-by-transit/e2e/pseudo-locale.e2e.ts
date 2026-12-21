@@ -33,10 +33,10 @@ const NOT_CONVERTED: Record<string, number[]> = {
   "nearby/routes/100": [1065],
   "nearby/simple-routes": [1065],
   "nearby/simple-routes/100": [1065],
-  "nearby/planner": [1067, 1065, 1063],
-  "nearby/directions": [1067, 1065],
-  "nearby/directions/arrivals": [1067, 1065],
-  "nearby/directions/trip": [1067, 1065],
+  "nearby/planner": [1065, 1063],
+  "nearby/directions": [1065],
+  "nearby/directions/arrivals": [1065],
+  "nearby/directions/trip": [1065],
 };
 
 /** Returns the issue links for a route that isn't converted yet, or an empty string. */
