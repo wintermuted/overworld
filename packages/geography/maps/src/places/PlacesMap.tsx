@@ -125,6 +125,16 @@ function placeAttribution(category: PlaceCategory) {
   )}</a>`;
 }
 
+/** Returns a category's English name from {@link PLACE_INFO}. */
+function englishCategoryName(
+  category: PlaceCategory,
+  form: "plural" | "singular",
+): string {
+  return form === "plural"
+    ? PLACE_INFO[category].label
+    : PLACE_INFO[category].singular;
+}
+
 /** Props for {@link PlacesMap}. */
 export interface PlacesMapProps {
   /** The map to draw on. Nothing is drawn until it is set. */
@@ -154,6 +164,15 @@ export interface PlacesMapProps {
    * Draws the icon for a category. Defaults to {@link createPlaceIconImage}.
    */
   createIconImage?: (category: PlaceCategory) => ImageData;
+  /**
+   * Returns a category's name in the current language, in the plural (such as
+   * "Parks") or for one place (such as "Park"), for the preview popup.
+   * Defaults to the English names in {@link PLACE_INFO}.
+   */
+  categoryName?: (
+    category: PlaceCategory,
+    form: "plural" | "singular",
+  ) => string;
 }
 
 /**
@@ -169,6 +188,7 @@ export default function PlacesMap({
   onBounds,
   onError,
   createIconImage = createPlaceIconImage,
+  categoryName = englishCategoryName,
 }: PlacesMapProps) {
   const latest = useRef({
     places,
@@ -178,6 +198,7 @@ export default function PlacesMap({
     onBounds,
     onError,
     createIconImage,
+    categoryName,
   });
   latest.current = {
     places,
@@ -187,6 +208,7 @@ export default function PlacesMap({
     onBounds,
     onError,
     createIconImage,
+    categoryName,
   };
   const update = useRef<() => void>(undefined);
   useEffect(() => {
@@ -438,8 +460,12 @@ export default function PlacesMap({
         const language = i18next.resolvedLanguage;
         title.textContent = t("places.cluster", {
           count: Number(feature.properties.point_count),
-          category: PLACE_INFO[category].label.toLocaleLowerCase(language),
-          singular: PLACE_INFO[category].singular.toLocaleLowerCase(language),
+          category: latest.current
+            .categoryName(category, "plural")
+            .toLocaleLowerCase(language),
+          singular: latest.current
+            .categoryName(category, "singular")
+            .toLocaleLowerCase(language),
         });
         description.textContent = t("places.clusterHint");
       } else {
@@ -452,7 +478,10 @@ export default function PlacesMap({
         }
         title.setAttribute("translate", "no");
         title.textContent = place.name;
-        description.textContent = PLACE_INFO[place.category].singular;
+        description.textContent = latest.current.categoryName(
+          place.category,
+          "singular",
+        );
         const line = (text: string, data = false) => {
           const span = document.createElement("span");
           if (data) span.setAttribute("translate", "no");

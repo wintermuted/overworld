@@ -5,7 +5,6 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Trans, useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 import {
-  categoryName,
   normalizePlaceSearch,
   PLACE_CATEGORIES,
   placeDetailLink,
@@ -16,6 +15,7 @@ import PlacesLoadStatus, {
   placeSourceIssues,
 } from "../../nearby/components/PlacesLoadStatus";
 import { placeIconDefinition } from "../../nearby/util/mapbox/placeIcons";
+import { placeCategoryName } from "../../nearby/util/placeLabels";
 import { useSharedDeviceLocation } from "../../../api/geolocation/geoLocateCurrentPosition";
 import { getDistance } from "../../nearby/util/turfUtils";
 import { METERS_PER_MILE, useFormatters } from "@overworld/i18n";
@@ -101,7 +101,7 @@ export default function GlobalPlacesSearch() {
     () => searchPlaces(catalog.places, query, deviceLocation),
     [catalog.places, query, deviceLocation],
   );
-  const issues = placeSourceIssues(catalog.sources, catalog.retry);
+  const issues = placeSourceIssues(catalog.sources, catalog.retry, t);
   const loading =
     activated &&
     PLACE_CATEGORIES.some(
@@ -171,7 +171,12 @@ export default function GlobalPlacesSearch() {
               variant="search"
               name={highlightMatches(place.name, query)}
               secondary={highlightMatches(
-                `${categoryName(place.category)}${place.address ? ` / ${place.address}` : ""}`,
+                place.address
+                  ? t("search.categoryAndAddress", {
+                      category: placeCategoryName(t, place.category),
+                      address: place.address,
+                    })
+                  : placeCategoryName(t, place.category),
                 query,
               )}
               icon={
