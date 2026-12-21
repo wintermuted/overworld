@@ -98,7 +98,8 @@ device's at that instant. The rule compares offsets, not zone names, so:
 - a reader in New York sees `3:05 PM PST`;
 - a reader in Phoenix sees no label in summer, when Arizona's offset matches
   Pacific daylight time, and `PST` in winter;
-- a reader who picks UTC sees `UTC` unless the device is on UTC.
+- a reader who picks UTC sees `UTC` unless the device's offset is zero at that
+  instant, so a device in London sees it in summer but not in winter.
 
 `needsTimeZoneLabel(timeZone, at)` in `@overworld/i18n` decides this, and
 `useTimeDisplay().formatTime` applies it, so views don't add their own labels.
