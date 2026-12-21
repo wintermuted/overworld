@@ -114,7 +114,7 @@ it.each([
       expect(result.current.state.sections[0].name).toBe("Commute");
     if (domain !== "routeGroups")
       expect(result.current.state.routeGroups[0]).toEqual([54]);
-    expect(result.current.state.errors[domain]).toBeTruthy();
+    expect(result.current.state.errorCodes[domain]).toBeTruthy();
     expect(localStorage.getItem(key)).toBe("{");
     render(
       <BookmarksProvider>
@@ -171,15 +171,15 @@ it("does not publish failed stop writes and clears the error after a successful 
   const write = vi
     .spyOn(Storage.prototype, "setItem")
     .mockImplementation(() => {
-      throw new Error("quota exceeded");
+      throw new DOMException("quota exceeded", "QuotaExceededError");
     });
   act(() => result.current.commands.bookmarkStop(stop));
   expect(result.current.state.stops).toEqual({});
-  expect(result.current.state.errors.stops).toBe("quota exceeded");
+  expect(result.current.state.errorCodes.stops).toBe("storageUnavailable");
   write.mockRestore();
   act(() => result.current.commands.bookmarkStop(stop));
   expect(result.current.state.stops[340]).toEqual(stop);
-  expect(result.current.state.errors.stops).toBeUndefined();
+  expect(result.current.state.errorCodes.stops).toBeUndefined();
 });
 
 it("retains a route if group cleanup fails and reflects successful cleanup if the later route write fails", () => {
@@ -206,7 +206,7 @@ it("retains a route if group cleanup fails and reflects successful cleanup if th
   act(() => result.current.commands.removeRoute(54));
   expect(result.current.state.routeGroups).toEqual({});
   expect(result.current.state.routes[54]).toBeDefined();
-  expect(result.current.state.errors.routes).toBe("route blocked");
+  expect(result.current.state.errorCodes.routes).toBe("unknown");
   write.mockRestore();
   act(() => result.current.commands.removeRoute(54));
   expect(result.current.state.routes).toEqual({});

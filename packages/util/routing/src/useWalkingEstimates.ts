@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import {
   getWalkingEstimates,
   WalkingEstimate,
+  WalkingErrorCode,
+  walkingErrorCode,
   WalkingStop,
 } from "./walking";
 
@@ -9,7 +11,9 @@ import {
  * A stop to estimate the walk to. Stops without a valid `locid` make the
  * estimates fail.
  */
-export type WalkingEstimateInput = Pick<WalkingStop, "lat" | "lng"> & { locid?: number };
+export type WalkingEstimateInput = Pick<WalkingStop, "lat" | "lng"> & {
+  locid?: number;
+};
 /** A function with the same signature as {@link getWalkingEstimates}. */
 export type WalkingEstimateRequest = typeof getWalkingEstimates;
 
@@ -23,13 +27,13 @@ interface State {
    * - `off`: estimates are turned off.
    * - `loading`: estimates are being requested.
    * - `ready`: `estimates` holds the results.
-   * - `error`: loading failed and `error` says why.
+   * - `error`: loading failed and `errorCode` says why.
    */
   status: "off" | "loading" | "ready" | "error";
   /** The estimate for each stop, by location ID. */
   estimates: Map<number, WalkingEstimate>;
-  /** A user-facing message saying why loading failed. */
-  error?: string;
+  /** Why loading failed. Map it to text for the user. */
+  errorCode?: WalkingErrorCode;
 }
 
 /**
@@ -45,7 +49,7 @@ interface State {
  * @returns An object with:
  *   - `status`: `off`, `loading`, `ready` or `error`;
  *   - `estimates`: the estimate for each stop, by location ID, once `ready`;
- *   - `error`: a user-facing message when the status is `error`;
+ *   - `errorCode`: why loading failed, when the status is `error`;
  *   - `key`: the origin and stops the result is for, as JSON;
  *   - `refresh()`: loads the estimates again.
  */
@@ -53,7 +57,7 @@ export function useWalkingEstimates(
   origin: number[],
   stops: WalkingEstimateInput[],
   enabled: boolean,
-  requestEstimates: WalkingEstimateRequest = getWalkingEstimates
+  requestEstimates: WalkingEstimateRequest = getWalkingEstimates,
 ) {
   const key = JSON.stringify({
     origin: origin?.slice(0, 2),
@@ -77,12 +81,16 @@ export function useWalkingEstimates(
     } = JSON.parse(key);
     const validStops: WalkingStop[] = [];
     for (const stop of input.stops) {
-      if (typeof stop.locid !== "number" || !Number.isSafeInteger(stop.locid) || stop.locid <= 0) {
+      if (
+        typeof stop.locid !== "number" ||
+        !Number.isSafeInteger(stop.locid) ||
+        stop.locid <= 0
+      ) {
         setState({
-          error: "Walking estimates require valid current-location and stop coordinates.",
+          errorCode: "invalidInput",
           estimates: new Map(),
           key,
-          status: "error"
+          status: "error",
         });
         return;
       }
@@ -98,10 +106,7 @@ export function useWalkingEstimates(
       .catch((error) => {
         if (!request.signal.aborted)
           setState({
-            error:
-              error instanceof Error
-                ? error.message
-                : "Could not load walking estimates.",
+            errorCode: walkingErrorCode(error),
             estimates: new Map(),
             key,
             status: "error",

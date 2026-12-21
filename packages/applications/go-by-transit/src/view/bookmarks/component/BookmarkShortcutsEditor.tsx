@@ -13,6 +13,7 @@ import {
   SHORTCUTS,
   type ShortcutKey,
 } from "../../../api/localstorage/bookmarkShortcuts";
+import { bookmarkShortcutsErrorText } from "../../../i18n/errorText";
 import { useBookmarks } from "../../../state/bookmarks/BookmarksProvider";
 
 /** The app's translate function. */
@@ -55,14 +56,19 @@ function optionText(
 export default function BookmarkShortcutsEditor() {
   const { t } = useTranslation();
   const { stops, routes } = useBookmarks();
-  const { shortcuts, error, setShortcut } = useBookmarkShortcuts(stops, routes);
+  const { shortcuts, errorCode, setShortcut } = useBookmarkShortcuts(
+    stops,
+    routes,
+  );
 
   return (
     <Card>
       <CardHeader as="h2">{t("bookmarks.shortcuts.title")}</CardHeader>
       <CardBody>
         <p>{t("bookmarks.shortcuts.intro")}</p>
-        {error && <p role="alert">{error}</p>}
+        {errorCode && (
+          <p role="alert">{bookmarkShortcutsErrorText(t, errorCode)}</p>
+        )}
         <div className="bookmark-shortcut-fields">
           {SHORTCUTS.map(({ key, kind }) => {
             const bookmarks = kind === "stop" ? stops : routes;

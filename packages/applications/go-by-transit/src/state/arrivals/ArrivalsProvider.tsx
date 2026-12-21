@@ -27,8 +27,8 @@ interface StopArrivals {
   arrivals?: Arrival[];
   /** Whether a request for the stop's arrivals is in progress. */
   loading: boolean;
-  /** A message for the user when the last load failed. */
-  error?: string;
+  /** Whether the last load failed. */
+  loadFailed?: boolean;
   /**
    * When the next automatic reload happens, as a timestamp in milliseconds, or
    * `null` when the stop isn't being polled.
@@ -55,13 +55,13 @@ interface State {
  * - `loading`: a request started.
  * - `scheduled`: the next automatic reload time changed.
  * - `loaded`: a request succeeded, with its data and the time it finished.
- * - `failed`: a request failed, with a message for the user.
+ * - `failed`: a request failed.
  */
 type Action =
   | { type: "loading"; id: number }
   | { type: "scheduled"; id: number; nextRefreshAt: number | null }
   | { type: "loaded"; id: number; data: ArrivalData; at: number }
-  | { type: "failed"; id: number; error: string };
+  | { type: "failed"; id: number };
 
 const initialState: State = { stops: {}, locations: {}, lastSuccess: null };
 const initialStop: StopArrivals = { loading: false, nextRefreshAt: null };
@@ -86,7 +86,7 @@ function reducer(state: State, action: Action): State {
             (arrival) => arrival.locid === action.id,
           ),
           loading: false,
-          error: undefined,
+          loadFailed: undefined,
         },
       },
       locations: { ...state.locations, ...locations },
@@ -95,9 +95,9 @@ function reducer(state: State, action: Action): State {
   }
   const stop =
     action.type === "loading"
-      ? { ...previous, loading: true, error: undefined }
+      ? { ...previous, loading: true, loadFailed: undefined }
       : action.type === "failed"
-        ? { ...previous, loading: false, error: action.error }
+        ? { ...previous, loading: false, loadFailed: true }
         : { ...previous, nextRefreshAt: action.nextRefreshAt };
   return { ...state, stops: { ...state.stops, [action.id]: stop } };
 }
@@ -194,11 +194,7 @@ export function ArrivalsProvider({ children }: { children: React.ReactNode }) {
         })
         .catch(() => {
           if (current(id, subscription)) {
-            dispatch({
-              type: "failed",
-              id,
-              error: `Unable to load arrivals for stop ${id}. Please try again.`,
-            });
+            dispatch({ type: "failed", id });
           }
         })
         .finally(() => {
