@@ -188,7 +188,7 @@ Current exceptions:
 | Bookmarks                                                     | `bookmarks`                                                                              | [#1064](https://github.com/wintermuted/overworld/issues/1064) |
 | Nearby places                                                 | `nearby`, `nearby/places`, `nearby/places/:placeId`                                      | [#1065](https://github.com/wintermuted/overworld/issues/1065) |
 | Nearby stops and routes                                       | `nearby/stops`, `nearby/routes`, `nearby/simple-routes` and their detail routes          | Done                                                      |
-| Nearby directions                                             | `nearby/planner`, `nearby/directions`, `nearby/directions/arrivals`, `nearby/directions/trip` | [#1067](https://github.com/wintermuted/overworld/issues/1067) |
+| Nearby directions                                             | `nearby/planner`, `nearby/directions`, `nearby/directions/arrivals`, `nearby/directions/trip` | Done                                                      |
 | API error codes                                               | None                                                                                     | [#1068](https://github.com/wintermuted/overworld/issues/1068) |
 | Logical CSS and mirrored icons                                | None                                                                                     | [#1069](https://github.com/wintermuted/overworld/issues/1069) |
 
