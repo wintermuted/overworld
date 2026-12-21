@@ -1,4 +1,5 @@
 import React, { useId } from "react";
+import { useTranslation } from "react-i18next";
 import FontAwesome from "react-fontawesome";
 import "./PlaceFilters.scss";
 
@@ -61,7 +62,7 @@ export interface GroupedPlaceCategoryFiltersProps {
  * expandable sections that each have a checkbox to toggle the whole group.
  */
 export function GroupedPlaceCategoryFilters({
-  label = "Place categories",
+  label,
   groups,
   selected,
   onSelectionChange,
@@ -69,10 +70,11 @@ export function GroupedPlaceCategoryFilters({
   onExpandedGroupsChange,
   status,
 }: GroupedPlaceCategoryFiltersProps) {
+  const { t } = useTranslation("ui");
   const id = useId();
   return (
     <fieldset className="transit-places-filters">
-      <legend className="wm-sr-only">{label}</legend>
+      <legend className="wm-sr-only">{label ?? t("places.categories")}</legend>
       {status}
       {groups.map((group, index) => {
         const all =
@@ -90,7 +92,7 @@ export function GroupedPlaceCategoryFilters({
                   type="checkbox"
                   checked={all}
                   disabled={!group.categories.length}
-                  aria-label={`Toggle all ${group.label.toLowerCase()}`}
+                  aria-label={t("places.toggleGroup", { group: group.label })}
                   ref={(input) => {
                     if (input) input.indeterminate = some && !all;
                   }}

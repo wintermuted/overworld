@@ -18,23 +18,28 @@ import PlacesLoadStatus, {
 import { placeIconDefinition } from "../../nearby/util/mapbox/placeIcons";
 import { useSharedDeviceLocation } from "../../../api/geolocation/geoLocateCurrentPosition";
 import { getDistance } from "../../nearby/util/turfUtils";
+import { METERS_PER_MILE, useFormatters } from "@overworld/i18n";
 import "./GlobalPlacesSearch.scss";
 
 /** The number of search results shown at first, and added by "Show more". */
 const PAGE_SIZE = 10;
 
 /**
- * Returns the straight-line distance between two points as a label, in feet
- * under a mile and in miles otherwise, such as `"850 ft"` or `"1.2 mi"`.
+ * Returns the straight-line distance between two points as a label in the
+ * units the language uses, such as `"850 ft"`, `"1.2 mi"` or `"1.9 km"`.
+ *
+ * @param formatDistance - Formats a distance in meters for the language.
+ * @param origin - The start, as `[longitude, latitude]`.
+ * @param destination - The end, as `[longitude, latitude]`.
  */
 function distanceLabel(
+  formatDistance: (meters: number) => string,
   origin: readonly [number, number],
   destination: [number, number],
 ) {
-  const miles = getDistance([...origin], destination);
-  return miles < 1
-    ? `${Math.round(miles * 5280)} ft`
-    : `${miles.toFixed(1)} mi`;
+  return formatDistance(
+    getDistance([...origin], destination) * METERS_PER_MILE,
+  );
 }
 
 /**
@@ -84,6 +89,7 @@ function highlightMatches(text: string, query: string) {
  */
 export default function GlobalPlacesSearch() {
   const { t } = useTranslation();
+  const { formatDistance } = useFormatters();
   const [activated, setActivated] = useState(false);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -186,8 +192,12 @@ export default function GlobalPlacesSearch() {
               trailing={
                 deviceLocation && (
                   <span className="transit-global-search-distance">
-                    <span>
-                      {distanceLabel(deviceLocation, place.coordinates)}
+                    <span translate="no">
+                      {distanceLabel(
+                        formatDistance,
+                        deviceLocation,
+                        place.coordinates,
+                      )}
                     </span>
                     <small>
                       <Trans

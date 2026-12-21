@@ -1,5 +1,6 @@
 import { Button, Card, CardBody, CardHeader } from "@wintermuted/ui-react";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { PlaceResultRow, type PlaceResultLinkProps } from "./PlaceResultRow";
 import "./SavedPlacesList.scss";
 
@@ -50,15 +51,17 @@ export function SavedPlacesList({
   onRemove,
   status,
   emptyContent,
-  title = "Saved places",
-  removeLabel = (place) => `Remove ${place.name} from saved places`,
-  removeText = "Remove",
+  title,
+  removeLabel,
+  removeText,
 }: SavedPlacesListProps) {
+  const { t } = useTranslation("ui");
+  const heading = title ?? t("places.savedPlaces");
   return (
     <Card>
       <CardHeader>
         <div className="bookmark-places-heading">
-          <span>{title}</span>
+          <span>{heading}</span>
           {status}
         </div>
       </CardHeader>
@@ -66,7 +69,7 @@ export function SavedPlacesList({
         {!places.length ? (
           emptyContent
         ) : (
-          <ul className="bookmark-places-list" aria-label={title}>
+          <ul className="bookmark-places-list" aria-label={heading}>
             {places.map((place) => (
               <PlaceResultRow
                 key={place.id}
@@ -79,10 +82,13 @@ export function SavedPlacesList({
                   <Button
                     size="sm"
                     variant="ghost"
-                    aria-label={removeLabel(place)}
+                    aria-label={
+                      removeLabel?.(place) ??
+                      t("places.removeSaved", { name: place.name })
+                    }
                     onClick={() => onRemove(place.id)}
                   >
-                    {removeText}
+                    {removeText ?? t("places.remove")}
                   </Button>
                 }
               />

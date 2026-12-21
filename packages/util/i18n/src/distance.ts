@@ -35,7 +35,7 @@ export function measurementSystem(language: string): MeasurementSystem {
  * Formats a distance with the units a language's readers expect: feet under
  * 1,000 feet and miles above for imperial, and meters under 1,000 meters and
  * kilometers above for metric. Short distances are whole numbers, and long
- * ones have up to one decimal place.
+ * ones have one decimal place.
  *
  * @param meters - The distance, in meters. Negative distances are shown as 0.
  * @param language - The BCP 47 language tag to format for.
@@ -61,6 +61,7 @@ export function formatDistance(
       : formatNumber(distance / METERS_PER_MILE, {
           ...unitStyle,
           unit: "mile",
+          minimumFractionDigits: 1,
           maximumFractionDigits: 1,
         });
   }
@@ -69,6 +70,7 @@ export function formatDistance(
     : formatNumber(distance / 1000, {
         ...unitStyle,
         unit: "kilometer",
+        minimumFractionDigits: 1,
         maximumFractionDigits: 1,
       });
 }

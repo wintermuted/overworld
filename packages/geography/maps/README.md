@@ -22,6 +22,12 @@ Route layer IDs use the requested route and direction, not optional provider pro
 The app owns access-token setup, theme observation, initial camera options,
 configured requests, route display names, navigation, and screen orchestration.
 
+Marker, popup, tooltip and attribution text comes from the `maps` i18next
+namespace, exported as `mapsEn` from `@overworld/maps/i18n`. The package reads
+it from the global i18next instance when it builds the map content, so apps
+register `mapsEn` as `maps` on that instance. Vehicle report times are shown in
+TriMet's time zone, naming the zone when the device's clock differs.
+
 The optional React `@overworld/maps/places` entry exports `PlacesMap`,
 `NeighborhoodsMap`, `ContextOverlayMap`, and `LineOverlayMap`, plus place icon
 helpers. They consume published `places` snapshots and preserve attribution,

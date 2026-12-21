@@ -1,5 +1,12 @@
 import { FeatureCollection, Point } from "geojson";
-import { LngLatBounds, Map as MapboxMap, MapLayerMouseEvent, Marker, Popup } from "mapbox-gl";
+import i18next from "i18next";
+import {
+  LngLatBounds,
+  Map as MapboxMap,
+  MapLayerMouseEvent,
+  Marker,
+  Popup,
+} from "mapbox-gl";
 import type { RouteDirectionStop } from "@overworld/trimet-client";
 import { addMapboxLayer, removeRoutes } from "./routeLines";
 import { getSelectedRouteSegment } from "@overworld/routing";
@@ -50,11 +57,20 @@ export function highlightDirectionsStop(map: MapboxMap, stopId?: number) {
   if (!map?.getLayer(DIRECTIONS_STOPS)) {
     return;
   }
-  map.setPaintProperty(DIRECTIONS_STOPS, "circle-color", stopId === undefined
-    ? ["get", "color"]
-    : ["case", ["==", ["get", "locid"], stopId], "#ff0000", ["get", "color"]]);
-  map.setPaintProperty(DIRECTIONS_STOPS, "circle-radius", stopId === undefined
-    ? 8 : ["case", ["==", ["get", "locid"], stopId], 12, 8]);
+  map.setPaintProperty(
+    DIRECTIONS_STOPS,
+    "circle-color",
+    stopId === undefined
+      ? ["get", "color"]
+      : ["case", ["==", ["get", "locid"], stopId], "#ff0000", ["get", "color"]],
+  );
+  map.setPaintProperty(
+    DIRECTIONS_STOPS,
+    "circle-radius",
+    stopId === undefined
+      ? 8
+      : ["case", ["==", ["get", "locid"], stopId], 12, 8],
+  );
 }
 
 /**
@@ -71,39 +87,63 @@ export function highlightDirectionsStop(map: MapboxMap, stopId?: number) {
  */
 export function showDirectionsSelection(
   map: MapboxMap,
-  { routeId, direction, origin, destination, destinationStops, showDestinationChoices, onChooseDestination }: DirectionsSelection,
+  {
+    routeId,
+    direction,
+    origin,
+    destination,
+    destinationStops,
+    showDestinationChoices,
+    onChooseDestination,
+  }: DirectionsSelection,
   onError: () => void,
-  getRouteGeometry: RouteGeometryLoader
+  getRouteGeometry: RouteGeometryLoader,
 ): () => void {
   const request = new AbortController();
   let closed = false;
   let removeStopPopover: (() => void) | undefined;
-  const candidateStops = !destination || showDestinationChoices ? destinationStops : undefined;
-  const stops = destination && !candidateStops ? [origin, destination] : [origin];
+  const candidateStops =
+    !destination || showDestinationChoices ? destinationStops : undefined;
+  const stops =
+    destination && !candidateStops ? [origin, destination] : [origin];
+  const t = i18next.getFixedT(null, "maps");
   const markers = stops.map((stop, index) => {
-    const label = index === 0 ? "Board at" : "Get off at";
+    const values = { stop: stop.desc, id: stop.locid };
     const marker = new Marker({ color: index === 0 ? "#4264fb" : "#c55316" })
       .setLngLat([stop.lng, stop.lat])
-      .setPopup(new Popup({ offset: 24 }).setText(`${label}: ${stop.desc} (${stop.locid})`))
+      .setPopup(
+        new Popup({ offset: 24 }).setText(
+          index === 0
+            ? t("directions.boardAtWithId", values)
+            : t("directions.getOffAtWithId", values),
+        ),
+      )
       .addTo(map);
-    marker.getElement().setAttribute("aria-label", `${label}: ${stop.desc}`);
+    marker
+      .getElement()
+      .setAttribute(
+        "aria-label",
+        index === 0
+          ? t("directions.boardAt", values)
+          : t("directions.getOffAt", values),
+      );
     return marker;
   });
 
   if (candidateStops) {
     const stopsById = new Map<number, RouteDirectionStop>(
-      candidateStops.map(stop => [stop.locid, stop])
+      candidateStops.map((stop) => [stop.locid, stop]),
     );
     const data: FeatureCollection<Point> = {
-      features: Array.from(stopsById.values(), stop => ({
+      features: Array.from(stopsById.values(), (stop) => ({
         geometry: { type: "Point", coordinates: [stop.lng, stop.lat] },
         properties: {
           color: stop.locid === destination?.locid ? "#c55316" : "#4264fb",
-          locid: stop.locid
+          locid: stop.locid,
         },
-        type: "Feature"
+        type: "Feature",
       })),
-      type: "FeatureCollection"
+      type: "FeatureCollection",
     };
     map.addSource(DIRECTIONS_STOPS, { data, type: "geojson" });
     map.addLayer({
@@ -113,10 +153,10 @@ export function showDirectionsSelection(
         "circle-emissive-strength": 1,
         "circle-radius": 8,
         "circle-stroke-color": "#ffffff",
-        "circle-stroke-width": 2
+        "circle-stroke-width": 2,
       },
       source: DIRECTIONS_STOPS,
-      type: "circle"
+      type: "circle",
     });
 
     if (onChooseDestination && stopsById.size) {
@@ -136,8 +176,12 @@ export function showDirectionsSelection(
         for (const feature of features) {
           const candidate = stopsById.get(feature.properties?.locid);
           if (!candidate) continue;
-          const distance = features.length === 1 ? 0 :
-            map.project([candidate.lng, candidate.lat]).distSqr(event.point);
+          const distance =
+            features.length === 1
+              ? 0
+              : map
+                  .project([candidate.lng, candidate.lat])
+                  .distSqr(event.point);
           if (distance < closestDistance) {
             stop = candidate;
             closestDistance = distance;
@@ -155,14 +199,22 @@ export function showDirectionsSelection(
         const content = document.createElement("div");
         content.className = "transit-directions-stop-popover";
         const name = document.createElement("strong");
+        name.setAttribute("translate", "no");
         name.textContent = stop.desc;
         const info = document.createElement("small");
-        info.textContent = `Stop ID: ${stop.locid} · Route ${routeId}`;
+        info.textContent = t("directions.stopInfo", {
+          id: stop.locid,
+          route: routeId,
+        });
         const action = document.createElement("button");
         action.type = "button";
         action.className = "wm-btn wm-btn-primary wm-btn-sm";
-        action.textContent = "Set as destination";
-        const stopPopup = new Popup({ offset: 8, maxWidth: "min(15rem, 75vw)", focusAfterOpen: false })
+        action.textContent = t("directions.setDestination");
+        const stopPopup = new Popup({
+          offset: 8,
+          maxWidth: "min(15rem, 75vw)",
+          focusAfterOpen: false,
+        })
           .setLngLat([stop.lng, stop.lat])
           .setDOMContent(content);
         action.addEventListener("click", () => {
@@ -184,7 +236,9 @@ export function showDirectionsSelection(
       };
       const openStop = (event: MapLayerMouseEvent) => showStop(event, true);
       const hoverStop = (event: MapLayerMouseEvent) => showStop(event, false);
-      const enter = () => { map.getCanvas().style.cursor = "pointer"; };
+      const enter = () => {
+        map.getCanvas().style.cursor = "pointer";
+      };
       const leave = () => {
         map.getCanvas().style.cursor = "";
         scheduleDismiss();
@@ -217,15 +271,18 @@ export function showDirectionsSelection(
       top: Math.min(48, container.clientHeight * 0.45),
       bottom: Math.min(48, container.clientHeight / 5),
       left: horizontalPadding,
-      right: horizontalPadding
+      right: horizontalPadding,
     };
     map.fitBounds(bounds, { padding, maxZoom: 16, duration: 500 });
   }
 
-  const bounds = new LngLatBounds([origin.lng, origin.lat], [origin.lng, origin.lat]);
+  const bounds = new LngLatBounds(
+    [origin.lng, origin.lat],
+    [origin.lng, origin.lat],
+  );
   if (candidateStops || destination) {
     if (candidateStops) {
-      candidateStops.forEach(stop => bounds.extend([stop.lng, stop.lat]));
+      candidateStops.forEach((stop) => bounds.extend([stop.lng, stop.lat]));
     } else if (destination) {
       bounds.extend([destination.lng, destination.lat]);
     }
@@ -235,10 +292,10 @@ export function showDirectionsSelection(
   }
 
   getRouteGeometry(String(routeId), direction, request.signal)
-    .then(feature => {
+    .then((feature) => {
       if (!closed) {
         const routeEnd = candidateStops
-          ? candidateStops[candidateStops.length - 1] ?? origin
+          ? (candidateStops[candidateStops.length - 1] ?? origin)
           : destination;
         const selected = routeEnd
           ? getSelectedRouteSegment(feature, origin, routeEnd)
@@ -246,16 +303,19 @@ export function showDirectionsSelection(
         addMapboxLayer(map, selected, DIRECTIONS_ROUTE, {
           "line-color": "#0080ff",
           "line-opacity": 1,
-          "line-width": 4
+          "line-width": 4,
         });
         if (candidateStops) {
           map.moveLayer(DIRECTIONS_ROUTE, DIRECTIONS_STOPS);
         }
         if (candidateStops || destination) {
-          const lines = selected.geometry.type === "LineString"
-            ? [selected.geometry.coordinates]
-            : selected.geometry.coordinates;
-          lines.forEach(line => line.forEach(point => bounds.extend([point[0], point[1]])));
+          const lines =
+            selected.geometry.type === "LineString"
+              ? [selected.geometry.coordinates]
+              : selected.geometry.coordinates;
+          lines.forEach((line) =>
+            line.forEach((point) => bounds.extend([point[0], point[1]])),
+          );
           fitSelection(bounds);
         }
       }
@@ -270,7 +330,12 @@ export function showDirectionsSelection(
     closed = true;
     request.abort();
     removeStopPopover?.();
-    markers.forEach(marker => marker.remove());
-    removeRoutes(map, candidateStops ? [DIRECTIONS_ROUTE, DIRECTIONS_STOPS] : [DIRECTIONS_ROUTE]);
+    markers.forEach((marker) => marker.remove());
+    removeRoutes(
+      map,
+      candidateStops
+        ? [DIRECTIONS_ROUTE, DIRECTIONS_STOPS]
+        : [DIRECTIONS_ROUTE],
+    );
   };
 }

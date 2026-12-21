@@ -1,4 +1,5 @@
 import React from "react";
+import { Translation } from "react-i18next";
 import "./Indicator.css";
 import { timeDiff } from "./util";
 import { isValidTimestamp } from "../timeUtils";
@@ -23,16 +24,16 @@ export default class EarlyIndicator extends React.PureComponent<Props> {
     if (isValidTimestamp(scheduled) && isValidTimestamp(estimated)) {
       const { seconds, minutes } = timeDiff(scheduled, estimated);
 
-      if (minutes === 0) {
-        return (
-          <span className="arrival-estimated-early">{seconds}s early</span>
-        );
-      }
-
       return (
-        <span className="arrival-estimated-early">
-          {minutes}m {seconds}s early
-        </span>
+        <Translation ns="ui">
+          {(t) => (
+            <span className="arrival-estimated-early">
+              {minutes === 0
+                ? t("transit.early.seconds", { seconds })
+                : t("transit.early.minutesSeconds", { minutes, seconds })}
+            </span>
+          )}
+        </Translation>
       );
     }
 

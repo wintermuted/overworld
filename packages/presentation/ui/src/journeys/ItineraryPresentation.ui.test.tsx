@@ -94,7 +94,12 @@ it("supports controlled confirmed/edit/cancel states and supplied summary metric
   }
   const { rerender } = render(<Harness />);
   expect(
-    screen.getByText(/30 min · 0 transfers · 1.25 mi · \$2.80 regular fare/),
+    screen.getByText(
+      (_, element) =>
+        element?.tagName === "P" &&
+        element.textContent ===
+          "30 min · 0 transfers · 1.3 mi · $2.80 regular fare",
+    ),
   ).toBeInTheDocument();
   expect(
     screen.queryByRole("list", { name: "Available trips" }),

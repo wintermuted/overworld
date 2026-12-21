@@ -1,4 +1,5 @@
 import React from "react";
+import { Trans, useTranslation } from "react-i18next";
 import "./FrequentServiceIndicator.scss";
 
 /** Props for {@link FrequentServiceIndicator}. */
@@ -12,8 +13,9 @@ interface FrequentServiceProps {
 /** Shows a "Frequent Service" label for routes with frequent service. */
 export default function FrequentServiceIndicator({
   frequentService,
-  small
+  small,
 }: FrequentServiceProps) {
+  const { t } = useTranslation("ui");
   if (!frequentService) {
     return null;
   }
@@ -26,9 +28,11 @@ export default function FrequentServiceIndicator({
 
   return (
     <div className={classNames}>
-      Frequent
-      <br />
-      Service
+      <Trans
+        t={t}
+        i18nKey="transit.frequentService"
+        components={{ br: <br /> }}
+      />
     </div>
   );
 }

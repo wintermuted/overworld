@@ -1,6 +1,7 @@
 import { Accordion, Button, ListGroup, ListItem } from "@wintermuted/ui-react";
 import React from "react";
 import FontAwesome from "react-fontawesome";
+import { Trans, useTranslation } from "react-i18next";
 import { useTimeDisplay } from "./TimeDisplay";
 import "./StopPredictionList.scss";
 
@@ -37,7 +38,7 @@ export interface StopPredictionListProps {
   updateNote?: React.ReactNode;
   /** Called when the user clicks refresh. No refresh button when left out. */
   onRefresh?: () => void;
-  /** The text of the refresh button. Defaults to `"Refresh"`. */
+  /** The text of the refresh button. Defaults to "Refresh". */
   refreshLabel?: string;
   /** Whether to show a loading message. Defaults to `false`. */
   loading?: boolean;
@@ -69,40 +70,46 @@ export function StopPredictionList({
   stops,
   updateNote,
   onRefresh,
-  refreshLabel = "Refresh",
+  refreshLabel,
   loading = false,
   error,
   notices = [],
-  title = (
-    <>
-      <FontAwesome name="map-marker" aria-hidden="true" /> Stops
-    </>
-  ),
+  title,
   emptyContent,
   defaultTimezone = "America/Los_Angeles",
   now = Date.now(),
 }: StopPredictionListProps) {
+  const { t } = useTranslation("ui");
   const { formatTime, formatDay } = useTimeDisplay();
   const today = formatDay(now, defaultTimezone);
   return (
     <Accordion
       open
       className="transit-stop-panel ow-stop-prediction-list"
-      title={title}
+      title={
+        title !== undefined ? (
+          title
+        ) : (
+          <>
+            <FontAwesome name="map-marker" aria-hidden="true" />{" "}
+            {t("transit.stopPredictions.title")}
+          </>
+        )
+      }
     >
       {(updateNote || onRefresh) && (
         <div className="transit-stop-prediction-status">
           <span className="transit-trip-note">{updateNote}</span>
           {onRefresh && (
             <Button variant="secondary" onClick={onRefresh}>
-              {refreshLabel}
+              {refreshLabel ?? t("transit.stopPredictions.refresh")}
             </Button>
           )}
         </div>
       )}
       {loading && (
         <p role="status" className="transit-stop-prediction-message">
-          Loading stop predictions...
+          {t("transit.stopPredictions.loading")}
         </p>
       )}
       {error && (
@@ -122,24 +129,56 @@ export function StopPredictionList({
           {stops.map((stop) => {
             const day =
               stop.prediction && formatDay(stop.prediction.at, defaultTimezone);
+            const status =
+              stop.prediction?.kind === "Estimated"
+                ? t("time.status.estimated")
+                : t("time.status.scheduled");
+            const kind = stop.stale
+              ? t("transit.stopPredictions.lastReceived", { kind: status })
+              : status;
+            const components = {
+              time: (
+                <time
+                  dateTime={
+                    stop.prediction &&
+                    new Date(stop.prediction.at).toISOString()
+                  }
+                  translate="no"
+                />
+              ),
+              day: <span translate="no" />,
+            };
             return (
               <ListItem key={stop.id}>
-                <span>{stop.name}</span>
-                <small className="ow-stop-prediction-id">
+                <span translate="no">{stop.name}</span>
+                <small className="ow-stop-prediction-id" translate="no">
                   {" "}
-                  ({stop.stopId})
+                  {t("transit.stopPredictions.stopId", { id: stop.stopId })}
                 </small>
                 <div className="transit-stop-prediction">
                   {stop.prediction ? (
-                    <>
-                      <time
-                        dateTime={new Date(stop.prediction.at).toISOString()}
-                      >
-                        {formatTime(stop.prediction.at, defaultTimezone)}
-                      </time>
-                      {day !== today && ` ${day}`} {stop.prediction.kind}
-                      {stop.stale && " · Last received"}
-                    </>
+                    day !== today ? (
+                      <Trans
+                        t={t}
+                        i18nKey="transit.stopPredictions.timeOnDay"
+                        values={{
+                          time: formatTime(stop.prediction.at, defaultTimezone),
+                          day,
+                          kind,
+                        }}
+                        components={components}
+                      />
+                    ) : (
+                      <Trans
+                        t={t}
+                        i18nKey="transit.stopPredictions.time"
+                        values={{
+                          time: formatTime(stop.prediction.at, defaultTimezone),
+                          kind,
+                        }}
+                        components={components}
+                      />
+                    )
                   ) : (
                     stop.predictionLabel
                   )}

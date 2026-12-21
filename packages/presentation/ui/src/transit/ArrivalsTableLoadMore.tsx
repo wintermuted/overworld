@@ -1,5 +1,6 @@
 import { Button } from "@wintermuted/ui-react";
 import React from "react";
+import { Translation } from "react-i18next";
 import type { Arrival, StopLocation } from "@overworld/trimet-client";
 import type { ArrivalRowProps } from "./ArrivalRow";
 import "./Arrivals.css";
@@ -40,7 +41,7 @@ export default class ArrivalsTableLoadMore extends React.Component<
     super(props);
 
     this.state = {
-      showMore: false
+      showMore: false,
     };
 
     this.toggleShowMore = this.toggleShowMore.bind(this);
@@ -54,7 +55,7 @@ export default class ArrivalsTableLoadMore extends React.Component<
       now,
       renderRouteIndicator,
       formatDistance,
-      stopLocation
+      stopLocation,
     } = this.props;
     const { showMore } = this.state;
     const arrivalsCount = arrivals && arrivals.length;
@@ -79,24 +80,32 @@ export default class ArrivalsTableLoadMore extends React.Component<
     const additionalArrivals = arrivalCount - 5;
 
     return (
-      <div className="arrivals-load-more-control">
-        <div className="load-more-flex-container">
-          {showMore && (
-            <Button onClick={this.toggleShowMore}>Only show 5 arrivals</Button>
-          )}
-          {!showMore && (
-            <Button onClick={this.toggleShowMore}>
-              Show {additionalArrivals} more arrivals
-            </Button>
-          )}
-        </div>
-      </div>
+      <Translation ns="ui">
+        {(t) => (
+          <div className="arrivals-load-more-control">
+            <div className="load-more-flex-container">
+              {showMore && (
+                <Button onClick={this.toggleShowMore}>
+                  {t("transit.arrivals.showFirst", { count: 5 })}
+                </Button>
+              )}
+              {!showMore && (
+                <Button onClick={this.toggleShowMore}>
+                  {t("transit.arrivals.showMore", {
+                    count: additionalArrivals,
+                  })}
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+      </Translation>
     );
   }
 
   private toggleShowMore() {
     this.setState({
-      showMore: !this.state.showMore
+      showMore: !this.state.showMore,
     });
   }
 }

@@ -1,4 +1,5 @@
 import React from "react";
+import { Translation } from "react-i18next";
 import "./Indicator.css";
 import { timeDiff } from "./util";
 import { isValidTimestamp } from "../timeUtils";
@@ -23,16 +24,16 @@ export default class LateIndicator extends React.PureComponent<Props> {
     if (isValidTimestamp(scheduled) && isValidTimestamp(estimated)) {
       const { seconds, minutes } = timeDiff(estimated, scheduled);
 
-      if (minutes === 0) {
-        return (
-          <span className="arrival-estimated-late">{seconds}s late</span>
-        );
-      }
-
       return (
-        <span className="arrival-estimated-late">
-          {minutes}m {seconds}s late
-        </span>
+        <Translation ns="ui">
+          {(t) => (
+            <span className="arrival-estimated-late">
+              {minutes === 0
+                ? t("transit.late.seconds", { seconds })
+                : t("transit.late.minutesSeconds", { minutes, seconds })}
+            </span>
+          )}
+        </Translation>
       );
     }
 

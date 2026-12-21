@@ -54,7 +54,10 @@ Local build/type validation remains CI-owned.
   interactions. Do not connect stories to live feeds, device location, or maps.
 - Supply fixed epoch-millisecond times and explicitly labeled sample data.
   Include failure, loading, empty, and boundary states as applicable.
-- The preview supplies `TimeDisplayProvider`, Wintermuted CSS, and Font Awesome.
+- The preview supplies `TimeDisplayProvider`, Wintermuted CSS, Font Awesome, and
+  i18next with `@overworld/ui`'s English catalog. The toolbar's globe menu
+  switches stories to the `en-XA` (long text) and `en-Arab` (right-to-left)
+  pseudo-locales.
   Theme selection sets `data-theme` directly; the app's saved/system theme
   initializer is intentionally not used, so it cannot override the toolbar.
   Time preferences persist in the Storybook origin's local storage.

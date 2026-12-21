@@ -1,4 +1,5 @@
 import React from "react";
+import { Translation } from "react-i18next";
 import "./Indicator.css";
 import { timeDiff } from "./util";
 import { isValidTimestamp } from "../timeUtils";
@@ -21,16 +22,18 @@ export default class TimeToArrivalIndicator extends React.PureComponent<Props> {
     const { estimated, now } = this.props;
 
     if (isValidTimestamp(estimated) && isValidTimestamp(now)) {
-      if (estimated <= now) {
-        return "Due";
-      }
       const { seconds, minutes } = timeDiff(estimated, now);
-
-      if (minutes === 0) {
-        return `${seconds}s`;
-      }
-
-      return `${minutes}m ${seconds}s`;
+      return (
+        <Translation ns="ui">
+          {(t) =>
+            estimated <= now
+              ? t("time.due")
+              : minutes === 0
+                ? t("transit.countdown.seconds", { seconds })
+                : t("transit.countdown.minutesSeconds", { minutes, seconds })
+          }
+        </Translation>
+      );
     }
 
     return "-";

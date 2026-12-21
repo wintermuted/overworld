@@ -1,5 +1,6 @@
 import { Table } from "@wintermuted/ui-react";
 import React from "react";
+import { Translation } from "react-i18next";
 import type { Arrival, StopLocation } from "@overworld/trimet-client";
 import type { ArrivalRowProps } from "./ArrivalRow";
 import ArrivalRows from "./ArrivalRows";
@@ -42,18 +43,24 @@ export default class ArrivalsTable extends React.Component<ArrivalsTableProps> {
 
     return (
       <Table responsive={true}>
-        <thead>
-          <tr>
-            <th>
-              <span className="wm-sr-only">Route</span>
-            </th>
-            <th>Name</th>
-            <th>Arrival</th>
-            <th>On Time</th>
-            <th>Estimated / Scheduled</th>
-            <th>Distance</th>
-          </tr>
-        </thead>
+        <Translation ns="ui">
+          {(t) => (
+            <thead>
+              <tr>
+                <th>
+                  <span className="wm-sr-only">
+                    {t("transit.arrivals.route")}
+                  </span>
+                </th>
+                <th>{t("transit.arrivals.name")}</th>
+                <th>{t("transit.arrivals.arrival")}</th>
+                <th>{t("transit.arrivals.onTime")}</th>
+                <th>{t("transit.arrivals.estimatedScheduled")}</th>
+                <th>{t("transit.arrivals.distance")}</th>
+              </tr>
+            </thead>
+          )}
+        </Translation>
         <ArrivalRows
           arrivals={arrivals}
           renderRouteIndicator={renderRouteIndicator}

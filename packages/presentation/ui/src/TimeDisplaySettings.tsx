@@ -1,4 +1,5 @@
 import React, { useId } from "react";
+import { useTranslation } from "react-i18next";
 import { useTimeDisplay } from "./TimeDisplay";
 
 /**
@@ -6,6 +7,7 @@ import { useTimeDisplay } from "./TimeDisplay";
  * choices through {@link useTimeDisplay}.
  */
 export default function TimeDisplaySettings() {
+  const { t } = useTranslation("ui");
   const { format, timezone, storageError, setFormat, setTimezone } =
     useTimeDisplay();
   const formatId = useId();
@@ -13,25 +15,25 @@ export default function TimeDisplaySettings() {
 
   return (
     <fieldset className="transit-time-settings">
-      <legend>Time display</legend>
-      <label htmlFor={formatId}>Clock</label>
+      <legend>{t("settings.title")}</legend>
+      <label htmlFor={formatId}>{t("settings.clock")}</label>
       <select
         id={formatId}
         value={format}
-        onChange={event => {
+        onChange={(event) => {
           if (event.target.value === "12h" || event.target.value === "24h") {
             setFormat(event.target.value);
           }
         }}
       >
-        <option value="12h">12-hour</option>
-        <option value="24h">24-hour</option>
+        <option value="12h">{t("settings.clock12h")}</option>
+        <option value="24h">{t("settings.clock24h")}</option>
       </select>
-      <label htmlFor={timezoneId}>Timezone</label>
+      <label htmlFor={timezoneId}>{t("settings.timezone")}</label>
       <select
         id={timezoneId}
         value={timezone}
-        onChange={event => {
+        onChange={(event) => {
           if (
             event.target.value === "default" ||
             event.target.value === "local" ||
@@ -41,17 +43,13 @@ export default function TimeDisplaySettings() {
           }
         }}
       >
-        <option value="default">Current display default</option>
-        <option value="local">Device local time</option>
-        <option value="utc">UTC</option>
+        <option value="default">{t("settings.timezoneAgency")}</option>
+        <option value="local">{t("settings.timezoneLocal")}</option>
+        <option value="utc">{t("settings.timezoneUtc")}</option>
       </select>
-      <small>
-        Current default: device local time; trip directions use Pacific time.
-      </small>
+      <small>{t("settings.timezoneNote")}</small>
       {storageError && (
-        <small role="status">
-          Could not save this preference in browser storage.
-        </small>
+        <small role="status">{t("settings.storageError")}</small>
       )}
     </fieldset>
   );
