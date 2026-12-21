@@ -3,7 +3,11 @@ export { default as RouteDescription } from "./transit/RouteDescription";
 export { default as FrequentServiceIndicator } from "./transit/FrequentServiceIndicator";
 export { default as StopLocationIndicator } from "./transit/StopLocationIndicator";
 export { default as PlannerStopSelect } from "./transit/PlannerStopSelect";
-export type { CommonPlannerPlace, PlannerStopSelectProps, SavedPlannerStop } from "./transit/PlannerStopSelect";
+export type {
+  CommonPlannerPlace,
+  PlannerStopSelectProps,
+  SavedPlannerStop,
+} from "./transit/PlannerStopSelect";
 export { default as ArrivalRow } from "./transit/ArrivalRow";
 export { default as ArrivalRows } from "./transit/ArrivalRows";
 export { default as ArrivalsTable } from "./transit/ArrivalsTable";

@@ -16,6 +16,10 @@ export { highlightDirectionsStop } from "@overworld/maps/transit";
  * @param onError - Called when the route's shape can't be loaded.
  * @returns A function that removes the selection from the map.
  */
-export function showDirectionsSelection(map: Map, selection: DirectionsSelection, onError: () => void) {
+export function showDirectionsSelection(
+  map: Map,
+  selection: DirectionsSelection,
+  onError: () => void,
+) {
   return showSelection(map, selection, onError, getRouteGeometry);
 }

@@ -16,7 +16,7 @@ interface Props {
    */
   addRouteToBookmarkSection: (
     bookmarkSectionId: number,
-    routeId: number
+    routeId: number,
   ) => void;
   /**
    * Called when the user removes a route from the section, with the section ID
@@ -24,7 +24,7 @@ interface Props {
    */
   removeRouteFromBookmarkSection: (
     bookmarkSectionId: number,
-    routeId: number
+    routeId: number,
   ) => void;
 }
 
@@ -37,16 +37,22 @@ export default function RouteBookmarksInSectionSelectionHandler({
   routesInSection,
   allRoutes,
   addRouteToBookmarkSection,
-  removeRouteFromBookmarkSection
+  removeRouteFromBookmarkSection,
 }: Props) {
   function onChange(_value, event) {
     if (event.action === "select-option") {
       addRouteToBookmarkSection(bookmarkSectionId, event.option.value);
-    } else if (event.action === "remove-value" || event.action === "pop-value") {
-      removeRouteFromBookmarkSection(bookmarkSectionId, event.removedValue.value);
+    } else if (
+      event.action === "remove-value" ||
+      event.action === "pop-value"
+    ) {
+      removeRouteFromBookmarkSection(
+        bookmarkSectionId,
+        event.removedValue.value,
+      );
     } else if (event.action === "clear") {
-      routesInSection.forEach(route =>
-        removeRouteFromBookmarkSection(bookmarkSectionId, route.route)
+      routesInSection.forEach((route) =>
+        removeRouteFromBookmarkSection(bookmarkSectionId, route.route),
       );
     }
   }

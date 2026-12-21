@@ -16,7 +16,7 @@ interface Props {
 /** Shows a stop's ID badge, linked to the stop's page. */
 export default function StopLocationIndicator({
   locationId,
-  nearbyStops
+  nearbyStops,
 }: Props) {
   const route = nearbyStops
     ? `/nearby/stops/${locationId}`

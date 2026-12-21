@@ -4,6 +4,6 @@ export {
   fetchStoredRouteBookmarkGroups,
   removeStoredRouteBookmarkGroup,
   removeStoredRouteFromAllBookmarkGroups,
-  removeStoredRouteFromBookmarkGroup
+  removeStoredRouteFromBookmarkGroup,
 } from "@overworld/bookmarks";
 export type { RouteBookmarkGroups } from "@overworld/bookmarks";

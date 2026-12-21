@@ -9,10 +9,10 @@ const meta = {
     docs: {
       description: {
         component:
-          "Router-free route badge. Applications supply rail labels and own navigation."
-      }
-    }
-  }
+          "Router-free route badge. Applications supply rail labels and own navigation.",
+      },
+    },
+  },
 } satisfies Meta<typeof RouteIndicator>;
 
 export default meta;
@@ -21,6 +21,6 @@ type Story = StoryObj<typeof meta>;
 export const Bus: Story = {};
 export const VerboseBus: Story = { args: { verbose: true } };
 export const Rail: Story = {
-  args: { routeId: 90, routeLabel: "MAX Red Line" }
+  args: { routeId: 90, routeLabel: "MAX Red Line" },
 };
 export const MissingRoute: Story = { args: { routeId: 0 } };

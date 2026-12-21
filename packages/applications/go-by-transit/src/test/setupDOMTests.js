@@ -13,12 +13,12 @@ afterEach(cleanup);
 
 // JSDOM has no native dialog lifecycle; browser checks cover modality and focus.
 if (!HTMLDialogElement.prototype.showModal) {
-  HTMLDialogElement.prototype.showModal = function() {
+  HTMLDialogElement.prototype.showModal = function () {
     this.setAttribute("open", "");
   };
 }
 if (!HTMLDialogElement.prototype.close) {
-  HTMLDialogElement.prototype.close = function() {
+  HTMLDialogElement.prototype.close = function () {
     this.removeAttribute("open");
     this.dispatchEvent(new Event("close"));
   };

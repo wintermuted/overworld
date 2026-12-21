@@ -1,7 +1,12 @@
 import { each, filter, groupBy } from "lodash";
 import { WalkingEstimate } from "../../../api/mapbox/walking";
 import { Arrival, ArrivalData } from "../../../api/trimet/interfaces/arrivals";
-import { Direction, StopData, StopLocation, TrimetRoute } from "../../../api/trimet/interfaces/types";
+import {
+  Direction,
+  StopData,
+  StopLocation,
+  TrimetRoute,
+} from "../../../api/trimet/interfaces/types";
 import { getDistance } from "../util/turfUtils";
 
 /** A nearby stop served by a route direction, with its upcoming arrivals. */
@@ -31,8 +36,10 @@ export interface RouteStop {
  */
 function stopDistance(stop: RouteStop, walking: boolean) {
   return walking
-    ? stop.walkingEstimate?.status === "ready" ? stop.walkingEstimate.meters : Infinity
-    : stop.distanceMiles ?? Infinity;
+    ? stop.walkingEstimate?.status === "ready"
+      ? stop.walkingEstimate.meters
+      : Infinity
+    : (stop.distanceMiles ?? Infinity);
 }
 
 /**
@@ -80,7 +87,7 @@ function hasCurrentLocation(currentLocation: number[]): boolean {
   return Boolean(
     currentLocation?.length >= 2 &&
     Number.isFinite(currentLocation[0]) &&
-    Number.isFinite(currentLocation[1])
+    Number.isFinite(currentLocation[1]),
   );
 }
 
@@ -100,7 +107,7 @@ export function getRouteArrivals(
   arrivalData: ArrivalData,
   nearbyStops: StopData,
   currentLocation: number[],
-  walkingEstimates?: ReadonlyMap<number, WalkingEstimate>
+  walkingEstimates?: ReadonlyMap<number, WalkingEstimate>,
 ): RouteStructure[] {
   const arrivalsByLocation = groupBy(arrivalData?.arrival || [], "locid");
   const routeDirections = new Map<
@@ -134,10 +141,10 @@ export function getRouteArrivals(
         const stopArrivals = filter(
           arrivalsByLocation[stop.locid],
           (arrival: Arrival) =>
-            arrival.route === route.route && arrival.dir === direction.dir
+            arrival.route === route.route && arrival.dir === direction.dir,
         ).sort(
           (a, b) =>
-            (getArrivalTime(a) ?? Infinity) - (getArrivalTime(b) ?? Infinity)
+            (getArrivalTime(a) ?? Infinity) - (getArrivalTime(b) ?? Infinity),
         );
         const stopHasCoordinates =
           Number.isFinite(stop.lng) && Number.isFinite(stop.lat);
@@ -161,8 +168,10 @@ export function getRouteArrivals(
     route: routeDirection.route,
     stops: Array.from(routeDirection.stops.values()).sort((a, b) => {
       if (walkingEstimates) {
-        return stopDistance(a, true) - stopDistance(b, true) ||
-          Number(a.stop.locid) - Number(b.stop.locid);
+        return (
+          stopDistance(a, true) - stopDistance(b, true) ||
+          Number(a.stop.locid) - Number(b.stop.locid)
+        );
       }
       if (a.distanceMiles != null && b.distanceMiles != null) {
         return (
@@ -176,7 +185,7 @@ export function getRouteArrivals(
     (a, b) =>
       a.route.route - b.route.route ||
       a.direction.desc.localeCompare(b.direction.desc) ||
-      a.direction.dir - b.direction.dir
+      a.direction.dir - b.direction.dir,
   );
 }
 
@@ -191,7 +200,7 @@ export function getRouteArrivals(
  */
 export function filterRouteStructures(
   routes: RouteStructure[],
-  selectedValues: string[]
+  selectedValues: string[],
 ): RouteStructure[] {
   if (selectedValues.length === 0) {
     return routes;
@@ -200,18 +209,18 @@ export function filterRouteStructures(
   const selectedRoutes = new Set(
     selectedValues
       .filter((value) => value.startsWith("route:"))
-      .map((value) => value.slice("route:".length))
+      .map((value) => value.slice("route:".length)),
   );
   const selectedDirections = new Set(
     selectedValues
       .filter((value) => value.startsWith("direction:"))
-      .map((value) => value.slice("direction:".length))
+      .map((value) => value.slice("direction:".length)),
   );
 
   return routes.filter(
     (route) =>
       selectedRoutes.has(String(route.route.route)) ||
-      selectedDirections.has(route.key)
+      selectedDirections.has(route.key),
   );
 }
 /**
@@ -239,7 +248,7 @@ export type RouteSort = "arrival" | "distance" | "route";
 export function getDisplayRoutes(
   filteredRoutes: RouteStructure[],
   sortBy: RouteSort,
-  walkingEnabled: boolean
+  walkingEnabled: boolean,
 ) {
   const groupedRoutes = new Map<number, RouteStructure[]>();
   filteredRoutes.forEach((route) => {
@@ -252,15 +261,15 @@ export function getDisplayRoutes(
       directions,
       distance: Math.min(
         ...directions.flatMap((direction) =>
-          direction.stops.map((stop) => stopDistance(stop, walkingEnabled))
-        )
+          direction.stops.map((stop) => stopDistance(stop, walkingEnabled)),
+        ),
       ),
       nextArrival: Math.min(
         ...directions.flatMap((direction) =>
           direction.stops.map(
-            (stop) => getArrivalTime(stop.arrivals[0]) ?? Infinity
-          )
-        )
+            (stop) => getArrivalTime(stop.arrivals[0]) ?? Infinity,
+          ),
+        ),
       ),
       route: directions[0].route,
       routeName: getRouteName(directions[0].route),

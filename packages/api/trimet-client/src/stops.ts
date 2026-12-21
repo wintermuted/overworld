@@ -14,7 +14,7 @@ import { getTrimetData } from "./util";
 export async function getNearbyStops(
   location: Location,
   radiusInFeet: number,
-  { baseUrl, appId, useFixtures }: TrimetClientOptions
+  { baseUrl, appId, useFixtures }: TrimetClientOptions,
 ): Promise<StopData> {
   if (useFixtures) {
     return stopFixtureData();

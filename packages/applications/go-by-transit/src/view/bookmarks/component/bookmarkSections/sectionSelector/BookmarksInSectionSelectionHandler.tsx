@@ -14,7 +14,7 @@ interface Props {
    */
   removeBookmarkFromSection: (
     bookmarkSectionId: number,
-    stopId: number
+    stopId: number,
   ) => void;
   /**
    * Called when the user adds a stop to the section, with the section ID and
@@ -22,7 +22,7 @@ interface Props {
    */
   addBookmarkToBookmarkSection: (
     bookmarkSectionId: number,
-    stopId: number
+    stopId: number,
   ) => void;
   /** Called when the user clears all stops, with the section ID. */
   removeAllBookmarksFromSection: (bookmarkSectionId: number) => void;
@@ -43,9 +43,7 @@ export const CLEAR = "clear";
  * Shows a picker for the stops in a bookmark section and turns the user's
  * changes into add, remove and clear calls.
  */
-export default class BookmarksInSectionSelectionHandler extends Component<
-  Props
-> {
+export default class BookmarksInSectionSelectionHandler extends Component<Props> {
   /** Renders the stop picker. */
   public render() {
     const { allBookmarks, bookmarksInSection, bookmarkSectionId } = this.props;

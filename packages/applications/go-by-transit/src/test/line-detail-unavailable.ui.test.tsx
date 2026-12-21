@@ -8,17 +8,29 @@ import LineDetailView from "../view/lineDetail/component/LineDetailView";
 import LineDetailComponent from "../view/lineDetail/component/LineDetailComponent";
 
 vi.mock("../api/trimet/routeConfig", () => ({
-  getRouteById: vi.fn()
+  getRouteById: vi.fn(),
 }));
 vi.mock("../api/trimet/alerts", () => ({
-  getAlertsByRouteId: vi.fn(() => Promise.resolve({ alert: [] }))
+  getAlertsByRouteId: vi.fn(() => Promise.resolve({ alert: [] })),
 }));
-vi.mock("../component/route/RouteListItem", () => ({ default: () => <div>Route details</div> }));
-vi.mock("../view/bookmarks/container/RouteBookmarkButtonContainer", () => ({ default: () => null }));
-vi.mock("../view/lineDetail/component/MapCard", () => ({ MapCard: () => null }));
-vi.mock("../view/lineDetail/component/ScheduleCard", () => ({ ScheduleCard: () => null }));
-vi.mock("../view/lineDetail/component/StopsCard", () => ({ StopsCard: () => null }));
-vi.mock("../view/lineDetail/component/AlertsCard", () => ({ AlertsCard: () => null }));
+vi.mock("../component/route/RouteListItem", () => ({
+  default: () => <div>Route details</div>,
+}));
+vi.mock("../view/bookmarks/container/RouteBookmarkButtonContainer", () => ({
+  default: () => null,
+}));
+vi.mock("../view/lineDetail/component/MapCard", () => ({
+  MapCard: () => null,
+}));
+vi.mock("../view/lineDetail/component/ScheduleCard", () => ({
+  ScheduleCard: () => null,
+}));
+vi.mock("../view/lineDetail/component/StopsCard", () => ({
+  StopsCard: () => null,
+}));
+vi.mock("../view/lineDetail/component/AlertsCard", () => ({
+  AlertsCard: () => null,
+}));
 
 describe("route detail availability", () => {
   let container: HTMLDivElement;
@@ -44,7 +56,7 @@ describe("route detail availability", () => {
     });
 
     expect(container.querySelector("[role=alert]").textContent).toBe(
-      "This route is no longer available."
+      "This route is no longer available.",
     );
   });
 
@@ -55,21 +67,23 @@ describe("route detail availability", () => {
     });
 
     expect(container.querySelector("[role=alert]").textContent).toBe(
-      "Unable to load this route. Please try again."
+      "Unable to load this route. Please try again.",
     );
   });
 
   it("loads routed line details and alerts without a Redux provider", async () => {
     (getRouteById as Mock).mockResolvedValue({
-      route: [{
-        route: 9,
-        id: 9,
-        desc: "Powell",
-        type: "bus",
-        dir: [],
-        routeColor: "",
-        routeSortOrder: 9
-      }]
+      route: [
+        {
+          route: 9,
+          id: 9,
+          desc: "Powell",
+          type: "bus",
+          dir: [],
+          routeColor: "",
+          routeSortOrder: 9,
+        },
+      ],
     });
     await act(async () => {
       root.render(
@@ -77,7 +91,7 @@ describe("route detail availability", () => {
           <Routes>
             <Route path="/lines/:id" element={<LineDetailComponent />} />
           </Routes>
-        </MemoryRouter>
+        </MemoryRouter>,
       );
     });
 

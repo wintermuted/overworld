@@ -39,10 +39,17 @@ class Map extends Component<Props> {
     const style = {
       height: 400,
       position: "relative",
-      width: "100%"
+      width: "100%",
     };
-    // @ts-ignore
-    const map = <div style={style} ref={el => { this.mapContainer = el; }} />;
+    const map = (
+      <div
+        // @ts-ignore
+        style={style}
+        ref={(el) => {
+          this.mapContainer = el;
+        }}
+      />
+    );
 
     return (
       <div>

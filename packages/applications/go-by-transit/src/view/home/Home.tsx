@@ -33,9 +33,9 @@ interface AlertsState {
 export function partitionAlerts(alerts: Alert[]) {
   return {
     alerts: alerts
-      .filter(alert => alert.system_wide_flag !== true)
+      .filter((alert) => alert.system_wide_flag !== true)
       .sort((a, b) => b.begin - a.begin),
-    systemAlerts: alerts.filter(alert => alert.system_wide_flag === true)
+    systemAlerts: alerts.filter((alert) => alert.system_wide_flag === true),
   };
 }
 
@@ -51,15 +51,19 @@ export function useHomeAlerts() {
     alerts: undefined,
     systemAlerts: undefined,
     loading: true,
-    error: false
+    error: false,
   });
   const [alertRefresh, setAlertRefresh] = useState(0);
 
   useEffect(() => {
     let active = true;
-    setAlertsState(previous => ({ ...previous, loading: true, error: false }));
+    setAlertsState((previous) => ({
+      ...previous,
+      loading: true,
+      error: false,
+    }));
     getSystemAlerts()
-      .then(result => {
+      .then((result) => {
         if (!result || !Array.isArray(result.alert)) {
           throw new Error("Invalid system alerts response");
         }
@@ -67,16 +71,16 @@ export function useHomeAlerts() {
           setAlertsState({
             ...partitionAlerts(result.alert),
             loading: false,
-            error: false
+            error: false,
           });
         }
       })
       .catch(() => {
         if (active) {
-          setAlertsState(previous => ({
+          setAlertsState((previous) => ({
             ...previous,
             loading: false,
-            error: true
+            error: true,
           }));
         }
       });
@@ -87,7 +91,7 @@ export function useHomeAlerts() {
 
   return {
     ...alertsState,
-    onRefresh: () => setAlertRefresh(value => value + 1)
+    onRefresh: () => setAlertRefresh((value) => value + 1),
   };
 }
 

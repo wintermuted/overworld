@@ -1,1 +1,4 @@
-export { LineOverlayMap as default, lineOverlaySource } from "@overworld/maps/places";
+export {
+  LineOverlayMap as default,
+  lineOverlaySource,
+} from "@overworld/maps/places";

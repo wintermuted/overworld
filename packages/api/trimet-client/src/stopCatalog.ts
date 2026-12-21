@@ -6,7 +6,7 @@ import type {
 
 const STOP_MODES = ["Bus", "Rail", "Streetcar", "Aerial tram"] as const;
 /** A kind of transit service at a stop. {@link buildStopCatalog} sorts modes in this order. */
-export type StopMode = typeof STOP_MODES[number];
+export type StopMode = (typeof STOP_MODES)[number];
 
 /** A route that serves a stop in the {@link StopCatalog}. */
 interface StopCatalogRoute {
@@ -61,7 +61,9 @@ function routeName(route: TrimetRoute): string {
  *
  * @returns The mode, or `undefined` for an unrecognized route type.
  */
-export function stopMode(route: Pick<TrimetRoute, "type" | "route" | "desc">): StopMode | undefined {
+export function stopMode(
+  route: Pick<TrimetRoute, "type" | "route" | "desc">,
+): StopMode | undefined {
   if (route.type === "B" || route.type === "bus") return "Bus";
   if (route.type === "S") return "Streetcar";
   if (route.type === "R") {
@@ -84,7 +86,10 @@ export function stopMode(route: Pick<TrimetRoute, "type" | "route" | "desc">): S
  */
 export function buildStopCatalog(
   data: RouteDataResultSet,
-  routeColor?: (route: TrimetRoute, mode: StopMode | undefined) => string | undefined,
+  routeColor?: (
+    route: TrimetRoute,
+    mode: StopMode | undefined,
+  ) => string | undefined,
 ): StopCatalog {
   if (!data || data.errorMessage) {
     throw new Error(data?.errorMessage || "TriMet returned no route data");
@@ -93,10 +98,13 @@ export function buildStopCatalog(
     throw new Error("TriMet returned no route configuration");
   }
 
-  const stopsById = new Map<number, StopCatalogStop & {
-    modes: StopMode[];
-    routesById: Map<number, StopCatalogRoute>;
-  }>();
+  const stopsById = new Map<
+    number,
+    StopCatalogStop & {
+      modes: StopMode[];
+      routesById: Map<number, StopCatalogRoute>;
+    }
+  >();
   const incompleteRoutes = new Set<string>();
   let directionCount = 0;
   let stopReferenceCount = 0;
@@ -115,9 +123,14 @@ export function buildStopCatalog(
       return;
     }
 
-    const service = Number.isSafeInteger(route.route) && route.route > 0
-      ? { id: route.route, label: route.desc?.trim() || `Route ${route.route}`, color }
-      : undefined;
+    const service =
+      Number.isSafeInteger(route.route) && route.route > 0
+        ? {
+            id: route.route,
+            label: route.desc?.trim() || `Route ${route.route}`,
+            color,
+          }
+        : undefined;
     route.dir.forEach((direction) => {
       directionCount += 1;
       if (!direction || !Array.isArray(direction.stop)) {
@@ -164,11 +177,16 @@ export function buildStopCatalog(
     });
   });
 
-  const stops = Array.from(stopsById.values(), ({ modes, routesById, ...stop }) => ({
-    ...stop,
-    modes: modes.sort((a, b) => STOP_MODES.indexOf(a) - STOP_MODES.indexOf(b)),
-    routes: Array.from(routesById.values()).sort((a, b) => a.id - b.id),
-  })).sort(
+  const stops = Array.from(
+    stopsById.values(),
+    ({ modes, routesById, ...stop }) => ({
+      ...stop,
+      modes: modes.sort(
+        (a, b) => STOP_MODES.indexOf(a) - STOP_MODES.indexOf(b),
+      ),
+      routes: Array.from(routesById.values()).sort((a, b) => a.id - b.id),
+    }),
+  ).sort(
     (a, b) =>
       a.desc.toLowerCase().localeCompare(b.desc.toLowerCase()) ||
       a.locid - b.locid,
@@ -212,6 +230,7 @@ export function searchStopCatalog(
       stop.locid.toString().includes(query) ||
       stop.desc.toLowerCase().includes(query) ||
       stop.aliases.some((alias) => alias.toLowerCase().includes(query)) ||
-      (searchRoutes && stop.routes?.some(({ label }) => label.toLowerCase().includes(query))),
+      (searchRoutes &&
+        stop.routes?.some(({ label }) => label.toLowerCase().includes(query))),
   );
 }

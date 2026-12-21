@@ -1,19 +1,11 @@
 {
   "name": "overworld",
   "private": true,
+  "license": "MIT",
+  "author": "Jameson Nyeholt <jameson.nyeholt@gmail.com>",
   "workspaces": [
     "packages/*/*"
   ],
-  "nx": {
-    "implicitDependencies": [
-      "@overworld/go-by-transit"
-    ]
-  },
-  "author": "Jameson Nyeholt <jameson.nyeholt@gmail.com>",
-  "license": "MIT",
-  "engines": {
-    "node": ">=26"
-  },
   "scripts": {
     "prepare": "husky",
     "install:tarballs": "node scripts/bootstrap-ui.mjs",
@@ -46,17 +38,6 @@
     "semantic-release": "semantic-release",
     "trimet": "node ./scripts/split_routes.js"
   },
-  "overrides": {
-    "conventional-commits-parser@7.1.4": {
-      "argue-cli": "3.2.0"
-    }
-  },
-  "browserslist": [
-    ">0.2%",
-    "not dead",
-    "not ie <= 11",
-    "not op_mini all"
-  ],
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@commitlint/cli": "^21.2.4",
@@ -77,5 +58,24 @@
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
     "vitest": "5.1.0"
+  },
+  "overrides": {
+    "conventional-commits-parser@7.1.4": {
+      "argue-cli": "3.2.0"
+    }
+  },
+  "browserslist": [
+    ">0.2%",
+    "not dead",
+    "not ie <= 11",
+    "not op_mini all"
+  ],
+  "engines": {
+    "node": ">=26"
+  },
+  "nx": {
+    "implicitDependencies": [
+      "@overworld/go-by-transit"
+    ]
   }
 }

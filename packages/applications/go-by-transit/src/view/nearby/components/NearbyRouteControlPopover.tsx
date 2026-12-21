@@ -1,5 +1,11 @@
 import { Button } from "@wintermuted/ui-react";
-import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import React, {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import FontAwesome from "react-fontawesome";
 
@@ -69,15 +75,15 @@ export default function NearbyRouteControlPopover({
               viewportPadding,
               Math.min(
                 above,
-                window.innerHeight - panelBounds.height - viewportPadding
-              )
+                window.innerHeight - panelBounds.height - viewportPadding,
+              ),
             );
       const left = Math.max(
         viewportPadding,
         Math.min(
           buttonBounds.right - panelBounds.width,
-          window.innerWidth - panelBounds.width - viewportPadding
-        )
+          window.innerWidth - panelBounds.width - viewportPadding,
+        ),
       );
 
       setPosition({ left, top });
@@ -86,7 +92,7 @@ export default function NearbyRouteControlPopover({
     updatePosition();
     panel
       .querySelector<HTMLElement>(
-        "input:not([disabled]), select:not([disabled]), button:not([disabled])"
+        "input:not([disabled]), select:not([disabled]), button:not([disabled])",
       )
       ?.focus();
     window.addEventListener("resize", updatePosition);
@@ -177,7 +183,7 @@ export default function NearbyRouteControlPopover({
         >
           {children}
         </div>,
-        document.body
+        document.body,
       )}
     </>
   );

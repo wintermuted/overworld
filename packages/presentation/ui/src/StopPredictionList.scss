@@ -3,9 +3,15 @@
   overflow-wrap: anywhere;
   > summary {
     min-height: var(--wm-control-height);
-    .fa { width: 1.25em; margin-inline-end: var(--wm-space-1); text-align: center; }
+    .fa {
+      width: 1.25em;
+      margin-inline-end: var(--wm-space-1);
+      text-align: center;
+    }
   }
-  > .wm-accordion-body { padding: 0; }
+  > .wm-accordion-body {
+    padding: 0;
+  }
   .transit-trip-note {
     min-width: 0;
     color: var(--wm-color-text-muted);
@@ -18,7 +24,9 @@
   justify-content: space-between;
   gap: var(--wm-space-2);
   padding: var(--wm-space-3) var(--wm-space-4);
-  > .wm-btn { flex-shrink: 0; }
+  > .wm-btn {
+    flex-shrink: 0;
+  }
 }
 .transit-stop-prediction-message {
   margin: 0;

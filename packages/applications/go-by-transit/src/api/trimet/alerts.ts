@@ -1,7 +1,7 @@
 import {
   getAlertsByLocationId as requestStopAlerts,
   getAlertsByRouteId as requestRouteAlerts,
-  getSystemAlerts as requestSystemAlerts
+  getSystemAlerts as requestSystemAlerts,
 } from "@overworld/trimet-client";
 import { API_ID, BASE_URL } from "./constants";
 

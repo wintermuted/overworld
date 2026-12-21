@@ -13,17 +13,17 @@ export default defineConfig(({ mode }) => {
     define: {
       "process.env.PUBLIC_URL": JSON.stringify(publicUrl),
       "process.env.REACT_APP_USE_DEFAULT_PORTLAND_LOCATION": JSON.stringify(
-        env.REACT_APP_USE_DEFAULT_PORTLAND_LOCATION
+        env.REACT_APP_USE_DEFAULT_PORTLAND_LOCATION,
       ),
       "process.env.REACT_APP_USE_FIXTURE": JSON.stringify(
-        env.REACT_APP_USE_FIXTURE
-      )
+        env.REACT_APP_USE_FIXTURE,
+      ),
     },
     plugins: [react()],
     resolve: {
       alias: {
-        "!mapbox-gl": "mapbox-gl"
-      }
-    }
+        "!mapbox-gl": "mapbox-gl",
+      },
+    },
   };
 });

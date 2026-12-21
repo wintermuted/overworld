@@ -5,18 +5,23 @@ import React from "react";
 import { OnTimeIndicator } from "..";
 
 it("renders nothing without scheduled and estimated times", () => {
-  const { container } = render(<OnTimeIndicator scheduled={undefined} estimated={undefined} />);
+  const { container } = render(
+    <OnTimeIndicator scheduled={undefined} estimated={undefined} />,
+  );
   expect(container).toBeEmptyDOMElement();
 });
 
 it.each([
   [1000, 1000, "On time"],
   [4000, 1000, "3s early"],
-  [1000, 4000, "3s late"]
-])("shows the arrival status rather than a child component name", (scheduled, estimated, expected) => {
-  render(<OnTimeIndicator scheduled={scheduled} estimated={estimated} />);
-  expect(screen.getByText(expected)).toBeInTheDocument();
-});
+  [1000, 4000, "3s late"],
+])(
+  "shows the arrival status rather than a child component name",
+  (scheduled, estimated, expected) => {
+    render(<OnTimeIndicator scheduled={scheduled} estimated={estimated} />);
+    expect(screen.getByText(expected)).toBeInTheDocument();
+  },
+);
 
 it("includes on-time success styling without the arrivals table stylesheet", () => {
   render(<OnTimeIndicator scheduled={1000} estimated={1000} />);
@@ -28,14 +33,21 @@ it("includes on-time success styling without the arrivals table stylesheet", () 
     if (!style.sheet) throw new Error("Indicator stylesheet did not load");
     const rule = Array.from(style.sheet.cssRules)
       .filter((item): item is CSSStyleRule => item instanceof CSSStyleRule)
-      .find(item => indicator.matches(item.selectorText));
-    expect(rule?.style.getPropertyValue("color")).toBe("var(--wm-color-success)");
+      .find((item) => indicator.matches(item.selectorText));
+    expect(rule?.style.getPropertyValue("color")).toBe(
+      "var(--wm-color-success)",
+    );
   } finally {
     style.remove();
   }
 });
 
-it.each([NaN, Infinity, 0])("does not classify invalid timestamps (%s)", time => {
-  const { container } = render(<OnTimeIndicator scheduled={time} estimated={time} />);
-  expect(container).toBeEmptyDOMElement();
-});
+it.each([NaN, Infinity, 0])(
+  "does not classify invalid timestamps (%s)",
+  (time) => {
+    const { container } = render(
+      <OnTimeIndicator scheduled={time} estimated={time} />,
+    );
+    expect(container).toBeEmptyDOMElement();
+  },
+);

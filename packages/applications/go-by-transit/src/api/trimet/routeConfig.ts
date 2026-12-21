@@ -2,7 +2,7 @@ import {
   getAllRoutes as requestAllRoutes,
   getRouteById as requestRouteById,
   getRouteByIdAndDirection as requestRouteByIdAndDirection,
-  getSubsequentRouteStops as requestSubsequentRouteStops
+  getSubsequentRouteStops as requestSubsequentRouteStops,
 } from "@overworld/trimet-client";
 import { fixtureEnabled } from "../util";
 import { API_ID, BASE_URL } from "./constants";
@@ -34,7 +34,10 @@ export function getRouteByIdAndDirection(id: number, direction: number) {
  * or returns fixture data when fixtures are enabled.
  */
 export function getAllRoutes() {
-  return requestAllRoutes({ ...options, useFixtures: fixtureEnabled() === true });
+  return requestAllRoutes({
+    ...options,
+    useFixtures: fixtureEnabled() === true,
+  });
 }
 
 /**
@@ -44,6 +47,10 @@ export function getAllRoutes() {
  * @param direction - The TriMet direction ID, `0` or `1`.
  * @param locid - Sent to the API as the starting stop sequence number.
  */
-export function getSubsequentRouteStops(id: number, direction: number, locid: number) {
+export function getSubsequentRouteStops(
+  id: number,
+  direction: number,
+  locid: number,
+) {
   return requestSubsequentRouteStops(id, direction, locid, options);
 }

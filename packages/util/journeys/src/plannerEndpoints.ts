@@ -1,5 +1,8 @@
 import { parsePlannerCoordinates } from "@overworld/trimet-client";
-import type { StopCatalogStop, TripPlannerLocation } from "@overworld/trimet-client";
+import type {
+  StopCatalogStop,
+  TripPlannerLocation,
+} from "@overworld/trimet-client";
 import type { InterestPlace } from "@overworld/places/catalog";
 
 /**
@@ -26,14 +29,22 @@ export type EndpointField = "from" | "to";
  * @returns The stop's name and location ID, the catalog place's name, the
  *   resolved description or the endpoint's value.
  */
-export function endpointLabel(endpoint: PlannerEndpoint, resolved?: TripPlannerLocation) {
-  if (endpoint.kind === "stop") return `${endpoint.stop.desc} (${endpoint.stop.locid})`;
-  if (endpoint.kind === "coord") return endpoint.interestPlace?.name || endpoint.value;
+export function endpointLabel(
+  endpoint: PlannerEndpoint,
+  resolved?: TripPlannerLocation,
+) {
+  if (endpoint.kind === "stop")
+    return `${endpoint.stop.desc} (${endpoint.stop.locid})`;
+  if (endpoint.kind === "coord")
+    return endpoint.interestPlace?.name || endpoint.value;
   return resolved?.description || endpoint.value;
 }
 
 /** Returns the message to show when both ends of a trip are the same. */
-export function sameEndpointMessage(from: PlannerEndpoint, to: PlannerEndpoint) {
+export function sameEndpointMessage(
+  from: PlannerEndpoint,
+  to: PlannerEndpoint,
+) {
   return from.kind === "stop" && to.kind === "stop"
     ? "Choose two different stops to plan a trip."
     : "Choose two different locations to plan a trip.";
@@ -47,11 +58,17 @@ export function sameEndpointMessage(from: PlannerEndpoint, to: PlannerEndpoint) 
  * endpointParams({ kind: "place", value: "PDX" }, "to"); // { toPlace: "PDX" }
  * ```
  */
-export function endpointParams(endpoint: PlannerEndpoint, field: EndpointField): Record<string, string> {
+export function endpointParams(
+  endpoint: PlannerEndpoint,
+  field: EndpointField,
+): Record<string, string> {
   if (endpoint.kind === "stop") return { [field]: String(endpoint.stop.locid) };
   return {
-    [`${field}${endpoint.kind === "coord" ? "Coord" : "Place"}`]: endpoint.value,
-    ...(endpoint.interestPlace ? { [`${field}PlaceId`]: endpoint.interestPlace.id } : {})
+    [`${field}${endpoint.kind === "coord" ? "Coord" : "Place"}`]:
+      endpoint.value,
+    ...(endpoint.interestPlace
+      ? { [`${field}PlaceId`]: endpoint.interestPlace.id }
+      : {}),
   };
 }
 
@@ -65,10 +82,17 @@ export function endpointParams(endpoint: PlannerEndpoint, field: EndpointField):
  *   endpoint otherwise, or `undefined` when the text is blank or the
  *   coordinates are invalid.
  */
-export function locationEndpoint(value: string, coordinates = false): PlannerEndpoint | undefined {
+export function locationEndpoint(
+  value: string,
+  coordinates = false,
+): PlannerEndpoint | undefined {
   const trimmed = value.trim();
   if (!trimmed) return undefined;
-  if (coordinates || /^[+\-.\d\s,]+$/.test(trimmed) || /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)\s*,/.test(trimmed)) {
+  if (
+    coordinates ||
+    /^[+\-.\d\s,]+$/.test(trimmed) ||
+    /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)\s*,/.test(trimmed)
+  ) {
     const point = parsePlannerCoordinates(trimmed);
     return point && { kind: "coord", value: point.join(",") };
   }

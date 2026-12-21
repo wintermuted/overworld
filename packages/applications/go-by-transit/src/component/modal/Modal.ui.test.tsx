@@ -24,8 +24,8 @@ describe("shared transit dialog", () => {
       root.render(
         <Modal onClose={onClose}>
           <p>Route details</p>
-        </Modal>
-      )
+        </Modal>,
+      ),
     );
 
     const dialog = document.querySelector("dialog");
@@ -40,8 +40,8 @@ describe("shared transit dialog", () => {
       root.render(
         <Modal onClose={vi.fn()}>
           <p>Route details</p>
-        </Modal>
-      )
+        </Modal>,
+      ),
     );
     act(() => root.render(null));
     expect(document.querySelector("dialog")).toBeNull();

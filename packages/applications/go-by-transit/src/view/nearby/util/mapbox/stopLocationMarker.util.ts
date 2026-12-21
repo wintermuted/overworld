@@ -4,5 +4,5 @@ export {
   removeCurrentLocationMarkers,
   setNearbyStops,
   highlightNearbyStop,
-  updateStopMarkerColor
+  updateStopMarkerColor,
 } from "@overworld/maps/transit";

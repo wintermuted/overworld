@@ -42,7 +42,7 @@ jobs:
           script: |
             const prNumber = context.issue.number;
             const body = `🧹 Preview deployment has been cleaned up.`;
-            
+
             await github.rest.issues.createComment({
               owner: context.repo.owner,
               repo: context.repo.repo,

@@ -1,19 +1,72 @@
-import { faBook, faLeaf, faBasketShopping, faRestroom, faSeedling, faTree, faUsers, faUtensils,
-  faCartShopping, faRecycle, faCarrot, faBicycle, faFaucetDrip, faChair, faPalette,
-  faLandmark, faImages, faMasksTheater, faPaintbrush, faBinoculars, faChildReaching, faWater,
-  faMonument, faSprayCan, faBasketball, faPersonSkating, faSpa, faMountainSun, faMugSaucer, faBreadSlice } from "@fortawesome/free-solid-svg-icons";
+import {
+  faBook,
+  faLeaf,
+  faBasketShopping,
+  faRestroom,
+  faSeedling,
+  faTree,
+  faUsers,
+  faUtensils,
+  faCartShopping,
+  faRecycle,
+  faCarrot,
+  faBicycle,
+  faFaucetDrip,
+  faChair,
+  faPalette,
+  faLandmark,
+  faImages,
+  faMasksTheater,
+  faPaintbrush,
+  faBinoculars,
+  faChildReaching,
+  faWater,
+  faMonument,
+  faSprayCan,
+  faBasketball,
+  faPersonSkating,
+  faSpa,
+  faMountainSun,
+  faMugSaucer,
+  faBreadSlice,
+} from "@fortawesome/free-solid-svg-icons";
 import type { PlaceCategory } from "@overworld/places/catalog";
 
-const definitions = { park: faTree, "food-cart-pod": faUtensils, "community-center": faUsers, library: faBook,
-  "community-garden": faLeaf, "farmers-market": faBasketShopping, "public-restroom": faRestroom, "heritage-tree": faSeedling,
-  "grocery-store": faCartShopping, "reuse-repair": faRecycle, "csa-pickup": faCarrot, "bicycle-parking": faBicycle,
-  "drinking-fountain": faFaucetDrip, "picnic-seating": faChair, "park-artwork": faPalette,
-  museum: faLandmark, "art-gallery": faImages, theatre: faMasksTheater, "arts-centre": faPaintbrush,
-  viewpoint: faBinoculars, playground: faChildReaching, "splash-pad": faWater, "historic-site": faMonument,
-  "public-art": faSprayCan, "sports-court": faBasketball, skatepark: faPersonSkating, "public-garden": faSpa,
-  "nature-reserve": faMountainSun, cafe: faMugSaucer, bakery: faBreadSlice };
+const definitions = {
+  park: faTree,
+  "food-cart-pod": faUtensils,
+  "community-center": faUsers,
+  library: faBook,
+  "community-garden": faLeaf,
+  "farmers-market": faBasketShopping,
+  "public-restroom": faRestroom,
+  "heritage-tree": faSeedling,
+  "grocery-store": faCartShopping,
+  "reuse-repair": faRecycle,
+  "csa-pickup": faCarrot,
+  "bicycle-parking": faBicycle,
+  "drinking-fountain": faFaucetDrip,
+  "picnic-seating": faChair,
+  "park-artwork": faPalette,
+  museum: faLandmark,
+  "art-gallery": faImages,
+  theatre: faMasksTheater,
+  "arts-centre": faPaintbrush,
+  viewpoint: faBinoculars,
+  playground: faChildReaching,
+  "splash-pad": faWater,
+  "historic-site": faMonument,
+  "public-art": faSprayCan,
+  "sports-court": faBasketball,
+  skatepark: faPersonSkating,
+  "public-garden": faSpa,
+  "nature-reserve": faMountainSun,
+  cafe: faMugSaucer,
+  bakery: faBreadSlice,
+};
 /** Returns the Font Awesome icon for a place category. */
-export const placeIconDefinition = (category: PlaceCategory) => definitions[category];
+export const placeIconDefinition = (category: PlaceCategory) =>
+  definitions[category];
 
 /**
  * Draws a place category's icon in white, for use as a Mapbox image.
@@ -31,7 +84,8 @@ export function createPlaceIconImage(category: PlaceCategory): ImageData {
   context.translate((48 - width * scale) / 2, (48 - height * scale) / 2);
   context.scale(scale, scale);
   context.fillStyle = "#ffffff";
-  for (const path of Array.isArray(paths) ? paths : [paths]) context.fill(new Path2D(path));
+  for (const path of Array.isArray(paths) ? paths : [paths])
+    context.fill(new Path2D(path));
   return context.getImageData(0, 0, 48, 48);
 }
 

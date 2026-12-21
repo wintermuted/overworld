@@ -1,15 +1,15 @@
 version: 2
 updates:
-- package-ecosystem: npm
-  directory: "/"
-  schedule:
-    interval: daily
-    time: "13:00"
-  open-pull-requests-limit: 10
-  ignore:
-  - dependency-name: js-yaml
-    versions:
-    - 3.14.1
-  - dependency-name: https-proxy-agent
-    versions:
-    - 2.2.4
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: daily
+      time: "13:00"
+    open-pull-requests-limit: 10
+    ignore:
+      - dependency-name: js-yaml
+        versions:
+          - 3.14.1
+      - dependency-name: https-proxy-agent
+        versions:
+          - 2.2.4

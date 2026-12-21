@@ -38,11 +38,16 @@
     "vitest": "5.1.0"
   },
   "nx": {
-    "tags": ["domain:presentation", "type:application"],
+    "tags": [
+      "domain:presentation",
+      "type:application"
+    ],
     "targets": {
       "build:storybook": {
         "cache": false,
-        "outputs": ["{projectRoot}/storybook-static"]
+        "outputs": [
+          "{projectRoot}/storybook-static"
+        ]
       }
     }
   }

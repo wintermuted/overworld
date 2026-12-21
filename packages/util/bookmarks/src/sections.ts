@@ -37,7 +37,7 @@ function updateStoredBookmarkSections(bookmarkSections: BookmarkSectionsProps) {
 /** Saves a bookmark section to local storage, replacing any with its ID. */
 export function storeBookmarkSection(
   nextId: number,
-  bookmarkSection: BookmarkSectionProps
+  bookmarkSection: BookmarkSectionProps,
 ) {
   const bookmarkSections = fetchStoredBookmarkSections();
 
@@ -62,13 +62,13 @@ export function removeStoredBookmarkSection(bookmarkSectionId: number) {
  */
 export function updateStoredBookmarkSection(
   bookmarkSectionId: number,
-  stopId: number
+  stopId: number,
 ) {
   const bookmarkSections = fetchStoredBookmarkSections();
   const bookmarkSection = bookmarkSections[bookmarkSectionId];
   const bookmarkInSection = find(
     bookmarkSection.bookmarkedStops,
-    stop => stop === stopId
+    (stop) => stop === stopId,
   );
 
   if (!bookmarkInSection) {
@@ -85,17 +85,20 @@ export function updateStoredBookmarkSection(
  */
 export function removeStoredBookmarkFromSection(
   bookmarkSectionId: number,
-  stopId: number
+  stopId: number,
 ) {
   const bookmarkSections = fetchStoredBookmarkSections();
   const bookmarkSection = bookmarkSections[bookmarkSectionId];
   const bookmarkSectionStops = bookmarkSection.bookmarkedStops;
-  const bookmarkInSection = find(bookmarkSectionStops, stop => stop === stopId);
+  const bookmarkInSection = find(
+    bookmarkSectionStops,
+    (stop) => stop === stopId,
+  );
 
   if (bookmarkInSection) {
     bookmarkSections[bookmarkSectionId].bookmarkedStops = filter(
       bookmarkSectionStops,
-      id => id !== stopId
+      (id) => id !== stopId,
     );
 
     updateStoredBookmarkSections(bookmarkSections);
@@ -114,7 +117,7 @@ export function removeAllStoredBookmarksInSection(bookmarkSectionId: number) {
 /** Renames a saved bookmark section, which must exist. */
 export function updateStoredBookmarkSectionName(
   bookmarkSectionId: number,
-  bookmarkSectionName: string
+  bookmarkSectionName: string,
 ) {
   const bookmarkSections = fetchStoredBookmarkSections();
   const bookmarkSection = bookmarkSections[bookmarkSectionId];

@@ -9,5 +9,5 @@ export const trip1: Trip = {
   newTrip: false,
   pattern: 123,
   progress: 123,
-  route: 123
+  route: 123,
 };

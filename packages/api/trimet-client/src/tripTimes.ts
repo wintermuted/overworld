@@ -32,8 +32,11 @@ export function reportedTime(arrival: Arrival): StopTime | undefined {
   if (arrival.status !== "estimated" && arrival.status !== "scheduled") {
     return undefined;
   }
-  if (arrival.status === "estimated" &&
-      Number.isFinite(arrival.estimated) && arrival.estimated > 0) {
+  if (
+    arrival.status === "estimated" &&
+    Number.isFinite(arrival.estimated) &&
+    arrival.estimated > 0
+  ) {
     return { at: arrival.estimated, kind: "Estimated" };
   }
   if (Number.isFinite(arrival.scheduled) && arrival.scheduled > 0) {
@@ -54,14 +57,17 @@ export function reportedTime(arrival: Arrival): StopTime | undefined {
 export function getMatchingStopTime(
   origin: Arrival,
   arrivals: Arrival[],
-  stopId: number
+  stopId: number,
 ): StopTime | undefined {
   const departure = reportedTime(origin);
   if (!departure || !origin.tripID) return undefined;
   return arrivals
-    .filter(candidate =>
-      candidate.locid === stopId && candidate.tripID === origin.tripID &&
-      candidate.route === origin.route && candidate.dir === origin.dir
+    .filter(
+      (candidate) =>
+        candidate.locid === stopId &&
+        candidate.tripID === origin.tripID &&
+        candidate.route === origin.route &&
+        candidate.dir === origin.dir,
     )
     .map(reportedTime)
     .filter((time): time is StopTime => !!time && time.at >= departure.at)
@@ -88,13 +94,13 @@ export function getTripTimes(
   direction: number,
   from: number,
   to: number,
-  now: number
+  now: number,
 ): TripTime[] {
   const routeArrivals = arrivals.filter(
-    arrival => arrival.route === routeId && arrival.dir === direction
+    (arrival) => arrival.route === routeId && arrival.dir === direction,
   );
   const trips: TripTime[] = [];
-  routeArrivals.forEach(origin => {
+  routeArrivals.forEach((origin) => {
     if (origin.locid !== from || origin.dropOffOnly) {
       return;
     }
@@ -108,7 +114,7 @@ export function getTripTimes(
       tripId: origin.tripID,
       departure,
       arrival,
-      durationMs: arrival ? arrival.at - departure.at : undefined
+      durationMs: arrival ? arrival.at - departure.at : undefined,
     });
   });
   return trips.sort((a, b) => a.departure.at - b.departure.at);

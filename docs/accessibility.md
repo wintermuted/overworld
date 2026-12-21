@@ -7,11 +7,11 @@ checks run in pull-request CI. Each one fails the build on a new problem.
 
 ## What's checked
 
-| Check       | What it covers                                                                                                                                                                                            | Where it runs                                                           |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Static lint | The 27 jsx-a11y rules in the shared `.oxlintrc.a11y.json`, on every TypeScript and TSX file under `packages/`                                                                                             | `npm run lint`, the pre-commit hook, and the CI workflow                |
-| Storybook   | Every story in `packages/presentation/storybook` renders in Chromium, runs its play function, and is checked with axe against WCAG 2.2 AA (`parameters.a11y.test: "error"`)                               | `npm run test:storybook`, in the CI workflow's Storybook job           |
-| Pages       | Every Go By Transit route, checked with `@axe-core/playwright` against the `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` and `wcag22aa` tags, in light and dark desktop themes and on a phone-sized viewport | `npm run test:a11y`, in the CI workflow's Page axe checks job          |
+| Check       | What it covers                                                                                                                                                                                            | Where it runs                                                 |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Static lint | The 27 jsx-a11y rules in the shared `.oxlintrc.a11y.json`, on every TypeScript and TSX file under `packages/`                                                                                             | `npm run lint`, the pre-commit hook, and the CI workflow      |
+| Storybook   | Every story in `packages/presentation/storybook` renders in Chromium, runs its play function, and is checked with axe against WCAG 2.2 AA (`parameters.a11y.test: "error"`)                               | `npm run test:storybook`, in the CI workflow's Storybook job  |
+| Pages       | Every Go By Transit route, checked with `@axe-core/playwright` against the `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` and `wcag22aa` tags, in light and dark desktop themes and on a phone-sized viewport | `npm run test:a11y`, in the CI workflow's Page axe checks job |
 
 `.oxlintrc.a11y.json` is a byte-for-byte copy of the corpo file. Don't edit it
 here. `.oxlintrc.json` extends it, and repository-specific rule options and

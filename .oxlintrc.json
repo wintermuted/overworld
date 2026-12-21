@@ -1,6 +1,10 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "extends": ["./.oxlintrc.jsdoc.json", "./.oxlintrc.a11y.json", "./.oxlintrc.i18n.json"],
+  "extends": [
+    "./.oxlintrc.jsdoc.json",
+    "./.oxlintrc.a11y.json",
+    "./.oxlintrc.i18n.json"
+  ],
   "plugins": ["typescript", "react", "unicorn"],
   "categories": {
     "correctness": "off"
@@ -26,11 +30,12 @@
   ],
   "overrides": [
     {
-      "files": [
-        "packages/**/*.{ts,tsx}"
-      ],
+      "files": ["packages/**/*.{ts,tsx}"],
       "rules": {
-        "max-lines": ["error", { "max": 500, "skipBlankLines": false, "skipComments": true }],
+        "max-lines": [
+          "error",
+          { "max": 500, "skipBlankLines": false, "skipComments": true }
+        ],
         "constructor-super": "off",
         "for-direction": "error",
         "getter-return": "off",
@@ -142,9 +147,7 @@
       }
     },
     {
-      "files": [
-        "packages/**/*.{test,spec}.{ts,tsx}"
-      ],
+      "files": ["packages/**/*.{test,spec}.{ts,tsx}"],
       "rules": {
         "typescript/no-require-imports": "off"
       },
@@ -158,6 +161,26 @@
       // Test fixtures render literal English, as the tests that use them do.
       "files": ["packages/applications/go-by-transit/src/test/**"],
       "rules": { "react/jsx-no-literals": "off" }
+    },
+    {
+      // Over 500 lines once formatted (#1092). Split each file and remove it
+      // from this list; the higher limit stops them growing in the meantime.
+      "files": [
+        "packages/api/places/src/places.ts",
+        "packages/applications/go-by-transit/src/test/directions-map-geometry.ui.test.tsx",
+        "packages/applications/go-by-transit/src/test/global-places-search.ui.test.tsx",
+        "packages/applications/go-by-transit/src/test/nearby-directions.ui.test.tsx",
+        "packages/applications/go-by-transit/src/test/nearby-map-places-navigation.ui.test.tsx",
+        "packages/applications/go-by-transit/src/test/nearby-map-planner-paths.ui.test.tsx",
+        "packages/applications/go-by-transit/src/test/nearby-places-reference-layers.ui.test.tsx",
+        "packages/applications/go-by-transit/src/test/nearby-places.ui.test.tsx"
+      ],
+      "rules": {
+        "max-lines": [
+          "error",
+          { "max": 800, "skipBlankLines": false, "skipComments": true }
+        ]
+      }
     }
   ]
 }

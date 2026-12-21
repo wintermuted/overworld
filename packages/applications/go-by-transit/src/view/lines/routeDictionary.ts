@@ -9,7 +9,7 @@ export interface RouteDataDictionary {
 
 /** Returns a dictionary of routes keyed by route ID. */
 export function createRoutesDictionary(
-  routes: TrimetRoute[]
+  routes: TrimetRoute[],
 ): RouteDataDictionary {
   return mapKeys(routes, (route: TrimetRoute) => route.id);
 }

@@ -55,7 +55,7 @@ function getPulsingDot(map: unknown) {
 
       // Return `true` to let the map know that the image was updated.
       return true;
-    }
+    },
   };
 }
 
@@ -68,7 +68,7 @@ function getPulsingDot(map: unknown) {
  */
 export function setCurrentLocationMarker(
   map: unknown,
-  currentLocation: LatLngCoords
+  currentLocation: LatLngCoords,
 ) {
   if (currentLocation) {
     const pulsingDot = getPulsingDot(map);
@@ -81,23 +81,23 @@ export function setCurrentLocationMarker(
           {
             geometry: {
               coordinates: currentLocation, // icon position [lng, lat]
-              type: "Point"
+              type: "Point",
             },
-            type: "Feature"
-          }
+            type: "Feature",
+          },
         ],
-        type: "FeatureCollection"
+        type: "FeatureCollection",
       },
-      type: "geojson"
+      type: "geojson",
     });
     // @ts-ignore
     map.addLayer({
       id: "layer-with-pulsing-dot",
       layout: {
-        "icon-image": "pulsing-dot"
+        "icon-image": "pulsing-dot",
       },
       source: "dot-point",
-      type: "symbol"
+      type: "symbol",
     });
   }
 }

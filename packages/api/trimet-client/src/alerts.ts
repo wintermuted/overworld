@@ -14,7 +14,9 @@ type AlertRequestOptions = Pick<TrimetClientOptions, "baseUrl" | "appId">;
  * @returns The alerts result set.
  */
 function requestAlerts({ baseUrl, appId }: AlertRequestOptions, scope = "") {
-  return getTrimetData<AlertsData>(`${baseUrl}v2/alerts/json/true/${scope}appID/${appId}`);
+  return getTrimetData<AlertsData>(
+    `${baseUrl}v2/alerts/json/true/${scope}appID/${appId}`,
+  );
 }
 
 /** Fetches the TriMet service alerts for a route number. */
@@ -23,7 +25,10 @@ export function getAlertsByRouteId(id: number, options: AlertRequestOptions) {
 }
 
 /** Fetches the TriMet service alerts for a stop location ID. */
-export function getAlertsByLocationId(id: number, options: AlertRequestOptions) {
+export function getAlertsByLocationId(
+  id: number,
+  options: AlertRequestOptions,
+) {
   return requestAlerts(options, `locIDs/${id}/`);
 }
 

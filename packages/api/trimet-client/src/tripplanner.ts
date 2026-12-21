@@ -9,13 +9,16 @@ import type { TrimetClientOptions } from "./options";
  *   `"-122.68,45.52"`. See {@link parsePlannerCoordinates}.
  */
 export type TripPlannerOptions = (
-  { fromPlace: string; fromCoord?: string } | { fromPlace?: string; fromCoord: string }
-) & (
-  { toPlace: string; toCoord?: string } | { toPlace?: string; toCoord: string }
-) & {
-  /** Cancels the request when aborted. When left out, the request can't be canceled. */
-  signal?: AbortSignal;
-};
+  | { fromPlace: string; fromCoord?: string }
+  | { fromPlace?: string; fromCoord: string }
+) &
+  (
+    | { toPlace: string; toCoord?: string }
+    | { toPlace?: string; toCoord: string }
+  ) & {
+    /** Cancels the request when aborted. When left out, the request can't be canceled. */
+    signal?: AbortSignal;
+  };
 
 /**
  * Parses a trip planner coordinate string.
@@ -25,9 +28,14 @@ export type TripPlannerOptions = (
  * @returns The `[longitude, latitude]` pair, or `undefined` if `value` isn't two plain decimal
  *   numbers or either is out of range.
  */
-export function parsePlannerCoordinates(value: string): [number, number] | undefined {
-  const parts = value.split(",").map(part => part.trim());
-  if (parts.length !== 2 || parts.some(part => !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(part))) {
+export function parsePlannerCoordinates(
+  value: string,
+): [number, number] | undefined {
+  const parts = value.split(",").map((part) => part.trim());
+  if (
+    parts.length !== 2 ||
+    parts.some((part) => !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(part))
+  ) {
     return undefined;
   }
   const [lon, lat] = parts.map(Number);
@@ -140,7 +148,9 @@ export interface TripPlannerResponse {
 
 /** Returns the first child element with a local name, or `undefined` if there is none. */
 function child(parent: Element, name: string): Element | undefined {
-  return Array.from(parent.children).find((element) => element.localName === name);
+  return Array.from(parent.children).find(
+    (element) => element.localName === name,
+  );
 }
 
 /** Returns the trimmed text of a child element, or `undefined` if it is missing or blank. */
@@ -230,7 +240,8 @@ function parseItinerary(element: Element): TripPlannerItinerary {
     endTime: timeDistance && text(timeDistance, "endTime"),
     duration: timeDistance && numberText(timeDistance, "duration"),
     distance: timeDistance && numberText(timeDistance, "distance"),
-    numberOfTransfers: timeDistance && numberText(timeDistance, "numberOfTransfers"),
+    numberOfTransfers:
+      timeDistance && numberText(timeDistance, "numberOfTransfers"),
     walkingTime: timeDistance && numberText(timeDistance, "walkingTime"),
     transitTime: timeDistance && numberText(timeDistance, "transitTime"),
     waitingTime: timeDistance && numberText(timeDistance, "waitingTime"),
@@ -291,13 +302,10 @@ export function parseTripPlannerResponse(xml: string): TripPlannerResponse {
  *   reports planning failures in a successful HTTP response.
  * @throws `Error` if the HTTP response is not successful.
  */
-export async function planTrip({
-  fromPlace,
-  toPlace,
-  fromCoord,
-  toCoord,
-  signal,
-}: TripPlannerOptions, { baseUrl, appId }: Pick<TrimetClientOptions, "baseUrl" | "appId">): Promise<TripPlannerResponse> {
+export async function planTrip(
+  { fromPlace, toPlace, fromCoord, toCoord, signal }: TripPlannerOptions,
+  { baseUrl, appId }: Pick<TrimetClientOptions, "baseUrl" | "appId">,
+): Promise<TripPlannerResponse> {
   const url = new URL("V1/trips/tripplanner", baseUrl);
   if (fromPlace) url.searchParams.set("fromPlace", fromPlace);
   if (toPlace) url.searchParams.set("toPlace", toPlace);

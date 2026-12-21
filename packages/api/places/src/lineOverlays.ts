@@ -4,17 +4,33 @@ import { PlaceSnapshot, safePlaceUrl, validPlacePoint } from "./places";
 
 /** The display settings for each line overlay category: its label, data file and map color. */
 export const LINE_OVERLAY_INFO = {
-  "park-trails": { label: "Park trails", file: "park-trails.json", color: "#168461" },
-  "bicycle-network": { label: "Bicycle network", file: "bicycle-network.json", color: "#3c7fd8" },
-  "recommended-bike-routes": { label: "Recommended bike routes", file: "recommended-bike-routes.json", color: "#b77909" }
+  "park-trails": {
+    label: "Park trails",
+    file: "park-trails.json",
+    color: "#168461",
+  },
+  "bicycle-network": {
+    label: "Bicycle network",
+    file: "bicycle-network.json",
+    color: "#3c7fd8",
+  },
+  "recommended-bike-routes": {
+    label: "Recommended bike routes",
+    file: "recommended-bike-routes.json",
+    color: "#b77909",
+  },
 } as const;
 /** A kind of line overlay, such as park trails or the bicycle network. */
 export type LineOverlayCategory = keyof typeof LINE_OVERLAY_INFO;
 /** Every line overlay category, in display order. */
-export const LINE_OVERLAY_CATEGORIES = Object.keys(LINE_OVERLAY_INFO) as LineOverlayCategory[];
+export const LINE_OVERLAY_CATEGORIES = Object.keys(
+  LINE_OVERLAY_INFO,
+) as LineOverlayCategory[];
 /** Whether each line overlay is shown by default. All are hidden. */
 export const DEFAULT_LINE_OVERLAYS: Record<LineOverlayCategory, boolean> = {
-  "park-trails": false, "bicycle-network": false, "recommended-bike-routes": false
+  "park-trails": false,
+  "bicycle-network": false,
+  "recommended-bike-routes": false,
 };
 /** The map color of line features whose `kind` is `caution`. */
 export const LINE_CAUTION_COLOR = "#d44d4d";
@@ -25,10 +41,20 @@ export const LINE_CAUTION_COLOR = "#d44d4d";
  * - Each feature has a display `name`, `detail` text and a `kind`. Only recommended bike routes
  *   have `caution` features; all others are `standard`.
  */
-export type LineOverlaySnapshot = FeatureCollection<LineString | MultiLineString,
-  { name: string; kind: "standard" | "caution"; detail: string }> &
-  Pick<PlaceSnapshot, "version" | "retrievedAt" | "source" | "sourceUrl" | "license" | "licenseUrl" | "coverage"> &
-  { category: LineOverlayCategory };
+export type LineOverlaySnapshot = FeatureCollection<
+  LineString | MultiLineString,
+  { name: string; kind: "standard" | "caution"; detail: string }
+> &
+  Pick<
+    PlaceSnapshot,
+    | "version"
+    | "retrievedAt"
+    | "source"
+    | "sourceUrl"
+    | "license"
+    | "licenseUrl"
+    | "coverage"
+  > & { category: LineOverlayCategory };
 /** The loading state of a line overlay, returned by {@link useLineOverlay}. */
 export interface LineOverlayState {
   /** The overlay's data, or `undefined` before it has loaded. */
@@ -54,14 +80,22 @@ export interface LineOverlayControls {
   onRetry: (category: LineOverlayCategory) => void;
 }
 /** Returns whether a value is a non-`null` object. */
-const record = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
+const record = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
 /** Returns whether a value is a line of at least two Portland-area points. */
-const validLine = (value: unknown) => Array.isArray(value) && value.length >= 2 && value.every(validPlacePoint);
+const validLine = (value: unknown) =>
+  Array.isArray(value) && value.length >= 2 && value.every(validPlacePoint);
 /** Returns whether a value is a valid `LineString` or non-empty `MultiLineString` geometry. */
 function validGeometry(value: unknown) {
-  return record(value) && (value.type === "LineString" ? validLine(value.coordinates) :
-    value.type === "MultiLineString" && Array.isArray(value.coordinates) &&
-      value.coordinates.length > 0 && value.coordinates.every(validLine));
+  return (
+    record(value) &&
+    (value.type === "LineString"
+      ? validLine(value.coordinates)
+      : value.type === "MultiLineString" &&
+        Array.isArray(value.coordinates) &&
+        value.coordinates.length > 0 &&
+        value.coordinates.every(validLine))
+  );
 }
 /**
  * Checks and returns the data file of a line overlay.
@@ -72,24 +106,56 @@ function validGeometry(value: unknown) {
  * @throws `Error` if the data is malformed, belongs to another overlay, has no features, or has
  * duplicate feature ids.
  */
-export function parseLineOverlaySnapshot(value: unknown, category: LineOverlayCategory): LineOverlaySnapshot {
-  if (!record(value) || value.type !== "FeatureCollection" || value.version !== 1 || value.category !== category ||
-      typeof value.retrievedAt !== "string" || !Number.isFinite(Date.parse(value.retrievedAt)) ||
-      typeof value.source !== "string" || !safePlaceUrl(value.sourceUrl) ||
-      typeof value.license !== "string" || !safePlaceUrl(value.licenseUrl) || typeof value.coverage !== "string" ||
-      !Array.isArray(value.features) || !value.features.length ||
-      !value.features.every(feature => record(feature) && feature.type === "Feature" &&
-        typeof feature.id === "string" && new RegExp(`^portland:${category}:[1-9]\\d*$`).test(feature.id) &&
-        record(feature.properties) && typeof feature.properties.name === "string" && Boolean(feature.properties.name.trim()) &&
+export function parseLineOverlaySnapshot(
+  value: unknown,
+  category: LineOverlayCategory,
+): LineOverlaySnapshot {
+  if (
+    !record(value) ||
+    value.type !== "FeatureCollection" ||
+    value.version !== 1 ||
+    value.category !== category ||
+    typeof value.retrievedAt !== "string" ||
+    !Number.isFinite(Date.parse(value.retrievedAt)) ||
+    typeof value.source !== "string" ||
+    !safePlaceUrl(value.sourceUrl) ||
+    typeof value.license !== "string" ||
+    !safePlaceUrl(value.licenseUrl) ||
+    typeof value.coverage !== "string" ||
+    !Array.isArray(value.features) ||
+    !value.features.length ||
+    !value.features.every(
+      (feature) =>
+        record(feature) &&
+        feature.type === "Feature" &&
+        typeof feature.id === "string" &&
+        new RegExp(`^portland:${category}:[1-9]\\d*$`).test(feature.id) &&
+        record(feature.properties) &&
+        typeof feature.properties.name === "string" &&
+        Boolean(feature.properties.name.trim()) &&
         typeof feature.properties.detail === "string" &&
-        (feature.properties.kind === "standard" || (category === "recommended-bike-routes" && feature.properties.kind === "caution")) &&
-        validGeometry(feature.geometry)) ||
-      new Set(value.features.map(feature => feature.id)).size !== value.features.length) {
+        (feature.properties.kind === "standard" ||
+          (category === "recommended-bike-routes" &&
+            feature.properties.kind === "caution")) &&
+        validGeometry(feature.geometry),
+    ) ||
+    new Set(value.features.map((feature) => feature.id)).size !==
+      value.features.length
+  ) {
     throw new Error(`Invalid ${category} line snapshot`);
   }
-  return { type: "FeatureCollection", version: 1, category, retrievedAt: value.retrievedAt,
-    source: value.source, sourceUrl: value.sourceUrl, license: value.license, licenseUrl: value.licenseUrl,
-    coverage: value.coverage, features: value.features as LineOverlaySnapshot["features"] };
+  return {
+    type: "FeatureCollection",
+    version: 1,
+    category,
+    retrievedAt: value.retrievedAt,
+    source: value.source,
+    sourceUrl: value.sourceUrl,
+    license: value.license,
+    licenseUrl: value.licenseUrl,
+    coverage: value.coverage,
+    features: value.features as LineOverlaySnapshot["features"],
+  };
 }
 
 /** The loaded data of each line overlay, shared between components. */
@@ -103,32 +169,50 @@ const cache = new Map<LineOverlayCategory, LineOverlaySnapshot>();
  * @param category - The overlay to load.
  * @param enabled - Whether the overlay is turned on. Turning it off keeps the last loaded state.
  */
-export function useLineOverlay(category: LineOverlayCategory, enabled: boolean): LineOverlayState {
-  const [state, setState] = useState<Omit<LineOverlayState, "retry">>({ loading: false, error: false });
+export function useLineOverlay(
+  category: LineOverlayCategory,
+  enabled: boolean,
+): LineOverlayState {
+  const [state, setState] = useState<Omit<LineOverlayState, "retry">>({
+    loading: false,
+    error: false,
+  });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
-    setState(previous => ({ ...previous, loading: true, error: false }));
+    setState((previous) => ({ ...previous, loading: true, error: false }));
     async function load() {
       const cached = cache.get(category);
       if (cached && attempt === 0) return cached;
       const base = (process.env.PUBLIC_URL || "").replace(/\/$/, "");
-      const response = await fetch(`${base}/data/places/${LINE_OVERLAY_INFO[category].file}`, {
-        signal: controller.signal, ...(attempt > 0 ? { cache: "reload" as const } : {})
-      });
-      if (!response.ok) throw new Error(`Could not load ${LINE_OVERLAY_INFO[category].label}`);
+      const response = await fetch(
+        `${base}/data/places/${LINE_OVERLAY_INFO[category].file}`,
+        {
+          signal: controller.signal,
+          ...(attempt > 0 ? { cache: "reload" as const } : {}),
+        },
+      );
+      if (!response.ok)
+        throw new Error(`Could not load ${LINE_OVERLAY_INFO[category].label}`);
       return parseLineOverlaySnapshot(await response.json(), category);
     }
-    load().then(snapshot => {
-      if (!controller.signal.aborted) {
-        cache.set(category, snapshot);
-        setState({ snapshot, loading: false, error: false });
-      }
-    }).catch(() => {
-      if (!controller.signal.aborted) setState(previous => ({ ...previous, loading: false, error: true }));
-    });
+    load()
+      .then((snapshot) => {
+        if (!controller.signal.aborted) {
+          cache.set(category, snapshot);
+          setState({ snapshot, loading: false, error: false });
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setState((previous) => ({
+            ...previous,
+            loading: false,
+            error: true,
+          }));
+      });
     return () => controller.abort();
   }, [category, enabled, attempt]);
-  return { ...state, retry: () => setAttempt(value => value + 1) };
+  return { ...state, retry: () => setAttempt((value) => value + 1) };
 }

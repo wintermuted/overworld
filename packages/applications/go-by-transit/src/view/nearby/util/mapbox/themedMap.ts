@@ -7,15 +7,16 @@ import type { MapTheme } from "@overworld/maps";
  * preset in dark mode and the day preset otherwise.
  */
 const theme: MapTheme = {
-  lightPreset: () => document.documentElement.dataset.theme === "dark" ? "night" : "day",
+  lightPreset: () =>
+    document.documentElement.dataset.theme === "dark" ? "night" : "day",
   subscribe(listener) {
     const observer = new MutationObserver(listener);
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-theme"]
+      attributeFilter: ["data-theme"],
     });
     return () => observer.disconnect();
-  }
+  },
 };
 
 /**

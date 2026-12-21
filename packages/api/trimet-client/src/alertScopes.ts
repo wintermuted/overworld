@@ -5,10 +5,11 @@ import type { Alert } from "./interfaces/alertsData";
  * alerts that list the route.
  */
 export function getAlertsForRoute(alerts: Alert[], routeId: number): Alert[] {
-  return alerts.filter(alert =>
-    alert.system_wide_flag ||
-    !alert.route?.length ||
-    alert.route.some(route => route.route === routeId)
+  return alerts.filter(
+    (alert) =>
+      alert.system_wide_flag ||
+      !alert.route?.length ||
+      alert.route.some((route) => route.route === routeId),
   );
 }
 
@@ -17,9 +18,10 @@ export function getAlertsForRoute(alerts: Alert[], routeId: number): Alert[] {
  * alerts that list the stop's location ID.
  */
 export function getAlertsForStop(alerts: Alert[], stopId: number): Alert[] {
-  return alerts.filter(alert =>
-    alert.system_wide_flag ||
-    !alert.location?.length ||
-    alert.location.some(location => location.id === stopId)
+  return alerts.filter(
+    (alert) =>
+      alert.system_wide_flag ||
+      !alert.location?.length ||
+      alert.location.some((location) => location.id === stopId),
   );
 }

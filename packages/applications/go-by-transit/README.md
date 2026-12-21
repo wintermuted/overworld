@@ -53,14 +53,14 @@ See [development](../../../docs/development.md) for setup and deployment and
 
 ## Guides
 
-| Guide | Focus |
-| --- | --- |
-| [Nearby, stops, and arrivals](../../../docs/nearby.md) | Location, stops, routes, and departures. |
+| Guide                                                                 | Focus                                                       |
+| --------------------------------------------------------------------- | ----------------------------------------------------------- |
+| [Nearby, stops, and arrivals](../../../docs/nearby.md)                | Location, stops, routes, and departures.                    |
 | [Trip planning and walking estimates](../../../docs/trip-planning.md) | Itineraries, directions, recent trips, and routing consent. |
-| [Vehicles and trip following](../../../docs/vehicles.md) | Reported positions and following a run. |
-| [Places and map layers](../../../docs/places.md) | Portland discovery, saved places, and shared views. |
-| [Design system](../../../docs/design-system.md) | This tenant's shell, theme, and map presentation. |
-| [Place-data maintenance](../../../docs/place-data.md) | Snapshots, refreshes, attribution, and licenses. |
+| [Vehicles and trip following](../../../docs/vehicles.md)              | Reported positions and following a run.                     |
+| [Places and map layers](../../../docs/places.md)                      | Portland discovery, saved places, and shared views.         |
+| [Design system](../../../docs/design-system.md)                       | This tenant's shell, theme, and map presentation.           |
+| [Place-data maintenance](../../../docs/place-data.md)                 | Snapshots, refreshes, attribution, and licenses.            |
 
 ## Data, privacy, and limitations
 

@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Let Vite load its own mode-specific environment files.
-      NX_LOAD_DOT_ENV_FILES: 'false'
+      NX_LOAD_DOT_ENV_FILES: "false"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -31,8 +31,8 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version-file: '.nvmrc'
-          cache: 'npm'
+          node-version-file: ".nvmrc"
+          cache: "npm"
 
       - name: Install dependencies
         run: npm ci

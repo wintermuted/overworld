@@ -10,10 +10,10 @@ const meta = {
     docs: {
       description: {
         component:
-          "Compares supplied epoch-millisecond timestamps. Examples use a fixed clock, not a live feed."
-      }
-    }
-  }
+          "Compares supplied epoch-millisecond timestamps. Examples use a fixed clock, not a live feed.",
+      },
+    },
+  },
 } satisfies Meta<typeof OnTimeIndicator>;
 
 export default meta;

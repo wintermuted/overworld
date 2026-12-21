@@ -11,7 +11,9 @@ describe("arrival time badge", () => {
     vi.useFakeTimers();
     vi.setSystemTime(now);
   });
-  afterEach(() => { vi.useRealTimers(); });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   it.each([
     [scheduled, scheduled, "10 min | On Time"],
@@ -24,13 +26,19 @@ describe("arrival time badge", () => {
     [undefined, now.getTime() - 60000, "Due | Scheduled"],
     [NaN, scheduled, "10 min | Scheduled"],
     [Infinity, scheduled, "10 min | Scheduled"],
-    [undefined, undefined, "Time unavailable | Scheduled"]
-  ])("retains prediction and schedule status after extraction", (estimatedArrivalTime, scheduledArrivalTime, label) => {
-    render(
-      <ThemeProvider>
-        <TimeDiffBadge estimatedArrivalTime={estimatedArrivalTime} scheduledArrivalTime={scheduledArrivalTime} />
-      </ThemeProvider>
-    );
-    expect(screen.getByText(String(label))).toBeInTheDocument();
-  });
+    [undefined, undefined, "Time unavailable | Scheduled"],
+  ])(
+    "retains prediction and schedule status after extraction",
+    (estimatedArrivalTime, scheduledArrivalTime, label) => {
+      render(
+        <ThemeProvider>
+          <TimeDiffBadge
+            estimatedArrivalTime={estimatedArrivalTime}
+            scheduledArrivalTime={scheduledArrivalTime}
+          />
+        </ThemeProvider>,
+      );
+      expect(screen.getByText(String(label))).toBeInTheDocument();
+    },
+  );
 });

@@ -18,7 +18,7 @@ const route = (id: number, type: string, desc: string): TrimetRoute => ({
   desc,
   dir: [],
   routeColor: "",
-  routeSortOrder: id
+  routeSortOrder: id,
 });
 
 beforeEach(() => {
@@ -28,8 +28,8 @@ beforeEach(() => {
       route(90, "R", "MAX route"),
       route(193, "R", "Streetcar route"),
       route(203, "R", "WES route"),
-      route(208, "R", "Aerial tram")
-    ]
+      route(208, "R", "Aerial tram"),
+    ],
   });
 });
 
@@ -38,19 +38,19 @@ it.each([
   { Lines: BusLines, ids: [54] },
   { Lines: MaxLines, ids: [90] },
   { Lines: StreetCarLines, ids: [193] },
-  { Lines: WES, ids: [203] }
+  { Lines: WES, ids: [203] },
 ])(
   "renders fetched line links without a state provider (%#)",
   async ({ Lines, ids }) => {
     render(
       <MemoryRouter>
         <Lines />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
     const links = await screen.findAllByRole("link");
-    expect(links.map(link => link.getAttribute("href")).sort()).toEqual(
-      ids.map(id => `/lines/${id}`).sort()
+    expect(links.map((link) => link.getAttribute("href")).sort()).toEqual(
+      ids.map((id) => `/lines/${id}`).sort(),
     );
     expect(screen.queryByText("Aerial tram")).not.toBeInTheDocument();
-  }
+  },
 );

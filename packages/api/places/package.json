@@ -3,14 +3,6 @@
   "version": "0.0.0",
   "private": true,
   "description": "Portland place discovery, saved places, and reference map layers.",
-  "exports": {
-    "./catalog": "./src/places.ts",
-    "./contextOverlays": "./src/contextOverlays.ts",
-    "./discovery": "./src/discovery.ts",
-    "./lineOverlays": "./src/lineOverlays.ts",
-    "./neighborhoods": "./src/neighborhoods.ts",
-    "./savedPlaces": "./src/savedPlaces.ts"
-  },
   "typesVersions": {
     "*": {
       "catalog": [
@@ -32,6 +24,14 @@
         "src/savedPlaces.ts"
       ]
     }
+  },
+  "exports": {
+    "./catalog": "./src/places.ts",
+    "./contextOverlays": "./src/contextOverlays.ts",
+    "./discovery": "./src/discovery.ts",
+    "./lineOverlays": "./src/lineOverlays.ts",
+    "./neighborhoods": "./src/neighborhoods.ts",
+    "./savedPlaces": "./src/savedPlaces.ts"
   },
   "dependencies": {
     "@turf/distance": "^7.4.0"

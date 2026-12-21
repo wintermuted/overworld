@@ -1,14 +1,24 @@
 import { ExpressionSpecification, Map as MapboxMap } from "mapbox-gl";
 import { useEffect } from "react";
-import { LINE_CAUTION_COLOR, LINE_OVERLAY_INFO, LineOverlayCategory, LineOverlaySnapshot } from "@overworld/places/lineOverlays";
+import {
+  LINE_CAUTION_COLOR,
+  LINE_OVERLAY_INFO,
+  LineOverlayCategory,
+  LineOverlaySnapshot,
+} from "@overworld/places/lineOverlays";
 
 /** Returns the id of the Mapbox source for a line overlay category. */
-export const lineOverlaySource = (category: LineOverlayCategory) => `nearby-lines-${category}`;
+export const lineOverlaySource = (category: LineOverlayCategory) =>
+  `nearby-lines-${category}`;
 /**
  * Draws one line overlay, such as bike routes or park trails, on a Mapbox map.
  * Renders nothing itself.
  */
-export default function LineOverlayMap({ map, snapshot, onError }: {
+export default function LineOverlayMap({
+  map,
+  snapshot,
+  onError,
+}: {
   /** The map to draw on. Nothing is drawn until it is set. */
   map?: MapboxMap;
   /** The overlay's lines. Its `category` picks how they are drawn. */
@@ -23,38 +33,105 @@ export default function LineOverlayMap({ map, snapshot, onError }: {
     if (!map) return;
     const category = snapshot.category;
     const source = lineOverlaySource(category);
-    const layerIds = [source + "-halo", source + "-line",
-      ...(category === "recommended-bike-routes" ? [source + "-caution"] : [])];
-    const width = (padding = 0): ExpressionSpecification => ["interpolate", ["linear"], ["zoom"],
-      9, 1 + padding, 14, (category === "bicycle-network" ? 4 : 2.5) + padding,
-      18, (category === "bicycle-network" ? 7 : 5) + padding];
+    const layerIds = [
+      source + "-halo",
+      source + "-line",
+      ...(category === "recommended-bike-routes" ? [source + "-caution"] : []),
+    ];
+    const width = (padding = 0): ExpressionSpecification => [
+      "interpolate",
+      ["linear"],
+      ["zoom"],
+      9,
+      1 + padding,
+      14,
+      (category === "bicycle-network" ? 4 : 2.5) + padding,
+      18,
+      (category === "bicycle-network" ? 7 : 5) + padding,
+    ];
     function install() {
       try {
-        if (!map.getSource(source)) map.addSource(source, {
-          type: "geojson", data: snapshot, tolerance: 0.3,
-          attribution: snapshot.source
-        });
-        const order: LineOverlayCategory[] = ["bicycle-network", "park-trails", "recommended-bike-routes"];
-        const next = order.slice(order.indexOf(category) + 1).map(item => lineOverlaySource(item) + "-halo")
-          .find(id => map.getLayer(id));
-        const before = next || map.getStyle()?.layers?.find(layer => layer.id === "nearby-trip-corridor" || layer.id.startsWith("nearby-places-"))?.id;
-        if (!map.getLayer(layerIds[0])) map.addLayer({
-          id: layerIds[0], type: "line", source,
-          paint: { "line-color": "#ffffff", "line-opacity": 0.75,
-            "line-width": width(2), "line-emissive-strength": 1 }
-        }, before);
-        if (!map.getLayer(layerIds[1])) map.addLayer({
-          id: layerIds[1], type: "line", source, filter: ["==", ["get", "kind"], "standard"],
-          paint: { "line-color": LINE_OVERLAY_INFO[category].color,
-            "line-width": width(), "line-emissive-strength": 1,
-            ...(category === "park-trails" ? { "line-dasharray": [2, 1.5] } : {}) }
-        }, before);
-        if (category === "recommended-bike-routes" && !map.getLayer(layerIds[2])) map.addLayer({
-          id: layerIds[2], type: "line", source, filter: ["==", ["get", "kind"], "caution"],
-          paint: { "line-color": LINE_CAUTION_COLOR, "line-width": width(),
-            "line-dasharray": [2, 1], "line-emissive-strength": 1 }
-        }, before);
-        onError(category, layerIds.some(id => !map.getLayer(id)));
+        if (!map.getSource(source))
+          map.addSource(source, {
+            type: "geojson",
+            data: snapshot,
+            tolerance: 0.3,
+            attribution: snapshot.source,
+          });
+        const order: LineOverlayCategory[] = [
+          "bicycle-network",
+          "park-trails",
+          "recommended-bike-routes",
+        ];
+        const next = order
+          .slice(order.indexOf(category) + 1)
+          .map((item) => lineOverlaySource(item) + "-halo")
+          .find((id) => map.getLayer(id));
+        const before =
+          next ||
+          map
+            .getStyle()
+            ?.layers?.find(
+              (layer) =>
+                layer.id === "nearby-trip-corridor" ||
+                layer.id.startsWith("nearby-places-"),
+            )?.id;
+        if (!map.getLayer(layerIds[0]))
+          map.addLayer(
+            {
+              id: layerIds[0],
+              type: "line",
+              source,
+              paint: {
+                "line-color": "#ffffff",
+                "line-opacity": 0.75,
+                "line-width": width(2),
+                "line-emissive-strength": 1,
+              },
+            },
+            before,
+          );
+        if (!map.getLayer(layerIds[1]))
+          map.addLayer(
+            {
+              id: layerIds[1],
+              type: "line",
+              source,
+              filter: ["==", ["get", "kind"], "standard"],
+              paint: {
+                "line-color": LINE_OVERLAY_INFO[category].color,
+                "line-width": width(),
+                "line-emissive-strength": 1,
+                ...(category === "park-trails"
+                  ? { "line-dasharray": [2, 1.5] }
+                  : {}),
+              },
+            },
+            before,
+          );
+        if (
+          category === "recommended-bike-routes" &&
+          !map.getLayer(layerIds[2])
+        )
+          map.addLayer(
+            {
+              id: layerIds[2],
+              type: "line",
+              source,
+              filter: ["==", ["get", "kind"], "caution"],
+              paint: {
+                "line-color": LINE_CAUTION_COLOR,
+                "line-width": width(),
+                "line-dasharray": [2, 1],
+                "line-emissive-strength": 1,
+              },
+            },
+            before,
+          );
+        onError(
+          category,
+          layerIds.some((id) => !map.getLayer(id)),
+        );
       } catch {
         onError(category, true);
       }
@@ -68,7 +145,8 @@ export default function LineOverlayMap({ map, snapshot, onError }: {
     return () => {
       map.off("style.load", install);
       map.off("error", sourceError);
-      for (const id of [...layerIds].reverse()) if (map.getLayer(id)) map.removeLayer(id);
+      for (const id of [...layerIds].reverse())
+        if (map.getLayer(id)) map.removeLayer(id);
       if (map.getSource(source)) map.removeSource(source);
     };
   }, [map, snapshot, onError]);

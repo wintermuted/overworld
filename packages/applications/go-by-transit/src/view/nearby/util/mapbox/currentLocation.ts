@@ -1,5 +1,5 @@
 export {
   drawCircle,
   setCurrentLocationMarker,
-  initializeCurrentLocationMarker
+  initializeCurrentLocationMarker,
 } from "@overworld/maps";

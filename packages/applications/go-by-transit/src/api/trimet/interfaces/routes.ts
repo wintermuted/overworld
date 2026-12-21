@@ -3,5 +3,5 @@ export type {
   RouteDataResultSet,
   RouteDirectionStop,
   RouteStopDirection,
-  RouteConfigRoute as TrimetRoute
+  RouteConfigRoute as TrimetRoute,
 } from "@overworld/trimet-client";

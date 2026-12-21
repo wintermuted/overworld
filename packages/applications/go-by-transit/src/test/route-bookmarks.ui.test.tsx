@@ -13,8 +13,10 @@ import BookmarkSections from "../view/bookmarks/component/bookmarkSections/Bookm
 vi.mock("../view/bookmarks/container/BookmarkSectionContainer", () => ({
   __esModule: true,
   default: ({ bookmarkSectionId }) => (
-    <span data-testid="section-id">{typeof bookmarkSectionId}:{bookmarkSectionId}</span>
-  )
+    <span data-testid="section-id">
+      {typeof bookmarkSectionId}:{bookmarkSectionId}
+    </span>
+  ),
 }));
 
 const route: TrimetRoute = {
@@ -24,13 +26,13 @@ const route: TrimetRoute = {
   type: "bus",
   dir: [],
   desc: "Powell",
-  routeSortOrder: 9
+  routeSortOrder: 9,
 };
 
 const savedRoute: RouteBookmark = {
   route: 9,
   desc: "Powell",
-  type: "bus"
+  type: "bus",
 };
 
 describe("route bookmark controls", () => {
@@ -59,8 +61,8 @@ describe("route bookmark controls", () => {
             isBookmarked={isBookmarked}
             onBookmark={onBookmark}
             onRemove={onRemove}
-          />
-        )
+          />,
+        ),
       );
 
     render(false);
@@ -86,8 +88,8 @@ describe("route bookmark controls", () => {
           <ul>
             <BookmarkedRouteItem route={savedRoute} onRemove={onRemove} />
           </ul>
-        </MemoryRouter>
-      )
+        </MemoryRouter>,
+      ),
     );
 
     const link = container.querySelector("a");
@@ -112,8 +114,8 @@ describe("route bookmark controls", () => {
             removeRouteFromSection={vi.fn()}
             updateBookmarkSectionName={vi.fn()}
           />
-        </MemoryRouter>
-      )
+        </MemoryRouter>,
+      ),
     );
 
     expect(container.querySelector(".bookmark-section-add-more")).toBeNull();
@@ -125,14 +127,14 @@ describe("route bookmark controls", () => {
       root.render(
         <BookmarkSections
           bookmarkSections={{
-            2: { name: "Commute", order: 0, bookmarkedStops: [] }
+            2: { name: "Commute", order: 0, bookmarkedStops: [] },
           }}
-        />
-      )
+        />,
+      ),
     );
 
-    expect(container.querySelector("[data-testid=section-id]").textContent).toBe(
-      "number:2"
-    );
+    expect(
+      container.querySelector("[data-testid=section-id]").textContent,
+    ).toBe("number:2");
   });
 });

@@ -12,7 +12,7 @@ const notice: Alert = {
   system_wide_flag: true,
   info_link_url: "",
   route: [],
-  location: []
+  location: [],
 };
 
 const meta = {
@@ -23,20 +23,20 @@ const meta = {
     loading: false,
     error: false,
     onRefresh: fn(),
-    loadingContent: <p role="status">Loading system alerts...</p>
+    loadingContent: <p role="status">Loading system alerts...</p>,
   },
   argTypes: {
     onRefresh: { control: false },
-    loadingContent: { control: false }
+    loadingContent: { control: false },
   },
   parameters: {
     docs: {
       description: {
         component:
-          "Injected sample feed; no service requests. Review initial load, empty receipt, failed load, and stale-data refresh failures."
-      }
-    }
-  }
+          "Injected sample feed; no service requests. Review initial load, empty receipt, failed load, and stale-data refresh failures.",
+      },
+    },
+  },
 } satisfies Meta<typeof SystemAlertsCard>;
 
 export default meta;
@@ -45,7 +45,7 @@ type Story = StoryObj<typeof meta>;
 export const WithNotice: Story = {};
 export const Empty: Story = { args: { systemAlertsData: [] } };
 export const Loading: Story = {
-  args: { systemAlertsData: undefined, loading: true }
+  args: { systemAlertsData: undefined, loading: true },
 };
 export const Refreshing: Story = { args: { loading: true } };
 export const FailedLoad: Story = {
@@ -54,6 +54,6 @@ export const FailedLoad: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Try again" }));
     await expect(args.onRefresh).toHaveBeenCalledOnce();
-  }
+  },
 };
 export const FailedRefresh: Story = { args: { error: true } };

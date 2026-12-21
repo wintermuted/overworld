@@ -56,12 +56,25 @@ product styles and use the host's Wintermuted theme tokens.
 ```tsx
 import { BookmarkToggle, DetailHeader, WalkingDistance } from "@overworld/ui";
 
-<DetailHeader title="Example stop" renderBack={props => <a {...props} href="/stops" />} />;
-<WalkingDistance enabled estimate={{ status: "ready", meters: 250, seconds: 180 }}
-  straightLine="200 m" formatDistance={meters => `${Math.round(meters)} m`} />;
-<BookmarkToggle isBookmarked={saved} bookmarkLabel="Bookmark this stop"
-  removeLabel="Remove stop bookmark" onClick={toggleBookmark} showLabel />;
+<DetailHeader
+  title="Example stop"
+  renderBack={(props) => <a {...props} href="/stops" />}
+/>;
+<WalkingDistance
+  enabled
+  estimate={{ status: "ready", meters: 250, seconds: 180 }}
+  straightLine="200 m"
+  formatDistance={(meters) => `${Math.round(meters)} m`}
+/>;
+<BookmarkToggle
+  isBookmarked={saved}
+  bookmarkLabel="Bookmark this stop"
+  removeLabel="Remove stop bookmark"
+  onClick={toggleBookmark}
+  showLabel
+/>;
 ```
+
 Indicator components include their own styles; on-time and early states use the
 theme success color without requiring arrivals-table styles.
 
@@ -96,12 +109,21 @@ map APIs, storage, or an application router:
 import { PlaceResultRow, GroupedPlaceCategoryFilters } from "@overworld/ui";
 
 <ul>
-  <PlaceResultRow name="Example Park" secondary="Park"
-    renderLink={props => <a {...props} href="/places/example" />} />
+  <PlaceResultRow
+    name="Example Park"
+    secondary="Park"
+    renderLink={(props) => <a {...props} href="/places/example" />}
+  />
 </ul>;
-<GroupedPlaceCategoryFilters groups={groups} selected={selected}
-  onSelectionChange={changes => setSelected(previous => ({ ...previous, ...changes }))}
-  expandedGroups={expandedGroups} onExpandedGroupsChange={setExpandedGroups} />;
+<GroupedPlaceCategoryFilters
+  groups={groups}
+  selected={selected}
+  onSelectionChange={(changes) =>
+    setSelected((previous) => ({ ...previous, ...changes }))
+  }
+  expandedGroups={expandedGroups}
+  onExpandedGroupsChange={setExpandedGroups}
+/>;
 ```
 
 `ui/transit` also exports `ArrivalRow`, `ArrivalRows`, `ArrivalsTable`, and

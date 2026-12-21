@@ -10,11 +10,16 @@ import type { RouteDataResultSet } from "@overworld/trimet-client";
  * can't be loaded.
  */
 export type RouteGeometryLoader = (
-  routeId: string, direction: number, signal?: AbortSignal
+  routeId: string,
+  direction: number,
+  signal?: AbortSignal,
 ) => Promise<Feature<LineString | MultiLineString>>;
 
 /** The directions served near the user for each route, by route number. */
-export type NearbyRouteDirections = Record<number, { directions: readonly number[] }>;
+export type NearbyRouteDirections = Record<
+  number,
+  { directions: readonly number[] }
+>;
 
 /** Route names and details that vehicle tooltips show. */
 export interface VehicleRouteDetails {
@@ -27,5 +32,8 @@ export interface VehicleRouteDetails {
    * @param signal - Cancels the request. Leave it out to never cancel.
    * @returns The TriMet route config result.
    */
-  getRouteById(routeId: number, signal?: AbortSignal): Promise<RouteDataResultSet>;
+  getRouteById(
+    routeId: number,
+    signal?: AbortSignal,
+  ): Promise<RouteDataResultSet>;
 }

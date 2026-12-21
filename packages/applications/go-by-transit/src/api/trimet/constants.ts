@@ -34,7 +34,7 @@ export const ROUTE_DISPLAY: Routes = {
   [STREETCAR_A_LOOP]: "A Loop",
   [STREETCAR_B_LOOP]: "B Loop",
   [STREETCAR_S_LINE]: "NS Line",
-  [STREETCAR_CL_LINE_SHUTTLE]: "CL Line"
+  [STREETCAR_CL_LINE_SHUTTLE]: "CL Line",
 };
 
 /** A map from route number to display name. */

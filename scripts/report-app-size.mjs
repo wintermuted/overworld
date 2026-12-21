@@ -13,8 +13,13 @@ export function formatSize(bytes) {
   return `${bytes.toFixed(1)} ${units[unit]}`;
 }
 
-export async function reportAppSize(directory = "build", summaryFile = process.env.GITHUB_STEP_SUMMARY) {
-  const manifest = JSON.parse(await readFile(path.join(directory, ".vite", "manifest.json"), "utf8"));
+export async function reportAppSize(
+  directory = "build",
+  summaryFile = process.env.GITHUB_STEP_SUMMARY,
+) {
+  const manifest = JSON.parse(
+    await readFile(path.join(directory, ".vite", "manifest.json"), "utf8"),
+  );
   if (!manifest["index.html"]?.isEntry) {
     throw new Error("Missing index.html entry in Vite manifest");
   }
@@ -40,15 +45,23 @@ export async function reportAppSize(directory = "build", summaryFile = process.e
   for (const file of [...files].sort()) {
     const absolute = path.resolve(directory, file);
     const relative = path.relative(path.resolve(directory), absolute);
-    if (typeof file !== "string" || relative.startsWith("..") || path.isAbsolute(relative) ||
-        !/\.(html|js|css)$/.test(file)) {
+    if (
+      typeof file !== "string" ||
+      relative.startsWith("..") ||
+      path.isAbsolute(relative) ||
+      !/\.(html|js|css)$/.test(file)
+    ) {
       throw new Error(`Invalid app download file: ${file}`);
     }
     const content = await readFile(absolute);
     const compressed = gzipSync(content).length;
     rawBytes += content.length;
     gzipBytes += compressed;
-    measurements.push({ file, rawBytes: content.length, gzipBytes: compressed });
+    measurements.push({
+      file,
+      rawBytes: content.length,
+      gzipBytes: compressed,
+    });
   }
 
   const size = formatSize(gzipBytes);
@@ -69,13 +82,22 @@ export async function reportAppSize(directory = "build", summaryFile = process.e
   await mkdir(output, { recursive: true });
   const report = { rawBytes, gzipBytes, files: measurements };
   await writeFile(path.join(output, "badge.svg"), badge);
-  await writeFile(path.join(output, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
+  await writeFile(
+    path.join(output, "report.json"),
+    `${JSON.stringify(report, null, 2)}\n`,
+  );
   if (summaryFile) {
-    await appendFile(summaryFile, `## Initial app download\n\nHTML + JavaScript + CSS: **${size} gzip** (${formatSize(rawBytes)} uncompressed).\n\nIncludes static imports once; excludes lazy chunks, images/fonts, API/map data, and third-party resources. Gzip is an estimate, not a measured browser transfer.\n`);
+    await appendFile(
+      summaryFile,
+      `## Initial app download\n\nHTML + JavaScript + CSS: **${size} gzip** (${formatSize(rawBytes)} uncompressed).\n\nIncludes static imports once; excludes lazy chunks, images/fonts, API/map data, and third-party resources. Gzip is an estimate, not a measured browser transfer.\n`,
+    );
   }
   return report;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
+) {
   await reportAppSize();
 }

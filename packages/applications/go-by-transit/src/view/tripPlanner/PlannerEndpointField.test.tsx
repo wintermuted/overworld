@@ -7,15 +7,24 @@ import { MemoryRouter, useLocation } from "react-router-dom";
 import geoLocateCurrentPosition from "../../api/geolocation/geoLocateCurrentPosition";
 import TripPlannerView from "./TripPlannerView";
 import type { SavedPlannerStop } from "./PlannerStopSelect";
-import { catalog, itineraryResponse, loadCatalog, requestTrip } from "../../test/tripPlanner/TripPlannerView.fixtures";
+import {
+  catalog,
+  itineraryResponse,
+  loadCatalog,
+  requestTrip,
+} from "../../test/tripPlanner/TripPlannerView.fixtures";
 
 vi.mock("../../api/trimet/stopCatalog", async () => {
-  const actual = (await vi.importActual<typeof import("../../api/trimet/stopCatalog")>("../../api/trimet/stopCatalog"));
+  const actual = await vi.importActual<
+    typeof import("../../api/trimet/stopCatalog")
+  >("../../api/trimet/stopCatalog");
   return { ...actual, getStopCatalog: vi.fn() };
 });
 
 vi.mock("../../api/trimet/tripplanner", async () => ({
-  ...(await vi.importActual<typeof import("../../api/trimet/tripplanner")>("../../api/trimet/tripplanner")),
+  ...(await vi.importActual<typeof import("../../api/trimet/tripplanner")>(
+    "../../api/trimet/tripplanner",
+  )),
   planTrip: vi.fn(),
 }));
 vi.mock("../../api/geolocation/geoLocateCurrentPosition");
@@ -40,7 +49,11 @@ describe("TripPlannerView: stop picker suggestions", () => {
     container.remove();
   });
 
-  async function render(path: string, inSidebar = false, savedStops?: SavedPlannerStop[]) {
+  async function render(
+    path: string,
+    inSidebar = false,
+    savedStops?: SavedPlannerStop[],
+  ) {
     function SearchLocation() {
       return <output data-test-id="query">{useLocation().search}</output>;
     }
@@ -60,7 +73,11 @@ describe("TripPlannerView: stop picker suggestions", () => {
 
   it("suggests verified common places by alias in both stop pickers and plans with the stop ID", async () => {
     const data = catalog();
-    data.stops.push({ ...data.stops[0], locid: 9650, desc: "Washington Square Transit Center" });
+    data.stops.push({
+      ...data.stops[0],
+      locid: 9650,
+      desc: "Washington Square Transit Center",
+    });
     loadCatalog.mockResolvedValue(data);
     await render("/planner?from=8356");
 
@@ -68,13 +85,17 @@ describe("TripPlannerView: stop picker suggestions", () => {
       const input = container.querySelector<HTMLInputElement>(`#${id}`);
       act(() => {
         input.focus();
-        fireEvent.change(input, { target: { value: "Washington  Square Mall" } });
+        fireEvent.change(input, {
+          target: { value: "Washington  Square Mall" },
+        });
       });
 
       const menu = document.getElementById(input.getAttribute("aria-controls"));
       expect(menu.textContent).toContain("Common places");
       expect(menu.querySelectorAll('[role="option"]')).toHaveLength(1);
-      expect(menu.querySelector('[role="option"]').textContent).toBe("Washington Square Transit Center (9650)");
+      expect(menu.querySelector('[role="option"]').textContent).toBe(
+        "Washington Square Transit Center (9650)",
+      );
       if (id === "planner-from") {
         act(() => input.blur());
       } else {
@@ -83,15 +104,19 @@ describe("TripPlannerView: stop picker suggestions", () => {
       }
     }
 
-    await act(async () => { fireEvent.submit(container.querySelector("form")); });
-    expect(requestTrip).toHaveBeenCalledWith(expect.objectContaining({ fromPlace: "8356", toPlace: "9650" }));
+    await act(async () => {
+      fireEvent.submit(container.querySelector("form"));
+    });
+    expect(requestTrip).toHaveBeenCalledWith(
+      expect.objectContaining({ fromPlace: "8356", toPlace: "9650" }),
+    );
   });
 
   it("suggests an assigned stop by role in both pickers without duplicating catalog entries", async () => {
     await render("/planner", false, [
       { id: 8356, label: "Home stop" },
       { id: 8356, label: "Work stop" },
-      { id: 999999, label: "Missing stop" }
+      { id: 999999, label: "Missing stop" },
     ]);
 
     for (const id of ["planner-from", "planner-to"]) {
@@ -127,13 +152,23 @@ describe("TripPlannerView: stop picker suggestions", () => {
     const options = menu.querySelectorAll('[role="option"]');
     expect(options).toHaveLength(1);
     expect(options[0].textContent).toContain("NW 5th & Hoyt (9302)");
-    expect(options[0].querySelector(".wm-badge").textContent).toBe("FX2-Division");
+    expect(options[0].querySelector(".wm-badge").textContent).toBe(
+      "FX2-Division",
+    );
   });
 
   it("groups both fields by published street prefixes and keeps other stops searchable", async () => {
     const data = catalog();
-    data.stops.push({ ...data.stops[0], locid: 299, desc: "NE 42nd & Broadway" });
-    data.stops.push({ ...data.stops[0], locid: 399, desc: "Broadway & SW 6th" });
+    data.stops.push({
+      ...data.stops[0],
+      locid: 299,
+      desc: "NE 42nd & Broadway",
+    });
+    data.stops.push({
+      ...data.stops[0],
+      locid: 399,
+      desc: "Broadway & SW 6th",
+    });
     loadCatalog.mockResolvedValue(data);
     await render("/planner");
 
@@ -153,9 +188,13 @@ describe("TripPlannerView: stop picker suggestions", () => {
     act(() => {
       fireEvent.change(from, { target: { value: "8356" } });
     });
-    expect(document.querySelector('[role="option"]').textContent).toContain("8356");
+    expect(document.querySelector('[role="option"]').textContent).toContain(
+      "8356",
+    );
     act(() => fireEvent.keyDown(from, { key: "ArrowDown" }));
     act(() => fireEvent.keyDown(from, { key: "Enter" }));
-    expect(from.closest(".transit-planner-stop-select").textContent).toContain("8356");
+    expect(from.closest(".transit-planner-stop-select").textContent).toContain(
+      "8356",
+    );
   });
 });

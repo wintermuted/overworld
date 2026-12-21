@@ -28,8 +28,15 @@ export const easeOutCubic = (progress: number) => 1 - (1 - progress) ** 3;
  * @param durationMs - How long the move takes, in milliseconds. After that
  *   the vehicle stays at `moving.to`.
  */
-export function vehiclePoint(moving: TimedMovement, now: number, durationMs: number): Point {
-  const progress = Math.max(0, Math.min(1, (now - moving.started) / durationMs));
+export function vehiclePoint(
+  moving: TimedMovement,
+  now: number,
+  durationMs: number,
+): Point {
+  const progress = Math.max(
+    0,
+    Math.min(1, (now - moving.started) / durationMs),
+  );
   const eased = easeOutCubic(progress);
   return [
     moving.from[0] + (moving.to[0] - moving.from[0]) * eased,

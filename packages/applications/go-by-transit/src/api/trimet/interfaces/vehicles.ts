@@ -1,1 +1,5 @@
-export type { VehicleBounds, VehiclePosition, VehicleSnapshot } from "@overworld/trimet-client";
+export type {
+  VehicleBounds,
+  VehiclePosition,
+  VehicleSnapshot,
+} from "@overworld/trimet-client";

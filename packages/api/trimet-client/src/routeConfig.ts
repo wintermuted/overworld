@@ -14,11 +14,11 @@ import { getTrimetData } from "./util";
 function requestRouteConfig(
   path: string,
   { baseUrl, appId }: TrimetClientOptions,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<RouteDataResultSet> {
   return getTrimetData<RouteDataResultSet>(
     `${baseUrl}V1/routeConfig/json/true/${path}/appID/${appId}`,
-    signal
+    signal,
   );
 }
 
@@ -33,7 +33,7 @@ function requestRouteConfig(
 export async function getRouteById(
   id: number,
   options: TrimetClientOptions,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<RouteDataResultSet> {
   return requestRouteConfig(`route/${id}/dir/true/stops/true`, options, signal);
 }
@@ -49,7 +49,7 @@ export async function getRouteById(
 export async function getRouteByIdAndDirection(
   id: number,
   direction: number,
-  options: TrimetClientOptions
+  options: TrimetClientOptions,
 ): Promise<RouteDataResultSet> {
   return requestRouteConfig(`route/${id}/dir/${direction}/stops/true`, options);
 }
@@ -61,7 +61,9 @@ export async function getRouteByIdAndDirection(
  *
  * @returns The route config result set.
  */
-export async function getAllRoutes(options: TrimetClientOptions): Promise<RouteDataResultSet> {
+export async function getAllRoutes(
+  options: TrimetClientOptions,
+): Promise<RouteDataResultSet> {
   if (options.useFixtures) {
     return allRoutesFixtureData();
   }
@@ -83,7 +85,10 @@ export async function getSubsequentRouteStops(
   id: number,
   direction: number,
   locid: number,
-  options: TrimetClientOptions
+  options: TrimetClientOptions,
 ): Promise<RouteDataResultSet> {
-  return requestRouteConfig(`route/${id}/dir/${direction}/stops/true/startSeq/${locid}`, options);
+  return requestRouteConfig(
+    `route/${id}/dir/${direction}/stops/true/startSeq/${locid}`,
+    options,
+  );
 }

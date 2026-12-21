@@ -1,6 +1,9 @@
 import { vi } from "vitest";
 import { getStopCatalog, type StopCatalog } from "../../api/trimet/stopCatalog";
-import { planTrip, type TripPlannerResponse } from "../../api/trimet/tripplanner";
+import {
+  planTrip,
+  type TripPlannerResponse,
+} from "../../api/trimet/tripplanner";
 
 export const loadCatalog = vi.mocked(getStopCatalog);
 export const requestTrip = vi.mocked(planTrip);
@@ -121,4 +124,3 @@ export function itineraryResponse(
     ...overrides,
   };
 }
-

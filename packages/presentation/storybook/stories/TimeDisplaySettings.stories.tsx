@@ -9,10 +9,10 @@ const meta = {
     docs: {
       description: {
         component:
-          "Uses TimeDisplayProvider from the global preview. Preferences persist on the Storybook origin, separately from the app."
-      }
-    }
-  }
+          "Uses TimeDisplayProvider from the global preview. Preferences persist on the Storybook origin, separately from the app.",
+      },
+    },
+  },
 } satisfies Meta<typeof TimeDisplaySettings>;
 
 export default meta;
@@ -30,5 +30,5 @@ export const Choose24HourUtc: Story = {
       expect(clock).toHaveValue("24h");
       expect(timezone).toHaveValue("utc");
     });
-  }
+  },
 };

@@ -18,7 +18,7 @@ const blockPosition: BlockPosition = {
   signMessageLong: "123",
   trip: [trip1],
   tripID: "string",
-  vehicleID: 123
+  vehicleID: 123,
 };
 
 /** A sample {@link Arrival} with the ID `123`, for tests and fixture mode. */
@@ -42,7 +42,7 @@ export const arrival1: Arrival = {
   shortSign: "123",
   status: "123",
   tripID: "123",
-  vehicleID: "123"
+  vehicleID: "123",
 };
 
 /** A sample {@link Arrival} with the ID `456`, for tests and fixture mode. */
@@ -66,7 +66,7 @@ export const arrival2: Arrival = {
   shortSign: "456",
   status: "123",
   tripID: "123",
-  vehicleID: "123"
+  vehicleID: "123",
 };
 
 /** A sample {@link Arrival} with the ID `789`, for tests and fixture mode. */
@@ -90,5 +90,5 @@ export const arrival3: Arrival = {
   shortSign: "789",
   status: "123",
   tripID: "123",
-  vehicleID: "123"
+  vehicleID: "123",
 };

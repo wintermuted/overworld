@@ -12,7 +12,9 @@ const getSharedDeviceLocation = () => sharedDeviceLocation;
  */
 const subscribeToDeviceLocation = (listener: () => void) => {
   locationListeners.add(listener);
-  return () => { locationListeners.delete(listener); };
+  return () => {
+    locationListeners.delete(listener);
+  };
 };
 /**
  * Stores the device location shared by every {@link useSharedDeviceLocation} caller and notifies
@@ -22,7 +24,7 @@ const subscribeToDeviceLocation = (listener: () => void) => {
  */
 function updateSharedDeviceLocation(coordinates?: readonly [number, number]) {
   sharedDeviceLocation = coordinates;
-  locationListeners.forEach(listener => listener());
+  locationListeners.forEach((listener) => listener());
 }
 
 /**
@@ -33,7 +35,11 @@ function updateSharedDeviceLocation(coordinates?: readonly [number, number]) {
  * successful lookup, after the user denies permission, and during server rendering.
  */
 export function useSharedDeviceLocation() {
-  return useSyncExternalStore(subscribeToDeviceLocation, getSharedDeviceLocation, () => undefined);
+  return useSyncExternalStore(
+    subscribeToDeviceLocation,
+    getSharedDeviceLocation,
+    () => undefined,
+  );
 }
 
 /**
@@ -52,12 +58,19 @@ export function geoLocateCurrentPosition(): Promise<GeolocationPosition> {
   }
 
   return new Promise((resolve, reject) => {
-    navigator.geolocation.getCurrentPosition(location => {
-      updateSharedDeviceLocation([location.coords.longitude, location.coords.latitude]);
-      resolve(location);
-    }, error => {
-      if (error.code === 1) updateSharedDeviceLocation();
-      reject(error);
-    }, { timeout: 15000 });
+    navigator.geolocation.getCurrentPosition(
+      (location) => {
+        updateSharedDeviceLocation([
+          location.coords.longitude,
+          location.coords.latitude,
+        ]);
+        resolve(location);
+      },
+      (error) => {
+        if (error.code === 1) updateSharedDeviceLocation();
+        reject(error);
+      },
+      { timeout: 15000 },
+    );
   });
 }

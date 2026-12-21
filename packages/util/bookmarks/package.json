@@ -3,10 +3,6 @@
   "version": "0.0.0",
   "private": true,
   "description": "Browser storage for stop and route bookmarks, sections, route groups, and shortcuts.",
-  "exports": {
-    ".": "./src/index.ts",
-    "./react": "./src/react.ts"
-  },
   "types": "./src/index.ts",
   "typesVersions": {
     "*": {
@@ -15,13 +11,9 @@
       ]
     }
   },
-  "peerDependencies": {
-    "react": "^18.3.1 || ^19.0.0"
-  },
-  "peerDependenciesMeta": {
-    "react": {
-      "optional": true
-    }
+  "exports": {
+    ".": "./src/index.ts",
+    "./react": "./src/react.ts"
   },
   "dependencies": {
     "@overworld/trimet-client": "0.0.0",
@@ -32,6 +24,14 @@
     "@types/lodash": "4.17.27",
     "@types/react": "^19.3.0",
     "react": "^19.3.1"
+  },
+  "peerDependencies": {
+    "react": "^18.3.1 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
   },
   "nx": {
     "tags": [

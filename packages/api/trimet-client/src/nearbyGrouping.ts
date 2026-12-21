@@ -3,7 +3,7 @@ import type {
   Direction,
   StopData,
   StopLocation,
-  TrimetRoute
+  TrimetRoute,
 } from "./interfaces/types";
 
 /** TriMet routes grouped by route number, with one entry for each route and first direction. */
@@ -24,7 +24,7 @@ export function processRoutes(stopData: StopData): RoutesById {
   });
   const mappedKeys = mapKeys(
     flatten(routes),
-    (item: TrimetRoute) => `${item.route}-${item.dir[0].dir}`
+    (item: TrimetRoute) => `${item.route}-${item.dir[0].dir}`,
   );
 
   return groupBy(mappedKeys, (key: TrimetRoute) => key.route);
@@ -36,7 +36,7 @@ export function processRoutes(stopData: StopData): RoutesById {
  * A direction can appear more than once when several entries of a route share it.
  */
 export function getNearbyRouteIds(
-  nearbyRoutes: RoutesById
+  nearbyRoutes: RoutesById,
 ): NearbyRoutesDictionary {
   return mapValues(nearbyRoutes, (routes: TrimetRoute[]) => {
     const directions = map(routes, (route: TrimetRoute) => {
@@ -46,14 +46,14 @@ export function getNearbyRouteIds(
     });
 
     return {
-      directions: flatten(directions)
+      directions: flatten(directions),
     };
   });
 }
 
 /** Returns the stops of a stops response keyed by their location ID (`locid`). */
 export function getStopLocations(
-  nearbyStops: StopData
+  nearbyStops: StopData,
 ): StopLocationsDictionary {
   return mapKeys(nearbyStops.location, (location: StopLocation) => {
     return location.locid;
