@@ -1,5 +1,7 @@
 import { Button } from "@wintermuted/ui-react";
 import React from "react";
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import type { ArrivalLocation } from "../../../api/trimet/interfaces/arrivals";
 import { OnBookmarkClick } from "./StopLocationView";
 
@@ -17,7 +19,8 @@ interface StopLocationHeaderProps {
 function getButton(
   location: ArrivalLocation,
   stopIsBookmarked: boolean,
-  onBookmarkClick: OnBookmarkClick
+  onBookmarkClick: OnBookmarkClick,
+  t: TFunction,
 ) {
   function onClick() {
     onBookmarkClick(location, stopIsBookmarked);
@@ -32,7 +35,9 @@ function getButton(
       className="transit-responsive-margin"
       style={{ marginBottom: ".5rem" }}
     >
-      {stopIsBookmarked ? "Remove Bookmark" : "Add Bookmark"}
+      {stopIsBookmarked
+        ? t("stops.stop.removeBookmark")
+        : t("stops.stop.addBookmark")}
     </Button>
   );
 }
@@ -41,8 +46,9 @@ function getButton(
 function StopLocationHeader({
   location,
   onBookmarkClick,
-  stopIsBookmarked
+  stopIsBookmarked,
 }: StopLocationHeaderProps) {
+  const { t } = useTranslation();
   return (
     <>
       <header
@@ -53,13 +59,13 @@ function StopLocationHeader({
           flexWrap: "wrap",
           paddingTop: "1rem",
           paddingBottom: ".5rem",
-          marginBottom: "1rem"
+          marginBottom: "1rem",
         }}
       >
-        <h2 style={{ fontSize: "clamp(1.75rem, 4vw, 2.5rem)" }}>
+        <h2 style={{ fontSize: "clamp(1.75rem, 4vw, 2.5rem)" }} translate="no">
           {location.desc}
         </h2>
-        {getButton(location, stopIsBookmarked, onBookmarkClick)}
+        {getButton(location, stopIsBookmarked, onBookmarkClick, t)}
       </header>
       <hr />
     </>

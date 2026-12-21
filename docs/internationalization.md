@@ -178,7 +178,7 @@ Current exceptions:
 | App shell: navigation, footer, dialogs, buttons, page title   | All                                                                                      | Done                                                      |
 | Shared UI and maps, time and distance formatting              | All (the header uses the shared search and time display)                                 | Done                                                      |
 | Home and search                                               | `./`, `homepage-backup`                                                                  | Done                                                      |
-| Stops                                                         | `stops`, `stop/:id`                                                                      | [#1061](https://github.com/wintermuted/overworld/issues/1061) |
+| Stops                                                         | `stops`, `stop/:id`                                                                      | Done                                                      |
 | Lines                                                         | `lines`, `lines/all`, `lines/max`, `lines/streetcar`, `lines/bus`, `lines/wes`, `lines/:id` | [#1062](https://github.com/wintermuted/overworld/issues/1062) |
 | Trip planner                                                  | `planner`                                                                                | [#1063](https://github.com/wintermuted/overworld/issues/1063) |
 | Bookmarks                                                     | `bookmarks`                                                                              | [#1064](https://github.com/wintermuted/overworld/issues/1064) |
@@ -206,7 +206,9 @@ Current exceptions:
 - **wintermuted-ui's built-in English.** `@wintermuted/ui-react` 1.2.0's
   `Dialog` close button always says "Close" with the label "Close dialog"
   ([wintermuted/wintermuted-ui#166](https://github.com/wintermuted/wintermuted-ui/issues/166)).
-  A `closeLabel` prop is coming in a later wintermuted-ui release.
+  A `closeLabel` prop is coming in a later wintermuted-ui release. A
+  responsive `Table` labels its scroll region "Scrollable table" unless it's
+  given an `aria-label`, so views pass their own.
 - **Place category names** from `@overworld/places` are converted with the
   nearby places area ([#1065](https://github.com/wintermuted/overworld/issues/1065)).
 

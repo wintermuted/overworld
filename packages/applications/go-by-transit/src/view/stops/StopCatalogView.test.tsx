@@ -4,15 +4,14 @@ import React, { act } from "react";
 import { createRoot, Root } from "react-dom/client";
 import { fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import {
-  buildStopCatalog,
-  getStopCatalog,
-} from "../../api/trimet/stopCatalog";
+import { buildStopCatalog, getStopCatalog } from "../../api/trimet/stopCatalog";
 import { TrimetRoute } from "../../api/trimet/interfaces/routes";
 import StopCatalogView from "./StopCatalogView";
 
 vi.mock("../../api/trimet/stopCatalog", async () => {
-  const actual = (await vi.importActual<typeof import("../../api/trimet/stopCatalog")>("../../api/trimet/stopCatalog"));
+  const actual = await vi.importActual<
+    typeof import("../../api/trimet/stopCatalog")
+  >("../../api/trimet/stopCatalog");
   return { ...actual, getStopCatalog: vi.fn() };
 });
 
@@ -106,9 +105,7 @@ describe("StopCatalogView", () => {
     act(() => {
       fireEvent.change(search, { target: { value: "12345" } });
     });
-    expect(
-      container.querySelector('a[href="/stop/12345"]'),
-    ).not.toBeNull();
+    expect(container.querySelector('a[href="/stop/12345"]')).not.toBeNull();
 
     act(() => {
       fireEvent.change(search, { target: { value: "no matching stop" } });
@@ -136,7 +133,7 @@ describe("StopCatalogView", () => {
 
     expect(loadCatalog).toHaveBeenCalledTimes(2);
     expect(container.querySelector('[role="alert"]')).toBeNull();
-    expect(container.textContent).toContain("unique stops");
+    expect(container.textContent).toContain("1 unique stop across 1 route");
   });
 
   it("reports an empty route catalog", async () => {
