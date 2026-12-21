@@ -1,0 +1,21 @@
+{
+  "rawBytes": 2664002,
+  "gzipBytes": 732018,
+  "files": [
+    {
+      "file": "assets/index-DRUGbX4V.js",
+      "rawBytes": 2494002,
+      "gzipBytes": 702170
+    },
+    {
+      "file": "assets/index-MpFG2PhP.css",
+      "rawBytes": 166726,
+      "gzipBytes": 28601
+    },
+    {
+      "file": "index.html",
+      "rawBytes": 3274,
+      "gzipBytes": 1247
+    }
+  ]
+}
