@@ -1,9 +1,4 @@
-import {
-  Card,
-  CardBody,
-  CardText,
-  CardTitle
-} from "@wintermuted/ui-react";
+import { Card, CardBody, CardText, CardTitle } from "@wintermuted/ui-react";
 import cx from "classnames";
 import { get, isEmpty } from "lodash";
 import React from "react";
@@ -17,7 +12,7 @@ import {
   STREETCAR_B_LOOP,
   STREETCAR_CL_LINE_SHUTTLE,
   STREETCAR_S_LINE,
-  YELLOW_LINE_NUMBER
+  YELLOW_LINE_NUMBER,
 } from "../../api/trimet/constants";
 import { TrimetRoute } from "../../api/trimet/interfaces/types";
 import { maxLightRail } from "../../data/trimet/schedules/maxLightRail";
@@ -41,7 +36,7 @@ export function getRouteIndicatorClassName(route: number, className: string) {
     "route-orange": route === ORANGE_LINE_NUMBER,
     "route-pink": route === STREETCAR_B_LOOP,
     "route-red": route === RED_LINE_NUMBER,
-    "route-yellow": route === YELLOW_LINE_NUMBER
+    "route-yellow": route === YELLOW_LINE_NUMBER,
   };
 
   return cx("nearby-route", className, style);
@@ -52,7 +47,7 @@ function getFrequentServiceIndicator(routeId: number) {
   const frequentService = get(
     maxLightRail,
     `[${routeId}].frequentService`,
-    false
+    false,
   );
 
   return (
@@ -77,7 +72,7 @@ export default function RouteListItem({ route }: { route: TrimetRoute }) {
   const routeId = route.route;
   const onClick = () => {};
 
-  const bg = color => {
+  const bg = (color) => {
     // console.log("color", color, route);
     switch (color) {
       case "D81526":
@@ -119,7 +114,7 @@ export default function RouteListItem({ route }: { route: TrimetRoute }) {
             </NavLink>
             {route.route}
           </CardTitle>
-          <CardText>{route.desc}</CardText>
+          <CardText translate="no">{route.desc}</CardText>
         </CardBody>
       </Card>
     </div>

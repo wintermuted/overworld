@@ -1,5 +1,6 @@
 import { isEmpty } from "lodash";
 import React, { useEffect, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 
 import { RouteDataResultSet } from "../../../api/trimet/interfaces/routes";
 import { getAllRoutes } from "../../../api/trimet/routeConfig";
@@ -14,6 +15,7 @@ import { getBusLines, getRoutes } from "./AllLines";
  * until they load.
  */
 export function BusLines() {
+  const { t } = useTranslation();
   const [routes, setRoutes] = useState({});
 
   useEffect(() => {
@@ -32,13 +34,16 @@ export function BusLines() {
   return (
     <div className="transit-container">
       <CollapsiblePane
-        title="Schedule"
+        title={t("lines.busLines.schedule")}
         open={true}
         className="route-detail-information-pane"
       >
         <p>
-          Some lines offer <strong>Frequent Service</strong>, others provide{" "}
-          <strong>24-hour Service</strong> all days of the week.
+          <Trans
+            t={t}
+            i18nKey="lines.busLines.service"
+            components={{ strong: <strong /> }}
+          />
         </p>
       </CollapsiblePane>
       <br />

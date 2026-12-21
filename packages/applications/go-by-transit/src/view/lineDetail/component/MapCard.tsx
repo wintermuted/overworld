@@ -1,18 +1,15 @@
-import {
-  Card,
-  CardBody,
-  CardHeader,
-  CardText
-} from "@wintermuted/ui-react";
+import { Card, CardBody, CardHeader, CardText } from "@wintermuted/ui-react";
 import React from "react";
+import { useTranslation } from "react-i18next";
 /** Shows a card that holds the place for a line's map. */
 export function MapCard() {
+  const { t } = useTranslation();
   return (
     <Card>
-      <CardHeader as="h5">Map</CardHeader>
+      <CardHeader as="h5">{t("lines.mapCard.title")}</CardHeader>
       <CardBody>
         <CardText>
-          <p>Map goes here</p>
+          <p>{t("lines.mapCard.placeholder")}</p>
         </CardText>
       </CardBody>
     </Card>

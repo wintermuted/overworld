@@ -21,13 +21,7 @@ const ALLOW = ["Close dialog", "Close"];
 // the issues of every area it shows are closed. Each area's pull request removes
 // its issue from the routes.
 const NOT_CONVERTED: Record<string, number[]> = {
-  lines: [1062],
-  "lines/all": [1062],
-  "lines/max": [1062],
-  "lines/streetcar": [1062],
-  "lines/bus": [1062],
-  "lines/wes": [1062],
-  "lines/100": [1062, 1066, 1064],
+  "lines/100": [1066, 1064],
   planner: [1063],
   bookmarks: [1064],
   nearby: [1065],

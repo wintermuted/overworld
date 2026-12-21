@@ -68,7 +68,9 @@ location</hidden>"` with `components={{ hidden: <span className="wm-sr-only" /> 
    [Times and distances](#times-and-distances).
 6. Mark text that's never translated with `translate="no"`. That covers TriMet
    and map data, such as stop, route and agency names, place names, and
-   anything a user typed.
+   anything a user typed. TriMet's service brands, MAX, WES and Streetcar, are
+   agency names, so they're data too; generic words such as "Bus" and "All
+   lines" are catalog text.
 7. Use CSS logical properties, such as `margin-inline-start`, and mirror
    directional icons when `dir` is `rtl`.
 8. APIs return error codes, and the UI turns each one into a catalog message.
@@ -179,7 +181,7 @@ Current exceptions:
 | Shared UI and maps, time and distance formatting              | All (the header uses the shared search and time display)                                 | Done                                                      |
 | Home and search                                               | `./`, `homepage-backup`                                                                  | Done                                                      |
 | Stops                                                         | `stops`, `stop/:id`                                                                      | Done                                                      |
-| Lines                                                         | `lines`, `lines/all`, `lines/max`, `lines/streetcar`, `lines/bus`, `lines/wes`, `lines/:id` | [#1062](https://github.com/wintermuted/overworld/issues/1062) |
+| Lines                                                         | `lines`, `lines/all`, `lines/max`, `lines/streetcar`, `lines/bus`, `lines/wes`, `lines/:id` | Done                                                      |
 | Trip planner                                                  | `planner`                                                                                | [#1063](https://github.com/wintermuted/overworld/issues/1063) |
 | Bookmarks                                                     | `bookmarks`                                                                              | [#1064](https://github.com/wintermuted/overworld/issues/1064) |
 | Nearby places                                                 | `nearby`, `nearby/places`, `nearby/places/:placeId`                                      | [#1065](https://github.com/wintermuted/overworld/issues/1065) |
