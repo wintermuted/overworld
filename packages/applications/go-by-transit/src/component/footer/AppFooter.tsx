@@ -50,8 +50,7 @@ export default function AppFooter() {
             type="button"
             className="wm-docs-topbar-toggle"
             onClick={() => setPreference(nextTheme)}
-            aria-label="Toggle dark mode"
-            title="Toggle dark mode"
+            title={`Use ${nextTheme} theme`}
           >
             <svg
               viewBox="0 0 24 24"
@@ -72,7 +71,9 @@ export default function AppFooter() {
                 <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />
               )}
             </svg>
+            <span className="wm-sr-only">Use </span>
             <span>{nextTheme === "light" ? "Light" : "Dark"}</span>
+            <span className="wm-sr-only"> theme</span>
           </button>
           <button
             type="button"

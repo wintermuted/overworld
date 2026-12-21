@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// An uncommon port, and no server reuse, so a busy port fails instead of testing another app.
-const port = 4317;
+// An uncommon port (override with A11Y_PORT), and no server reuse, so a busy port fails instead of testing another app.
+const port = Number(process.env.A11Y_PORT) || 4317;
 
 // Page-level accessibility checks for Go By Transit. See docs/accessibility.md.
 export default defineConfig({

@@ -40,22 +40,37 @@ for (const [name, path] of PAGES) {
   test(`${name} (${path}) has no WCAG 2.2 AA axe violations`, async ({
     page,
     baseURL,
-  }) => {
+  }, testInfo) => {
     await stubNetwork(page, new URL(baseURL).origin);
     await page.goto(path);
     await page.waitForLoadState("networkidle");
     // Guards against checking some other app that answered on the port.
     await expect(page).toHaveTitle(/Go By Transit/);
     await expect(page.locator("main.main-view")).toBeVisible();
+    // Measure the settled page, not a control part-way through a fade.
+    await page.evaluate(() =>
+      Promise.all(
+        document.getAnimations().map((animation) => animation.finished),
+      ),
+    );
 
-    const { violations } = await new AxeBuilder({ page })
+    const { violations, incomplete } = await new AxeBuilder({ page })
       .withTags(WCAG_22_AA)
       .analyze();
+
+    // axe can't decide some checks, such as contrast over images or gradients.
+    // They don't fail the test, but are recorded so they can be reviewed.
+    for (const { id, nodes } of incomplete) {
+      testInfo.annotations.push({
+        type: "axe-incomplete",
+        description: `${id}: ${nodes.map((node) => node.target.join(" ")).join(", ")}`,
+      });
+    }
 
     const found = violations.map(({ id, impact, help, helpUrl, nodes }) =>
       [
         `${id} (${impact}): ${help} ${helpUrl}`,
-        ...nodes.map((node) => `  ${node.target.join(" ")}`),
+        ...nodes.map((node) => `  ${node.target.join(" ")}\n    ${node.html}`),
       ].join("\n"),
     );
     expect(found, found.join("\n")).toEqual([]);

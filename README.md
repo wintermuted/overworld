@@ -16,8 +16,8 @@ service.
 
 ## Application tenants
 
-| Tenant | Workspace | Focus |
-| --- | --- | --- |
+| Tenant                                                         | Workspace                  | Focus                                                                    |
+| -------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------ |
 | [Go By Transit](packages/applications/go-by-transit/README.md) | `@overworld/go-by-transit` | Portland transit arrivals, trip planning, vehicles, and place discovery. |
 
 Go By Transit is currently the only deployed tenant. The root Vite entry,
@@ -34,12 +34,12 @@ or define branding for future tenants. See
 
 Libraries use the `@overworld/*` namespace and are grouped by capability:
 
-| Location | Packages |
-| --- | --- |
-| `packages/api` | `trimet-client`, `geolocation`, `places` |
-| `packages/util` | `bookmarks`, `journeys`, `routing` |
-| `packages/geography` | `maps` |
-| `packages/presentation` | `ui` |
+| Location                | Packages                                 |
+| ----------------------- | ---------------------------------------- |
+| `packages/api`          | `trimet-client`, `geolocation`, `places` |
+| `packages/util`         | `bookmarks`, `journeys`, `routing`       |
+| `packages/geography`    | `maps`                                   |
+| `packages/presentation` | `ui`                                     |
 
 Tenants import public library entry points and own their screens, navigation,
 state orchestration, and service configuration. Libraries must not import tenant
@@ -84,6 +84,7 @@ examples and the [design system](docs/design-system.md) for component ownership.
 - [Go By Transit](packages/applications/go-by-transit/README.md): features, screenshots,
   data limitations, and user guides.
 - [Development](docs/development.md): shared tooling and current tenant deployment.
+- [Accessibility](docs/accessibility.md): WCAG 2.2 AA checks, how to run them, and known gaps.
 - [Report a bug](https://github.com/wintermuted/overworld/issues/new?template=bug_report.md):
   identify the affected tenant or library.
 

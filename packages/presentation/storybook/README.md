@@ -31,8 +31,9 @@ npm run build:storybook
 ```
 
 Static output goes to `packages/presentation/storybook/storybook-static`.
-The Storybook CI workflow checks types, builds the catalog, and retains this
-directory as an artifact. The PR preview workflow also checks and builds the
+The Storybook CI workflow checks types, builds the catalog, retains this
+directory as an artifact, and runs the stories as browser tests with
+`npm run test:storybook` (run `npx playwright install chromium` once first). The PR preview workflow also checks and builds the
 catalog, then publishes it alongside the test app at
 `https://wintermuted.github.io/overworld/pr-<number>/storybook/`.
 The deployment comment links to it. Closing the PR removes the entire preview,
@@ -62,9 +63,12 @@ Local build/type validation remains CI-owned.
   context a component actually requires; do not mount the whole application.
   Its own `vite-env.d.ts` supplies Vite's CSS/Sass module declarations to the
   catalog typecheck without importing the application's ambient types.
-- Accessibility findings are visible but not a CI certification. The static
-  build/type checks do not execute play functions in a browser; review them in
-  Storybook. Existing Vitest component suites remain the behavioral CI gate.
+- The Storybook workflow runs every story in Chromium with `npm run test:storybook`
+  (Vitest and `@storybook/addon-vitest`). A story fails if it throws, its play
+  function fails, or axe finds a WCAG 2.2 AA violation
+  (`parameters.a11y.test: "error"` in `.storybook/preview.tsx`). Give every new
+  component a story. See [accessibility](../../../docs/accessibility.md) for
+  what the checks don't cover.
 
 Keep all Storybook packages on the same stable version. Dependencies use normal
 npm specs and the single root lockfile. The catalog is an npm/Nx workspace;

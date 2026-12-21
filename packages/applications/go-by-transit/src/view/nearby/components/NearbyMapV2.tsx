@@ -104,7 +104,7 @@ function NearbyMapV2({
   onVehiclesRetry,
   children,
   placesMode = false,
-  placesScope = "map area"
+  placesScope = "map area",
 }: Props) {
   // Initialize Map
   useEffect(() => {
@@ -118,16 +118,21 @@ function NearbyMapV2({
     };
   }, []);
 
-  const vehicleProblem = vehicleMapError || vehicleFeed.status === "error" || vehicleFeed.status === "delayed";
-  const vehicleMessage = vehicleMapError ? "Vehicle symbols could not be displayed." :
-    vehicleFeed.message || {
-      loading: "Loading vehicle positions...",
-      current: "Reported vehicle positions",
-      empty: "No vehicles in this view.",
-      delayed: "Waiting for fresh vehicle reports.",
-      error: "Vehicle updates are unavailable.",
-      paused: "Vehicle updates paused.",
-    }[vehicleFeed.status];
+  const vehicleProblem =
+    vehicleMapError ||
+    vehicleFeed.status === "error" ||
+    vehicleFeed.status === "delayed";
+  const vehicleMessage = vehicleMapError
+    ? "Vehicle symbols could not be displayed."
+    : vehicleFeed.message ||
+      {
+        loading: "Loading vehicle positions...",
+        current: "Reported vehicle positions",
+        empty: "No vehicles in this view.",
+        delayed: "Waiting for fresh vehicle reports.",
+        error: "Vehicle updates are unavailable.",
+        paused: "Vehicle updates paused.",
+      }[vehicleFeed.status];
 
   return (
     <div className="transit-nearby-map">
@@ -138,54 +143,129 @@ function NearbyMapV2({
       <div className="sidebar transit-nearby-map-controls">
         <span className="transit-map-location-status" role="status">
           <FontAwesome
-            name={searchMode === "pin" ? "map-marker" : searchMode === "device" ? "location-arrow" : "map"}
+            name={
+              searchMode === "pin"
+                ? "map-marker"
+                : searchMode === "device"
+                  ? "location-arrow"
+                  : "map"
+            }
             aria-hidden="true"
           />
-          {placesMode ? `Places in ${placesScope}` : searchMode === "pin" ? "Dropped pin" :
-            searchMode === "area" ? "Map center" :
-              searchMode === "device" ? "Near me" : "Choose area"}
+          {placesMode
+            ? `Places in ${placesScope}`
+            : searchMode === "pin"
+              ? "Dropped pin"
+              : searchMode === "area"
+                ? "Map center"
+                : searchMode === "device"
+                  ? "Near me"
+                  : "Choose area"}
         </span>
         <div className="transit-nearby-map-actions">
-          <Button type="button" variant={vehiclesEnabled ? "primary" : "secondary"}
-            className="transit-map-vehicles-toggle" aria-pressed={vehiclesEnabled}
-            onClick={onVehiclesToggle}>
+          <Button
+            type="button"
+            variant={vehiclesEnabled ? "primary" : "secondary"}
+            className="transit-map-vehicles-toggle"
+            aria-pressed={vehiclesEnabled}
+            onClick={onVehiclesToggle}
+          >
             <FontAwesome name="bus" aria-hidden="true" /> Vehicles
           </Button>
-          {!placesMode && <SearchRadiusSelection
-            compact
-            radiusSize={radiusSize}
-            handleRadiusSelectionChange={onRadiusChange}
-          />}
-          {!placesMode && <Button type="button" variant="secondary" className="transit-map-control-button" onClick={onSearchArea} title="Search this area" aria-label="Search this area">
-            <FontAwesome name="search" aria-hidden="true" />
-          </Button>}
-          {!placesMode && <Button type="button" variant="secondary" className="transit-map-control-button" onClick={onDropPin} title="Drop a pin at the map center" aria-label="Drop a pin at the map center">
-            <FontAwesome name="map-marker" aria-hidden="true" />
-          </Button>}
-          <Button type="button" variant="secondary" className="transit-map-control-button" onClick={onFindMe} disabled={isLocating} title="Find near me" aria-label={isLocating ? "Finding your location" : "Find near me"}>
-            <FontAwesome name={isLocating ? "spinner" : "location-arrow"} spin={isLocating} aria-hidden="true" />
+          {!placesMode && (
+            <SearchRadiusSelection
+              compact
+              radiusSize={radiusSize}
+              handleRadiusSelectionChange={onRadiusChange}
+            />
+          )}
+          {!placesMode && (
+            <Button
+              type="button"
+              variant="secondary"
+              className="transit-map-control-button"
+              onClick={onSearchArea}
+              title="Search this area"
+              aria-label="Search this area"
+            >
+              <FontAwesome name="search" aria-hidden="true" />
+            </Button>
+          )}
+          {!placesMode && (
+            <Button
+              type="button"
+              variant="secondary"
+              className="transit-map-control-button"
+              onClick={onDropPin}
+              title="Drop a pin at the map center"
+              aria-label="Drop a pin at the map center"
+            >
+              <FontAwesome name="map-marker" aria-hidden="true" />
+            </Button>
+          )}
+          <Button
+            type="button"
+            variant="secondary"
+            className="transit-map-control-button"
+            onClick={onFindMe}
+            disabled={isLocating}
+            title="Find near me"
+            aria-label={isLocating ? "Finding your location" : "Find near me"}
+          >
+            <FontAwesome
+              name={isLocating ? "spinner" : "location-arrow"}
+              spin={isLocating}
+              aria-hidden="true"
+            />
           </Button>
-          <PlacesLoadStatus label="Current location" issues={locationError ? [{
-            label: "Current location",
-            message: "Current location is unavailable. Check browser permissions and retry, or keep browsing the map.",
-            retry: onFindMe
-          }] : []} />
+          <PlacesLoadStatus
+            label="Current location"
+            issues={
+              locationError
+                ? [
+                    {
+                      label: "Current location",
+                      message:
+                        "Current location is unavailable. Check browser permissions and retry, or keep browsing the map.",
+                      retry: onFindMe,
+                    },
+                  ]
+                : []
+            }
+          />
         </div>
       </div>
       {vehiclesEnabled && (
         <div className="transit-vehicle-status">
-            <span role="status">{vehicleMessage}</span>
-            {vehicleFeed.updatedAt && !vehicleMapError && (
-              <small>Updated <time dateTime={new Date(vehicleFeed.updatedAt).toISOString()}>
-                {new Date(vehicleFeed.updatedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}
-              </time></small>
-            )}
-            {vehicleProblem && <Button type="button" size="sm" variant="secondary" onClick={onVehiclesRetry}>Retry vehicles</Button>}
-            {children}
-            <span className="transit-vehicle-legend" aria-label="Vehicle symbols: bus and train">
-              <FontAwesome name="bus" aria-hidden="true" /> Bus
-              <FontAwesome name="train" aria-hidden="true" /> Train
-            </span>
+          <span role="status">{vehicleMessage}</span>
+          {vehicleFeed.updatedAt && !vehicleMapError && (
+            <small>
+              Updated{" "}
+              <time dateTime={new Date(vehicleFeed.updatedAt).toISOString()}>
+                {new Date(vehicleFeed.updatedAt).toLocaleTimeString([], {
+                  hour: "numeric",
+                  minute: "2-digit",
+                  second: "2-digit",
+                })}
+              </time>
+            </small>
+          )}
+          {vehicleProblem && (
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              onClick={onVehiclesRetry}
+            >
+              Retry vehicles
+            </Button>
+          )}
+          {children}
+          <span className="transit-vehicle-legend">
+            <span className="wm-sr-only">Vehicle symbols: </span>
+            <FontAwesome name="bus" aria-hidden="true" /> Bus
+            <FontAwesome name="train" aria-hidden="true" /> Train
+          </span>
         </div>
       )}
     </div>

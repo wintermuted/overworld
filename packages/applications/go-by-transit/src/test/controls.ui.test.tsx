@@ -248,27 +248,31 @@ describe("Wintermuted control integration", () => {
       container.querySelectorAll(".transit-time-settings select"),
     ).toHaveLength(2);
     const button = container.querySelector<HTMLButtonElement>(
-      'footer button[aria-label="Toggle dark mode"]',
+      "footer .transit-footer-theme button",
     );
-    expect(button.textContent).toBe("Dark");
+    expect(button.textContent).toBe("Use Dark theme");
     expect(button.querySelector("svg").getAttribute("aria-hidden")).toBe(
       "true",
     );
 
     act(() => button.click());
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
-    expect(button.textContent).toBe("Light");
+    expect(button.textContent).toBe("Use Light theme");
 
     act(() => root.unmount());
     root = createRoot(container);
     render();
-    expect(container.querySelector("footer button").textContent).toBe("Light");
+    expect(container.querySelector("footer button").textContent).toBe(
+      "Use Light theme",
+    );
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
     act(() =>
       container.querySelector<HTMLButtonElement>("footer button").click(),
     );
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
-    expect(container.querySelector("footer button").textContent).toBe("Dark");
+    expect(container.querySelector("footer button").textContent).toBe(
+      "Use Dark theme",
+    );
   });
 
   it("opens feature flags from the footer, shares changes immediately and resets flags on reload", () => {
@@ -367,9 +371,9 @@ describe("Wintermuted control integration", () => {
       ),
     );
     const button = container.querySelector<HTMLButtonElement>("footer button");
-    expect(button.textContent).toBe("Light");
+    expect(button.textContent).toBe("Use Light theme");
     act(() => button.click());
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
-    expect(button.textContent).toBe("Dark");
+    expect(button.textContent).toBe("Use Dark theme");
   });
 });
