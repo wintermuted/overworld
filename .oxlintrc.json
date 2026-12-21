@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "extends": ["./.oxlintrc.jsdoc.json", "./.oxlintrc.a11y.json"],
+  "extends": ["./.oxlintrc.jsdoc.json", "./.oxlintrc.a11y.json", "./.oxlintrc.i18n.json"],
   "plugins": ["typescript", "react", "unicorn"],
   "categories": {
     "correctness": "off"
@@ -153,6 +153,107 @@
         "node": true,
         "vitest": true
       }
+    },
+    {
+      // Test fixtures render literal English, as the tests that use them do.
+      "files": ["packages/applications/go-by-transit/src/test/**"],
+      "rules": { "react/jsx-no-literals": "off" }
+    },
+    {
+      // Temporary: the shared UI and maps text isn't in the catalog yet. https://github.com/wintermuted/overworld/issues/1059
+      "files": [
+        "packages/presentation/ui/src/**",
+        "packages/geography/maps/src/**"
+      ],
+      "rules": { "react/jsx-no-literals": "off" }
+    },
+    {
+      // Temporary: the home and search pages aren't converted yet. https://github.com/wintermuted/overworld/issues/1060
+      "files": [
+        "packages/applications/go-by-transit/src/view/home/**"
+      ],
+      "rules": { "react/jsx-no-literals": "off" }
+    },
+    {
+      // Temporary: the stop pages aren't converted yet. https://github.com/wintermuted/overworld/issues/1061
+      "files": [
+        "packages/applications/go-by-transit/src/view/stops/**",
+        "packages/applications/go-by-transit/src/view/stop/**",
+        "packages/applications/go-by-transit/src/view/arrivals/**"
+      ],
+      "rules": { "react/jsx-no-literals": "off" }
+    },
+    {
+      // Temporary: the line pages aren't converted yet. https://github.com/wintermuted/overworld/issues/1062
+      "files": [
+        "packages/applications/go-by-transit/src/view/lines/**",
+        "packages/applications/go-by-transit/src/view/lineDetail/**"
+      ],
+      "rules": { "react/jsx-no-literals": "off" }
+    },
+    {
+      // Temporary: the trip planner isn't converted yet. https://github.com/wintermuted/overworld/issues/1063
+      "files": [
+        "packages/applications/go-by-transit/src/view/tripPlanner/**"
+      ],
+      "rules": { "react/jsx-no-literals": "off" }
+    },
+    {
+      // Temporary: the bookmarks page isn't converted yet. https://github.com/wintermuted/overworld/issues/1064
+      "files": [
+        "packages/applications/go-by-transit/src/view/bookmarks/**"
+      ],
+      "rules": { "react/jsx-no-literals": "off" }
+    },
+    {
+      // Temporary: the nearby places pages aren't converted yet. https://github.com/wintermuted/overworld/issues/1065
+      "files": [
+        "packages/applications/go-by-transit/src/view/nearby/components/common/InfoCard.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/common/NearbySubNav.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/NearbyDiscoveryControls.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/NearbyMapV2.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/NearbyOutletViews.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/NearbyPlaceDetails.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/NearbyPlaces.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/NearbyPlacesDiscovery.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/NearbyViewComponent.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/placeLayerPresentation.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/SearchRadiusSelection.tsx"
+      ],
+      "rules": { "react/jsx-no-literals": "off" }
+    },
+    {
+      // Temporary: the nearby stop and route pages aren't converted yet. https://github.com/wintermuted/overworld/issues/1066
+      "files": [
+        "packages/applications/go-by-transit/src/view/nearby/components/common/ArrivalListItem.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/common/RouteStopInfo.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/common/SimpleArrivalListItem.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/common/StopInfo.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/common/StopsOnRoute.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/NearbyRouteInfo.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/NearbyRoutes.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/NearbySimpleRouteArrivals.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/NearbySimpleRoutes.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/NearbyStopArrivals.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/NearbyStops.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/NearbyStopsDetail.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/NearbyVehicles.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/SimpleRouteGroups.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/WalkingAccess.tsx",
+        "packages/applications/go-by-transit/src/view/nearbyStops/**",
+        "packages/applications/go-by-transit/src/view/nearbyRouteDetail/**"
+      ],
+      "rules": { "react/jsx-no-literals": "off" }
+    },
+    {
+      // Temporary: the nearby directions pages aren't converted yet. https://github.com/wintermuted/overworld/issues/1067
+      "files": [
+        "packages/applications/go-by-transit/src/view/nearby/components/NearbyDestinationPicker.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/NearbyDirections.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/NearbyPlannerPaths.tsx",
+        "packages/applications/go-by-transit/src/view/nearby/components/NearbyTripTimes.tsx"
+      ],
+      "rules": { "react/jsx-no-literals": "off" }
     }
   ]
 }

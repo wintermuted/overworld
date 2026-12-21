@@ -1,6 +1,7 @@
 import { Dialog, useTheme } from "@wintermuted/ui-react";
 import React, { useState } from "react";
 import FontAwesome from "react-fontawesome";
+import { Trans, useTranslation } from "react-i18next";
 import { useFeatureFlags } from "../feature-flags/FeatureFlags";
 
 /**
@@ -8,6 +9,7 @@ import { useFeatureFlags } from "../feature-flags/FeatureFlags";
  * dialog for turning feature flags on and off.
  */
 export default function AppFooter() {
+  const { t } = useTranslation();
   const { resolvedTheme, setPreference } = useTheme();
   const nextTheme = resolvedTheme === "dark" ? "light" : "dark";
   const { walkingEnabled, setWalkingEnabled } = useFeatureFlags();
@@ -27,7 +29,7 @@ export default function AppFooter() {
 
   return (
     <footer className="transit-app-footer">
-      <nav className="transit-footer-navigation" aria-label="Footer navigation">
+      <nav className="transit-footer-navigation" aria-label={t("footer.label")}>
         <div className="transit-footer-links">
           <a
             href="https://github.com/wintermuted/overworld"
@@ -35,14 +37,14 @@ export default function AppFooter() {
             rel="noopener noreferrer"
           >
             <FontAwesome name="github" aria-hidden="true" />
-            Source
+            {t("footer.source")}
           </a>
           <a
             href="https://github.com/wintermuted/overworld/releases"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Releases
+            {t("footer.releases")}
           </a>
         </div>
         <div className="transit-footer-theme">
@@ -50,7 +52,11 @@ export default function AppFooter() {
             type="button"
             className="wm-docs-topbar-toggle"
             onClick={() => setPreference(nextTheme)}
-            title={`Use ${nextTheme} theme`}
+            title={
+              nextTheme === "light"
+                ? t("footer.useLightTheme")
+                : t("footer.useDarkTheme")
+            }
           >
             <svg
               viewBox="0 0 24 24"
@@ -71,9 +77,12 @@ export default function AppFooter() {
                 <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />
               )}
             </svg>
-            <span className="wm-sr-only">Use </span>
-            <span>{nextTheme === "light" ? "Light" : "Dark"}</span>
-            <span className="wm-sr-only"> theme</span>
+            <Trans
+              i18nKey={
+                nextTheme === "light" ? "footer.lightTheme" : "footer.darkTheme"
+              }
+              components={{ hidden: <span className="wm-sr-only" /> }}
+            />
           </button>
           <button
             type="button"
@@ -83,17 +92,18 @@ export default function AppFooter() {
             onClick={openFeatureFlags}
           >
             <FontAwesome name="sliders" aria-hidden="true" />
-            Feature flags
+            {t("footer.featureFlags")}
           </button>
         </div>
       </nav>
       {flagsOpen && (
-        <Dialog open onClose={closeFeatureFlags} title="Feature flags">
+        <Dialog
+          open
+          onClose={closeFeatureFlags}
+          title={t("featureFlags.title")}
+        >
           <div className="transit-feature-flags-content">
-            <p>
-              Experimental features are off by default. Changes apply
-              immediately in this tab and reset on reload.
-            </p>
+            <p>{t("featureFlags.intro")}</p>
             <label
               className="transit-feature-flag"
               htmlFor="feature-walking-estimates"
@@ -105,14 +115,10 @@ export default function AppFooter() {
                 aria-describedby="feature-walking-description"
                 onChange={changeWalkingEnabled}
               />
-              Enable walking estimates
+              {t("featureFlags.walking")}
             </label>
             <p id="feature-walking-description">
-              Nearby sends your current location and stop coordinates, or the
-              endpoints of trip-planner walking legs, to Mapbox to estimate
-              walking distances and paths. GPS and mapped paths may be
-              inaccurate; accessibility is not verified. Turning this off
-              cancels requests and removes the walking path.
+              {t("featureFlags.walkingDescription")}
             </p>
           </div>
         </Dialog>

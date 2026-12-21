@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useMemo, useReducer } from "react";
+import { useTranslation } from "react-i18next";
 import {
   addStoredRouteToBookmarkGroup,
   fetchStoredBookmarkSections,
@@ -312,11 +313,9 @@ export function useBookmarkError(...domains: Domain[]) {
 
 /** Shows an alert when bookmarks can't be read from or saved to storage. */
 export function BookmarkStorageErrors() {
+  const { t } = useTranslation();
   const error = useBookmarkError();
   return error ? (
-    <p role="alert">
-      Bookmarks could not be loaded or saved. {error} Check browser storage and
-      try again.
-    </p>
+    <p role="alert">{t("bookmarks.storageError", { error })}</p>
   ) : null;
 }
