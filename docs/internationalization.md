@@ -75,7 +75,8 @@ location</hidden>"` with `components={{ hidden: <span className="wm-sr-only" /> 
    `placeCategoryName(t, category)` from `view/nearby/util/placeLabels.ts`. The
    English labels in `@overworld/places` are only used for search.
 7. Use CSS logical properties, such as `margin-inline-start`, and mirror
-   directional icons when `dir` is `rtl`.
+   directional icons when `dir` is `rtl`. See
+   [Right-to-left layouts](#right-to-left-layouts).
 8. APIs return error codes, and the UI turns each one into a catalog message.
 
 ## Times and distances
@@ -113,6 +114,33 @@ and `mi`. Put a formatted value that stands alone in an element with
 message in a `<Trans>` component with `translate="no"`.
 [wintermuted/corpo#273](https://github.com/wintermuted/corpo/issues/273) tracks
 making the pseudo-locales exercise formatting.
+
+## Right-to-left layouts
+
+Stylesheets use logical properties, such as `padding-inline-start`,
+`inset-inline-end` and `text-align: start`, so layouts mirror when `<html dir>`
+is `rtl`. Two kinds of physical positioning stay on purpose:
+
+- **Map popups.** Mapbox anchors popups by their physical side (the
+  `mapboxgl-popup-anchor-left` tip styles in `index.css` and
+  `NearbyViewComponent.scss`), and the map itself doesn't mirror.
+- **Popovers placed from measured positions**, such as the places help panel
+  and the route control popover, which set `left` and `top` from
+  `getBoundingClientRect()` in viewport coordinates.
+
+Icons that point along the reading direction, such as back and disclosure
+carets, mirror in right-to-left languages through
+`@overworld/ui/directional-icons.css`, which the app and Storybook load. It
+lists Font Awesome's left and right carets, chevrons, angles and arrows, so a
+new directional icon from that set mirrors without extra work. The rule reads
+the `dir` attribute rather than `:dir(rtl)`, because the build rewrites
+`:dir(rtl)` as a list of right-to-left languages that leaves out `en-Arab`.
+Its zero specificity lets a component's own transform, such as an open
+disclosure's rotated caret, still apply. Icons that don't point, such as a
+clock or a bus, don't mirror. A `›` in a message, such as "View arrivals ›",
+mirrors on its own, because Unicode mirrors that character in right-to-left
+text.
+
 ## What's checked
 
 | Check     | What it covers                                                                                                                                                                                                                                                   | Where it runs                                                           |
@@ -121,6 +149,7 @@ making the pseudo-locales exercise formatting.
 | Types     | `t()` and `<Trans i18nKey>` only take keys in the English catalog                                                                                                                                                                                                | `npm run typecheck`, in the Deploy PR Preview workflow                  |
 | Catalogs  | Every literal key that the app, `@overworld/ui` and `@overworld/maps` use is in English, and every other language has English's keys, plural forms and variables                                                                                                 | `npm test` (`src/i18n/catalogs.test.ts`), in the Deploy PR Preview workflow |
 | Pages     | Every route, in `en-XA` and `en-Arab`: `<html lang>` and `dir`, and that the title, visible text and user-facing attributes are pseudo-localized and the page doesn't scroll sideways                                                     | `npm run test:pseudo-locale`, in the Internationalization workflow      |
+| Mirroring | The back caret mirrors in `en-Arab` and not in `en-XA`                                                                                                                                                                                                           | `npm run test:pseudo-locale`, in the Internationalization workflow      |
 | Build     | The production build doesn't contain the pseudo-locales                                                                                                                                                                                                          | The Internationalization workflow                                       |
 
 The routes are listed once, in `e2e/routes.ts`, for the accessibility and
@@ -186,7 +215,7 @@ Current exceptions:
 | Nearby stops and routes                                       | `nearby/stops`, `nearby/routes`, `nearby/simple-routes` and their detail routes          | Done                                                      |
 | Nearby directions                                             | `nearby/planner`, `nearby/directions`, `nearby/directions/arrivals`, `nearby/directions/trip` | Done                                                      |
 | API error codes                                               | None                                                                                     | [#1068](https://github.com/wintermuted/overworld/issues/1068) |
-| Logical CSS and mirrored icons                                | None                                                                                     | [#1069](https://github.com/wintermuted/overworld/issues/1069) |
+| Logical CSS and mirrored icons                                | None                                                                                     | Done                                                      |
 
 ## What isn't covered
 

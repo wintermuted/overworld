@@ -61,7 +61,7 @@
   width: 100%;
   justify-content: flex-start;
   white-space: normal;
-  text-align: left;
+  text-align: start;
   overflow-wrap: anywhere;
 }
 
@@ -163,7 +163,7 @@
   background: var(--wm-color-surface);
   color: var(--wm-color-text);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 
   &:hover,
@@ -246,7 +246,8 @@
   }
 
   .transit-planner-leg-duration {
-    margin: var(--wm-space-2) 0 0 1.5rem;
+    margin-block: var(--wm-space-2) 0;
+    margin-inline: 1.5rem 0;
   }
 }
 
@@ -286,8 +287,8 @@
   padding: 0;
   padding-top: 5px;
   padding-bottom: 5px;
-  padding-left: 10px;
-  padding-right: 10px;
+  padding-inline-start: 10px;
+  padding-inline-end: 10px;
   line-height: 35px;
   position: relative;
   display: flex;
@@ -300,7 +301,7 @@
     border: none;
     font-size: 22px;
     font-weight: bold;
-    text-align: left;
+    text-align: start;
     border: 0 !important;
   }
 }
@@ -323,7 +324,7 @@
 }
 
 .direction-circle-wrapper {
-  margin-right: 5px;
+  margin-inline-end: 5px;
 }
 
 .nearby-route {
@@ -331,7 +332,7 @@
 }
 
 .train-route-indicator {
-  margin-right: 5px;
+  margin-inline-end: 5px;
 }
 
 .route-green {
@@ -392,7 +393,7 @@
 .transit-route-control-count {
   position: absolute;
   top: -0.3rem;
-  right: -0.3rem;
+  inset-inline-end: -0.3rem;
   min-width: 1.15rem;
   padding: 0 0.2rem;
   border: 1px solid var(--wm-color-accent-border);

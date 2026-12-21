@@ -7,7 +7,7 @@
 .arrivals-table th,
 .arrivals-table td {
   padding: 5px;
-  text-align: left;
+  text-align: start;
 }
 
 .arrivals-loading {
