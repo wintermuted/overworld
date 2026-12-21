@@ -1,3 +1,5 @@
+import { BookmarkError } from "./errors";
+
 /** The local storage key for the saved route bookmark groups. */
 export const ROUTE_BOOKMARK_GROUPS = "ROUTE_BOOKMARK_GROUPS_V1";
 
@@ -19,8 +21,8 @@ interface StoredRouteBookmarkGroups {
  * Returns the route bookmark groups saved in local storage, with duplicate
  * route IDs removed, or an empty object if there are none.
  *
- * @throws `Error` if the stored value is malformed, has an unsupported
- *   version or contains an invalid group.
+ * @throws `BookmarkError` (`corrupt`) if the stored value is malformed, has an
+ *   unsupported version or contains an invalid group.
  */
 function readStoredGroups(): RouteBookmarkGroups {
   const contents = localStorage.getItem(ROUTE_BOOKMARK_GROUPS);
@@ -32,7 +34,7 @@ function readStoredGroups(): RouteBookmarkGroups {
   try {
     stored = JSON.parse(contents);
   } catch {
-    throw new Error("Stored route groups are malformed.");
+    throw new BookmarkError("Stored route groups are malformed.", "corrupt");
   }
 
   if (
@@ -42,7 +44,10 @@ function readStoredGroups(): RouteBookmarkGroups {
     typeof stored.groups !== "object" ||
     Array.isArray(stored.groups)
   ) {
-    throw new Error("Stored route groups have an unsupported format.");
+    throw new BookmarkError(
+      "Stored route groups have an unsupported format.",
+      "corrupt",
+    );
   }
 
   return Object.keys(stored.groups).reduce((groups, sectionId) => {
@@ -53,13 +58,14 @@ function readStoredGroups(): RouteBookmarkGroups {
       numericSectionId >= 0 &&
       String(numericSectionId) === sectionId &&
       Array.isArray(routeIds) &&
-      routeIds.every(routeId => Number.isInteger(routeId) && routeId > 0)
+      routeIds.every((routeId) => Number.isInteger(routeId) && routeId > 0)
     ) {
-      groups[numericSectionId] = Array.from(
-        new Set(routeIds)
-      );
+      groups[numericSectionId] = Array.from(new Set(routeIds));
     } else {
-      throw new Error("Stored route groups contain malformed records.");
+      throw new BookmarkError(
+        "Stored route groups contain malformed records.",
+        "corrupt",
+      );
     }
     return groups;
   }, {} as RouteBookmarkGroups);
@@ -75,8 +81,8 @@ function writeStoredGroups(groups: RouteBookmarkGroups) {
  * Returns the route bookmark groups saved in local storage, or an empty object
  * if there are none.
  *
- * @throws `Error` if the stored value is malformed, has an unsupported
- *   version or contains an invalid group.
+ * @throws `BookmarkError` (`corrupt`) if the stored value is malformed, has an
+ *   unsupported version or contains an invalid group.
  */
 export function fetchStoredRouteBookmarkGroups(): RouteBookmarkGroups {
   return readStoredGroups();
@@ -89,16 +95,23 @@ export function fetchStoredRouteBookmarkGroups(): RouteBookmarkGroups {
  * @param sectionId - The ID of the bookmark section, a non-negative integer.
  * @param routeId - The ID of the route, a positive integer.
  * @returns All the route bookmark groups after the change.
- * @throws `Error` if either ID is invalid.
- * @throws `Error` if the saved groups can't be read.
+ * @throws `BookmarkError` (`invalidInput`) if either ID is invalid.
+ * @throws `BookmarkError` if the saved groups can't be read.
  */
 export function addStoredRouteToBookmarkGroup(
   sectionId: number,
-  routeId: number
+  routeId: number,
 ): RouteBookmarkGroups {
-  if (!Number.isInteger(sectionId) || sectionId < 0 ||
-      !Number.isInteger(routeId) || routeId <= 0) {
-    throw new Error("Valid section and route IDs are required.");
+  if (
+    !Number.isInteger(sectionId) ||
+    sectionId < 0 ||
+    !Number.isInteger(routeId) ||
+    routeId <= 0
+  ) {
+    throw new BookmarkError(
+      "Valid section and route IDs are required.",
+      "invalidInput",
+    );
   }
 
   const groups = readStoredGroups();
@@ -117,20 +130,27 @@ export function addStoredRouteToBookmarkGroup(
  * @param sectionId - The ID of the bookmark section, a non-negative integer.
  * @param routeId - The ID of the route, a positive integer.
  * @returns All the route bookmark groups after the change.
- * @throws `Error` if either ID is invalid.
- * @throws `Error` if the saved groups can't be read.
+ * @throws `BookmarkError` (`invalidInput`) if either ID is invalid.
+ * @throws `BookmarkError` if the saved groups can't be read.
  */
 export function removeStoredRouteFromBookmarkGroup(
   sectionId: number,
-  routeId: number
+  routeId: number,
 ): RouteBookmarkGroups {
-  if (!Number.isInteger(sectionId) || sectionId < 0 ||
-      !Number.isInteger(routeId) || routeId <= 0) {
-    throw new Error("Valid section and route IDs are required.");
+  if (
+    !Number.isInteger(sectionId) ||
+    sectionId < 0 ||
+    !Number.isInteger(routeId) ||
+    routeId <= 0
+  ) {
+    throw new BookmarkError(
+      "Valid section and route IDs are required.",
+      "invalidInput",
+    );
   }
 
   const groups = readStoredGroups();
-  groups[sectionId] = (groups[sectionId] || []).filter(id => id !== routeId);
+  groups[sectionId] = (groups[sectionId] || []).filter((id) => id !== routeId);
   if (groups[sectionId].length === 0) {
     delete groups[sectionId];
   }
@@ -142,14 +162,14 @@ export function removeStoredRouteFromBookmarkGroup(
  * Deletes a bookmark section's route group from local storage.
  *
  * @returns All the route bookmark groups after the change.
- * @throws `Error` if `sectionId` is not a non-negative integer.
- * @throws `Error` if the saved groups can't be read.
+ * @throws `BookmarkError` (`invalidInput`) if `sectionId` is not a non-negative integer.
+ * @throws `BookmarkError` if the saved groups can't be read.
  */
 export function removeStoredRouteBookmarkGroup(
-  sectionId: number
+  sectionId: number,
 ): RouteBookmarkGroups {
   if (!Number.isInteger(sectionId) || sectionId < 0) {
-    throw new Error("A valid section ID is required.");
+    throw new BookmarkError("A valid section ID is required.", "invalidInput");
   }
 
   const groups = readStoredGroups();
@@ -163,19 +183,19 @@ export function removeStoredRouteBookmarkGroup(
  * deletes groups that become empty.
  *
  * @returns All the route bookmark groups after the change.
- * @throws `Error` if `routeId` is not a positive integer.
- * @throws `Error` if the saved groups can't be read.
+ * @throws `BookmarkError` (`invalidInput`) if `routeId` is not a positive integer.
+ * @throws `BookmarkError` if the saved groups can't be read.
  */
 export function removeStoredRouteFromAllBookmarkGroups(
-  routeId: number
+  routeId: number,
 ): RouteBookmarkGroups {
   if (!Number.isInteger(routeId) || routeId <= 0) {
-    throw new Error("A valid route ID is required.");
+    throw new BookmarkError("A valid route ID is required.", "invalidInput");
   }
 
   const groups = readStoredGroups();
-  Object.keys(groups).forEach(sectionId => {
-    groups[sectionId] = groups[sectionId].filter(id => id !== routeId);
+  Object.keys(groups).forEach((sectionId) => {
+    groups[sectionId] = groups[sectionId].filter((id) => id !== routeId);
     if (groups[sectionId].length === 0) {
       delete groups[sectionId];
     }

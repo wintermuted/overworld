@@ -1,4 +1,5 @@
 import { vi } from "vitest";
+import { WalkingError } from "@overworld/routing";
 import React, { act } from "react";
 import { createRoot, Root } from "react-dom/client";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
@@ -261,7 +262,9 @@ describe("Nearby Stops card headers and shared marker highlights", () => {
 
   it("reports routing failures and retries without silently substituting straight-line ranks", async () => {
     vi.mocked(getWalkingEstimates)
-      .mockRejectedValueOnce(new Error("Mapbox routing access is unavailable."))
+      .mockRejectedValueOnce(
+        new WalkingError("Mapbox routing access is unavailable.", "rejected"),
+      )
       .mockResolvedValueOnce(
         new Map([
           [101, { status: "ready", meters: 200, seconds: 180 }],
@@ -271,7 +274,7 @@ describe("Nearby Stops card headers and shared marker highlights", () => {
     render(stops, 1000, true);
     await act(async () => {});
     expect(container.querySelector('[role="alert"]').textContent).toContain(
-      "routing access is unavailable",
+      "Check Mapbox routing access",
     );
     expect(container.querySelector('[role="alert"]').textContent).toContain(
       "not ranked by walking distance",

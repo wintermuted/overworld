@@ -7,6 +7,7 @@ import { SearchRadiusSelection } from "./SearchRadiusSelection";
 import { VehicleFeed } from "../util/useVehiclePositions";
 import { PlacesScope, placesScopeName } from "../util/placeLabels";
 import PlacesLoadStatus from "./PlacesLoadStatus";
+import { vehicleFeedMessageText } from "../../../i18n/errorText";
 
 /** A map position as `[longitude, latitude]`, despite the name. */
 export type LatLngCoords = number[];
@@ -135,14 +136,11 @@ function NearbyMapV2({
     error: t("nearbyPlaces.map.vehiclesError"),
     paused: t("nearbyPlaces.map.vehiclesPaused"),
   };
-  // The feed's own message is English text from the vehicle client.
-  const vehicleMessage = vehicleMapError ? (
-    t("nearbyPlaces.map.vehicleSymbolsError")
-  ) : vehicleFeed.message ? (
-    <span translate="no">{vehicleFeed.message}</span>
-  ) : (
-    vehicleStatus[vehicleFeed.status]
-  );
+  const vehicleMessage = vehicleMapError
+    ? t("nearbyPlaces.map.vehicleSymbolsError")
+    : vehicleFeed.messageCode
+      ? vehicleFeedMessageText(t, vehicleFeed.messageCode)
+      : vehicleStatus[vehicleFeed.status];
   const locationLabel = t("nearbyPlaces.map.currentLocation");
 
   return (

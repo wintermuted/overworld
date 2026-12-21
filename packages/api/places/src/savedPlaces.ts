@@ -14,19 +14,38 @@ export type SavedPlaces = Record<string, string>;
  * names.
  */
 export function readSavedPlaces(): SavedPlaces {
-  const value: unknown = JSON.parse(localStorage.getItem(SAVED_PLACES_KEY) ?? "[]");
-  if (!Array.isArray(value) || !value.every(entry => entry && typeof entry === "object" &&
-    typeof entry.id === "string" && entry.id.length <= 200 && placeCategoryForId(entry.id) &&
-    typeof entry.name === "string" && entry.name.trim() && entry.name.length <= 500) ||
-    new Set(value.map(entry => entry.id)).size !== value.length) throw new Error("Invalid saved places");
-  return Object.fromEntries(value.map(entry => [entry.id, entry.name]));
+  const value: unknown = JSON.parse(
+    localStorage.getItem(SAVED_PLACES_KEY) ?? "[]",
+  );
+  if (
+    !Array.isArray(value) ||
+    !value.every(
+      (entry) =>
+        entry &&
+        typeof entry === "object" &&
+        typeof entry.id === "string" &&
+        entry.id.length <= 200 &&
+        placeCategoryForId(entry.id) &&
+        typeof entry.name === "string" &&
+        entry.name.trim() &&
+        entry.name.length <= 500,
+    ) ||
+    new Set(value.map((entry) => entry.id)).size !== value.length
+  )
+    throw new Error("Invalid saved places");
+  return Object.fromEntries(value.map((entry) => [entry.id, entry.name]));
 }
+/**
+ * Why saved places failed: `readFailed` if they couldn't be read, so changes are blocked until a
+ * retry, or `saveFailed` if a change couldn't be saved.
+ */
+export type SavedPlacesErrorCode = "readFailed" | "saveFailed";
 /** The saved places and the actions that change them, returned by {@link useSavedPlaces}. */
 export interface SavedPlaceControls {
   /** The saved places. Empty when they could not be read. */
   saved: SavedPlaces;
-  /** A message to show the user when reading or writing saved places failed, or `undefined`. */
-  error?: string;
+  /** Why reading or writing saved places failed, or `undefined`. Map it to text for the user. */
+  errorCode?: SavedPlacesErrorCode;
   /** Saves a place, or removes it if it is already saved. */
   toggle: (place: InterestPlace) => void;
   /** Removes the place with an id from the saved places. */
@@ -37,14 +56,19 @@ export interface SavedPlaceControls {
 /**
  * Reads the saved places for {@link useSavedPlaces}, catching and logging read errors.
  *
- * @returns The saved places; or, if they could not be read, no places, an `error` message to show,
+ * @returns The saved places; or, if they could not be read, no places, the `readFailed` error code,
  * and `unreadable` set so the hook doesn't overwrite the stored data.
  */
-function readState(): { saved: SavedPlaces; error?: string; unreadable?: boolean } {
-  try { return { saved: readSavedPlaces() }; }
-  catch (error) {
+function readState(): {
+  saved: SavedPlaces;
+  errorCode?: SavedPlacesErrorCode;
+  unreadable?: boolean;
+} {
+  try {
+    return { saved: readSavedPlaces() };
+  } catch (error) {
     console.warn("Could not read saved places.", error);
-    return { saved: {}, unreadable: true, error: "Saved places could not be read on this device. Existing data has not been overwritten. Retry to read it again." };
+    return { saved: {}, unreadable: true, errorCode: "readFailed" };
   }
 }
 /**
@@ -60,7 +84,8 @@ export function useSavedPlaces(): SavedPlaceControls {
   const retry = () => setState(readState());
   useEffect(() => {
     const changed = (event: StorageEvent) => {
-      if (event.key === SAVED_PLACES_KEY || event.key === null) setState(readState());
+      if (event.key === SAVED_PLACES_KEY || event.key === null)
+        setState(readState());
     };
     window.addEventListener("storage", changed);
     return () => window.removeEventListener("storage", changed);
@@ -72,13 +97,23 @@ export function useSavedPlaces(): SavedPlaceControls {
       const saved = readSavedPlaces();
       if (place && !saved[id]) saved[id] = place.name;
       else delete saved[id];
-      localStorage.setItem(SAVED_PLACES_KEY, JSON.stringify(Object.entries(saved).map(([key, name]) => ({ id: key, name }))));
+      localStorage.setItem(
+        SAVED_PLACES_KEY,
+        JSON.stringify(
+          Object.entries(saved).map(([key, name]) => ({ id: key, name })),
+        ),
+      );
       setState({ saved });
     } catch (error) {
       console.warn("Could not update saved places.", error);
-      setState(previous => ({ ...previous, error: "Saved places could not be updated on this device. Your changes were not saved. Retry before trying again." }));
+      setState((previous) => ({ ...previous, errorCode: "saveFailed" }));
     }
   }
-  return { saved: state.saved, error: state.error, retry,
-    toggle: place => write(place.id, place), remove: id => write(id) };
+  return {
+    saved: state.saved,
+    errorCode: state.errorCode,
+    retry,
+    toggle: (place) => write(place.id, place),
+    remove: (id) => write(id),
+  };
 }
