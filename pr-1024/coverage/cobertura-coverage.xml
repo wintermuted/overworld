@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <!DOCTYPE coverage SYSTEM "http://cobertura.sourceforge.net/xml/coverage-04.dtd">
-<coverage lines-valid="5600" lines-covered="5070" line-rate="0.9053" branches-valid="5706" branches-covered="4896" branch-rate="0.858" timestamp="1797749206978" complexity="0" version="0.1">
+<coverage lines-valid="5600" lines-covered="5070" line-rate="0.9053" branches-valid="5706" branches-covered="4896" branch-rate="0.858" timestamp="1797820466991" complexity="0" version="0.1">
   <sources>
     <source>/home/runner/work/overworld/overworld</source>
   </sources>
@@ -5772,27 +5772,27 @@
             </method>
             <method name="(anonymous_1)" hits="20" signature="()V">
               <lines>
-                <line number="41" hits="20"/>
+                <line number="42" hits="20"/>
               </lines>
             </method>
             <method name="closeMenu" hits="4" signature="()V">
               <lines>
-                <line number="43" hits="4"/>
+                <line number="44" hits="4"/>
               </lines>
             </method>
             <method name="toggleMenu" hits="4" signature="()V">
               <lines>
-                <line number="47" hits="4"/>
+                <line number="48" hits="4"/>
               </lines>
             </method>
             <method name="(anonymous_4)" hits="4" signature="()V">
               <lines>
-                <line number="48" hits="4"/>
+                <line number="49" hits="4"/>
               </lines>
             </method>
             <method name="handleKeyDown" hits="3" signature="()V">
               <lines>
-                <line number="51" hits="3"/>
+                <line number="52" hits="3"/>
               </lines>
             </method>
           </methods>
@@ -5802,23 +5802,23 @@
             <line number="27" hits="33" branch="false"/>
             <line number="28" hits="33" branch="false"/>
             <line number="29" hits="33" branch="false"/>
-            <line number="30" hits="33" branch="true" condition-coverage="100% (2/2)"/>
-            <line number="32" hits="33" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="31" hits="33" branch="true" condition-coverage="100% (2/2)"/>
             <line number="33" hits="33" branch="true" condition-coverage="100% (2/2)"/>
-            <line number="35" hits="33" branch="true" condition-coverage="100% (3/3)"/>
-            <line number="39" hits="33" branch="true" condition-coverage="100% (2/2)"/>
-            <line number="41" hits="33" branch="false"/>
-            <line number="44" hits="4" branch="false"/>
-            <line number="48" hits="4" branch="false"/>
-            <line number="53" hits="3" branch="false"/>
-            <line number="56" hits="3" branch="true" condition-coverage="100% (4/4)"/>
-            <line number="57" hits="1" branch="false"/>
+            <line number="34" hits="33" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="36" hits="33" branch="true" condition-coverage="100% (3/3)"/>
+            <line number="40" hits="33" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="42" hits="33" branch="false"/>
+            <line number="45" hits="4" branch="false"/>
+            <line number="49" hits="4" branch="false"/>
+            <line number="54" hits="3" branch="false"/>
+            <line number="57" hits="3" branch="true" condition-coverage="100% (4/4)"/>
             <line number="58" hits="1" branch="false"/>
             <line number="59" hits="1" branch="false"/>
-            <line number="61" hits="2" branch="true" condition-coverage="75% (3/4)"/>
-            <line number="62" hits="2" branch="false"/>
+            <line number="60" hits="1" branch="false"/>
+            <line number="62" hits="2" branch="true" condition-coverage="75% (3/4)"/>
             <line number="63" hits="2" branch="false"/>
-            <line number="67" hits="33" branch="false"/>
+            <line number="64" hits="2" branch="false"/>
+            <line number="68" hits="33" branch="false"/>
           </lines>
         </class>
       </classes>
@@ -6446,9 +6446,9 @@
             <line number="115" hits="70" branch="false"/>
             <line number="116" hits="70" branch="false"/>
             <line number="117" hits="70" branch="false"/>
-            <line number="121" hits="565" branch="true" condition-coverage="100% (3/3)"/>
-            <line number="122" hits="565" branch="true" condition-coverage="50% (1/2)"/>
-            <line number="132" hits="565" branch="false"/>
+            <line number="122" hits="565" branch="true" condition-coverage="100% (3/3)"/>
+            <line number="125" hits="565" branch="true" condition-coverage="50% (1/2)"/>
+            <line number="137" hits="565" branch="false"/>
           </lines>
         </class>
         <class name="NearbyNeighborhoodsMap.tsx" filename="packages/applications/go-by-transit/src/view/nearby/components/NearbyNeighborhoodsMap.tsx" line-rate="0" branch-rate="0">
@@ -7406,7 +7406,7 @@
             </method>
             <method name="(anonymous_29)" hits="4" signature="()V">
               <lines>
-                <line number="260" hits="4"/>
+                <line number="257" hits="4"/>
               </lines>
             </method>
           </methods>
@@ -7453,7 +7453,7 @@
             <line number="218" hits="6" branch="false"/>
             <line number="219" hits="6" branch="false"/>
             <line number="249" hits="2" branch="false"/>
-            <line number="261" hits="4" branch="false"/>
+            <line number="258" hits="4" branch="false"/>
           </lines>
         </class>
         <class name="NearbySimpleRouteArrivals.tsx" filename="packages/applications/go-by-transit/src/view/nearby/components/NearbySimpleRouteArrivals.tsx" line-rate="0.9042" branch-rate="0.8571">
