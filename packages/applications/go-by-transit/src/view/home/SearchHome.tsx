@@ -1,7 +1,12 @@
 import { Button } from "@wintermuted/ui-react";
 import React, { useEffect, useRef, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { Link } from "react-router-dom";
-import { SHORTCUTS } from "../../api/localstorage/bookmarkShortcuts";
+import {
+  SHORTCUTS,
+  type ShortcutKey,
+} from "../../api/localstorage/bookmarkShortcuts";
 import { useBookmarkShortcuts } from "@overworld/bookmarks/react";
 import { readRecentJourneys } from "../../api/localstorage/recentJourneys";
 import { useBookmarks } from "../../state/bookmarks/BookmarksProvider";
@@ -13,10 +18,30 @@ import StopSearch from "./StopSearch";
 import "./SearchHome.scss";
 
 /**
+ * Returns the label of a Home or Work bookmark shortcut.
+ *
+ * @param t - The app's translation function.
+ * @param key - The shortcut.
+ */
+function shortcutLabel(t: TFunction, key: ShortcutKey) {
+  switch (key) {
+    case "home_location":
+      return t("home.bookmarks.homeStop");
+    case "work_location":
+      return t("home.bookmarks.workStop");
+    case "home_commute":
+      return t("home.bookmarks.homeCommute");
+    case "work_commute":
+      return t("home.bookmarks.workCommute");
+  }
+}
+
+/**
  * Shows the journeys the user recently found in the trip planner, read from
  * this device's storage.
  */
 function RecentJourneys() {
+  const { t } = useTranslation();
   const [history] = useState(() => {
     try {
       return { journeys: readRecentJourneys(), error: false };
@@ -29,17 +54,30 @@ function RecentJourneys() {
       className="transit-search-section"
       aria-labelledby="homepage-recent"
     >
-      <h3 id="homepage-recent">Recent journeys</h3>
+      <h3 id="homepage-recent">{t("home.recent.title")}</h3>
       {history.error ? (
-        <p>Recent journeys are unavailable on this device.</p>
+        <p>{t("home.recent.unavailable")}</p>
       ) : history.journeys.length === 0 ? (
-        <p>Trips you find in the planner appear here.</p>
+        <p>{t("home.recent.empty")}</p>
       ) : (
         <ul className="transit-search-list">
           {history.journeys.map(({ from, to }) => (
             <li key={`${from.locid}-${to.locid}`}>
               <Link to={`/planner?from=${from.locid}&to=${to.locid}`}>
-                {from.desc} ({from.locid}) to {to.desc} ({to.locid})
+                <Trans
+                  t={t}
+                  i18nKey="home.recent.journey"
+                  values={{
+                    fromName: from.desc,
+                    fromId: from.locid,
+                    toName: to.desc,
+                    toId: to.locid,
+                  }}
+                  components={{
+                    from: <span translate="no" />,
+                    to: <span translate="no" />,
+                  }}
+                />
               </Link>
             </li>
           ))}
@@ -54,13 +92,16 @@ function RecentJourneys() {
  * bookmarked stops and three other bookmarked routes.
  */
 function BookmarkPreview() {
+  const { t } = useTranslation();
   const { stops, routes } = useBookmarks();
   const { shortcuts, error } = useBookmarkShortcuts(stops, routes);
-  const quickLinks = SHORTCUTS.flatMap(({ key, kind, label }) => {
+  const quickLinks = SHORTCUTS.flatMap(({ key, kind }) => {
     const id = shortcuts[key];
     const bookmark =
       id === undefined ? undefined : (kind === "stop" ? stops : routes)[id];
-    return bookmark ? [{ key, kind, id, label, desc: bookmark.desc }] : [];
+    return bookmark
+      ? [{ key, kind, id, label: shortcutLabel(t, key), desc: bookmark.desc }]
+      : [];
   });
   const pinnedStops = new Set(
     quickLinks.filter((link) => link.kind === "stop").map((link) => link.id),
@@ -79,8 +120,8 @@ function BookmarkPreview() {
       className="transit-search-section"
       aria-labelledby="homepage-bookmarks"
     >
-      <h3 id="homepage-bookmarks">Bookmarks</h3>
-      {error && <p role="alert">{error}</p>}
+      <h3 id="homepage-bookmarks">{t("home.bookmarks.title")}</h3>
+      {error && <p role="alert">{t("home.bookmarks.shortcutsError")}</p>}
       {quickLinks.length > 0 ||
       stopEntries.length > 0 ||
       routeEntries.length > 0 ? (
@@ -88,30 +129,61 @@ function BookmarkPreview() {
           {quickLinks.map(({ key, kind, id, label, desc }) => (
             <li key={key}>
               <Link to={kind === "stop" ? `/stop/${id}` : `/lines/${id}`}>
-                <strong>{label}:</strong>{" "}
-                {desc || (kind === "stop" ? "Stop" : "Transit route")} ({id})
+                <Trans
+                  t={t}
+                  i18nKey={
+                    desc
+                      ? "home.bookmarks.shortcut"
+                      : kind === "stop"
+                        ? "home.bookmarks.shortcutStop"
+                        : "home.bookmarks.shortcutRoute"
+                  }
+                  values={{ label, name: desc, id }}
+                  components={{
+                    strong: <strong />,
+                    name: <span translate="no" />,
+                  }}
+                />
               </Link>
             </li>
           ))}
           {stopEntries.map(([id, stop]) => (
             <li key={`stop-${id}`}>
               <Link to={`/stop/${id}`}>
-                {stop.desc || "Stop"} ({id})
+                {stop.desc ? (
+                  <Trans
+                    t={t}
+                    i18nKey="home.bookmarks.stop"
+                    values={{ name: stop.desc, id }}
+                    components={{ name: <span translate="no" /> }}
+                  />
+                ) : (
+                  t("home.bookmarks.unnamedStop", { id })
+                )}
               </Link>
             </li>
           ))}
           {routeEntries.map((route) => (
             <li key={`route-${route.route}`}>
               <Link to={`/lines/${route.route}`}>
-                Route {route.route}: {route.desc || "Transit route"}
+                {route.desc ? (
+                  <Trans
+                    t={t}
+                    i18nKey="home.bookmarks.route"
+                    values={{ name: route.desc, id: route.route }}
+                    components={{ name: <span translate="no" /> }}
+                  />
+                ) : (
+                  t("home.bookmarks.unnamedRoute", { id: route.route })
+                )}
               </Link>
             </li>
           ))}
         </ul>
       ) : (
-        <p>No bookmarks yet. Save a stop or route to see it here.</p>
+        <p>{t("home.bookmarks.empty")}</p>
       )}
-      <Link to="/bookmarks">Manage bookmarks</Link>
+      <Link to="/bookmarks">{t("home.bookmarks.manage")}</Link>
     </section>
   );
 }
@@ -121,6 +193,7 @@ function BookmarkPreview() {
  * fails.
  */
 function MapPreview() {
+  const { t } = useTranslation();
   const container = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
     "loading",
@@ -143,18 +216,13 @@ function MapPreview() {
 
   return (
     <>
-      {status === "loading" && <p role="status">Loading the map preview…</p>}
-      {status === "error" && (
-        <p role="status">
-          The map preview is unavailable. You can still search stops or open
-          Nearby.
-        </p>
-      )}
+      {status === "loading" && <p role="status">{t("home.map.loading")}</p>}
+      {status === "error" && <p role="status">{t("home.map.unavailable")}</p>}
       <div
         ref={container}
         className="transit-search-map"
         role="region"
-        aria-label="Portland area map preview"
+        aria-label={t("home.map.label")}
       />
     </>
   );
@@ -165,27 +233,25 @@ function MapPreview() {
  * preview.
  */
 function NearbyPreview() {
+  const { t } = useTranslation();
   const [showMap, setShowMap] = useState(false);
   return (
     <section
       className="transit-search-section"
       aria-labelledby="homepage-nearby"
     >
-      <h3 id="homepage-nearby">Nearby</h3>
-      <p>
-        Search stops without sharing your location. In Nearby, use your location
-        or pick an area on the map.
-      </p>
+      <h3 id="homepage-nearby">{t("home.nearby.title")}</h3>
+      <p>{t("home.nearby.intro")}</p>
       <div className="transit-search-links">
-        <Link to="/nearby">Nearby routes</Link>
-        <Link to="/nearby/stops">Nearby stops</Link>
+        <Link to="/nearby">{t("home.nearby.routes")}</Link>
+        <Link to="/nearby/stops">{t("home.nearby.stops")}</Link>
         <Button
           type="button"
           variant="secondary"
           aria-expanded={showMap}
           onClick={() => setShowMap((open) => !open)}
         >
-          {showMap ? "Hide map preview" : "Preview Portland map"}
+          {showMap ? t("home.nearby.hideMap") : t("home.nearby.showMap")}
         </Button>
       </div>
       {showMap && <MapPreview />}
@@ -198,6 +264,7 @@ function NearbyPreview() {
  * journeys, bookmarks and service alerts.
  */
 export default function SearchHome() {
+  const { t } = useTranslation();
   const { alerts, systemAlerts, ...alertState } = useHomeAlerts();
   return (
     <div className="transit-search-home">
@@ -215,7 +282,7 @@ export default function SearchHome() {
         aria-labelledby="homepage-alerts-title"
         tabIndex={-1}
       >
-        <h3 id="homepage-alerts-title">Service alerts</h3>
+        <h3 id="homepage-alerts-title">{t("home.alerts.title")}</h3>
         <div className="transit-search-alerts">
           <SystemAlertsCard systemAlertsData={systemAlerts} {...alertState} />
           <AllAlertsCard alertsData={alerts} {...alertState} />
