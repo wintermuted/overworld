@@ -176,8 +176,8 @@ describe("accessible transit detail links", () => {
     expect(description.textContent).toBe(direction);
     expect(description.getAttribute("title")).toBe(direction);
     expect(stopDescription.textContent).toBe(`at ${stopName} (${stop.locid})`);
-    expect(stopDescription.getAttribute("title")).toBe(
-      `at ${stopName} (${stop.locid})`,
+    expect(stopDescription.querySelector("[title]").getAttribute("title")).toBe(
+      stopName,
     );
     expect(link.getAttribute("href")).toBe(
       "/nearby/simple-routes/54?stop=368&direction=1",

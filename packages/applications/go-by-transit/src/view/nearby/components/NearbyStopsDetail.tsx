@@ -1,6 +1,7 @@
 import { Button } from "@wintermuted/ui-react";
 import { Feature, LineString } from "geojson";
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { getArrivals } from "../../../api/trimet/arrivals";
 import {
@@ -44,6 +45,7 @@ export function NearbyStopsDetail({
   walkingEnabled = false,
   onWalkingRouteChanged,
 }: Props) {
+  const { t } = useTranslation();
   const { id } = useParams();
   const { search } = useLocation();
   const backTo = stopBackUrl(search);
@@ -60,9 +62,11 @@ export function NearbyStopsDetail({
   }, [id]);
 
   function toggleRoute(route: number) {
-    setSelectedRoutes((selected) => selected.includes(route)
-      ? selected.filter((item) => item !== route)
-      : [...selected, route]);
+    setSelectedRoutes((selected) =>
+      selected.includes(route)
+        ? selected.filter((item) => item !== route)
+        : [...selected, route],
+    );
   }
 
   useEffect(() => {
@@ -72,10 +76,14 @@ export function NearbyStopsDetail({
       try {
         const arrivals = await getArrivals(id, 90);
         const stopLocation = arrivals.location?.find(
-          (location) => location.id === Number(id)
+          (location) => location.id === Number(id),
         );
-        if (!stopLocation || !Number.isFinite(stopLocation.lat) ||
-            !Number.isFinite(stopLocation.lng) || !Array.isArray(arrivals.arrival)) {
+        if (
+          !stopLocation ||
+          !Number.isFinite(stopLocation.lat) ||
+          !Number.isFinite(stopLocation.lng) ||
+          !Array.isArray(arrivals.arrival)
+        ) {
           throw new Error("The requested stop was not reported.");
         }
         if (active) {
@@ -94,7 +102,9 @@ export function NearbyStopsDetail({
 
   useEffect(() => {
     if (state.id !== id || !state.data) return;
-    const stop = state.data.location.find((location) => location.id === Number(id));
+    const stop = state.data.location.find(
+      (location) => location.id === Number(id),
+    );
     if (!stop) return;
     try {
       return handleStopOpened(stop);
@@ -110,26 +120,37 @@ export function NearbyStopsDetail({
   if (state.id !== id || !state.data) {
     return (
       <div className="scrollarea">
-        <TopNavBar id={`Stop ${id}`} backTo={backTo} truncateTitle />
+        <TopNavBar
+          id={t("nearbyStops.stopsDetail.title", { id })}
+          backTo={backTo}
+          truncateTitle
+        />
         {state.id === id && state.error ? (
           <div role="alert">
-            <p>Could not load this stop&apos;s departures and location.</p>
-            <Button onClick={retryStop}>Retry stop</Button>
+            <p>{t("nearbyStops.stopsDetail.loadFailed")}</p>
+            <Button onClick={retryStop}>
+              {t("nearbyStops.stopsDetail.retry")}
+            </Button>
           </div>
         ) : (
-          <p role="status">Loading stop...</p>
+          <p role="status">{t("nearbyStops.stopsDetail.loading")}</p>
         )}
       </div>
     );
   }
   const data = state.data;
   const stopLocation = data.location.find(
-    (location) => location.id === Number(id)
+    (location) => location.id === Number(id),
   );
 
   return (
     <div className="scrollarea">
-      <TopNavBar id={stopLocation.desc} backTo={backTo} truncateTitle />
+      <TopNavBar
+        id={stopLocation.desc}
+        idIsData
+        backTo={backTo}
+        truncateTitle
+      />
       <br />
       <StopInfo
         stopLocation={stopLocation}
@@ -138,8 +159,11 @@ export function NearbyStopsDetail({
         onToggleRoute={toggleRoute}
       />
       <div className="transit-nearby-stop-plan">
-        <Link className="wm-btn wm-btn-primary" to={`/nearby/planner?to=${stopLocation.id}`}>
-          Plan a trip to this stop
+        <Link
+          className="wm-btn wm-btn-primary"
+          to={`/nearby/planner?to=${stopLocation.id}`}
+        >
+          {t("nearbyStops.stopsDetail.planTrip")}
         </Link>
         <StopBookmarkControlContainer
           locationId={stopLocation.id}
@@ -157,7 +181,7 @@ export function NearbyStopsDetail({
             lng: stopLocation.lng,
             locid: stopLocation.id,
           }}
-          title="Walk to stop"
+          title={t("nearbyStops.stopsDetail.walkTitle")}
         />
       )}
       <br />

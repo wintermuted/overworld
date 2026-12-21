@@ -2,13 +2,14 @@ import { Badge } from "@wintermuted/ui-react";
 import { map } from "lodash";
 import React, { useEffect, useState } from "react";
 import FontAwesome from "react-fontawesome";
+import { useTranslation } from "react-i18next";
 import { getArrivals } from "../../../../api/trimet/arrivals";
 import { Arrival } from "../../../../api/trimet/interfaces/arrivals";
 import { RouteDirectionStop } from "../../../../api/trimet/interfaces/routes";
 import { StopData, TrimetRoute } from "../../../../api/trimet/interfaces/types";
 import { getNearbyStops } from "../../../../api/trimet/stops";
 import { getMatchingStopTime, reportedTime } from "../../util/tripTimes";
-import { StopPredictionList, useTimeDisplay } from "@overworld/ui";
+import { StopPredictionList } from "@overworld/ui";
 
 /** Props for {@link StopsOnRoute}. */
 interface StopsOnRouteParams {
@@ -116,7 +117,7 @@ export function StopsOnRoute({
   selectedArrival,
   repeatedStopIds = [],
 }: StopsOnRouteParams) {
-  const { timezone } = useTimeDisplay();
+  const { t } = useTranslation();
   const [retry, setRetry] = useState(0);
   const [state, setState] = useState<PredictionsState>();
   const ids = Array.from(
@@ -225,41 +226,27 @@ export function StopsOnRoute({
 
   return (
     <StopPredictionList
-      updateNote={
-        canFetch && (
-          <>
-            {timezone === "utc"
-              ? "UTC"
-              : timezone === "local"
-                ? "Device local time"
-                : "Pacific time"}
-            {" · "}Updates every 30 seconds
-          </>
-        )
-      }
+      updateNote={canFetch && t("nearbyStops.stopsOnRoute.updates")}
       onRefresh={canFetch ? () => setRetry((value) => value + 1) : undefined}
       refreshLabel={
         !current || current.loading
-          ? "Retry"
+          ? t("nearbyStops.stopsOnRoute.retry")
           : hasError
-            ? "Try again"
-            : "Refresh"
+            ? t("nearbyStops.stopsOnRoute.tryAgain")
+            : t("nearbyStops.stopsOnRoute.refresh")
       }
       loading={
         canFetch &&
         (!current ||
           current.batches.some((batch) => batch.loading && !batch.arrivals))
       }
-      error={
-        hasError &&
-        "Some stop predictions could not be loaded or refreshed. Last received times are labeled; try again."
-      }
+      error={hasError && t("nearbyStops.stopsOnRoute.error")}
       notices={[
         ...(selectedArrival && !selectedArrival.tripID
-          ? ["This departure has no trip ID; stop times are not reported."]
+          ? [t("nearbyStops.stopsOnRoute.noTripId")]
           : []),
         ...(hasRepeatedStops
-          ? ["Times for repeated stops cannot be matched reliably."]
+          ? [t("nearbyStops.stopsOnRoute.repeatedStops")]
           : []),
       ]}
       stops={remainingStopsOnRoute.map((routeDirectionStop) => {
@@ -276,16 +263,16 @@ export function StopsOnRoute({
               )
             : undefined;
         const predictionLabel = !selectedArrival
-          ? "Select a departure"
+          ? t("nearbyStops.stopsOnRoute.selectDeparture")
           : repeated ||
               !selectedArrival.tripID ||
               !reportedTime(selectedArrival)
-            ? "Not reported"
+            ? t("nearbyStops.stopsOnRoute.notReported")
             : !batch || (batch.loading && !batch.arrivals)
-              ? "Loading..."
+              ? t("nearbyStops.stopsOnRoute.loading")
               : batch.error
-                ? "Unavailable"
-                : "Not reported";
+                ? t("nearbyStops.stopsOnRoute.unavailable")
+                : t("nearbyStops.stopsOnRoute.notReported");
         return {
           id: `${routeDirectionStop.locid}-${routeDirectionStop.seq}`,
           name: routeDirectionStop.desc,

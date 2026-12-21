@@ -1,6 +1,6 @@
 import { ListItem } from "@wintermuted/ui-react";
 import React from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Arrival } from "../../../../api/trimet/interfaces/arrivals";
 import {
@@ -35,6 +35,7 @@ function SimpleArrivalListItem({
   stop,
 }: ArrivalListItemParams) {
   const { t } = useTranslation("ui");
+  const { t: tApp } = useTranslation();
   if (!arrival || !route || !stop) {
     return null;
   }
@@ -58,11 +59,23 @@ function SimpleArrivalListItem({
       >
         <div className="transit-simple-arrival-content">
           <div className="transit-arrival-heading">
-            <strong className="transit-arrival-route">{routeId}</strong>
-            <span title={routeDirection.desc}>{routeDirection.desc}</span>
+            <strong className="transit-arrival-route" translate="no">
+              {routeId}
+            </strong>
+            <span title={routeDirection.desc} translate="no">
+              {routeDirection.desc}
+            </span>
           </div>
-          <small title={`at ${stopName} (${stop.locid})`}>
-            at {stopName} ({stop.locid})
+          <small>
+            <Trans
+              t={tApp}
+              i18nKey="nearbyStops.simpleArrival.atStop"
+              values={{ name: stopName, id: stop.locid }}
+              components={{
+                name: <span title={stopName} translate="no" />,
+                id: <span translate="no" />,
+              }}
+            />
           </small>
         </div>
         <div>

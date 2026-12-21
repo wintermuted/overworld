@@ -2,6 +2,7 @@ import { Button, Select } from "@wintermuted/ui-react";
 import { MultiSelect } from "@wintermuted/ui-react/select";
 import { join, map } from "lodash";
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { getArrivals } from "../../../api/trimet/arrivals";
 import { ArrivalData } from "../../../api/trimet/interfaces/arrivals";
@@ -13,7 +14,11 @@ import NearbyRouteControlPopover from "./NearbyRouteControlPopover";
 import NearbySubNav from "./common/NearbySubNav";
 import "./NearbyRoutes.scss";
 import SimpleRouteGroups from "./SimpleRouteGroups";
-import { filterRouteStructures, getRouteArrivals, getDisplayRoutes } from "./nearbyRouteArrivals";
+import {
+  filterRouteStructures,
+  getRouteArrivals,
+  getDisplayRoutes,
+} from "./nearbyRouteArrivals";
 import NearbyRouteInfo from "./NearbyRouteInfo";
 import { TrimetRoute as DetailedRoute } from "../../../api/trimet/interfaces/routes";
 
@@ -54,7 +59,10 @@ interface Props {
    * second argument is called if the route lines can't be drawn, and it
    * returns a function that removes the route from the map.
    */
-  onRouteInfoChanged?: (route: DetailedRoute, onError: () => void) => () => void;
+  onRouteInfoChanged?: (
+    route: DetailedRoute,
+    onError: () => void,
+  ) => () => void;
   /**
    * Called with the stop ID to highlight on the map from the route details
    * panel, or `undefined` to clear the highlight.
@@ -88,12 +96,17 @@ export default function NearbySimpleRoutes({
   onRouteInfoChanged,
   onRouteInfoStopHighlighted,
 }: Props) {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const routeValues = searchParams.getAll("route");
   const routeValue = routeValues[0];
   const parsedRoute = /^\d+$/.test(routeValue || "") ? Number(routeValue) : NaN;
-  const infoRouteId = routeValues.length === 1 && Number.isSafeInteger(parsedRoute) && parsedRoute > 0
-    ? parsedRoute : undefined;
+  const infoRouteId =
+    routeValues.length === 1 &&
+    Number.isSafeInteger(parsedRoute) &&
+    parsedRoute > 0
+      ? parsedRoute
+      : undefined;
   const invalidRoute = routeValues.length > 0 && infoRouteId === undefined;
   const infoButton = useRef<HTMLAnchorElement>(null);
   const [arrivalData, setArrivalData] = useState<ArrivalData>();
@@ -101,19 +114,27 @@ export default function NearbySimpleRoutes({
   const [loadError, setLoadError] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
   const [selectedFilterValues, setSelectedFilterValues] = useState<string[]>(
-    []
+    [],
   );
   const [sortBy, setSortBy] = useState<"arrival" | "distance" | "route">(
-    "arrival"
+    "arrival",
   );
-  const { clearHighlight, focusStop, hoverStop } = useStopHighlight(onStopHighlightChanged);
-  const walking = useWalkingEstimates(currentLocation, nearbyStops?.location ?? [], walkingEnabled);
+  const { clearHighlight, focusStop, hoverStop } = useStopHighlight(
+    onStopHighlightChanged,
+  );
+  const walking = useWalkingEstimates(
+    currentLocation,
+    nearbyStops?.location ?? [],
+    walkingEnabled,
+  );
 
   useEffect(() => {
     clearHighlight();
   }, [nearbyStops, isLoading, selectedFilterValues, sortBy, clearHighlight]);
 
-  function handleDisclosureToggle(event: React.SyntheticEvent<HTMLDetailsElement>) {
+  function handleDisclosureToggle(
+    event: React.SyntheticEvent<HTMLDetailsElement>,
+  ) {
     if (!event.currentTarget.open) {
       clearHighlight();
     }
@@ -146,7 +167,7 @@ export default function NearbySimpleRoutes({
 
       const locationIds = join(
         map(nearbyStops.location, (location) => location.locid),
-        ","
+        ",",
       );
 
       try {
@@ -172,10 +193,20 @@ export default function NearbySimpleRoutes({
   const routeStructures = useMemo(
     () =>
       arrivalData
-        ? getRouteArrivals(arrivalData, nearbyStops, currentLocation,
-            walkingEnabled ? walking.estimates : undefined)
+        ? getRouteArrivals(
+            arrivalData,
+            nearbyStops,
+            currentLocation,
+            walkingEnabled ? walking.estimates : undefined,
+          )
         : [],
-    [arrivalData, nearbyStops, currentLocation, walkingEnabled, walking.estimates]
+    [
+      arrivalData,
+      nearbyStops,
+      currentLocation,
+      walkingEnabled,
+      walking.estimates,
+    ],
   );
 
   const routeOptions: FilterOption[] = Array.from(
@@ -183,34 +214,54 @@ export default function NearbySimpleRoutes({
       routeStructures.map((route) => [
         String(route.route.route),
         {
-          label: `Route ${route.route.route} — ${route.route.desc}`,
+          label: t("nearbyStops.routes.option", {
+            id: route.route.route,
+            name: route.route.desc,
+          }),
           value: `route:${route.route.route}`,
         },
-      ])
-    ).values()
+      ]),
+    ).values(),
   );
   const directionOptions: FilterOption[] = routeStructures.map((route) => ({
-    label: `Route ${route.route.route} — ${route.direction.desc}`,
+    label: t("nearbyStops.routes.option", {
+      id: route.route.route,
+      name: route.direction.desc,
+    }),
     value: `direction:${route.key}`,
   }));
   const filterOptions = [
-    { label: "Routes", options: routeOptions },
-    { label: "Directions", options: directionOptions },
+    { label: t("nearbyStops.routes.routesGroup"), options: routeOptions },
+    {
+      label: t("nearbyStops.routes.directionsGroup"),
+      options: directionOptions,
+    },
   ];
   const availableFilterValues = new Set(
     filterOptions.flatMap((group) =>
-      group.options.map((option) => option.value)
-    )
+      group.options.map((option) => option.value),
+    ),
   );
   const activeFilterValues = selectedFilterValues.filter((value) =>
-    availableFilterValues.has(value)
+    availableFilterValues.has(value),
   );
   const filteredRoutes = filterRouteStructures(
     routeStructures,
-    activeFilterValues
+    activeFilterValues,
   );
 
-  const displayRoutes = getDisplayRoutes(filteredRoutes, sortBy, walkingEnabled);
+  const sortLabels = {
+    arrival: t("nearbyStops.routes.sortArrival"),
+    distance: walkingEnabled
+      ? t("nearbyStops.routes.sortWalking")
+      : t("nearbyStops.routes.sortStraightLine"),
+    route: t("nearbyStops.routes.sortRoute"),
+  };
+  const displayRoutes = getDisplayRoutes(
+    filteredRoutes,
+    sortBy,
+    walkingEnabled,
+  );
 
   function handleFilterChange(selected: readonly FilterOption[]) {
     setSelectedFilterValues(selected.map((option) => option.value));
@@ -246,156 +297,180 @@ export default function NearbySimpleRoutes({
 
   return (
     <>
-    {infoRouteId !== undefined && (
-      <NearbyRouteInfo
-        key={infoRouteId}
-        routeId={infoRouteId}
-        onMapChanged={onRouteInfoChanged}
-        onStopHighlightChanged={onRouteInfoStopHighlighted}
-        onClose={closeRouteInfo}
-      />
-    )}
-    {invalidRoute && (
-      <section className="transit-destination-panel" aria-label="Route details" onKeyDown={(event) => {
-        if (event.key === "Escape") {
-          event.preventDefault();
-          event.stopPropagation();
-          closeRouteInfo();
-        }
-      }}>
-        <p role="alert">Invalid route number in the link.</p>
-        <Button autoFocus variant="secondary" onClick={closeRouteInfo}>Close</Button>
-      </section>
-    )}
-    <div hidden={infoRouteId !== undefined || invalidRoute}>
-    <div id="nearby-view-routes" className="scrollarea transit-explore-routes">
-      <NearbySubNav routeCount={routeCount} stopCount={stopCount} />
-      {walkingEnabled && walking.status === "loading" && (
-        <p role="status">Calculating walking distances...</p>
+      {infoRouteId !== undefined && (
+        <NearbyRouteInfo
+          key={infoRouteId}
+          routeId={infoRouteId}
+          onMapChanged={onRouteInfoChanged}
+          onStopHighlightChanged={onRouteInfoStopHighlighted}
+          onClose={closeRouteInfo}
+        />
       )}
-      {walkingEnabled && walking.status === "error" && (
-        <div role="alert">
-          <p>Walking estimates unavailable. {walking.error} Straight-line distances are labeled below.</p>
-          <Button variant="secondary" onClick={walking.refresh}>Retry walking estimates</Button>
-        </div>
+      {invalidRoute && (
+        <section
+          className="transit-destination-panel"
+          aria-label={t("nearbyStops.routes.detailsLabel")}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              event.preventDefault();
+              event.stopPropagation();
+              closeRouteInfo();
+            }
+          }}
+        >
+          <p role="alert">{t("nearbyStops.routes.invalidRoute")}</p>
+          <Button autoFocus variant="secondary" onClick={closeRouteInfo}>
+            {t("nearbyStops.routes.close")}
+          </Button>
+        </section>
       )}
-      {walkingEnabled && walking.status === "ready" && (
-        <Button variant="link" onClick={walking.refresh}>Refresh walking estimates</Button>
-      )}
-      {!nearbyStops ? (
-        <Loading />
-      ) : (
-        <>
-          <div className="transit-route-controls">
-            <NearbyRouteControlPopover
-              icon="filter"
-              activeCount={activeFilterValues.length}
-              buttonLabel={
-                activeFilterValues.length > 0
-                  ? `Filter (${activeFilterValues.length})`
-                  : "Filter"
-              }
-              disabled={isLoading || routeStructures.length === 0}
-              label="Route filters"
-            >
-              <label
-                className="transit-route-filter-label"
-                htmlFor="nearby-route-filter"
-              >
-                Filter by route or direction
-              </label>
-              <MultiSelect<FilterOption>
-                id="nearby-route-filter"
-                aria-label="Filter by route or direction"
-                className="transit-route-filter"
-                options={filterOptions}
-                value={filterOptions
-                  .flatMap((group) => group.options)
-                  .filter((option) =>
-                    activeFilterValues.includes(option.value)
-                  )}
-                onChange={handleFilterChange}
-                placeholder="All nearby routes"
-                isDisabled={isLoading || routeStructures.length === 0}
-              />
-              {activeFilterValues.length > 0 && (
-                <Button
-                  type="button"
-                  variant="link"
-                  className="transit-route-filter-clear"
-                  onClick={handleClearFilters}
-                >
-                  Clear filters
-                </Button>
-              )}
-            </NearbyRouteControlPopover>
-            <NearbyRouteControlPopover
-              icon="sort-amount-asc"
-              buttonLabel={`Sort: ${
-                sortBy === "arrival"
-                  ? "Soonest arrival"
-                  : sortBy === "distance"
-                    ? `Nearest stop (${walkingEnabled ? "walking" : "straight-line"})`
-                    : "Route number"
-              }`}
-              label="Route sorting"
-            >
-              <div className="transit-route-sort">
-                <label htmlFor="nearby-route-sort">Sort by</label>
-                <Select
-                  id="nearby-route-sort"
-                  value={sortBy}
-                  onChange={handleSortChange}
-                >
-                  <option value="arrival">Soonest arrival</option>
-                  <option value="distance">Nearest stop ({walkingEnabled ? "walking" : "straight-line"})</option>
-                  <option value="route">Route number</option>
-                </Select>
-              </div>
-            </NearbyRouteControlPopover>
-          </div>
-          {isLoading ? (
-            <p role="status">Loading nearby route arrivals…</p>
-          ) : loadError ? (
-            <div role="alert" className="transit-route-list-message">
-              <p>Nearby arrivals could not be loaded.</p>
-              <Button type="button" variant="link" onClick={handleRetry}>
-                Retry
-              </Button>
-            </div>
-          ) : !nearbyStops.location?.length ? (
-            <p role="status" className="transit-route-list-message">
-              No stops were found within this search area.
-            </p>
-          ) : routeStructures.length === 0 ? (
-            <p role="status" className="transit-route-list-message">
-              No routes were found within this search area.
-            </p>
-          ) : filteredRoutes.length === 0 ? (
-            <div className="transit-route-list-message">
-              <p role="status">No nearby routes match these filters.</p>
-              <Button type="button" variant="link" onClick={handleClearFilters}>
-                Clear filters
-              </Button>
-            </div>
-          ) : (
-            <SimpleRouteGroups
-              displayRoutes={displayRoutes}
-              currentLocation={currentLocation}
-              walkingEnabled={walkingEnabled}
-              walkingLoading={walking.status === "loading"}
-              focusStop={focusStop}
-              hoverStop={hoverStop}
-              clearHighlight={clearHighlight}
-              handleDisclosureToggle={handleDisclosureToggle}
-              infoButton={infoButton}
-              routeInfoSearch={routeInfoSearch}
-            />
+      <div hidden={infoRouteId !== undefined || invalidRoute}>
+        <div
+          id="nearby-view-routes"
+          className="scrollarea transit-explore-routes"
+        >
+          <NearbySubNav routeCount={routeCount} stopCount={stopCount} />
+          {walkingEnabled && walking.status === "loading" && (
+            <p role="status">{t("nearbyStops.routes.walkingLoading")}</p>
           )}
-        </>
-      )}
-    </div>
-    </div>
+          {walkingEnabled && walking.status === "error" && (
+            <div role="alert">
+              <p>
+                <Trans
+                  t={t}
+                  i18nKey="nearbyStops.routes.walkingFailed"
+                  values={{ error: walking.error }}
+                  components={{ error: <span translate="no" /> }}
+                />
+              </p>
+              <Button variant="secondary" onClick={walking.refresh}>
+                {t("nearbyStops.routes.walkingRetry")}
+              </Button>
+            </div>
+          )}
+          {walkingEnabled && walking.status === "ready" && (
+            <Button variant="link" onClick={walking.refresh}>
+              {t("nearbyStops.routes.walkingRefresh")}
+            </Button>
+          )}
+          {!nearbyStops ? (
+            <Loading />
+          ) : (
+            <>
+              <div className="transit-route-controls">
+                <NearbyRouteControlPopover
+                  icon="filter"
+                  activeCount={activeFilterValues.length}
+                  buttonLabel={
+                    activeFilterValues.length > 0
+                      ? t("nearbyStops.routes.filterActive", {
+                          active: activeFilterValues.length,
+                        })
+                      : t("nearbyStops.routes.filter")
+                  }
+                  disabled={isLoading || routeStructures.length === 0}
+                  label={t("nearbyStops.routes.filters")}
+                >
+                  <label
+                    className="transit-route-filter-label"
+                    htmlFor="nearby-route-filter"
+                  >
+                    {t("nearbyStops.routes.filterLabel")}
+                  </label>
+                  <MultiSelect<FilterOption>
+                    id="nearby-route-filter"
+                    aria-label={t("nearbyStops.routes.filterLabel")}
+                    className="transit-route-filter"
+                    options={filterOptions}
+                    value={filterOptions
+                      .flatMap((group) => group.options)
+                      .filter((option) =>
+                        activeFilterValues.includes(option.value),
+                      )}
+                    onChange={handleFilterChange}
+                    placeholder={t("nearbyStops.routes.filterPlaceholder")}
+                    isDisabled={isLoading || routeStructures.length === 0}
+                  />
+                  {activeFilterValues.length > 0 && (
+                    <Button
+                      type="button"
+                      variant="link"
+                      className="transit-route-filter-clear"
+                      onClick={handleClearFilters}
+                    >
+                      {t("nearbyStops.routes.clearFilters")}
+                    </Button>
+                  )}
+                </NearbyRouteControlPopover>
+                <NearbyRouteControlPopover
+                  icon="sort-amount-asc"
+                  buttonLabel={t("nearbyStops.routes.sort", {
+                    sort: sortLabels[sortBy],
+                  })}
+                  label={t("nearbyStops.routes.sorting")}
+                >
+                  <div className="transit-route-sort">
+                    <label htmlFor="nearby-route-sort">
+                      {t("nearbyStops.routes.sortBy")}
+                    </label>
+                    <Select
+                      id="nearby-route-sort"
+                      value={sortBy}
+                      onChange={handleSortChange}
+                    >
+                      <option value="arrival">{sortLabels.arrival}</option>
+                      <option value="distance">{sortLabels.distance}</option>
+                      <option value="route">{sortLabels.route}</option>
+                    </Select>
+                  </div>
+                </NearbyRouteControlPopover>
+              </div>
+              {isLoading ? (
+                <p role="status">{t("nearbyStops.routes.arrivalsLoading")}</p>
+              ) : loadError ? (
+                <div role="alert" className="transit-route-list-message">
+                  <p>{t("nearbyStops.routes.arrivalsFailed")}</p>
+                  <Button type="button" variant="link" onClick={handleRetry}>
+                    {t("nearbyStops.routes.retry")}
+                  </Button>
+                </div>
+              ) : !nearbyStops.location?.length ? (
+                <p role="status" className="transit-route-list-message">
+                  {t("nearbyStops.routes.noStops")}
+                </p>
+              ) : routeStructures.length === 0 ? (
+                <p role="status" className="transit-route-list-message">
+                  {t("nearbyStops.routes.empty")}
+                </p>
+              ) : filteredRoutes.length === 0 ? (
+                <div className="transit-route-list-message">
+                  <p role="status">{t("nearbyStops.routes.noMatches")}</p>
+                  <Button
+                    type="button"
+                    variant="link"
+                    onClick={handleClearFilters}
+                  >
+                    {t("nearbyStops.routes.clearFilters")}
+                  </Button>
+                </div>
+              ) : (
+                <SimpleRouteGroups
+                  displayRoutes={displayRoutes}
+                  currentLocation={currentLocation}
+                  walkingEnabled={walkingEnabled}
+                  walkingLoading={walking.status === "loading"}
+                  focusStop={focusStop}
+                  hoverStop={hoverStop}
+                  clearHighlight={clearHighlight}
+                  handleDisclosureToggle={handleDisclosureToggle}
+                  infoButton={infoButton}
+                  routeInfoSearch={routeInfoSearch}
+                />
+              )}
+            </>
+          )}
+        </div>
+      </div>
     </>
   );
 }

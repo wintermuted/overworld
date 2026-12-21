@@ -191,29 +191,6 @@
       "rules": { "react/jsx-no-literals": "off" }
     },
     {
-      // Temporary: the nearby stop and route pages aren't converted yet. https://github.com/wintermuted/overworld/issues/1066
-      "files": [
-        "packages/applications/go-by-transit/src/view/nearby/components/common/ArrivalListItem.tsx",
-        "packages/applications/go-by-transit/src/view/nearby/components/common/RouteStopInfo.tsx",
-        "packages/applications/go-by-transit/src/view/nearby/components/common/SimpleArrivalListItem.tsx",
-        "packages/applications/go-by-transit/src/view/nearby/components/common/StopInfo.tsx",
-        "packages/applications/go-by-transit/src/view/nearby/components/common/StopsOnRoute.tsx",
-        "packages/applications/go-by-transit/src/view/nearby/components/NearbyRouteInfo.tsx",
-        "packages/applications/go-by-transit/src/view/nearby/components/NearbyRoutes.tsx",
-        "packages/applications/go-by-transit/src/view/nearby/components/NearbySimpleRouteArrivals.tsx",
-        "packages/applications/go-by-transit/src/view/nearby/components/NearbySimpleRoutes.tsx",
-        "packages/applications/go-by-transit/src/view/nearby/components/NearbyStopArrivals.tsx",
-        "packages/applications/go-by-transit/src/view/nearby/components/NearbyStops.tsx",
-        "packages/applications/go-by-transit/src/view/nearby/components/NearbyStopsDetail.tsx",
-        "packages/applications/go-by-transit/src/view/nearby/components/NearbyVehicles.tsx",
-        "packages/applications/go-by-transit/src/view/nearby/components/SimpleRouteGroups.tsx",
-        "packages/applications/go-by-transit/src/view/nearby/components/WalkingAccess.tsx",
-        "packages/applications/go-by-transit/src/view/nearbyStops/**",
-        "packages/applications/go-by-transit/src/view/nearbyRouteDetail/**"
-      ],
-      "rules": { "react/jsx-no-literals": "off" }
-    },
-    {
       // Temporary: the nearby directions pages aren't converted yet. https://github.com/wintermuted/overworld/issues/1067
       "files": [
         "packages/applications/go-by-transit/src/view/nearby/components/NearbyDestinationPicker.tsx",

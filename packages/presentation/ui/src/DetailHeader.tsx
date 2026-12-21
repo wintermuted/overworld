@@ -15,10 +15,23 @@ export interface DetailHeaderBackProps {
 
 /** Props for {@link DetailHeader}. */
 export interface DetailHeaderProps {
-  /** The heading text. */
-  title: string;
+  /**
+   * The heading. Pass an element to mark data in it, such as a stop name, with
+   * `translate="no"`.
+   */
+  title: React.ReactNode;
+  /**
+   * The heading as plain text, shown in full on hover when `truncateTitle` is
+   * set. Defaults to `title` when it's a string.
+   */
+  titleText?: string;
+  /**
+   * Whether the whole heading is data, such as a stop name, so it's marked
+   * `translate="no"`. Defaults to `false`.
+   */
+  titleIsData?: boolean;
   /** Text shown under the heading. Nothing is shown when left out. */
-  subtitle?: string;
+  subtitle?: React.ReactNode;
   /**
    * Whether to cut a long title to one line and show the full title on hover.
    * Defaults to `false`.
@@ -49,6 +62,8 @@ export interface DetailHeaderProps {
  */
 export function DetailHeader({
   title,
+  titleText = typeof title === "string" ? title : undefined,
+  titleIsData = false,
   subtitle,
   truncateTitle = false,
   action,
@@ -73,7 +88,8 @@ export function DetailHeader({
           className={
             truncateTitle ? "transit-detail-title-truncated" : undefined
           }
-          title={truncateTitle ? title : undefined}
+          title={truncateTitle ? titleText : undefined}
+          translate={titleIsData ? "no" : undefined}
         >
           {title}
         </h3>

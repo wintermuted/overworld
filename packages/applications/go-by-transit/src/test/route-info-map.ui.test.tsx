@@ -1,0 +1,225 @@
+import { vi, type Mocked } from "vitest";
+import { act } from "react";
+import { Map as MapboxMap, Popup } from "mapbox-gl";
+import {
+  highlightNearbyStop,
+  removeStopLocationLayers,
+  setNearbyStops,
+} from "../view/nearby/util/mapbox/stopLocationMarker.util";
+import {
+  highlightRouteInfoStop,
+  showRouteInfo,
+} from "../view/nearby/util/mapbox/routeInfo";
+import { geometry, popupLines, selection } from "./directionsMapFixtures";
+
+vi.mock("mapbox-gl", async () =>
+  (await import("./directionsMapFixtures")).mapboxGlMock(),
+);
+
+describe("Nearby map route information and stop tooltips", () => {
+  const originalFetch = global.fetch;
+  let map: Mocked<MapboxMap>;
+  const onError = vi.fn();
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    (await vi.importMock("mapbox-gl")).configureMocks();
+    map = vi.mocked(
+      new MapboxMap({ container: document.createElement("div") }),
+    );
+    global.fetch = vi
+      .fn()
+      .mockResolvedValue({ ok: true, json: async () => geometry });
+  });
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
+
+  it("highlights and restores the route-information stop marker", () => {
+    highlightRouteInfoStop(map, 101);
+    expect(map.setPaintProperty).toHaveBeenCalledWith(
+      "route-info-stops",
+      "circle-color",
+      ["case", ["==", ["get", "locid"], 101], "#ff0000", "#4264fb"],
+    );
+    expect(map.setPaintProperty).toHaveBeenCalledWith(
+      "route-info-stops",
+      "circle-radius",
+      ["case", ["==", ["get", "locid"], 101], 12, 6],
+    );
+    highlightRouteInfoStop(map);
+    expect(map.setPaintProperty).toHaveBeenCalledWith(
+      "route-info-stops",
+      "circle-color",
+      "#4264fb",
+    );
+    expect(map.setPaintProperty).toHaveBeenCalledWith(
+      "route-info-stops",
+      "circle-radius",
+      6,
+    );
+    map.setPaintProperty.mockClear();
+    map.getLayer.mockReturnValueOnce(undefined);
+    highlightRouteInfoStop(map, 101);
+    expect(map.setPaintProperty).not.toHaveBeenCalled();
+  });
+
+  it("shows a safe tooltip for list and map hovers, navigates on click, and removes handlers", async () => {
+    const route = {
+      route: 54,
+      id: 54,
+      desc: "Example",
+      type: "bus",
+      routeColor: "",
+      routeSortOrder: 54,
+      dir: [
+        {
+          dir: 0,
+          desc: "Outbound",
+          stop: [
+            { ...selection.origin, desc: "<Example First>" },
+            selection.destination,
+          ],
+        },
+      ],
+    };
+    const onStopClick = vi.fn();
+    let close: () => void;
+    await act(async () => {
+      close = showRouteInfo(map, route, onError, onStopClick);
+    });
+    const popup = vi.mocked(Popup).mock.results[0].value;
+    const handler = (name: string) =>
+      map.on.mock.calls.find(
+        ([event, layer]) => event === name && layer === "route-info-stops",
+      )[2] as (event?: any) => void;
+    const enter = handler("mouseenter");
+    const move = handler("mousemove");
+    const leave = handler("mouseleave");
+    const click = handler("click");
+    const event = (id: number) => ({
+      features: [{ properties: { locid: id } }],
+      lngLat: { lng: 2 },
+    });
+
+    highlightRouteInfoStop(map, 101);
+    expect(popupLines(popup)).toEqual([
+      "<Example First>",
+      "Stop ID: 101",
+      "Route: 54",
+    ]);
+    expect(popup.setHTML).not.toHaveBeenCalled();
+    expect(popup.setLngLat).toHaveBeenLastCalledWith([0, 0]);
+    enter(event(103));
+    expect(popupLines(popup)).toEqual([
+      "Example Last",
+      "Stop ID: 103",
+      "Route: 54",
+    ]);
+    expect(map.setPaintProperty).toHaveBeenLastCalledWith(
+      "route-info-stops",
+      "circle-radius",
+      ["case", ["==", ["get", "locid"], 103], 12, 6],
+    );
+    move(event(101));
+    expect(popupLines(popup)).toEqual([
+      "<Example First>",
+      "Stop ID: 101",
+      "Route: 54",
+    ]);
+    leave();
+    expect(popupLines(popup)).toEqual([
+      "<Example First>",
+      "Stop ID: 101",
+      "Route: 54",
+    ]);
+    highlightRouteInfoStop(map);
+    expect(popup.remove).toHaveBeenCalled();
+    click(event(103));
+    click(event(999));
+    expect(onStopClick).toHaveBeenCalledTimes(1);
+    expect(onStopClick).toHaveBeenCalledWith(103);
+    close();
+    expect(map.off).toHaveBeenCalledWith(
+      "mouseenter",
+      "route-info-stops",
+      enter,
+    );
+    expect(map.off).toHaveBeenCalledWith("mousemove", "route-info-stops", move);
+    expect(map.off).toHaveBeenCalledWith(
+      "mouseleave",
+      "route-info-stops",
+      leave,
+    );
+    expect(map.off).toHaveBeenCalledWith("click", "route-info-stops", click);
+    expect(map.getCanvas().style.cursor).toBe("");
+  });
+  it("shares one tooltip between sidebar and map hover, restores focused stops and cleans up old listeners", () => {
+    const stops = {
+      101: {
+        desc: "Example First",
+        dir: "E",
+        lat: 0,
+        lng: 0,
+        locid: 101,
+        route: [],
+      },
+      102: {
+        desc: "Example Next",
+        dir: "E",
+        lat: 1,
+        lng: 1,
+        locid: 102,
+        route: [],
+      },
+    };
+    setNearbyStops(map, stops, ["54", "12"], vi.fn());
+    const popup = vi.mocked(Popup).mock.results[0].value;
+    highlightNearbyStop(map, 101);
+    expect(popup.setLngLat).toHaveBeenLastCalledWith([0, 0]);
+    expect(popupLines(popup)).toEqual(["Stop ID: 101", "Routes: 54, 12"]);
+    expect(popup.addTo).toHaveBeenLastCalledWith(map);
+    const enter = map.on.mock.calls.find(
+      ([event]) => event === "mouseenter",
+    )[2];
+    const leave = map.on.mock.calls.find(
+      ([event]) => event === "mouseleave",
+    )[2];
+    enter({ features: [{ properties: { locid: 102 } }], lngLat: { lng: 1 } });
+    expect(popup.setLngLat).toHaveBeenLastCalledWith([1, 1]);
+    expect(popupLines(popup)).toEqual(["Stop ID: 102", "Routes: 54, 12"]);
+    leave();
+    expect(popup.setLngLat).toHaveBeenLastCalledWith([0, 0]);
+    highlightNearbyStop(map);
+    expect(popup.remove).toHaveBeenCalled();
+    expect(map.flyTo).not.toHaveBeenCalled();
+    expect(map.fitBounds).not.toHaveBeenCalled();
+
+    removeStopLocationLayers(map);
+    expect(map.off).toHaveBeenCalledWith(
+      "mouseenter",
+      "stopLocationLayer",
+      enter,
+    );
+    expect(map.off).toHaveBeenCalledWith(
+      "mouseleave",
+      "stopLocationLayer",
+      leave,
+    );
+    expect(map.off).toHaveBeenCalledWith(
+      "click",
+      "stopLocationLayer",
+      expect.any(Function),
+    );
+    popup.addTo.mockClear();
+    highlightNearbyStop(map, 101);
+    expect(popup.addTo).not.toHaveBeenCalled();
+    setNearbyStops(map, stops, ["54", "12"], vi.fn());
+    highlightNearbyStop(map, 102);
+    expect(vi.mocked(Popup).mock.results[1].value.addTo).toHaveBeenCalledWith(
+      map,
+    );
+    expect(popup.addTo).not.toHaveBeenCalled();
+  });
+});

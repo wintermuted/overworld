@@ -1,5 +1,7 @@
 import { Card, CardBody, CardHeader } from "@wintermuted/ui-react";
+import { useFormatters } from "@overworld/i18n";
 import React from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { TrimetRoute } from "../../../api/trimet/interfaces/types";
 import StopLocationIndicator from "../../../component/stop/StopLocationIndicator";
 import { StopLocationWithDistance } from "../../../state/arrivals/formatStopLocations";
@@ -15,10 +17,12 @@ interface Props {
 }
 
 /**
- * Shows a card with a stop's name, direction, distance in feet and the
+ * Shows a card with a stop's name, direction, distance and the
  * routes that serve it.
  */
 export default function StopInfo({ stopLocation, onClick }: Props) {
+  const { t } = useTranslation();
+  const { formatDistance } = useFormatters();
   if (!stopLocation) {
     return null;
   }
@@ -30,9 +34,21 @@ export default function StopInfo({ stopLocation, onClick }: Props) {
         <h3 style={{ fontSize: "1rem" }}>
           <StopLocationIndicator locationId={id} />
           <span className="stop-info">
-            {stopLocation.desc} - {stopLocation.dir} -
+            <Trans
+              t={t}
+              i18nKey="nearbyStops.stop.heading"
+              values={{ desc: stopLocation.desc, dir: stopLocation.dir }}
+              components={{
+                desc: <span translate="no" />,
+                dir: <span translate="no" />,
+              }}
+            />
           </span>
-          <span>{stopLocation.distance} feet away</span>
+          <span>
+            {t("nearbyStops.stop.distance", {
+              distance: formatDistance(stopLocation.distance),
+            })}
+          </span>
         </h3>
       </CardHeader>
       <CardBody>
