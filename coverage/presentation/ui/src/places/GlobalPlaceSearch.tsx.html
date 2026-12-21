@@ -34,16 +34,16 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">89.18% </span>
+                <span class="strong">90% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>33/37</span>
+                <span class='fraction'>36/40</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">89.74% </span>
+                <span class="strong">90.9% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>35/39</span>
+                <span class='fraction'>40/44</span>
             </div>
         
             
@@ -55,9 +55,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">93.93% </span>
+                <span class="strong">94.44% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>31/33</span>
+                <span class='fraction'>34/36</span>
             </div>
         
             
@@ -268,7 +268,11 @@
 <a name='L192'></a><a href='#L192'>192</a>
 <a name='L193'></a><a href='#L193'>193</a>
 <a name='L194'></a><a href='#L194'>194</a>
-<a name='L195'></a><a href='#L195'>195</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L195'></a><a href='#L195'>195</a>
+<a name='L196'></a><a href='#L196'>196</a>
+<a name='L197'></a><a href='#L197'>197</a>
+<a name='L198'></a><a href='#L198'>198</a>
+<a name='L199'></a><a href='#L199'>199</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -343,6 +347,10 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">100x</span>
+<span class="cline-any cline-yes">100x</span>
+<span class="cline-any cline-yes">100x</span>
 <span class="cline-any cline-yes">100x</span>
 <span class="cline-any cline-yes">100x</span>
 <span class="cline-any cline-yes">100x</span>
@@ -464,6 +472,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { Button } from "@wintermuted/ui-react";
 import React, { useEffect, useId, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import FontAwesome from "react-fontawesome";
 import "./GlobalPlaceSearch.scss";
 &nbsp;
@@ -531,12 +540,15 @@ export function GlobalPlaceSearch({
   loadStatus,
   children,
   moreAction,
-  title = "All places",
-  inputLabel = "Search all places",
-  searchLabel = "All places",
-  resultsLabel = "Global Places search results",
-  closeLabel = "Close Places search",
+  title,
+  inputLabel,
+  searchLabel,
+  resultsLabel,
+  closeLabel,
 }: GlobalPlaceSearchProps) {
+  const { t } = useTranslation("ui");
+  const heading = title ?? t("places.allPlaces");
+  const inputText = inputLabel ?? t("places.searchAllPlaces");
   const root = useRef&lt;HTMLDivElement&gt;(null);
   const input = useRef&lt;HTMLInputElement&gt;(null);
   const id = useId();
@@ -592,14 +604,14 @@ export function GlobalPlaceSearch({
     &gt;
       &lt;form
         role="search"
-        aria-label={searchLabel}
+        aria-label={searchLabel ?? t("places.allPlaces")}
 <span class="fstat-no" title="function not covered" >        onSubmit={(e</span>vent) =&gt; {
 <span class="cstat-no" title="statement not covered" >          event.preventDefault();</span>
 <span class="cstat-no" title="statement not covered" >          onOpenChange(true);</span>
         }}
       &gt;
         &lt;label htmlFor={`${id}-input`} className="wm-sr-only"&gt;
-          {inputLabel}
+          {inputText}
         &lt;/label&gt;
         &lt;FontAwesome
           name="search"
@@ -612,7 +624,7 @@ export function GlobalPlaceSearch({
           type="search"
           className="wm-input"
           autoComplete="off"
-          placeholder={inputLabel}
+          placeholder={inputText}
           value={query}
           aria-controls={open ? `${id}-results` : undefined}
           aria-describedby={`${id}-hint`}
@@ -631,15 +643,15 @@ export function GlobalPlaceSearch({
         &lt;section
           id={`${id}-results`}
           className="transit-global-search-popover"
-          aria-label={resultsLabel}
+          aria-label={resultsLabel ?? t("places.searchResults")}
         &gt;
           &lt;div className="transit-global-search-heading"&gt;
-            &lt;h2&gt;{title}&lt;/h2&gt;
+            &lt;h2&gt;{heading}&lt;/h2&gt;
             {loadStatus}
             &lt;Button
               size="sm"
               variant="ghost"
-              aria-label={closeLabel}
+              aria-label={closeLabel ?? t("places.closeSearch")}
               onClick={close}
             &gt;
               &lt;FontAwesome name="times" aria-hidden="true" /&gt;
@@ -663,7 +675,7 @@ export function GlobalPlaceSearch({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T17:16:20.754Z
+                at 2026-12-21T17:47:28.855Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>
