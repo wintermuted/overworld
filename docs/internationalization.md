@@ -187,7 +187,7 @@ Current exceptions:
 | Home and search                                               | `./`, `homepage-backup`                                                                  | Done                                                      |
 | Stops                                                         | `stops`, `stop/:id`                                                                      | Done                                                      |
 | Lines                                                         | `lines`, `lines/all`, `lines/max`, `lines/streetcar`, `lines/bus`, `lines/wes`, `lines/:id` | Done                                                      |
-| Trip planner                                                  | `planner`                                                                                | [#1063](https://github.com/wintermuted/overworld/issues/1063) |
+| Trip planner                                                  | `planner`                                                                                | Done                                                      |
 | Bookmarks                                                     | `bookmarks`                                                                              | [#1064](https://github.com/wintermuted/overworld/issues/1064) |
 | Nearby places                                                 | `nearby`, `nearby/places`, `nearby/places/:placeId`                                      | Done                                                      |
 | Nearby stops and routes                                       | `nearby/stops`, `nearby/routes`, `nearby/simple-routes` and their detail routes          | Done                                                      |
