@@ -1,46 +1,37 @@
 import { Button } from "@wintermuted/ui-react";
-import { faBus, faCableCar, faRoute, faTrain, faTrainTram } from "@fortawesome/free-solid-svg-icons";
+import {
+  faBus,
+  faCableCar,
+  faRoute,
+  faTrain,
+  faTrainTram,
+} from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import React, { useEffect, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { getArrivals } from "../../../api/trimet/arrivals";
 import { ArrivalData } from "../../../api/trimet/interfaces/arrivals";
 import { RouteDirectionStop } from "../../../api/trimet/interfaces/routes";
 import type { StopMode } from "../../../api/trimet/stopCatalog";
-import { getTripTimes, StopTime, TripTime } from "../util/tripTimes";
+import { getTripTimes, TripTime } from "../util/tripTimes";
 import { TopNavBar } from "./common/TopNavBar";
 import { useTimeDisplay } from "@overworld/ui";
 import { DirectionsStopPair } from "../../tripPlanner/DirectionsStopPair";
+import NearbyStopWithId from "./NearbyStopWithId";
+import {
+  RideDuration,
+  TripClock,
+  TripStopTime,
+  TripTimeStatus,
+} from "./NearbyTripTimeParts";
 
 const routeIcons: Record<StopMode, typeof faBus> = {
-  Bus: faBus, Rail: faTrain, Streetcar: faTrainTram, "Aerial tram": faCableCar
+  Bus: faBus,
+  Rail: faTrain,
+  Streetcar: faTrainTram,
+  "Aerial tram": faCableCar,
 };
-
-/** Shows a stop time as a clock time in the user's chosen time zone. */
-function TripClock({ time }: { time: StopTime }) {
-  const { formatTime } = useTimeDisplay();
-  return <time dateTime={new Date(time.at).toISOString()}>{formatTime(time.at, "America/Los_Angeles")}</time>;
-}
-
-/**
- * Shows whether a stop time is estimated or scheduled, plus its day when that
- * isn't `today`.
- */
-function TripTimeStatus({ time, today }: { time: StopTime; today: string }) {
-  const { formatDay } = useTimeDisplay();
-  const day = formatDay(time.at, "America/Los_Angeles");
-  return <>{time.kind}{day !== today && ` · ${day}`}</>;
-}
-
-/** Shows a stop time's clock time with its status underneath. */
-function TripStopTime({ time, today }: { time: StopTime; today: string }) {
-  return (
-    <>
-      <TripClock time={time} />
-      <small><TripTimeStatus time={time} today={today} /></small>
-    </>
-  );
-}
 
 /** The arrivals request state for one route, direction and stop pair. */
 interface TimesState {
@@ -55,15 +46,6 @@ interface TimesState {
 }
 
 /**
- * Returns a trip's ride time in whole minutes for display, such as "12 min",
- * "<1 min" or "Travel time unavailable".
- */
-function rideDuration(trip: TripTime): string {
-  if (trip.durationMs === undefined) return "Travel time unavailable";
-  return trip.durationMs < 60000 ? "<1 min" : `${Math.round(trip.durationMs / 60000)} min`;
-}
-
-/**
  * Shows upcoming trips on a route from one stop to another, with departure
  * and arrival times, or the details of one `selectedTrip`.
  *
@@ -72,7 +54,16 @@ function rideDuration(trip: TripTime): string {
  * view; otherwise it adds a top bar that links back to `backTo`.
  */
 export default function NearbyTripTimes({
-  routeId, direction, origin, destination, routeName, routeMode, directionName, backTo, inline = false, selectedTrip
+  routeId,
+  direction,
+  origin,
+  destination,
+  routeName,
+  routeMode,
+  directionName,
+  backTo,
+  inline = false,
+  selectedTrip,
 }: {
   routeId: number;
   direction: number;
@@ -85,13 +76,17 @@ export default function NearbyTripTimes({
   inline?: boolean;
   selectedTrip?: { departureId: string; tripId?: string };
 }) {
-  const { formatTime, formatDay, timezone } = useTimeDisplay();
+  const { t } = useTranslation();
+  const { formatTime, formatDay } = useTimeDisplay();
   const from = origin.locid;
   const to = destination.locid;
   const key = `${routeId}-${direction}-${from}-${to}`;
   const [retry, setRetry] = useState(0);
   const [state, setState] = useState<TimesState>({
-    key, data: null, loading: true, error: false
+    key,
+    data: null,
+    loading: true,
+    error: false,
   });
 
   useEffect(() => {
@@ -102,13 +97,21 @@ export default function NearbyTripTimes({
         return;
       }
       pending = true;
-      setState(previous => ({
-        key, data: previous.key === key ? previous.data : null, loading: true, error: false
+      setState((previous) => ({
+        key,
+        data: previous.key === key ? previous.data : null,
+        loading: true,
+        error: false,
       }));
       try {
         const data = await getArrivals(`${from},${to}`, 60);
-        if (!data || "errorMessage" in data || !Array.isArray(data.arrival) ||
-            !Number.isFinite(Number(data.queryTime)) || Number(data.queryTime) <= 0) {
+        if (
+          !data ||
+          "errorMessage" in data ||
+          !Array.isArray(data.arrival) ||
+          !Number.isFinite(Number(data.queryTime)) ||
+          Number(data.queryTime) <= 0
+        ) {
           throw new Error("Invalid trip times response");
         }
         if (active) {
@@ -116,7 +119,11 @@ export default function NearbyTripTimes({
         }
       } catch {
         if (active) {
-          setState(previous => ({ ...previous, loading: false, error: true }));
+          setState((previous) => ({
+            ...previous,
+            loading: false,
+            error: true,
+          }));
         }
       } finally {
         pending = false;
@@ -132,23 +139,33 @@ export default function NearbyTripTimes({
 
   const current = state.key === key ? state : null;
   const data = current?.data;
-  const trips = data ? getTripTimes(data.arrival, routeId, direction, from, to, selectedTrip ? 0 : Date.now()) : [];
-  const selected = selectedTrip && trips.find(trip =>
-    trip.id === selectedTrip.departureId &&
-    (!selectedTrip.tripId || trip.tripId === selectedTrip.tripId)
-  );
+  const trips = data
+    ? getTripTimes(
+        data.arrival,
+        routeId,
+        direction,
+        from,
+        to,
+        selectedTrip ? 0 : Date.now(),
+      )
+    : [];
+  const selected =
+    selectedTrip &&
+    trips.find(
+      (trip) =>
+        trip.id === selectedTrip.departureId &&
+        (!selectedTrip.tripId || trip.tripId === selectedTrip.tripId),
+    );
   const today = formatDay(Date.now(), "America/Los_Angeles");
-  const timezoneLabel = timezone === "utc"
-    ? "UTC"
-    : timezone === "local"
-      ? "device local time"
-      : "Pacific";
   const loading = !current || current.loading;
 
   function tripUrl(trip: TripTime) {
     const query = new URLSearchParams({
-      route: String(routeId), direction: String(direction),
-      from: String(from), to: String(to), departure: trip.id
+      route: String(routeId),
+      direction: String(direction),
+      from: String(from),
+      to: String(to),
+      departure: trip.id,
     });
     if (trip.tripId) {
       query.set("trip", trip.tripId);
@@ -160,135 +177,275 @@ export default function NearbyTripTimes({
   }
 
   return (
-    <div className={inline ? "transit-directions" : "scrollarea transit-directions"}>
+    <div
+      className={
+        inline ? "transit-directions" : "scrollarea transit-directions"
+      }
+    >
       {inline ? (
-        <h4>Departure and arrival times</h4>
+        <h4>{t("nearbyDirections.tripTimes.heading")}</h4>
       ) : (
         <>
           <TopNavBar
-            id={selectedTrip ? routeName : "Trip times"}
-            subtitle={selectedTrip ? `To ${destination.desc}` : undefined}
+            id={
+              selectedTrip ? routeName : t("nearbyDirections.shared.tripTimes")
+            }
+            idIsData={Boolean(selectedTrip)}
+            subtitle={
+              selectedTrip ? (
+                <Trans
+                  i18nKey="nearbyDirections.shared.toStop"
+                  values={{ stop: destination.desc }}
+                  components={{ data: <span translate="no" /> }}
+                />
+              ) : undefined
+            }
             backTo={backTo}
           />
           {selectedTrip ? (
             <div>
-              <h4>Trip details</h4>
+              <h4>{t("nearbyDirections.shared.tripDetails")}</h4>
               <p className="transit-trip-note">
-                {selectedTrip.tripId ? `Trip ${selectedTrip.tripId}` : "Trip ID not reported"}
+                {selectedTrip.tripId ? (
+                  <Trans
+                    t={t}
+                    i18nKey="nearbyDirections.tripTimes.tripId"
+                    values={{ id: selectedTrip.tripId }}
+                    components={{ id: <span translate="no" /> }}
+                  />
+                ) : (
+                  t("nearbyDirections.tripTimes.tripIdMissing")
+                )}
               </p>
             </div>
-          ) : <div>
-            <h4>{routeName}</h4>
-            <p>{directionName}</p>
-          </div>}
-          {!selectedTrip && <dl className="transit-trip-stops">
-            <div><dt>Board at</dt><dd>{origin.desc} ({from})</dd></div>
-            <div><dt>Get off at</dt><dd>{destination.desc} ({to})</dd></div>
-          </dl>}
+          ) : (
+            <div>
+              <h4 translate="no">{routeName}</h4>
+              <p translate="no">{directionName}</p>
+            </div>
+          )}
+          {!selectedTrip && (
+            <dl className="transit-trip-stops">
+              <div>
+                <dt>{t("nearbyDirections.shared.boardAt")}</dt>
+                <dd>
+                  <NearbyStopWithId name={origin.desc} id={from} />
+                </dd>
+              </div>
+              <div>
+                <dt>{t("nearbyDirections.shared.getOffAt")}</dt>
+                <dd>
+                  <NearbyStopWithId name={destination.desc} id={to} />
+                </dd>
+              </div>
+            </dl>
+          )}
         </>
       )}
       {selectedTrip && (
         <div className="transit-planner-leg transit-selected-trip">
           <DirectionsStopPair
-            from={<>
-              <span className="transit-selected-trip-label">Board at</span>
-              <strong>{origin.desc} ({from})</strong>
-              {selected && <div className="transit-selected-trip-time">
-                <TripStopTime time={selected.departure} today={today} />
-              </div>}
-            </>}
-            to={<>
-              <span className="transit-selected-trip-label">Get off at</span>
-              <strong>{destination.desc} ({to})</strong>
-              {selected && <div className="transit-selected-trip-time">
-                {selected.arrival
-                  ? <TripStopTime time={selected.arrival} today={today} />
-                  : <span>Arrival not reported</span>}
-              </div>}
-            </>}
+            from={
+              <>
+                <span className="transit-selected-trip-label">
+                  {t("nearbyDirections.shared.boardAt")}
+                </span>
+                <strong>
+                  <NearbyStopWithId name={origin.desc} id={from} />
+                </strong>
+                {selected && (
+                  <div className="transit-selected-trip-time">
+                    <TripStopTime time={selected.departure} today={today} />
+                  </div>
+                )}
+              </>
+            }
+            to={
+              <>
+                <span className="transit-selected-trip-label">
+                  {t("nearbyDirections.shared.getOffAt")}
+                </span>
+                <strong>
+                  <NearbyStopWithId name={destination.desc} id={to} />
+                </strong>
+                {selected && (
+                  <div className="transit-selected-trip-time">
+                    {selected.arrival ? (
+                      <TripStopTime time={selected.arrival} today={today} />
+                    ) : (
+                      <span>
+                        {t("nearbyDirections.tripTimes.arrivalNotReported")}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </>
+            }
           />
-          {selected && <p className="transit-planner-leg-duration transit-planner-leg-distance">
-            {rideDuration(selected)}{selected.durationMs !== undefined && " ride"}
-          </p>}
+          {selected && (
+            <p className="transit-planner-leg-duration transit-planner-leg-distance">
+              {selected.durationMs === undefined ? (
+                t("nearbyDirections.tripTimes.travelTimeUnavailable")
+              ) : (
+                <RideDuration trip={selected} />
+              )}
+            </p>
+          )}
         </div>
       )}
       <div className="transit-trip-refresh">
         <p className="transit-trip-note">
-          {data
-            ? `Updated ${formatTime(Number(data.queryTime), "America/Los_Angeles")} ${timezoneLabel}`
-            : `Times in ${timezoneLabel}`}
+          {data && (
+            <Trans
+              t={t}
+              i18nKey="nearbyDirections.tripTimes.updated"
+              values={{
+                time: formatTime(Number(data.queryTime), "America/Los_Angeles"),
+              }}
+              components={{ time: <span translate="no" /> }}
+            />
+          )}
         </p>
         <Button
           variant="secondary"
           disabled={loading}
-          onClick={() => setRetry(value => value + 1)}
+          onClick={() => setRetry((value) => value + 1)}
         >
-          {loading ? "Refreshing..." : current?.error ? "Try again" : "Refresh"}
+          {loading
+            ? t("nearbyDirections.tripTimes.refreshing")
+            : current?.error
+              ? t("nearbyDirections.shared.tryAgain")
+              : t("nearbyDirections.tripTimes.refresh")}
         </Button>
       </div>
-      {loading && !data && <p role="status">Loading departures and destination times...</p>}
+      {loading && !data && (
+        <p role="status">{t("nearbyDirections.tripTimes.loading")}</p>
+      )}
       {current?.error && (
         <p role="alert">
           {data
-            ? "Could not refresh trip times. Showing the last received times; try again."
-            : "Could not load trip times for these stops. Try again."}
+            ? t("nearbyDirections.tripTimes.refreshError")
+            : t("nearbyDirections.tripTimes.loadError")}
         </p>
       )}
       {data && (
         <>
           {!selectedTrip && trips.length > 0 && (
-            <ol className="transit-planner-options transit-upcoming-trips" role="list"
-              aria-label={`Upcoming trips from ${origin.desc} to ${destination.desc} (times in ${timezoneLabel})`}>
-              {trips.map(trip => (
+            <ol
+              className="transit-planner-options transit-upcoming-trips"
+              role="list"
+              aria-label={t("nearbyDirections.tripTimes.upcomingTrips", {
+                from: origin.desc,
+                to: destination.desc,
+              })}
+            >
+              {trips.map((trip) => (
                 <li key={trip.id}>
-                  <Link className="transit-planner-option transit-trip-link" to={tripUrl(trip)}>
+                  <Link
+                    className="transit-planner-option transit-trip-link"
+                    to={tripUrl(trip)}
+                  >
                     <span className="transit-planner-option-timing">
                       <strong>
-                        <span className="wm-sr-only">View trip departing at </span>
-                        <TripClock time={trip.departure} />
-                        {trip.arrival && <> to <TripClock time={trip.arrival} /></>}
+                        {trip.arrival ? (
+                          <Trans
+                            t={t}
+                            i18nKey="nearbyDirections.tripTimes.tripLinkWithArrival"
+                            components={{
+                              hidden: <span className="wm-sr-only" />,
+                              departure: <TripClock time={trip.departure} />,
+                              arrival: <TripClock time={trip.arrival} />,
+                            }}
+                          />
+                        ) : (
+                          <Trans
+                            t={t}
+                            i18nKey="nearbyDirections.tripTimes.tripLink"
+                            components={{
+                              hidden: <span className="wm-sr-only" />,
+                              departure: <TripClock time={trip.departure} />,
+                            }}
+                          />
+                        )}
                       </strong>
                       {trip.durationMs !== undefined && (
                         <span className="transit-planner-option-duration">
-                          {rideDuration(trip)}<span className="wm-sr-only"> ride</span>
+                          <RideDuration trip={trip} hideRide />
                         </span>
                       )}
                     </span>
                     <span className="transit-planner-option-route">
                       <span className="transit-planner-option-leg">
-                        <FontAwesomeIcon className="transit-upcoming-trip-icon"
-                          icon={routeMode ? routeIcons[routeMode] : faRoute} aria-hidden="true" />
-                        <span>{routeName}</span>
+                        <FontAwesomeIcon
+                          className="transit-upcoming-trip-icon"
+                          icon={routeMode ? routeIcons[routeMode] : faRoute}
+                          aria-hidden="true"
+                        />
+                        <span translate="no">{routeName}</span>
                       </span>
                     </span>
                     <span className="transit-planner-option-meta">
-                      Departure: <TripTimeStatus time={trip.departure} today={today} />
-                      {" · "}
-                      {trip.arrival ? <>Arrival: <TripTimeStatus time={trip.arrival} today={today} /></>
-                        : "Arrival not reported"}
-                      {trip.durationMs === undefined && <> · {rideDuration(trip)}</>}
+                      <Trans
+                        t={t}
+                        i18nKey="nearbyDirections.tripTimes.departureStatus"
+                        components={{
+                          status: (
+                            <TripTimeStatus
+                              time={trip.departure}
+                              today={today}
+                            />
+                          ),
+                        }}
+                      />
+                      {t("nearbyDirections.tripTimes.separator")}
+                      {trip.arrival ? (
+                        <Trans
+                          t={t}
+                          i18nKey="nearbyDirections.tripTimes.arrivalStatus"
+                          components={{
+                            status: (
+                              <TripTimeStatus
+                                time={trip.arrival}
+                                today={today}
+                              />
+                            ),
+                          }}
+                        />
+                      ) : (
+                        t("nearbyDirections.tripTimes.arrivalNotReported")
+                      )}
+                      {trip.durationMs === undefined && (
+                        <>
+                          {t("nearbyDirections.tripTimes.separator")}
+                          {t(
+                            "nearbyDirections.tripTimes.travelTimeUnavailable",
+                          )}
+                        </>
+                      )}
                     </span>
                   </Link>
                 </li>
               ))}
             </ol>
           )}
-          {(selectedTrip ? !selected : trips.length === 0) && (
-            selectedTrip ? (
+          {(selectedTrip ? !selected : trips.length === 0) &&
+            (selectedTrip ? (
               <div role="status">
-                <p>This trip is no longer reported for these stops. It may have departed or its predictions may be unavailable.</p>
-                <Link to={backTo}>Choose another trip</Link>
+                <p>{t("nearbyDirections.tripTimes.tripGone")}</p>
+                <Link to={backTo}>
+                  {t("nearbyDirections.tripTimes.chooseAnotherTrip")}
+                </Link>
               </div>
-            ) : <p role="status">No upcoming boardable trips with reported times. Refresh or choose different stops.</p>
-          )}
-          {!selectedTrip && trips.some(trip => !trip.arrival) && (
+            ) : (
+              <p role="status">{t("nearbyDirections.tripTimes.noTrips")}</p>
+            ))}
+          {!selectedTrip && trips.some((trip) => !trip.arrival) && (
             <p className="transit-trip-note">
-              Some destination times are not yet reported.
+              {t("nearbyDirections.tripTimes.someArrivalsMissing")}
             </p>
           )}
           <p className="transit-trip-note">
-            Updates every 30 seconds. Boarding and travel times are approximate.
-            Canceled, uncertain and drop-off-only departures are excluded.
+            {t("nearbyDirections.tripTimes.updatesNote")}
           </p>
         </>
       )}
