@@ -18,10 +18,9 @@ const LOCALES = ["en-XA", "en-Arab"] as const;
 const ALLOW = ["Close dialog", "Close"];
 
 // Until every area's text is in the catalog, a route skips the full check until
-// its area's issue is closed. Each area's pull request removes its routes.
+// the issues of every area it shows are closed. Each area's pull request removes
+// its issue from the routes.
 const NOT_CONVERTED: Record<string, number[]> = {
-  "./": [1060],
-  "homepage-backup": [1060],
   stops: [1061],
   "stop/8334": [1061],
   lines: [1062],
@@ -30,22 +29,22 @@ const NOT_CONVERTED: Record<string, number[]> = {
   "lines/streetcar": [1062],
   "lines/bus": [1062],
   "lines/wes": [1062],
-  "lines/100": [1062],
+  "lines/100": [1062, 1066, 1064],
   planner: [1063],
   bookmarks: [1064],
   nearby: [1065],
   "nearby/places": [1065],
   "nearby/places/metro:library:albina-library": [1065],
-  "nearby/stops": [1066],
-  "nearby/stops/8334": [1066],
-  "nearby/routes": [1066],
-  "nearby/routes/100": [1066],
-  "nearby/simple-routes": [1066],
-  "nearby/simple-routes/100": [1066],
-  "nearby/planner": [1067],
-  "nearby/directions": [1067],
-  "nearby/directions/arrivals": [1067],
-  "nearby/directions/trip": [1067],
+  "nearby/stops": [1066, 1065],
+  "nearby/stops/8334": [1066, 1065],
+  "nearby/routes": [1066, 1065],
+  "nearby/routes/100": [1066, 1065],
+  "nearby/simple-routes": [1066, 1065],
+  "nearby/simple-routes/100": [1066, 1065],
+  "nearby/planner": [1067, 1065, 1063],
+  "nearby/directions": [1067, 1065],
+  "nearby/directions/arrivals": [1067, 1065],
+  "nearby/directions/trip": [1067, 1065],
 };
 
 /** Returns the issue links for a route that isn't converted yet, or an empty string. */
