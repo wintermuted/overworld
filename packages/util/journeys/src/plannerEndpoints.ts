@@ -68,7 +68,7 @@ export function endpointParams(endpoint: PlannerEndpoint, field: EndpointField):
 export function locationEndpoint(value: string, coordinates = false): PlannerEndpoint | undefined {
   const trimmed = value.trim();
   if (!trimmed) return undefined;
-  if (coordinates || /^[+\-.\d\s,]+$/.test(trimmed) || /^[+-]?(?:\d+\.?\d*|\.\d+)\s*,/.test(trimmed)) {
+  if (coordinates || /^[+\-.\d\s,]+$/.test(trimmed) || /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)\s*,/.test(trimmed)) {
     const point = parsePlannerCoordinates(trimmed);
     return point && { kind: "coord", value: point.join(",") };
   }
