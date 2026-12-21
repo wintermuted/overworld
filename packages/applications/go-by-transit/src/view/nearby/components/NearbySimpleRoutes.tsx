@@ -2,9 +2,10 @@ import { Button, Select } from "@wintermuted/ui-react";
 import { MultiSelect } from "@wintermuted/ui-react/select";
 import { join, map } from "lodash";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { getArrivals } from "../../../api/trimet/arrivals";
+import { walkingErrorText } from "../../../i18n/errorText";
 import { ArrivalData } from "../../../api/trimet/interfaces/arrivals";
 import { StopData } from "../../../api/trimet/interfaces/types";
 import Loading from "../../loading/Loading";
@@ -336,12 +337,9 @@ export default function NearbySimpleRoutes({
           {walkingEnabled && walking.status === "error" && (
             <div role="alert">
               <p>
-                <Trans
-                  t={t}
-                  i18nKey="nearbyStops.routes.walkingFailed"
-                  values={{ error: walking.error }}
-                  components={{ error: <span translate="no" /> }}
-                />
+                {t("nearbyStops.routes.walkingFailed", {
+                  reason: walkingErrorText(t, walking.errorCode ?? "unknown"),
+                })}
               </p>
               <Button variant="secondary" onClick={walking.refresh}>
                 {t("nearbyStops.routes.walkingRetry")}

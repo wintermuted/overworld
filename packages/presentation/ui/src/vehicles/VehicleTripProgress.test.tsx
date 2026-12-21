@@ -84,7 +84,7 @@ it("retains last-known legs on failure and exposes the supplied retry action", (
         data,
         receivedAt: now,
         loading: false,
-        error: "Feed unavailable",
+        errorCode: "timedOut",
         retry,
       }}
       view="north-up"
@@ -92,9 +92,45 @@ it("retains last-known legs on failure and exposes the supplied retry action", (
       header={null}
     />,
   );
-  expect(screen.getByRole("alert")).toHaveTextContent("Feed unavailable");
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    "Trip progress timed out. Any displayed legs are from the last successful update.",
+  );
   expect(screen.getByText("Current at last report")).toBeInTheDocument();
   expect(container.querySelector('[aria-current="step"]')).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Retry trip progress" }));
   expect(retry).toHaveBeenCalledTimes(1);
+});
+
+it("labels stops TriMet doesn't name from the catalog", () => {
+  const unnamed: VehicleTripSnapshot = {
+    ...data,
+    partial: true,
+    trip: {
+      ...data.trip,
+      stops: data.trip.stops.map((stop) => ({ ...stop, name: undefined })),
+    },
+  };
+  const { container } = render(
+    <VehicleTripProgress
+      selection={selection}
+      tracking
+      ended={false}
+      paused={false}
+      result={{
+        data: unnamed,
+        receivedAt: now,
+        loading: false,
+        retry: vi.fn(),
+      }}
+      view="north-up"
+      onViewChange={vi.fn()}
+      header={null}
+    />,
+  );
+  expect(screen.getByText(/^Next stop:/)).toHaveTextContent(
+    "Next stop: Stop 2",
+  );
+  expect(container.querySelector('[aria-current="step"]')).toHaveTextContent(
+    "Name unavailable",
+  );
 });

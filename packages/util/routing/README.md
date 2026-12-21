@@ -10,7 +10,10 @@ token and owns animation scheduling, cameras, and map layers.
 The optional `@overworld/routing/react` entry exports
 `useWalkingEstimates(origin, stops, enabled, requestEstimates?)`. It handles
 opt-in, input validation, cancellation, stale results, request states, and
-manual refresh. Requests default to the package's cached walking client; an
+manual refresh. A failed request sets `errorCode` to a `WalkingErrorCode`
+instead of a message. The walking client throws a `WalkingError` with that
+code; its English message is for logs, and `walkingErrorCode(error)` returns
+the code of any caught error. Requests default to the package's cached walking client; an
 app adapter may inject its request function. Keep request functions stable
 across renders. Importing the main entry does not load React.
 

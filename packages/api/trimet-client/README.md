@@ -13,6 +13,11 @@ The hooks own request cancellation, freshness, backoff, tab visibility, and
 retry state. Position polling uses the injected viewport's bounds and
 movement/removal subscriptions; it does not depend on Mapbox.
 The app supplies configured request functions and the viewport adapter.
+Instead of text, the position feed reports a `messageCode`
+(`VehicleFeedMessageCode`) and the trip hook an `errorCode`
+(`VehicleTripErrorCode`), which the UI maps to catalog text. Request functions
+throw a `VehicleRequestError` whose `code` is a `VehicleErrorCode`; its English
+message is for logs.
 Keep request functions and viewport objects stable across renders.
 Importing the main entry does not load React.
 

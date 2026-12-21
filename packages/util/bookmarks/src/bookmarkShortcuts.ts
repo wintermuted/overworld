@@ -1,3 +1,5 @@
+import { BookmarkError } from "./errors";
+
 /** The local storage key for the saved Home and Work bookmark shortcuts. */
 export const BOOKMARK_SHORTCUTS = "BOOKMARK_SHORTCUTS_V1";
 const SHORTCUT_CHANGE_EVENT = "trimet-bookmark-shortcuts-changed";
@@ -22,7 +24,8 @@ export function subscribeBookmarkShortcuts(listener: () => void): () => void {
 
 /** Tells listeners in this tab that the bookmark shortcuts changed. */
 function notifyShortcutChange() {
-  if (typeof window !== "undefined") window.dispatchEvent(new Event(SHORTCUT_CHANGE_EVENT));
+  if (typeof window !== "undefined")
+    window.dispatchEvent(new Event(SHORTCUT_CHANGE_EVENT));
 }
 
 /**
@@ -33,11 +36,11 @@ export const SHORTCUTS = [
   { key: "home_location", label: "Home stop", kind: "stop" },
   { key: "work_location", label: "Work stop", kind: "stop" },
   { key: "home_commute", label: "Home commute", kind: "route" },
-  { key: "work_commute", label: "Work commute", kind: "route" }
+  { key: "work_commute", label: "Work commute", kind: "route" },
 ] as const;
 
 /** The key of a shortcut slot in {@link SHORTCUTS}. */
-export type ShortcutKey = typeof SHORTCUTS[number]["key"];
+export type ShortcutKey = (typeof SHORTCUTS)[number]["key"];
 /** The bookmark ID each shortcut points to. Unset shortcuts are left out. */
 export type BookmarkShortcuts = Partial<Record<ShortcutKey, number>>;
 
@@ -51,12 +54,14 @@ function isBookmarkId(value: unknown): value is number {
  * keys and invalid IDs.
  *
  * @throws `SyntaxError` if the stored value is not valid JSON.
- * @throws `Error` if the stored value is not an object.
+ * @throws `BookmarkError` (`corrupt`) if the stored value is not an object.
  */
 export function readBookmarkShortcuts(): BookmarkShortcuts {
-  const stored: unknown = JSON.parse(localStorage.getItem(BOOKMARK_SHORTCUTS) ?? "{}");
+  const stored: unknown = JSON.parse(
+    localStorage.getItem(BOOKMARK_SHORTCUTS) ?? "{}",
+  );
   if (!stored || typeof stored !== "object" || Array.isArray(stored)) {
-    throw new Error("Invalid bookmark shortcuts");
+    throw new BookmarkError("Invalid bookmark shortcuts", "corrupt");
   }
   const shortcuts: BookmarkShortcuts = {};
   for (const { key } of SHORTCUTS) {
@@ -88,15 +93,15 @@ export function readAvailableBookmarkShortcuts(): BookmarkShortcuts {
  *   shortcut.
  * @param bookmarks - The existing bookmarks, by ID, that `id` must be one of.
  * @returns The updated shortcuts.
- * @throws `Error` if `id` is not the ID of a bookmark in `bookmarks`.
+ * @throws `BookmarkError` (`invalidInput`) if `id` is not the ID of a bookmark in `bookmarks`.
  */
 export function setBookmarkShortcut(
   key: ShortcutKey,
   id: number | undefined,
-  bookmarks: Record<number, unknown>
+  bookmarks: Record<number, unknown>,
 ): BookmarkShortcuts {
   if (id !== undefined && (!isBookmarkId(id) || !bookmarks[id])) {
-    throw new Error("Choose an existing bookmark.");
+    throw new BookmarkError("Choose an existing bookmark.", "invalidInput");
   }
   const shortcuts = readBookmarkShortcuts();
   if (id === undefined) delete shortcuts[key];
@@ -117,7 +122,9 @@ export function setBookmarkShortcut(
 export function removeShortcutsForBookmark(kind: "stop" | "route", id: number) {
   try {
     const shortcuts = readBookmarkShortcuts();
-    const matches = SHORTCUTS.filter(slot => slot.kind === kind && shortcuts[slot.key] === id);
+    const matches = SHORTCUTS.filter(
+      (slot) => slot.kind === kind && shortcuts[slot.key] === id,
+    );
     if (matches.length === 0) return;
     for (const { key } of matches) delete shortcuts[key];
     localStorage.setItem(BOOKMARK_SHORTCUTS, JSON.stringify(shortcuts));
