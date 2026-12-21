@@ -160,14 +160,6 @@
       "rules": { "react/jsx-no-literals": "off" }
     },
     {
-      // Temporary: the line pages aren't converted yet. https://github.com/wintermuted/overworld/issues/1062
-      "files": [
-        "packages/applications/go-by-transit/src/view/lines/**",
-        "packages/applications/go-by-transit/src/view/lineDetail/**"
-      ],
-      "rules": { "react/jsx-no-literals": "off" }
-    },
-    {
       // Temporary: the trip planner isn't converted yet. https://github.com/wintermuted/overworld/issues/1063
       "files": [
         "packages/applications/go-by-transit/src/view/tripPlanner/**"
