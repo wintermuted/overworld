@@ -5,6 +5,7 @@ import { Feature, LineString } from "geojson";
 import { useOutletContext } from "react-router";
 import { Link, useLocation } from "react-router-dom";
 import FontAwesome from "react-fontawesome";
+import { useTranslation } from "react-i18next";
 import { StopData, TrimetRoute } from "../../../api/trimet/interfaces/types";
 import { ArrivalLocation } from "../../../api/trimet/interfaces/arrivals";
 import { TrimetRoute as DetailedRoute } from "../../../api/trimet/interfaces/routes";
@@ -59,7 +60,7 @@ export interface NearbyViewComponentOutletContextProps {
    */
   handleDirectionsSelection: (
     selection: DirectionsSelection,
-    onError: () => void
+    onError: () => void,
   ) => () => void;
   /**
    * Called when a directions stop is hovered or focused, with its id, or with
@@ -87,7 +88,10 @@ export interface NearbyViewComponentOutletContextProps {
    * Called when a route's details open. Draws the route on the map, calls
    * `onError` if that fails, and returns a function that removes it.
    */
-  handleRouteInfoChanged: (route: DetailedRoute, onError: () => void) => () => void;
+  handleRouteInfoChanged: (
+    route: DetailedRoute,
+    onError: () => void,
+  ) => () => void;
   /**
    * Called when a stop in a route's details is hovered or focused, with its
    * id, or with no id to clear the highlight.
@@ -102,14 +106,29 @@ export interface NearbyViewComponentOutletContextProps {
 
 /** Shows the trip planner in the sidebar, drawing trips on the nearby map. */
 export function NearbyTripPlannerComponent() {
-  const { plannerMap, plannerMapSuspended, plannerFooter, walkingEnabled, discoverPlacesAlongTrip } = useOutletContext<NearbyViewComponentOutletContextProps>();
+  const {
+    plannerMap,
+    plannerMapSuspended,
+    plannerFooter,
+    walkingEnabled,
+    discoverPlacesAlongTrip,
+  } = useOutletContext<NearbyViewComponentOutletContextProps>();
   const location = useLocation();
   return (
     <ConnectedTripPlannerView
       inSidebar
       directionsFooter={plannerFooter}
-      renderPlaceDestination={place => <NearbyPlaceDestination map={plannerMap} place={place} />}
-      renderMapStatus={(itineraries, selected, highlightedLeg, onMapLeg, routeColors, previewTrip) => (
+      renderPlaceDestination={(place) => (
+        <NearbyPlaceDestination map={plannerMap} place={place} />
+      )}
+      renderMapStatus={(
+        itineraries,
+        selected,
+        highlightedLeg,
+        onMapLeg,
+        routeColors,
+        previewTrip,
+      ) => (
         <NearbyPlannerPaths
           map={plannerMap}
           suspended={plannerMapSuspended}
@@ -120,9 +139,15 @@ export function NearbyTripPlannerComponent() {
           highlightedLeg={highlightedLeg}
           onMapLeg={onMapLeg}
           routeColors={routeColors}
-          onDiscoverPlaces={discoverPlacesAlongTrip ? trip => discoverPlacesAlongTrip({
-            ...trip, returnTo: `${location.pathname}${location.search}`
-          }) : undefined}
+          onDiscoverPlaces={
+            discoverPlacesAlongTrip
+              ? (trip) =>
+                  discoverPlacesAlongTrip({
+                    ...trip,
+                    returnTo: `${location.pathname}${location.search}`,
+                  })
+              : undefined
+          }
         />
       )}
     />
@@ -135,10 +160,8 @@ export function NearbyStopDetailComponent() {
     currentLocation,
     handleStopOpened,
     walkingEnabled,
-    handleWalkingRouteChanged
-  } = useOutletContext<
-    NearbyViewComponentOutletContextProps
-  >();
+    handleWalkingRouteChanged,
+  } = useOutletContext<NearbyViewComponentOutletContextProps>();
   return (
     <NearbyStopsDetail
       currentLocation={currentLocation}
@@ -158,7 +181,7 @@ export function NearbyStopsComponent() {
     radiusSize,
     handleRadiusSelectionChange,
     handleNearbyStopHighlighted,
-    walkingEnabled
+    walkingEnabled,
   } = useOutletContext<NearbyViewComponentOutletContextProps>();
 
   const stopCount = nearbyStops?.location?.length;
@@ -193,7 +216,7 @@ export function NearbySimpleRoutesComp() {
     handleNearbyStopHighlighted,
     handleRouteInfoChanged,
     handleRouteInfoStopHighlighted,
-    walkingEnabled
+    walkingEnabled,
   } = useOutletContext<NearbyViewComponentOutletContextProps>();
 
   const stopCount = nearbyStops?.location?.length;
@@ -221,11 +244,13 @@ export function NearbySimpleRoutesComp() {
 /** Shows the arrivals for a route picked in the simple routes view. */
 export function NearbySimpleRouteArrivalsComp() {
   const {
-    handleDirectionsSelection, currentLocation, walkingEnabled,
-    handleWalkingRouteChanged, handleRouteInfoChanged, handleRouteInfoStopHighlighted
-  } = useOutletContext<
-    NearbyViewComponentOutletContextProps
-  >();
+    handleDirectionsSelection,
+    currentLocation,
+    walkingEnabled,
+    handleWalkingRouteChanged,
+    handleRouteInfoChanged,
+    handleRouteInfoStopHighlighted,
+  } = useOutletContext<NearbyViewComponentOutletContextProps>();
 
   return (
     <NearbySimpleRouteArrivals
@@ -244,11 +269,14 @@ export function NearbySimpleRouteArrivalsComp() {
  * `showTripTimes` and `showTrip` are passed through and default to `false`.
  */
 export function NearbyDirectionsComp({
-  showTripTimes = false, showTrip = false
-}: { showTripTimes?: boolean; showTrip?: boolean }) {
-  const { handleDirectionsSelection, handleDirectionsStopHighlighted } = useOutletContext<
-    NearbyViewComponentOutletContextProps
-  >();
+  showTripTimes = false,
+  showTrip = false,
+}: {
+  showTripTimes?: boolean;
+  showTrip?: boolean;
+}) {
+  const { handleDirectionsSelection, handleDirectionsStopHighlighted } =
+    useOutletContext<NearbyViewComponentOutletContextProps>();
 
   return (
     <NearbyDirections
@@ -267,7 +295,7 @@ export function NearbyRoutesComponent() {
     nearbyRoutes,
     nearbyStops,
     radiusSize,
-    handleRadiusSelectionChange
+    handleRadiusSelectionChange,
   } = useOutletContext<NearbyViewComponentOutletContextProps>();
 
   const stopCount = nearbyStops?.location?.length;
@@ -286,22 +314,35 @@ export function NearbyRoutesComponent() {
 
 /** Shows links to the nearby sections: explore, plan a trip and places. */
 export function NearbyLauncher() {
+  const { t } = useTranslation();
   return (
-    <nav aria-label="Nearby options" className="transit-nearby-launcher">
-      <h2>Nearby</h2>
+    <nav
+      aria-label={t("nearbyPlaces.launcher.label")}
+      className="transit-nearby-launcher"
+    >
+      <h2>{t("nearbyPlaces.launcher.title")}</h2>
       <Link to="/nearby/simple-routes" className="transit-nearby-tile">
         <FontAwesome name="compass" aria-hidden="true" />
-        <span><strong>Explore</strong><small>Find nearby stops and departures</small></span>
+        <span>
+          <strong>{t("nearbyPlaces.launcher.explore")}</strong>
+          <small>{t("nearbyPlaces.launcher.exploreHint")}</small>
+        </span>
         <FontAwesome name="chevron-right" aria-hidden="true" />
       </Link>
       <Link to="/nearby/planner" className="transit-nearby-tile">
         <FontAwesome name="exchange" aria-hidden="true" />
-        <span><strong>Plan a trip</strong><small>Get directions between two places</small></span>
+        <span>
+          <strong>{t("nearbyPlaces.launcher.planner")}</strong>
+          <small>{t("nearbyPlaces.launcher.plannerHint")}</small>
+        </span>
         <FontAwesome name="chevron-right" aria-hidden="true" />
       </Link>
       <Link to="/nearby/places" className="transit-nearby-tile">
         <FontAwesome name="map-marker" aria-hidden="true" />
-        <span><strong>Places</strong><small>Explore parks, food carts, gardens, markets, and more</small></span>
+        <span>
+          <strong>{t("nearbyPlaces.launcher.places")}</strong>
+          <small>{t("nearbyPlaces.launcher.placesHint")}</small>
+        </span>
         <FontAwesome name="chevron-right" aria-hidden="true" />
       </Link>
     </nav>

@@ -6,24 +6,14 @@ import {
   PlaceResultRow,
 } from "@overworld/ui";
 import FontAwesome from "react-fontawesome";
+import { Trans, useTranslation } from "react-i18next";
+import { useFormatters } from "@overworld/i18n";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
-import {
-  faTree,
-  faBasketShopping,
-  faUsers,
-  faSignsPost,
-  faLandmark,
-  faPersonRunning,
-} from "@fortawesome/free-solid-svg-icons";
 import { placeIconDefinition } from "../util/mapbox/placeIcons";
 import { Link } from "react-router-dom";
 import {
-  categoryName,
-  CULTURE_PLACE_CATEGORIES,
   InterestPlace,
   PLACE_CATEGORIES,
-  PLACE_INFO,
   PlaceCategory,
   PlaceFilters,
   PlaceSourceState,
@@ -43,70 +33,8 @@ import {
 } from "@overworld/places/contextOverlays";
 import { SavedPlaceControls } from "@overworld/places/savedPlaces";
 import LoadStatus, { LoadIssue, placeSourceIssues } from "./PlacesLoadStatus";
-
-const CATEGORY_GROUPS: {
-  label: string;
-  icon: IconDefinition;
-  colorCategory: PlaceCategory;
-  categories: PlaceCategory[];
-}[] = [
-  {
-    label: "Parks & nature",
-    icon: faTree,
-    colorCategory: "park",
-    categories: [
-      "park",
-      "community-garden",
-      "heritage-tree",
-      "park-artwork",
-      "viewpoint",
-      "public-garden",
-      "nature-reserve",
-    ],
-  },
-  {
-    label: "Food & markets",
-    icon: faBasketShopping,
-    colorCategory: "food-cart-pod",
-    categories: [
-      "food-cart-pod",
-      "farmers-market",
-      "grocery-store",
-      "csa-pickup",
-      "cafe",
-      "bakery",
-    ],
-  },
-  {
-    label: "Community & resources",
-    icon: faUsers,
-    colorCategory: "community-center",
-    categories: ["community-center", "library", "reuse-repair"],
-  },
-  {
-    label: "Arts & culture",
-    icon: faLandmark,
-    colorCategory: "museum",
-    categories: [...CULTURE_PLACE_CATEGORIES, "historic-site", "public-art"],
-  },
-  {
-    label: "Play & recreation",
-    icon: faPersonRunning,
-    colorCategory: "sports-court",
-    categories: ["playground", "splash-pad", "sports-court", "skatepark"],
-  },
-  {
-    label: "Trip amenities",
-    icon: faSignsPost,
-    colorCategory: "bicycle-parking",
-    categories: [
-      "public-restroom",
-      "bicycle-parking",
-      "drinking-fountain",
-      "picnic-seating",
-    ],
-  },
-];
+import { placeCategoryName, placeCategorySingular } from "../util/placeLabels";
+import { CATEGORY_GROUPS, categoryGroupName } from "./placeCategoryGroups";
 
 /** Props for {@link NearbyPlaces}. */
 interface Props {
@@ -157,8 +85,8 @@ interface Props {
    */
   viewSearch?: string;
   /**
-   * The name of the area the places are in, shown in the list heading and
-   * search label. Defaults to `"map area"`.
+   * The translated name of the area the places are in, shown in the list
+   * heading and search label. Defaults to "map area".
    */
   areaLabel?: string;
   /**
@@ -191,8 +119,11 @@ export default function NearbyPlaces({
   discovery,
   savedPlaces,
   viewSearch = "",
-  areaLabel = "map area",
+  areaLabel: areaLabelProp,
 }: Props) {
+  const { t } = useTranslation();
+  const formatters = useFormatters();
+  const areaLabel = areaLabelProp ?? t("nearbyPlaces.scopes.mapArea");
   const [limit, setLimit] = useState(40);
   const [sections, setSections] = useState({
     discovery: false,
@@ -232,13 +163,14 @@ export default function NearbyPlaces({
   const available = PLACE_CATEGORIES.some(
     (category) => sources[category].snapshot && filters[category],
   );
-  const placeIssues = placeSourceIssues(sources, onRetry);
+  const placeIssues = placeSourceIssues(sources, onRetry, t);
+  const savedPlacesLabel = t("nearbyPlaces.list.savedPlaces");
+  const placeMarkersLabel = t("nearbyPlaces.list.placeMarkers");
   const markerIssues: LoadIssue[] = mapError
     ? [
         {
-          label: "Place markers",
-          message:
-            "Place markers could not be drawn. You can still select places from this list.",
+          label: placeMarkersLabel,
+          message: t("nearbyPlaces.list.markersError"),
           retry: onRetryMap,
         },
       ]
@@ -246,7 +178,7 @@ export default function NearbyPlaces({
   const savedIssues: LoadIssue[] = savedPlaces?.error
     ? [
         {
-          label: "Saved places",
+          label: savedPlacesLabel,
           message: savedPlaces.error,
           retry: savedPlaces.retry,
         },
@@ -264,6 +196,8 @@ export default function NearbyPlaces({
     neighborhoods,
     lineOverlays,
     contextOverlays,
+    t,
+    formatters,
   });
 
   return (
@@ -281,7 +215,7 @@ export default function NearbyPlaces({
             ref={browseHeading}
             tabIndex={-1}
           >
-            Places nearby
+            {t("nearbyPlaces.list.heading")}
           </h2>
           {discovery && (
             <details
@@ -292,8 +226,8 @@ export default function NearbyPlaces({
               }
             >
               <summary>
-                Discovery tools
-                <LoadStatus label="Saved places" issues={savedIssues} />
+                {t("nearbyPlaces.discovery.label")}
+                <LoadStatus label={savedPlacesLabel} issues={savedIssues} />
               </summary>
               {discovery}
             </details>
@@ -306,10 +240,10 @@ export default function NearbyPlaces({
             }
           >
             <summary>
-              Place categories
+              {t("nearbyPlaces.list.categories")}
               {!sections.categories && (
                 <LoadStatus
-                  label="Place categories"
+                  label={t("nearbyPlaces.list.categories")}
                   issues={[...placeIssues, ...markerIssues]}
                   loading={loading}
                 />
@@ -331,14 +265,17 @@ export default function NearbyPlaces({
                 sections.categories &&
                 markerIssues.length > 0 && (
                   <div className="transit-places-layer-row">
-                    <span>Map markers</span>
-                    <LoadStatus label="Place markers" issues={markerIssues} />
+                    <span>{t("nearbyPlaces.list.mapMarkers")}</span>
+                    <LoadStatus
+                      label={placeMarkersLabel}
+                      issues={markerIssues}
+                    />
                   </div>
                 )
               }
               groups={CATEGORY_GROUPS.map((group) => ({
-                id: group.label,
-                label: group.label,
+                id: group.id,
+                label: categoryGroupName(t, group.id),
                 icon: (
                   <FontAwesomeIcon
                     className={`transit-places-group-icon transit-place-icon--${group.colorCategory}`}
@@ -348,10 +285,11 @@ export default function NearbyPlaces({
                 ),
                 status: (
                   <LoadStatus
-                    label={group.label}
+                    label={categoryGroupName(t, group.id)}
                     issues={placeIssues.filter((issue) =>
                       group.categories.some(
-                        (category) => categoryName(category) === issue.label,
+                        (category) =>
+                          placeCategoryName(t, category) === issue.label,
                       ),
                     )}
                     loading={group.categories.some(
@@ -362,7 +300,7 @@ export default function NearbyPlaces({
                 ),
                 categories: group.categories.map((category) => ({
                   id: category,
-                  label: categoryName(category),
+                  label: placeCategoryName(t, category),
                   className: `transit-places-category--${category}`,
                   icon: (
                     <FontAwesomeIcon
@@ -372,9 +310,10 @@ export default function NearbyPlaces({
                   ),
                   status: (
                     <LoadStatus
-                      label={categoryName(category)}
+                      label={placeCategoryName(t, category)}
                       issues={placeIssues.filter(
-                        (issue) => issue.label === categoryName(category),
+                        (issue) =>
+                          issue.label === placeCategoryName(t, category),
                       )}
                       loading={sources[category].loading}
                     />
@@ -392,10 +331,10 @@ export default function NearbyPlaces({
               }
             >
               <summary>
-                Map layers
+                {t("nearbyPlaces.list.mapLayers")}
                 {!sections.layers && (
                   <LoadStatus
-                    label="Map layers"
+                    label={t("nearbyPlaces.list.mapLayers")}
                     issues={layerIssues}
                     loading={layersLoading}
                     warnings={CONTEXT_CATEGORIES.flatMap(contextWarnings)}
@@ -406,7 +345,7 @@ export default function NearbyPlaces({
             </details>
           )}
           <label className="transit-places-search">
-            Search places in this {areaLabel}
+            {t("nearbyPlaces.list.search", { area: areaLabel })}
             <input
               type="search"
               className="wm-input"
@@ -436,30 +375,36 @@ export default function NearbyPlaces({
       {!selected && (
         <>
           {!PLACE_CATEGORIES.some((category) => filters[category]) ? (
-            <p role="status">Choose a category to show places.</p>
+            <p role="status">{t("nearbyPlaces.list.chooseCategory")}</p>
           ) : !mapReady ? (
-            <p role="status">Preparing the map area...</p>
+            <p role="status">{t("nearbyPlaces.list.preparing")}</p>
           ) : available && !loading && sorted.length === 0 ? (
             <p role="status">
-              No matching places in this {areaLabel}. Try another search, enable
-              more categories, or change the discovery filters. Coverage is
-              limited to the Portland parks system and mapped Portland places.
+              {t("nearbyPlaces.list.noMatches", { area: areaLabel })}
             </p>
           ) : null}
           <p className="transit-places-count" role="status">
-            {sorted.length} {sorted.length === 1 ? "place" : "places"} in{" "}
-            {areaLabel}
+            {t("nearbyPlaces.list.count", {
+              count: sorted.length,
+              area: areaLabel,
+            })}
           </p>
           <ul
             ref={results}
             className="transit-places-list"
-            aria-label={`Places in ${areaLabel}`}
+            aria-label={t("nearbyPlaces.list.results", { area: areaLabel })}
           >
             {sorted.slice(0, limit).map((place) => (
               <PlaceResultRow
                 key={place.id}
                 name={place.name}
-                secondary={place.address || PLACE_INFO[place.category].singular}
+                secondary={
+                  place.address ? (
+                    <span translate="no">{place.address}</span>
+                  ) : (
+                    placeCategorySingular(t, place.category)
+                  )
+                }
                 icon={
                   <FontAwesomeIcon
                     icon={placeIconDefinition(place.category)}
@@ -493,7 +438,6 @@ export default function NearbyPlaces({
                       size="sm"
                       variant="ghost"
                       className="transit-place-save"
-                      aria-label={`${savedPlaces.saved[place.id] ? "Unsave" : "Save"} ${place.name}`}
                       aria-pressed={Boolean(savedPlaces.saved[place.id])}
                       onClick={() => savedPlaces.toggle(place)}
                     >
@@ -505,6 +449,23 @@ export default function NearbyPlaces({
                         }
                         aria-hidden="true"
                       />
+                      <span className="wm-sr-only">
+                        {savedPlaces.saved[place.id] ? (
+                          <Trans
+                            t={t}
+                            i18nKey="nearbyPlaces.list.unsave"
+                            values={{ name: place.name }}
+                            components={{ name: <span translate="no" /> }}
+                          />
+                        ) : (
+                          <Trans
+                            t={t}
+                            i18nKey="nearbyPlaces.list.save"
+                            values={{ name: place.name }}
+                            components={{ name: <span translate="no" /> }}
+                          />
+                        )}
+                      </span>
                     </Button>
                   )
                 }
@@ -516,7 +477,9 @@ export default function NearbyPlaces({
               variant="secondary"
               onClick={() => setLimit((value) => value + 40)}
             >
-              Show more places ({sorted.length - limit} remaining)
+              {t("nearbyPlaces.list.showMore", {
+                count: sorted.length - limit,
+              })}
             </Button>
           )}
         </>
