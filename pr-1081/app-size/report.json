@@ -1,0 +1,21 @@
+{
+  "rawBytes": 2660207,
+  "gzipBytes": 731223,
+  "files": [
+    {
+      "file": "assets/index-C6lTRZAe.js",
+      "rawBytes": 2490613,
+      "gzipBytes": 701486
+    },
+    {
+      "file": "assets/index-DxXTJxf9.css",
+      "rawBytes": 166726,
+      "gzipBytes": 28601
+    },
+    {
+      "file": "index.html",
+      "rawBytes": 2868,
+      "gzipBytes": 1136
+    }
+  ]
+}
