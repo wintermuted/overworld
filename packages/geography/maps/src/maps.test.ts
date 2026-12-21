@@ -1,7 +1,11 @@
 import { vi } from "vitest";
 import mapboxgl from "mapbox-gl";
 import distance from "@turf/distance";
-import { createThemedMap, initializeCurrentLocationMarker, setCurrentLocationMarker } from ".";
+import {
+  createThemedMap,
+  initializeCurrentLocationMarker,
+  setCurrentLocationMarker,
+} from ".";
 import type { MapTheme } from ".";
 
 vi.mock("mapbox-gl", () => {
@@ -13,15 +17,19 @@ vi.mock("mapbox-gl", () => {
       const listeners: Record<string, () => void> = {};
       let preset: string;
       const map = {
-        on: vi.fn((name, listener) => { listeners[name] = listener; }),
+        on: vi.fn((name, listener) => {
+          listeners[name] = listener;
+        }),
         off: vi.fn((name, listener) => {
           if (listeners[name] === listener) delete listeners[name];
         }),
         getConfigProperty: vi.fn(() => preset),
-        setConfigProperty: vi.fn((_scope, _name, value) => { preset = value; }),
+        setConfigProperty: vi.fn((_scope, _name, value) => {
+          preset = value;
+        }),
         addSource: vi.fn(),
         addLayer: vi.fn(),
-        remove: vi.fn(() => listeners.remove?.())
+        remove: vi.fn(() => listeners.remove?.()),
       };
       map.addLayer.mockImplementation(() => map);
       MapMock.mockImplementation(function (options) {
@@ -29,7 +37,7 @@ vi.mock("mapbox-gl", () => {
         return map;
       });
       return { map, emit: (name: string) => listeners[name]?.() };
-    }
+    },
   };
 });
 
@@ -40,10 +48,16 @@ describe("map lifecycle primitives", () => {
   let mock: { emit(name: string): void };
   const theme: MapTheme = {
     lightPreset: () => preset,
-    subscribe(listener) { notify = listener; return unsubscribe; }
+    subscribe(listener) {
+      notify = listener;
+      return unsubscribe;
+    },
   };
   function create() {
-    return createThemedMap({ container: document.createElement("div"), center: [0, 0], zoom: 12 }, theme);
+    return createThemedMap(
+      { container: document.createElement("div"), center: [0, 0], zoom: 12 },
+      theme,
+    );
   }
   beforeEach(async () => {
     preset = "night";
@@ -52,19 +66,51 @@ describe("map lifecycle primitives", () => {
 
   it("uses the injected theme at creation and applies changes only after style readiness", () => {
     const map = create();
-    expect(mapboxgl.Map).toHaveBeenCalledWith(expect.objectContaining({
-      config: { basemap: { lightPreset: "night" } }
-    }));
+    expect(mapboxgl.Map).toHaveBeenCalledWith(
+      expect.objectContaining({
+        config: { basemap: { lightPreset: "night" } },
+      }),
+    );
     preset = "day";
     notify();
     expect(map.setConfigProperty).not.toHaveBeenCalled();
     mock.emit("style.load");
-    expect(map.setConfigProperty).toHaveBeenLastCalledWith("basemap", "lightPreset", "day");
+    expect(map.setConfigProperty).toHaveBeenLastCalledWith(
+      "basemap",
+      "lightPreset",
+      "day",
+    );
     preset = "night";
     notify();
-    expect(map.setConfigProperty).toHaveBeenLastCalledWith("basemap", "lightPreset", "night");
+    expect(map.setConfigProperty).toHaveBeenLastCalledWith(
+      "basemap",
+      "lightPreset",
+      "night",
+    );
     expect(mapboxgl.Map).toHaveBeenCalledTimes(1);
     map.remove();
+  });
+
+  it("labels Mapbox's own controls from the maps catalog", async () => {
+    const { default: i18next } = await import("i18next");
+    create();
+    expect(mapboxgl.Map).toHaveBeenCalledWith(
+      expect.objectContaining({
+        locale: expect.objectContaining({
+          "Map.Title": "Map",
+          "NavigationControl.ZoomIn": "Zoom in",
+        }),
+      }),
+    );
+    await i18next.changeLanguage("en-XA");
+    try {
+      create();
+      expect(
+        vi.mocked(mapboxgl.Map).mock.lastCall[0].locale["Map.Title"],
+      ).not.toBe("Map");
+    } finally {
+      await i18next.changeLanguage("en");
+    }
   });
 
   it("releases theme and style listeners on removal", () => {
@@ -83,25 +129,49 @@ describe("map lifecycle primitives", () => {
     expect(setCurrentLocationMarker(map, -122.6, 45.5, 1000)).toBe(map);
     expect(map.addSource).toHaveBeenCalledWith("currentLocationCircle", {
       type: "geojson",
-      data: { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [-122.6, 45.5] } }
+      data: {
+        type: "Feature",
+        properties: {},
+        geometry: { type: "Point", coordinates: [-122.6, 45.5] },
+      },
     });
-    expect(map.addSource).toHaveBeenCalledWith("currentLocationRadius", expect.objectContaining({
-      type: "geojson",
-      data: expect.objectContaining({ geometry: expect.objectContaining({ type: "Polygon" }) })
-    }));
+    expect(map.addSource).toHaveBeenCalledWith(
+      "currentLocationRadius",
+      expect.objectContaining({
+        type: "geojson",
+        data: expect.objectContaining({
+          geometry: expect.objectContaining({ type: "Polygon" }),
+        }),
+      }),
+    );
     const radiusSource = vi.mocked(map.addSource).mock.calls[1][1];
-    if (radiusSource.type !== "geojson" || typeof radiusSource.data === "string" ||
-        radiusSource.data.type !== "Feature" || radiusSource.data.geometry.type !== "Polygon") {
+    if (
+      radiusSource.type !== "geojson" ||
+      typeof radiusSource.data === "string" ||
+      radiusSource.data.type !== "Feature" ||
+      radiusSource.data.geometry.type !== "Polygon"
+    ) {
       throw new Error("Expected a search-radius polygon");
     }
     const edge = radiusSource.data.geometry.coordinates[0][0];
-    expect(distance([-122.6, 45.5], edge, { units: "feet" })).toBeCloseTo(1000, 4);
-    expect(map.addLayer).toHaveBeenCalledWith(expect.objectContaining({
-      id: "currentLocationCircleLayer", source: "currentLocationCircle", type: "circle"
-    }));
-    expect(map.addLayer).toHaveBeenCalledWith(expect.objectContaining({
-      id: "currentLocationRadiusLayer", source: "currentLocationRadius", type: "fill"
-    }));
+    expect(distance([-122.6, 45.5], edge, { units: "feet" })).toBeCloseTo(
+      1000,
+      4,
+    );
+    expect(map.addLayer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: "currentLocationCircleLayer",
+        source: "currentLocationCircle",
+        type: "circle",
+      }),
+    );
+    expect(map.addLayer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: "currentLocationRadiusLayer",
+        source: "currentLocationRadius",
+        type: "fill",
+      }),
+    );
     map.remove();
   });
 
