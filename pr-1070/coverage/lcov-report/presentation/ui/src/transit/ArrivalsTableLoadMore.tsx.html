@@ -36,7 +36,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>10/10</span>
+                <span class='fraction'>11/11</span>
             </div>
         
             
@@ -50,14 +50,14 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>4/4</span>
+                <span class='fraction'>5/5</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>10/10</span>
+                <span class='fraction'>11/11</span>
             </div>
         
             
@@ -176,7 +176,17 @@
 <a name='L100'></a><a href='#L100'>100</a>
 <a name='L101'></a><a href='#L101'>101</a>
 <a name='L102'></a><a href='#L102'>102</a>
-<a name='L103'></a><a href='#L103'>103</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a>
+<a name='L112'></a><a href='#L112'>112</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -257,6 +267,14 @@
 <span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -280,6 +298,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { Button } from "@wintermuted/ui-react";
 import React from "react";
+import { Translation } from "react-i18next";
 import type { Arrival, StopLocation } from "@overworld/trimet-client";
 import type { ArrivalRowProps } from "./ArrivalRow";
 import "./Arrivals.css";
@@ -320,7 +339,7 @@ export default class ArrivalsTableLoadMore extends React.Component&lt;
     super(props);
 &nbsp;
     this.state = {
-      showMore: false
+      showMore: false,
     };
 &nbsp;
     this.toggleShowMore = this.toggleShowMore.bind(this);
@@ -334,7 +353,7 @@ export default class ArrivalsTableLoadMore extends React.Component&lt;
       now,
       renderRouteIndicator,
       formatDistance,
-      stopLocation
+      stopLocation,
     } = this.props;
     const { showMore } = this.state;
     const arrivalsCount = arrivals &amp;&amp; arrivals.length;
@@ -359,24 +378,32 @@ export default class ArrivalsTableLoadMore extends React.Component&lt;
     const additionalArrivals = arrivalCount - 5;
 &nbsp;
     return (
-      &lt;div className="arrivals-load-more-control"&gt;
-        &lt;div className="load-more-flex-container"&gt;
-          {showMore &amp;&amp; (
-            &lt;Button onClick={this.toggleShowMore}&gt;Only show 5 arrivals&lt;/Button&gt;
-          )}
-          {!showMore &amp;&amp; (
-            &lt;Button onClick={this.toggleShowMore}&gt;
-              Show {additionalArrivals} more arrivals
-            &lt;/Button&gt;
-          )}
-        &lt;/div&gt;
-      &lt;/div&gt;
+      &lt;Translation ns="ui"&gt;
+        {(t) =&gt; (
+          &lt;div className="arrivals-load-more-control"&gt;
+            &lt;div className="load-more-flex-container"&gt;
+              {showMore &amp;&amp; (
+                &lt;Button onClick={this.toggleShowMore}&gt;
+                  {t("transit.arrivals.showFirst", { count: 5 })}
+                &lt;/Button&gt;
+              )}
+              {!showMore &amp;&amp; (
+                &lt;Button onClick={this.toggleShowMore}&gt;
+                  {t("transit.arrivals.showMore", {
+                    count: additionalArrivals,
+                  })}
+                &lt;/Button&gt;
+              )}
+            &lt;/div&gt;
+          &lt;/div&gt;
+        )}
+      &lt;/Translation&gt;
     );
   }
 &nbsp;
   private toggleShowMore() {
     this.setState({
-      showMore: !this.state.showMore
+      showMore: !this.state.showMore,
     });
   }
 }
@@ -387,7 +414,7 @@ export default class ArrivalsTableLoadMore extends React.Component&lt;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T08:54:51.653Z
+                at 2026-12-21T17:14:11.822Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

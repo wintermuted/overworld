@@ -36,7 +36,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>9/9</span>
+                <span class='fraction'>10/10</span>
             </div>
         
             
@@ -57,7 +57,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>9/9</span>
+                <span class='fraction'>10/10</span>
             </div>
         
             
@@ -126,7 +126,18 @@
 <a name='L50'></a><a href='#L50'>50</a>
 <a name='L51'></a><a href='#L51'>51</a>
 <a name='L52'></a><a href='#L52'>52</a>
-<a name='L53'></a><a href='#L53'>53</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -156,6 +167,10 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">43x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -164,6 +179,11 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">47x</span>
 <span class="cline-any cline-yes">47x</span>
 <span class="cline-any cline-yes">43x</span>
 <span class="cline-any cline-yes">35x</span>
@@ -179,6 +199,7 @@
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import React from "react";
+import { useTranslation } from "react-i18next";
 import "./Indicator.css";
 import EarlyIndicator from "./EarlyIndicator";
 import LateIndicator from "./LateIndicator";
@@ -197,7 +218,11 @@ interface Props {
  * Returns `false` when either time is invalid.
  */
 export function isEstimatedEarly(scheduled: number, estimated: number) {
-  return isValidTimestamp(scheduled) &amp;&amp; isValidTimestamp(estimated) &amp;&amp; estimated &lt; scheduled;
+  return (
+    isValidTimestamp(scheduled) &amp;&amp;
+    isValidTimestamp(estimated) &amp;&amp;
+    estimated &lt; scheduled
+  );
 }
 &nbsp;
 /**
@@ -206,9 +231,13 @@ export function isEstimatedEarly(scheduled: number, estimated: number) {
  */
 export function estimatedToArriveAtSameTime(
   scheduled: number,
-  estimated: number
+  estimated: number,
 ) {
-  return isValidTimestamp(scheduled) &amp;&amp; isValidTimestamp(estimated) &amp;&amp; scheduled === estimated;
+  return (
+    isValidTimestamp(scheduled) &amp;&amp;
+    isValidTimestamp(estimated) &amp;&amp;
+    scheduled === estimated
+  );
 }
 &nbsp;
 /**
@@ -216,9 +245,10 @@ export function estimatedToArriveAtSameTime(
  * nothing when either time is invalid.
  */
 export default function OnTimeIndicator({ scheduled, estimated }: Props) {
+  const { t } = useTranslation("ui");
   if (isValidTimestamp(scheduled) &amp;&amp; isValidTimestamp(estimated)) {
     if (estimatedToArriveAtSameTime(scheduled, estimated)) {
-      return &lt;span className="arrival-on-time"&gt; On time&lt;/span&gt;;
+      return &lt;span className="arrival-on-time"&gt; {t("transit.onTime")}&lt;/span&gt;;
     } else {
       if (isEstimatedEarly(scheduled, estimated)) {
         return &lt;EarlyIndicator scheduled={scheduled} estimated={estimated} /&gt;;
@@ -237,7 +267,7 @@ export default function OnTimeIndicator({ scheduled, estimated }: Props) {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T08:54:51.585Z
+                at 2026-12-21T17:14:11.733Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>
