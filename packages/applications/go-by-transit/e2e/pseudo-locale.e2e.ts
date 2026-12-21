@@ -24,19 +24,7 @@ const NOT_CONVERTED: Record<string, number[]> = {
   "lines/100": [1064],
   planner: [1063],
   bookmarks: [1064],
-  nearby: [1065],
-  "nearby/places": [1065],
-  "nearby/places/metro:library:albina-library": [1065],
-  "nearby/stops": [1065],
-  "nearby/stops/8334": [1065],
-  "nearby/routes": [1065],
-  "nearby/routes/100": [1065],
-  "nearby/simple-routes": [1065],
-  "nearby/simple-routes/100": [1065],
-  "nearby/planner": [1065, 1063],
-  "nearby/directions": [1065],
-  "nearby/directions/arrivals": [1065],
-  "nearby/directions/trip": [1065],
+  "nearby/planner": [1063],
 };
 
 /** Returns the issue links for a route that isn't converted yet, or an empty string. */
