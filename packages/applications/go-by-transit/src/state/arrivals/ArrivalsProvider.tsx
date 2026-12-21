@@ -8,7 +8,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { getFormattedLoadTime } from "@overworld/ui";
+import { useTimeDisplay } from "@overworld/ui";
 import { getArrivals } from "../../api/trimet/arrivals";
 import type {
   Arrival,
@@ -323,14 +323,16 @@ export function useStopArrivals(id: number, poll = false) {
 }
 
 /**
- * Returns when arrivals last loaded successfully, formatted for display, or an
- * empty string if they never have.
+ * Returns when arrivals last loaded successfully, as a time of day with seconds
+ * in the user's time display preferences, or an empty string if they never
+ * have.
  *
  * @throws `Error` if called outside an {@link ArrivalsProvider}.
  */
 export function useArrivalRefreshTime() {
   const at = useContext(RefreshTimeContext);
+  const { formatTime } = useTimeDisplay();
   if (at === undefined)
     throw new Error("Refresh status requires ArrivalsProvider");
-  return at === null ? "" : getFormattedLoadTime(at);
+  return at === null ? "" : formatTime(at, undefined, true);
 }

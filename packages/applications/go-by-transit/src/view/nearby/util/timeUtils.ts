@@ -1,6 +1,5 @@
 export {
-  getFormattedTime,
   getNormalizedTimeDifference,
   getTimeDifferenceInMinutes,
-  getTimeUntilArrival
+  getTimeUntilArrival,
 } from "@overworld/ui";

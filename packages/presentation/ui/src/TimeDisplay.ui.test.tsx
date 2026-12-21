@@ -1,6 +1,10 @@
 import React, { act } from "react";
 import { createRoot, Root } from "react-dom/client";
-import { TimeDisplayProvider, TimeDisplaySettings, useTimeDisplay } from "@overworld/ui";
+import {
+  TimeDisplayProvider,
+  TimeDisplaySettings,
+  useTimeDisplay,
+} from "@overworld/ui";
 
 function Example() {
   const { formatTime } = useTimeDisplay();
@@ -31,9 +35,9 @@ describe("time display settings", () => {
   it("updates visible times and persists selected clock and timezone", () => {
     act(() => {
       root.render(
-        <TimeDisplayProvider>
+        <TimeDisplayProvider deviceTimeZone="UTC">
           <Example />
-        </TimeDisplayProvider>
+        </TimeDisplayProvider>,
       );
     });
     const [format, timezone] = Array.from(container.querySelectorAll("select"));
@@ -48,10 +52,10 @@ describe("time display settings", () => {
 
     expect(container.querySelector("output").textContent).toBe("20:05");
     expect(JSON.parse(localStorage.getItem("TIME_FORMAT"))).toEqual({
-      format: "24h"
+      format: "24h",
     });
     expect(JSON.parse(localStorage.getItem("TIMEZONE"))).toEqual({
-      timezone: "utc"
+      timezone: "utc",
     });
   });
 });

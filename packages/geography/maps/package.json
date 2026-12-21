@@ -7,7 +7,8 @@
     ".": "./src/index.ts",
     "./transit": "./src/transit.ts",
     "./places": "./src/places.ts",
-    "./planner": "./src/planner.ts"
+    "./planner": "./src/planner.ts",
+    "./i18n": "./src/catalog.ts"
   },
   "types": "./src/index.ts",
   "typesVersions": {
@@ -20,6 +21,9 @@
       ],
       "planner": [
         "src/planner.ts"
+      ],
+      "i18n": [
+        "src/catalog.ts"
       ]
     }
   },
@@ -38,6 +42,7 @@
     "react": "^19.3.1"
   },
   "peerDependencies": {
+    "i18next": "^27.2.12",
     "mapbox-gl": "^3.8.0",
     "react": "^18.3.1 || ^19.0.0"
   },
