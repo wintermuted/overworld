@@ -1,6 +1,16 @@
+import bookmarks from "./en/bookmarks";
+import home from "./en/home";
+import lines from "./en/lines";
+import nearbyDirections from "./en/nearbyDirections";
+import nearbyPlaces from "./en/nearbyPlaces";
+import nearbyStops from "./en/nearbyStops";
+import planner from "./en/planner";
+import stops from "./en/stops";
+
 /**
  * The English catalog, the source every other language is translated from.
- * Group keys by the screen or component that shows them.
+ * Group keys by the screen or component that shows them; each view area keeps
+ * its text in its own module under `en/`.
  */
 const en = {
   app: {
@@ -58,10 +68,14 @@ const en = {
     walkingDescription:
       "Nearby sends your current location and stop coordinates, or the endpoints of trip-planner walking legs, to Mapbox to estimate walking distances and paths. GPS and mapped paths may be inaccurate; accessibility is not verified. Turning this off cancels requests and removes the walking path.",
   },
-  bookmarks: {
-    storageError:
-      "Bookmarks could not be loaded or saved. {{error}} Check browser storage and try again.",
-  },
+  home,
+  stops,
+  lines,
+  planner,
+  bookmarks,
+  nearbyPlaces,
+  nearbyStops,
+  nearbyDirections,
   buttons: {
     reloadArrivals: "Reload arrivals for stop",
     removeFromSection: "Remove bookmark from Bookmark Section",

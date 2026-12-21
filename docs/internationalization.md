@@ -145,7 +145,7 @@ npm run test:pseudo-locale
 
 `npm run test:pseudo-locale` runs the Nx `pseudo-locale` target of
 `@overworld/go-by-transit`. It builds the app with `vite build --mode e2e` into
-`node_modules/.cache/pseudo-locale`, serves it on `127.0.0.1:4318` (set
+`node_modules/.cache/pseudo-locale-<port>`, serves it on `127.0.0.1:4318` (set
 `PSEUDO_LOCALE_PORT` to change it), and stubs the network as the accessibility
 check does.
 
@@ -177,7 +177,7 @@ Current exceptions:
 | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | App shell: navigation, footer, dialogs, buttons, page title   | All                                                                                      | Done                                                      |
 | Shared UI and maps, time and distance formatting              | All (the header uses the shared search and time display)                                 | Done                                                      |
-| Home and search                                               | `./`, `homepage-backup`                                                                  | [#1060](https://github.com/wintermuted/overworld/issues/1060) |
+| Home and search                                               | `./`, `homepage-backup`                                                                  | Done                                                      |
 | Stops                                                         | `stops`, `stop/:id`                                                                      | [#1061](https://github.com/wintermuted/overworld/issues/1061) |
 | Lines                                                         | `lines`, `lines/all`, `lines/max`, `lines/streetcar`, `lines/bus`, `lines/wes`, `lines/:id` | [#1062](https://github.com/wintermuted/overworld/issues/1062) |
 | Trip planner                                                  | `planner`                                                                                | [#1063](https://github.com/wintermuted/overworld/issues/1063) |

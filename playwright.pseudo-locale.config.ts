@@ -4,8 +4,9 @@ import { defineConfig, devices } from "@playwright/test";
 // instead of testing another app.
 const port = Number(process.env.PSEUDO_LOCALE_PORT) || 4318;
 // Production builds leave out the pseudo-locales, so the pages are served from an `e2e` mode
-// build. It goes under node_modules so it never overwrites the production build in `build/`.
-const outDir = "node_modules/.cache/pseudo-locale";
+// build. It goes under node_modules so it never overwrites the production build in `build/`,
+// and is named for the port so runs on different ports don't overwrite each other.
+const outDir = `node_modules/.cache/pseudo-locale-${port}`;
 
 // Pseudo-locale page checks for Go By Transit. See docs/internationalization.md.
 export default defineConfig({
