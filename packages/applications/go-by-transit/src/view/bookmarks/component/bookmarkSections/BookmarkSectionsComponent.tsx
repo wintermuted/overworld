@@ -1,4 +1,5 @@
 import React from "react";
+import { Trans } from "react-i18next";
 import type { BookmarkSectionsProps } from "@overworld/bookmarks";
 import "../BookmarksViewComponent.css";
 import AddBookmarkSectionControl from "./AddBookmarkSectionControl";
@@ -32,7 +33,9 @@ export default class BookmarksViewComponent extends React.Component<Props> {
 
     return (
       <div>
-        <h2 style={{ fontSize: "1.5rem" }}>Collections</h2>
+        <h2 style={{ fontSize: "1.5rem" }}>
+          <Trans i18nKey="bookmarks.sections.title" />
+        </h2>
         <AddBookmarkSectionControl
           bookmarkSectionName={bookmarkSectionName}
           createBookmarkSection={createBookmarkSection}

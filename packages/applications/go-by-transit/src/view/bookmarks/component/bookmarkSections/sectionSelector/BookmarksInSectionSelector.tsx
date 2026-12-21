@@ -1,5 +1,6 @@
 import { MultiSelect } from "@wintermuted/ui-react/select";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { StopLocation } from "../../../../../api/trimet/interfaces/types";
 import { formatStopLocations } from "./sectionSelectorUtil";
 
@@ -23,14 +24,15 @@ interface Props {
 export default function BookmarksInSectionSelector({
   bookmarksInSection,
   allBookmarks,
-  onChange
+  onChange,
 }: Props) {
+  const { t } = useTranslation();
   const defaultOptions = formatStopLocations(bookmarksInSection);
   const options = formatStopLocations(allBookmarks);
 
   return (
     <MultiSelect
-      aria-label="Stops in this bookmark section"
+      aria-label={t("bookmarks.sections.stops")}
       options={options}
       isMulti={true}
       defaultValue={defaultOptions}

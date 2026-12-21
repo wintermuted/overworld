@@ -1,6 +1,11 @@
 import { MultiSelect } from "@wintermuted/ui-react/select";
 import React from "react";
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import { RouteBookmark } from "../../../../../api/localstorage/routeBookmarks";
+
+/** The app's translate function. */
+type Translate = TFunction;
 
 /** Props for {@link RouteBookmarksInSectionSelector}. */
 interface Props {
@@ -19,13 +24,17 @@ interface Props {
  * Converts route bookmarks into select options labeled with the route number
  * and description.
  *
+ * @param t - Translates the option labels.
  * @param routes - The route bookmarks to convert.
  * @returns One option per route, with the route number as its value.
  */
-function formatRoutes(routes: RouteBookmark[]) {
-  return routes.map(route => ({
-    label: `Route ${route.route}: ${route.desc}`,
-    value: route.route
+function formatRoutes(t: Translate, routes: RouteBookmark[]) {
+  return routes.map((route) => ({
+    label: t("bookmarks.sections.routeOption", {
+      route: route.route,
+      name: route.desc,
+    }),
+    value: route.route,
   }));
 }
 
@@ -33,14 +42,15 @@ function formatRoutes(routes: RouteBookmark[]) {
 export default function RouteBookmarksInSectionSelector({
   routesInSection,
   allRoutes,
-  onChange
+  onChange,
 }: Props) {
+  const { t } = useTranslation();
   return (
     <MultiSelect
-      aria-label="Routes in this bookmark section"
-      options={formatRoutes(allRoutes)}
+      aria-label={t("bookmarks.sections.routes")}
+      options={formatRoutes(t, allRoutes)}
       isMulti={true}
-      value={formatRoutes(routesInSection)}
+      value={formatRoutes(t, routesInSection)}
       onChange={onChange}
     />
   );
