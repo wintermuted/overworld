@@ -1,6 +1,7 @@
 import { Button, Tooltip } from "@wintermuted/ui-react";
 import React from "react";
 import FontAwesome from "react-fontawesome";
+import { Trans, useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import { StopLocation } from "../../../../api/trimet/interfaces/types";
 
@@ -29,15 +30,16 @@ export default function RouteStopInfo({
   stopLocation,
   routeId,
   direction,
-  showFromLabel = true
+  showFromLabel = true,
 }: StopInfoParams) {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   function handleGoClick() {
     const params = new URLSearchParams({
       route: String(routeId),
       direction: String(direction),
-      from: String(stopLocation.id)
+      from: String(stopLocation.id),
     });
     navigate(`/nearby/directions?${params}`);
   }
@@ -45,28 +47,45 @@ export default function RouteStopInfo({
   return (
     <div className="transit-stop-actions">
       <small>
-        {showFromLabel && <strong>From: </strong>}
+        {showFromLabel && (
+          <strong>{t("nearbyStops.routeStopInfo.from")} </strong>
+        )}
         <Link to={`/nearby/stops/${stopLocation.id}`}>
-          {showFromLabel ? `${stopLocation.desc} (${stopLocation.id})` : "View stop details"}
+          {showFromLabel ? (
+            <Trans
+              t={t}
+              i18nKey="nearbyStops.routeStopInfo.stopWithId"
+              values={{ name: stopLocation.desc, id: stopLocation.id }}
+              components={{
+                name: <span translate="no" />,
+                id: <span translate="no" />,
+              }}
+            />
+          ) : (
+            t("nearbyStops.routeStopInfo.viewStop")
+          )}
         </Link>
       </small>
       <div
         className="transit-stop-action-buttons"
         role="group"
-        aria-label="Stop actions"
+        aria-label={t("nearbyStops.routeStopInfo.actions")}
       >
-        <Tooltip text="Go from this stop">
+        <Tooltip text={t("nearbyStops.routeStopInfo.goFromStop")}>
           <Button
             variant="primary"
             onClick={handleGoClick}
-            aria-label="Go from this stop"
+            aria-label={t("nearbyStops.routeStopInfo.goFromStop")}
           >
             <FontAwesome name="location-arrow" aria-hidden="true" />
-            Go
+            {t("nearbyStops.routeStopInfo.go")}
           </Button>
         </Tooltip>
-        <Tooltip text="Bookmark this route">
-          <Button variant="secondary" aria-label="Bookmark this route">
+        <Tooltip text={t("nearbyStops.routeStopInfo.bookmarkRoute")}>
+          <Button
+            variant="secondary"
+            aria-label={t("nearbyStops.routeStopInfo.bookmarkRoute")}
+          >
             <FontAwesome name="bookmark" aria-hidden="true" />
           </Button>
         </Tooltip>

@@ -1,5 +1,6 @@
 import { Button } from "@wintermuted/ui-react";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import type { Arrival } from "../../../api/trimet/interfaces/arrivals";
 import type { TrimetRoute } from "../../../api/trimet/interfaces/types";
 import type { StopLocationWithDistance } from "../../../state/arrivals/formatStopLocations";
@@ -40,20 +41,21 @@ interface Props {
  */
 export default function StopComponent(props: Props) {
   const { error, loading, locationId, refresh, showArrivals } = props;
+  const { t } = useTranslation();
   return (
     <article className="stop">
       <StopsTableHeader {...props} />
       {loading && !props.stopLocation && (
-        <p role="status">Loading stop {locationId}...</p>
+        <p role="status">{t("nearbyStops.stop.loading", { id: locationId })}</p>
       )}
       {error && (
         <div>
           <p role="alert">
-            {error}
-            {props.arrivals && " Showing the last received arrivals."}
+            <span translate="no">{error}</span>
+            {props.arrivals && ` ${t("nearbyStops.stop.showingLast")}`}
           </p>
           <Button onClick={refresh} disabled={loading}>
-            Try again
+            {t("nearbyStops.stop.tryAgain")}
           </Button>
         </div>
       )}

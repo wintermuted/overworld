@@ -37,6 +37,11 @@ const en = {
     stopName: "Stop {{id}}",
     stopId: "Stop ID: {{id}}",
   },
+  stops: {
+    stopId: "Stop ID: {{id}}",
+    route: "Route: {{route}}",
+    routes: "Routes: {{routes}}",
+  },
   vehicle: {
     details: "Vehicle details",
     bus: "Bus {{id}}",
