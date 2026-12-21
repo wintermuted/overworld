@@ -1,17 +1,11 @@
 import { vi } from "vitest";
 import { Map as MapboxMap, MapLayerMouseEvent, Popup } from "mapbox-gl";
-import { needsTimeZoneLabel } from "@overworld/i18n";
 import type { VehiclePosition } from "@overworld/trimet-client";
 import { createVehicleTooltips } from "./vehicleTooltip";
 
 vi.mock("mapbox-gl", () => ({ Popup: vi.fn() }));
-vi.mock("@overworld/i18n", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@overworld/i18n")>()),
-  needsTimeZoneLabel: vi.fn(),
-}));
 
 describe("vehicle tooltip report time", () => {
-  // 2027-01-15T08:00:00Z, midnight Pacific standard time.
   const bus = {
     id: "4003",
     type: "bus",
@@ -22,7 +16,7 @@ describe("vehicle tooltip report time", () => {
     expires: 1800000060000,
   } as VehiclePosition;
 
-  function reportTime() {
+  function reportTime(formatTime: (time: number) => string) {
     let content: HTMLElement | undefined;
     const popup = {
       setLngLat: () => popup,
@@ -51,23 +45,18 @@ describe("vehicle tooltip report time", () => {
       "vehicles",
       () => ({ vehicle: bus, point: [bus.longitude, bus.latitude] }),
       vi.fn(),
-      { routeDisplay: {}, getRouteById: vi.fn() },
+      { routeDisplay: {}, getRouteById: vi.fn(), formatTime },
     );
     hover({ features: [{ id: bus.id }] } as unknown as MapLayerMouseEvent);
     tooltip.dispose();
     return content.querySelectorAll("dd")[3];
   }
 
-  it("shows the time in TriMet's zone, naming the zone only when the device's clock differs", () => {
-    vi.mocked(needsTimeZoneLabel).mockReturnValue(true);
-    const labelled = reportTime();
-    expect(labelled.textContent).toMatch(/^12:00:00\sAM\sPST$/);
-    expect(labelled.getAttribute("translate")).toBe("no");
-    expect(needsTimeZoneLabel).toHaveBeenCalledWith(
-      "America/Los_Angeles",
-      bus.time,
-    );
-    vi.mocked(needsTimeZoneLabel).mockReturnValue(false);
-    expect(reportTime().textContent).toMatch(/^12:00:00\sAM$/);
+  it("shows the time from the injected formatter, untranslated", () => {
+    const formatTime = vi.fn(() => "08:00:00 UTC");
+    const reported = reportTime(formatTime);
+    expect(formatTime).toHaveBeenCalledWith(bus.time);
+    expect(reported.textContent).toBe("08:00:00 UTC");
+    expect(reported.getAttribute("translate")).toBe("no");
   });
 });

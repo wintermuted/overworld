@@ -5,31 +5,8 @@ import {
   Popup,
 } from "mapbox-gl";
 import i18next from "i18next";
-import { needsTimeZoneLabel } from "@overworld/i18n";
 import type { VehiclePosition } from "@overworld/trimet-client";
-import type { VehicleRouteDetails } from "./transitTypes";
-
-/** The IANA time zone of TriMet's service area, which vehicle report times are shown in. */
-const AGENCY_TIME_ZONE = "America/Los_Angeles";
-
-/**
- * Formats when a vehicle reported its position, in the app's language and
- * TriMet's time zone. The zone is named only when the device's clock would
- * read differently at that instant.
- *
- * @param time - The report time, in milliseconds since the Unix epoch.
- */
-function formatReportTime(time: number) {
-  return new Intl.DateTimeFormat(i18next.resolvedLanguage ?? "en", {
-    hour: "numeric",
-    minute: "2-digit",
-    second: "2-digit",
-    timeZone: AGENCY_TIME_ZONE,
-    ...(needsTimeZoneLabel(AGENCY_TIME_ZONE, time)
-      ? { timeZoneName: "short" as const }
-      : {}),
-  }).format(time);
-}
+import type { VehicleTooltipOptions } from "./transitTypes";
 
 /** A route's name and the description of each direction, keyed by direction. */
 interface RouteDetails {
@@ -50,7 +27,8 @@ interface RouteDetails {
  * Takes the map, the id of the vehicle layer, a function that returns a
  * vehicle and its current position (as longitude and latitude) or `undefined`
  * if the vehicle is no longer shown, a function called with the vehicle when
- * the user picks "Follow trip", and the route names and loader.
+ * the user picks "Follow trip", and the route names and loader and the
+ * report time formatter.
  *
  * @returns Controls for the tooltips:
  * - `openDetails(id, opener)` opens a vehicle's pinned tooltip and moves
@@ -67,7 +45,7 @@ export function createVehicleTooltips(
     id: string,
   ) => { vehicle: VehiclePosition; point: [number, number] } | undefined,
   onFollow: (vehicle: VehiclePosition) => void,
-  { routeDisplay, getRouteById }: VehicleRouteDetails,
+  { routeDisplay, getRouteById, formatTime }: VehicleTooltipOptions,
 ) {
   // Mapbox releases the canvas before notifying remove listeners.
   const canvas = map.getCanvas();
@@ -145,7 +123,7 @@ export function createVehicleTooltips(
     );
     if (vehicle.destination)
       row(t("vehicle.destinationSign"), vehicle.destination, true);
-    row(t("vehicle.positionReported"), formatReportTime(vehicle.time), true);
+    row(t("vehicle.positionReported"), formatTime(vehicle.time), true);
     if (routeFailed)
       row(t("vehicle.routeDetails"), t("vehicle.routeDetailsUnavailable"));
     root.appendChild(rows);
