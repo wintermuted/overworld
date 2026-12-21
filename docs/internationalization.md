@@ -7,6 +7,10 @@ a language means adding a catalog. No other language ships yet.
 
 The work is tracked in [#1058](https://github.com/wintermuted/overworld/issues/1058).
 Every view is converted; see [Conversion status](#conversion-status).
+[ADR 0004](adr/0004-adopt-i18next-with-a-shared-i18n-package.md) records why
+the setup is organized this way, and
+[ADR 0005](adr/0005-show-transit-times-in-the-agency-time-zone.md) records the
+rule for labelling transit times.
 
 ## How it works
 
