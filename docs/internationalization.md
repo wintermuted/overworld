@@ -41,7 +41,9 @@ The app uses [i18next](https://www.i18next.com/) with
 - **Typed keys.** `i18next.d.ts` types `t()` against the English catalog, so
   TypeScript rejects a key that isn't in it.
 - **Tests.** Vitest loads the app's i18n config before every test, in English,
-  so tests keep using English text.
+  so tests keep using English text. `vitest.config.mts` sets `TZ` to
+  `America/Los_Angeles`, so times render the same on every machine; tests of
+  the zone label pass a device time zone explicitly.
 
 ## Adding text
 
