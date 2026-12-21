@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <!DOCTYPE coverage SYSTEM "http://cobertura.sourceforge.net/xml/coverage-04.dtd">
-<coverage lines-valid="6496" lines-covered="5859" line-rate="0.9018999999999999" branches-valid="6033" branches-covered="5139" branch-rate="0.8518000000000001" timestamp="1797891705185" complexity="0" version="0.1">
+<coverage lines-valid="6496" lines-covered="5859" line-rate="0.9018999999999999" branches-valid="6033" branches-covered="5139" branch-rate="0.8518000000000001" timestamp="1797896321554" complexity="0" version="0.1">
   <sources>
     <source>/home/runner/work/overworld/overworld</source>
   </sources>
@@ -8174,9 +8174,9 @@
                 <line number="286" hits="11"/>
               </lines>
             </method>
-            <method name="(anonymous_20)" hits="10" signature="()V">
+            <method name="(anonymous_20)" hits="11" signature="()V">
               <lines>
-                <line number="290" hits="10"/>
+                <line number="290" hits="11"/>
               </lines>
             </method>
             <method name="routeInfoSearch" hits="52" signature="()V">
