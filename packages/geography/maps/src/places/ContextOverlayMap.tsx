@@ -23,6 +23,7 @@ export default function ContextOverlayMap({
   map,
   snapshot,
   onError,
+  overlayName = (category) => CONTEXT_OVERLAY_INFO[category].label,
 }: {
   /** The map to draw on. Nothing is drawn until it is set. */
   map?: MapboxMap;
@@ -33,9 +34,17 @@ export default function ContextOverlayMap({
    * its data fails to load, or `false` when it is drawn.
    */
   onError: (category: ContextCategory, error: boolean) => void;
+  /**
+   * Returns the overlay's name in the current language, shown in the popup of
+   * a feature that has no name of its own. Defaults to the English name in
+   * {@link CONTEXT_OVERLAY_INFO}.
+   */
+  overlayName?: (category: ContextCategory) => string;
 }) {
   const latest = useRef(snapshot);
   latest.current = snapshot;
+  const latestName = useRef(overlayName);
+  latestName.current = overlayName;
   const category = snapshot.category;
   useEffect(() => {
     if (!map) return;
@@ -140,8 +149,9 @@ export default function ContextOverlayMap({
       const title = document.createElement("strong");
       const name = feature.properties?.name;
       if (name) title.setAttribute("translate", "no");
-      title.textContent = name || CONTEXT_OVERLAY_INFO[category].label;
+      title.textContent = name || latestName.current(category);
       const detail = document.createElement("p");
+      detail.setAttribute("translate", "no");
       detail.textContent = feature.properties?.detail || "";
       content.append(title, detail);
       popup.setLngLat(event.lngLat).setDOMContent(content).addTo(map);

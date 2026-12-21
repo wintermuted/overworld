@@ -5,8 +5,10 @@ import {
   type SourceProvenanceRecord,
 } from "@overworld/ui";
 import FontAwesome from "react-fontawesome";
+import type { TFunction } from "i18next";
+import { Trans, useTranslation } from "react-i18next";
+import type { Formatters } from "@overworld/i18n";
 import {
-  categoryName,
   PLACE_CATEGORIES,
   type PlaceCategory,
   type PlaceSourceState,
@@ -15,6 +17,7 @@ import { type NeighborhoodState } from "@overworld/places/neighborhoods";
 import {
   LINE_OVERLAY_CATEGORIES,
   LINE_OVERLAY_INFO,
+  type LineOverlayCategory,
   type LineOverlayControls,
 } from "@overworld/places/lineOverlays";
 import {
@@ -23,6 +26,11 @@ import {
   type ContextCategory,
   type ContextControls,
 } from "@overworld/places/contextOverlays";
+import {
+  contextOverlayName,
+  lineOverlayName,
+  placeCategoryName,
+} from "../util/placeLabels";
 import PlacesHelp from "./PlacesHelp";
 import LoadStatus, { type LoadIssue } from "./PlacesLoadStatus";
 
@@ -45,24 +53,62 @@ export type NeighborhoodControls = NeighborhoodState & {
   onRetry: () => void;
 };
 
-const LINE_OVERLAY_HELP =
-  "Optional reference lines, not turn-by-turn routes. Trail access, bike permissions, directions, and closures are not verified.";
-const CONTEXT_LAYER_HELP = {
-  "street-trees": "Street trees do not establish shade or public access.",
-  sidewalks: "Sidewalk gaps do not prove absence.",
-  crossings: "Crossing points do not guarantee safety or accessibility.",
-  "crossing-deficiencies":
-    "Orange points mark planning deficiencies, not live closures.",
+/**
+ * Returns the help text for a line overlay layer.
+ *
+ * @param t - The app's translate function.
+ * @param category - The line overlay layer.
+ */
+function lineOverlayHelp(t: TFunction, category: LineOverlayCategory): string {
+  switch (category) {
+    case "park-trails":
+      return t("nearbyPlaces.layers.lineHelp.parkTrails");
+    case "bicycle-network":
+      return t("nearbyPlaces.layers.lineHelp.bicycleNetwork");
+    case "recommended-bike-routes":
+      return t("nearbyPlaces.layers.lineHelp.recommendedBikeRoutes");
+  }
+}
+
+/**
+ * Returns the help text for a context overlay layer.
+ *
+ * @param t - The app's translate function.
+ * @param category - The context overlay layer.
+ */
+function contextLayerHelp(t: TFunction, category: ContextCategory): string {
+  switch (category) {
+    case "street-trees":
+      return t("nearbyPlaces.layers.contextHelp.streetTrees");
+    case "sidewalks":
+      return t("nearbyPlaces.layers.contextHelp.sidewalks");
+    case "crossings":
+      return t("nearbyPlaces.layers.contextHelp.crossings");
+    case "crossing-deficiencies":
+      return t("nearbyPlaces.layers.contextHelp.crossingDeficiencies");
+  }
+}
+
+/** The numeric date format used for snapshot dates, such as 1/2/2026 in English. */
+const SHORT_DATE: Intl.DateTimeFormatOptions = {
+  year: "numeric",
+  month: "numeric",
+  day: "numeric",
 };
+
 /**
  * Returns the source attribution shown for a data snapshot, with its dates
  * formatted for the user's locale.
  *
+ * @param formatDate - Formats a date for the user's locale.
  * @param id - A unique id for the record.
  * @param label - The name of the data set shown to the user.
  * @param snapshot - The snapshot's source, license, ISO dates and coverage.
+ *   The coverage text comes from the data source and is marked as not to be
+ *   translated.
  */
 function provenanceRecord(
+  formatDate: Formatters["formatDate"],
   id: string,
   label: string,
   snapshot: {
@@ -82,11 +128,11 @@ function provenanceRecord(
     sourceUrl: snapshot.sourceUrl,
     license: snapshot.license,
     licenseUrl: snapshot.licenseUrl,
-    retrievedDate: new Date(snapshot.retrievedAt).toLocaleDateString(),
+    retrievedDate: formatDate(new Date(snapshot.retrievedAt), SHORT_DATE),
     updatedDate: snapshot.sourceUpdatedAt
-      ? new Date(snapshot.sourceUpdatedAt).toLocaleDateString()
+      ? formatDate(new Date(snapshot.sourceUpdatedAt), SHORT_DATE)
       : undefined,
-    coverage: snapshot.coverage,
+    coverage: <span translate="no">{snapshot.coverage}</span>,
   };
 }
 
@@ -95,7 +141,8 @@ function provenanceRecord(
  * places view.
  *
  * Leave out `neighborhoods` to get no layer toggles; leave out `lineOverlays`
- * or `contextOverlays` to skip those layers.
+ * or `contextOverlays` to skip those layers. Pass `t` and `formatters` from
+ * the calling component so the text follows the user's language.
  *
  * @returns
  * - `layerIssues`: load or draw failures for shown layers.
@@ -111,22 +158,28 @@ export function getPlaceLayerPresentation({
   neighborhoods,
   lineOverlays,
   contextOverlays,
+  t,
+  formatters,
 }: {
   sources: Record<PlaceCategory, PlaceSourceState>;
   neighborhoods?: NeighborhoodControls;
   lineOverlays?: LineOverlayControls;
   contextOverlays?: ContextControls;
+  t: TFunction;
+  formatters: Formatters;
 }) {
+  const { formatDate, formatNumber, language } = formatters;
+  const neighborhoodsLabel = t("nearbyPlaces.layers.neighborhoods");
   const neighborhoodIssues: LoadIssue[] =
     neighborhoods?.shown && (neighborhoods.error || neighborhoods.mapError)
       ? [
           {
-            label: "Portland neighborhoods",
-            message: `Neighborhood boundaries could not be ${neighborhoods.error ? "loaded" : "drawn"}. Other places remain usable.${
-              neighborhoods.error && neighborhoods.snapshot
-                ? " The previously loaded boundaries are still shown."
-                : ""
-            }`,
+            label: neighborhoodsLabel,
+            message: !neighborhoods.error
+              ? t("nearbyPlaces.layers.neighborhoodDrawError")
+              : neighborhoods.snapshot
+                ? t("nearbyPlaces.layers.neighborhoodLoadErrorSnapshot")
+                : t("nearbyPlaces.layers.neighborhoodLoadError"),
             retry: neighborhoods.onRetry,
           },
         ]
@@ -137,16 +190,19 @@ export function getPlaceLayerPresentation({
           lineOverlays.shown[category] &&
           (lineOverlays.sources[category].error ||
             lineOverlays.mapErrors[category]),
-      ).map((category) => ({
-        label: LINE_OVERLAY_INFO[category].label,
-        message: `${LINE_OVERLAY_INFO[category].label} could not be ${lineOverlays.sources[category].error ? "loaded" : "drawn"}. Other map layers and places remain usable.${
-          lineOverlays.sources[category].error &&
-          lineOverlays.sources[category].snapshot
-            ? " The previously loaded snapshot is still shown."
-            : ""
-        }`,
-        retry: () => lineOverlays.onRetry(category),
-      }))
+      ).map((category) => {
+        const name = lineOverlayName(t, category);
+        const source = lineOverlays.sources[category];
+        return {
+          label: name,
+          message: !source.error
+            ? t("nearbyPlaces.layers.lineDrawError", { name })
+            : source.snapshot
+              ? t("nearbyPlaces.layers.lineLoadErrorSnapshot", { name })
+              : t("nearbyPlaces.layers.lineLoadError", { name }),
+          retry: () => lineOverlays.onRetry(category),
+        };
+      })
     : [];
   const contextIssues: LoadIssue[] = contextOverlays
     ? CONTEXT_CATEGORIES.filter(
@@ -154,15 +210,21 @@ export function getPlaceLayerPresentation({
           contextOverlays.shown[category] &&
           (contextOverlays.sources[category].error ||
             contextOverlays.mapErrors[category]),
-      ).map((category) => ({
-        label: CONTEXT_OVERLAY_INFO[category].label,
-        message: `${CONTEXT_OVERLAY_INFO[category].label} could not be ${contextOverlays.sources[category].error ? "loaded" : "drawn"}. Other places and layers remain usable.${
-          contextOverlays.sources[category].snapshot
-            ? " A previously loaded area may still be shown."
-            : ""
-        }`,
-        retry: () => contextOverlays.onRetry(category),
-      }))
+      ).map((category) => {
+        const name = contextOverlayName(t, category);
+        const source = contextOverlays.sources[category];
+        return {
+          label: name,
+          message: source.error
+            ? source.snapshot
+              ? t("nearbyPlaces.layers.contextLoadErrorSnapshot", { name })
+              : t("nearbyPlaces.layers.contextLoadError", { name })
+            : source.snapshot
+              ? t("nearbyPlaces.layers.contextDrawErrorSnapshot", { name })
+              : t("nearbyPlaces.layers.contextDrawError", { name }),
+          retry: () => contextOverlays.onRetry(category),
+        };
+      })
     : [];
   const layerIssues = [...neighborhoodIssues, ...lineIssues, ...contextIssues];
   const layersLoading =
@@ -180,7 +242,10 @@ export function getPlaceLayerPresentation({
     contextOverlays?.shown[category] &&
     contextOverlays.sources[category].zoomRequired
       ? [
-          `Zoom in to level ${CONTEXT_OVERLAY_INFO[category].minZoom} or closer to see ${CONTEXT_OVERLAY_INFO[category].label.toLowerCase()}.`,
+          t("nearbyPlaces.layers.zoomWarning", {
+            zoom: formatNumber(CONTEXT_OVERLAY_INFO[category].minZoom),
+            name: contextOverlayName(t, category).toLocaleLowerCase(language),
+          }),
         ]
       : [];
 
@@ -188,19 +253,19 @@ export function getPlaceLayerPresentation({
     ? [
         {
           id: "neighborhoods",
-          label: "Portland neighborhoods",
+          label: neighborhoodsLabel,
           checked: neighborhoods.shown,
           onChange: neighborhoods.onShown,
           icon: <FontAwesome name="map-o" aria-hidden="true" />,
           help: (
             <PlacesHelp
-              label="portland neighborhoods"
-              text="Boundaries and names; shared areas may overlap."
+              label={neighborhoodsLabel.toLocaleLowerCase(language)}
+              text={t("nearbyPlaces.layers.neighborhoodsHelp")}
             />
           ),
           status: (
             <LoadStatus
-              label="Neighborhoods"
+              label={t("nearbyPlaces.layers.neighborhoodsShort")}
               issues={neighborhoodIssues}
               loading={neighborhoods.shown && neighborhoods.loading}
             />
@@ -215,7 +280,7 @@ export function getPlaceLayerPresentation({
                 }
               />
               <span className="transit-places-layer-label">
-                Show neighborhood polygons
+                {t("nearbyPlaces.layers.polygons")}
               </span>
             </label>
           ),
@@ -223,7 +288,7 @@ export function getPlaceLayerPresentation({
         ...(lineOverlays
           ? LINE_OVERLAY_CATEGORIES.map((category): MapReferenceLayer => ({
               id: category,
-              label: LINE_OVERLAY_INFO[category].label,
+              label: lineOverlayName(t, category),
               checked: lineOverlays.shown[category],
               onChange: (shown) => lineOverlays.onShown(category, shown),
               className: "transit-places-line-toggle",
@@ -235,23 +300,17 @@ export function getPlaceLayerPresentation({
               },
               help: (
                 <PlacesHelp
-                  label={LINE_OVERLAY_INFO[category].label.toLowerCase()}
-                  text={
-                    LINE_OVERLAY_HELP +
-                    (category === "bicycle-network"
-                      ? " Blue shows active mixed bicycle facilities only; future and retired segments are excluded."
-                      : category === "recommended-bike-routes"
-                        ? " Red dashes: difficult, higher-traffic or unclassified connections. A recommendation is not a safety guarantee."
-                        : "")
-                  }
+                  label={lineOverlayName(t, category).toLocaleLowerCase(
+                    language,
+                  )}
+                  text={lineOverlayHelp(t, category)}
                 />
               ),
               status: (
                 <LoadStatus
-                  label={LINE_OVERLAY_INFO[category].label}
+                  label={lineOverlayName(t, category)}
                   issues={lineIssues.filter(
-                    (issue) =>
-                      issue.label === LINE_OVERLAY_INFO[category].label,
+                    (issue) => issue.label === lineOverlayName(t, category),
                   )}
                   loading={
                     lineOverlays.shown[category] &&
@@ -264,7 +323,7 @@ export function getPlaceLayerPresentation({
         ...(contextOverlays
           ? CONTEXT_CATEGORIES.map((category): MapReferenceLayer => ({
               id: category,
-              label: CONTEXT_OVERLAY_INFO[category].label,
+              label: contextOverlayName(t, category),
               checked: contextOverlays.shown[category],
               onChange: (shown) => contextOverlays.onShown(category, shown),
               className:
@@ -277,16 +336,17 @@ export function getPlaceLayerPresentation({
               },
               help: (
                 <PlacesHelp
-                  label={CONTEXT_OVERLAY_INFO[category].label.toLowerCase()}
-                  text={`Inventory context, not routing destinations. Hover for source details. ${CONTEXT_LAYER_HELP[category]}`}
+                  label={contextOverlayName(t, category).toLocaleLowerCase(
+                    language,
+                  )}
+                  text={contextLayerHelp(t, category)}
                 />
               ),
               status: (
                 <LoadStatus
-                  label={CONTEXT_OVERLAY_INFO[category].label}
+                  label={contextOverlayName(t, category)}
                   issues={contextIssues.filter(
-                    (issue) =>
-                      issue.label === CONTEXT_OVERLAY_INFO[category].label,
+                    (issue) => issue.label === contextOverlayName(t, category),
                   )}
                   loading={
                     contextOverlays.shown[category] &&
@@ -306,16 +366,25 @@ export function getPlaceLayerPresentation({
           ? [
               {
                 ...provenanceRecord(
+                  formatDate,
                   category,
-                  CONTEXT_OVERLAY_INFO[category].label,
+                  contextOverlayName(t, category),
                   index,
                 ),
                 coverage: (
-                  <>
-                    {index.count.toLocaleString()} mapped features; only tiles
-                    intersecting this map area load at the required zoom.{" "}
-                    {index.coverage}
-                  </>
+                  <Trans
+                    t={t}
+                    i18nKey="nearbyPlaces.layers.contextCoverage"
+                    count={index.count}
+                    values={{
+                      total: formatNumber(index.count),
+                      coverage: index.coverage,
+                    }}
+                    components={{
+                      number: <span translate="no" />,
+                      data: <span translate="no" />,
+                    }}
+                  />
                 ),
               },
             ]
@@ -327,14 +396,22 @@ export function getPlaceLayerPresentation({
     ...PLACE_CATEGORIES.flatMap((category) => {
       const snapshot = sources[category].snapshot;
       return snapshot
-        ? [provenanceRecord(category, categoryName(category), snapshot)]
+        ? [
+            provenanceRecord(
+              formatDate,
+              category,
+              placeCategoryName(t, category),
+              snapshot,
+            ),
+          ]
         : [];
     }),
     ...(neighborhoods?.snapshot
       ? [
           provenanceRecord(
+            formatDate,
             "neighborhoods",
-            "Portland neighborhoods",
+            neighborhoodsLabel,
             neighborhoods.snapshot,
           ),
         ]
@@ -345,8 +422,9 @@ export function getPlaceLayerPresentation({
           return snapshot
             ? [
                 provenanceRecord(
+                  formatDate,
                   category,
-                  LINE_OVERLAY_INFO[category].label,
+                  lineOverlayName(t, category),
                   snapshot,
                 ),
               ]
@@ -364,6 +442,19 @@ export function getPlaceLayerPresentation({
   };
 }
 
+/** Links to the RLIS license agreement, with the translated link text as children. */
+function RlisLicenseLink({ children }: { children?: React.ReactNode }) {
+  return (
+    <a
+      href="https://rlisdiscovery.oregonmetro.gov/pages/open-database-license"
+      target="_blank"
+      rel="noreferrer"
+    >
+      {children}
+    </a>
+  );
+}
+
 /**
  * Shows where the places data comes from, its licenses and a notice that
  * snapshots may be out of date. The RLIS license notice appears after the
@@ -376,28 +467,19 @@ export function PlaceSources({
   sources: SourceProvenanceRecord[];
   noticeAfter: number;
 }) {
+  const { t } = useTranslation();
   return (
     <SourceProvenancePanel
       sources={sources}
       noticeAfter={noticeAfter}
-      description={
-        <p>
-          Snapshots are not live listings. Access, entrances, and opening hours
-          are not verified. Mapped places may be missing or out of date.
-        </p>
-      }
+      description={<p>{t("nearbyPlaces.sources.description")}</p>}
       notice={
         <p>
-          Regional Land Information System data are a product of Metro and made
-          publicly available according to the{" "}
-          <a
-            href="https://rlisdiscovery.oregonmetro.gov/pages/open-database-license"
-            target="_blank"
-            rel="noreferrer"
-          >
-            RLIS license agreement
-          </a>
-          .
+          <Trans
+            t={t}
+            i18nKey="nearbyPlaces.sources.notice"
+            components={{ anchor: <RlisLicenseLink /> }}
+          />
         </p>
       }
     />

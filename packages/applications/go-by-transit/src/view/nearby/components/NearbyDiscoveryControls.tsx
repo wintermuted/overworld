@@ -1,16 +1,39 @@
 import React, { useEffect, useState } from "react";
 import { Button } from "@wintermuted/ui-react";
+import { Trans, useTranslation } from "react-i18next";
 import { Link, useHref } from "react-router-dom";
-import { currentPlacePreset, PLACE_PRESETS, PlacePreset, PlacesView, TripCorridor } from "@overworld/places/discovery";
+import { useFormatters } from "@overworld/i18n";
+import {
+  currentPlacePreset,
+  PLACE_PRESETS,
+  PlacePreset,
+  PlacesView,
+  TripCorridor,
+} from "@overworld/places/discovery";
 import { SavedPlaceControls } from "@overworld/places/savedPlaces";
+import { placePresetName } from "../util/placeLabels";
 
 /**
  * Shows the places discovery tools: a filter preset picker, a copyable link to
  * the current view, a saved-places-only filter and, when a trip is set, a
- * filter for places near the trip.
+ * filter for places near the trip. When `viewError` is set, a fixed message
+ * explains that the shared view's settings could not be used.
  */
-export default function NearbyDiscoveryControls({ view, onPreset, shareHref, viewError,
-  savedPlaces, savedOnly, onSavedOnly, unavailable, trip, alongTrip, onAlongTrip, distance, onDistance }: {
+export default function NearbyDiscoveryControls({
+  view,
+  onPreset,
+  shareHref,
+  viewError,
+  savedPlaces,
+  savedOnly,
+  onSavedOnly,
+  unavailable,
+  trip,
+  alongTrip,
+  onAlongTrip,
+  distance,
+  onDistance,
+}: {
   view: PlacesView;
   onPreset: (preset: PlacePreset) => void;
   shareHref: string;
@@ -25,6 +48,8 @@ export default function NearbyDiscoveryControls({ view, onPreset, shareHref, vie
   distance: number;
   onDistance: (value: number) => void;
 }) {
+  const { t } = useTranslation();
+  const { formatNumber } = useFormatters();
   const [share, setShare] = useState<{ href: string; copied: boolean }>();
   const resolvedHref = useHref(shareHref);
   useEffect(() => setShare(undefined), [resolvedHref]);
@@ -37,48 +62,152 @@ export default function NearbyDiscoveryControls({ view, onPreset, shareHref, vie
       setShare({ href, copied: false });
     }
   }
-  return <section className="transit-places-discovery" aria-label="Discovery tools">
-    {viewError && <p role="alert">{viewError}</p>}
-    <label className="transit-places-preset">Discovery preset
-      <select className="wm-input" value={currentPlacePreset(view)} onChange={event => onPreset(event.target.value as PlacePreset)}>
-        <option value="custom" disabled>Custom filters</option>
-        <option value="default">Default places</option>
-        {PLACE_PRESETS.map(preset => <option key={preset.id} value={preset.id}>{preset.label}</option>)}
-      </select>
-    </label>
-    <div className="transit-places-discovery-actions">
-      <Button size="sm" variant="secondary" onClick={() => void copy()}>Copy view link</Button>
-      <Button size="sm" variant="ghost" onClick={() => onPreset("default")}>Reset filters</Button>
-    </div>
-    {share && <div>
-      <p role="status">{share.copied ? "View link copied." : "The link could not be copied. Select and copy it below."}</p>
-      {!share.copied && <label>View link<input className="wm-input" readOnly value={share.href} onFocus={event => event.target.select()} /></label>}
-      <p>Links include categories, layers, search and map position, not saved places or your current trip.</p>
-    </div>}
-    <label className="transit-places-category">
-      <input type="checkbox" checked={savedOnly} onChange={event => onSavedOnly(event.target.checked)} />
-      Saved places only ({Object.keys(savedPlaces.saved).length})
-    </label>
-    {savedOnly && <p>Saved on this device. Shows matching saved places across Portland, not just this map area. Category and search filters still apply.</p>}
-    {savedOnly && unavailable.length > 0 && <section aria-label="Unavailable saved places">
-      <p>These saved places are no longer in the current catalog:</p>
-      <ul>{unavailable.map(([id, name]) => <li key={id}>{name}{" "}
-        <Button size="sm" variant="ghost" onClick={() => savedPlaces.remove(id)}>Remove {name}</Button>
-      </li>)}</ul>
-    </section>}
-    {trip ? <div className="transit-places-trip-filter">
-      <label className="transit-places-category">
-        <input type="checkbox" checked={alongTrip} onChange={event => onAlongTrip(event.target.checked)} />
-        Places along my trip
-      </label>
-      {alongTrip && <label>Distance from mapped trip
-        <select className="wm-input" value={distance} onChange={event => onDistance(Number(event.target.value))}>
-          <option value={250}>250 m</option><option value={500}>500 m</option><option value={1000}>1 km</option>
+  return (
+    <section
+      className="transit-places-discovery"
+      aria-label={t("nearbyPlaces.discovery.label")}
+    >
+      {viewError && <p role="alert">{t("nearbyPlaces.discovery.viewError")}</p>}
+      <label className="transit-places-preset">
+        {t("nearbyPlaces.discovery.preset")}
+        <select
+          className="wm-input"
+          value={currentPlacePreset(view)}
+          onChange={(event) => onPreset(event.target.value as PlacePreset)}
+        >
+          <option value="custom" disabled>
+            {t("nearbyPlaces.discovery.customFilters")}
+          </option>
+          <option value="default">{placePresetName(t, "default")}</option>
+          {PLACE_PRESETS.map((preset) => (
+            <option key={preset.id} value={preset.id}>
+              {placePresetName(t, preset.id)}
+            </option>
+          ))}
         </select>
-      </label>}
-      <p>Approximate straight-line distance, not walking distance, access or a reachable detour.
-        {trip.incomplete && " Some trip legs have no mapped geometry and are excluded."} Category and search filters still apply.</p>
-      <Link to={trip.returnTo}>Return to trip planner</Link>
-    </div> : <p><Link to="/nearby/planner">Find places along a trip</Link></p>}
-  </section>;
+      </label>
+      <div className="transit-places-discovery-actions">
+        <Button size="sm" variant="secondary" onClick={() => void copy()}>
+          {t("nearbyPlaces.discovery.copyLink")}
+        </Button>
+        <Button size="sm" variant="ghost" onClick={() => onPreset("default")}>
+          {t("nearbyPlaces.discovery.reset")}
+        </Button>
+      </div>
+      {share && (
+        <div>
+          <p role="status">
+            {share.copied
+              ? t("nearbyPlaces.discovery.copied")
+              : t("nearbyPlaces.discovery.copyFailed")}
+          </p>
+          {!share.copied && (
+            <label>
+              {t("nearbyPlaces.discovery.viewLink")}
+              <input
+                className="wm-input"
+                readOnly
+                value={share.href}
+                onFocus={(event) => event.target.select()}
+              />
+            </label>
+          )}
+          <p>{t("nearbyPlaces.discovery.linkScope")}</p>
+        </div>
+      )}
+      <label className="transit-places-category">
+        <input
+          type="checkbox"
+          checked={savedOnly}
+          onChange={(event) => onSavedOnly(event.target.checked)}
+        />
+        {t("nearbyPlaces.discovery.savedOnly", {
+          total: formatNumber(Object.keys(savedPlaces.saved).length),
+        })}
+      </label>
+      {savedOnly && <p>{t("nearbyPlaces.discovery.savedOnlyHint")}</p>}
+      {savedOnly && unavailable.length > 0 && (
+        <section aria-label={t("nearbyPlaces.discovery.unavailableLabel")}>
+          <p>{t("nearbyPlaces.discovery.unavailableIntro")}</p>
+          <ul>
+            {unavailable.map(([id, name]) => (
+              <li key={id}>
+                <span translate="no">{name}</span>{" "}
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => savedPlaces.remove(id)}
+                >
+                  <Trans
+                    t={t}
+                    i18nKey="nearbyPlaces.discovery.remove"
+                    values={{ name }}
+                    components={{ name: <span translate="no" /> }}
+                  />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {trip ? (
+        <div className="transit-places-trip-filter">
+          <label className="transit-places-category">
+            <input
+              type="checkbox"
+              checked={alongTrip}
+              onChange={(event) => onAlongTrip(event.target.checked)}
+            />
+            {t("nearbyPlaces.discovery.alongTrip")}
+          </label>
+          {alongTrip && (
+            <label>
+              {t("nearbyPlaces.discovery.tripDistance")}
+              <select
+                className="wm-input"
+                value={distance}
+                onChange={(event) => onDistance(Number(event.target.value))}
+              >
+                <option value={250} translate="no">
+                  {formatNumber(250, {
+                    style: "unit",
+                    unit: "meter",
+                    unitDisplay: "short",
+                  })}
+                </option>
+                <option value={500} translate="no">
+                  {formatNumber(500, {
+                    style: "unit",
+                    unit: "meter",
+                    unitDisplay: "short",
+                  })}
+                </option>
+                <option value={1000} translate="no">
+                  {formatNumber(1, {
+                    style: "unit",
+                    unit: "kilometer",
+                    unitDisplay: "short",
+                  })}
+                </option>
+              </select>
+            </label>
+          )}
+          <p>
+            {trip.incomplete
+              ? t("nearbyPlaces.discovery.tripHintIncomplete")
+              : t("nearbyPlaces.discovery.tripHint")}
+          </p>
+          <Link to={trip.returnTo}>
+            {t("nearbyPlaces.discovery.returnToPlanner")}
+          </Link>
+        </div>
+      ) : (
+        <p>
+          <Link to="/nearby/planner">
+            {t("nearbyPlaces.discovery.findAlongTrip")}
+          </Link>
+        </p>
+      )}
+    </section>
+  );
 }

@@ -2,19 +2,22 @@ import {
   LoadStatus,
   type LoadIssue as GenericLoadIssue,
 } from "@wintermuted/ui-react";
+import i18next, { type TFunction } from "i18next";
 import React from "react";
 import FontAwesome from "react-fontawesome";
+import { useTranslation } from "react-i18next";
 import {
-  categoryName,
   PLACE_CATEGORIES,
   PlaceCategory,
   PlaceSourceState,
 } from "@overworld/places/catalog";
+import { placeCategoryName } from "../util/placeLabels";
 import PlacesHelp from "./PlacesHelp";
 
 /**
  * A load problem with a places source or map layer, with a retry action.
- * `label` is the name of the source or layer that failed, shown to the user.
+ * `label` is the translated name of the source or layer that failed, shown to
+ * the user.
  */
 export type LoadIssue = GenericLoadIssue & { label: string };
 
@@ -23,29 +26,35 @@ export type LoadIssue = GenericLoadIssue & { label: string };
  *
  * @param sources - The load state of each place category.
  * @param onRetry - Called with the category when the user retries it.
+ * @param t - The app's translate function. Pass the one from
+ *   `useTranslation()` so the messages follow language changes; defaults to
+ *   the app's i18next instance.
  * @returns The issues, in {@link PLACE_CATEGORIES} order. Empty when every
  *   source loaded.
  */
 export function placeSourceIssues(
   sources: Record<PlaceCategory, PlaceSourceState>,
   onRetry: (category: PlaceCategory) => void,
+  t: TFunction = i18next.t.bind(i18next),
 ): LoadIssue[] {
   return PLACE_CATEGORIES.filter((category) => sources[category].error).map(
-    (category) => ({
-      label: categoryName(category),
-      message: `${categoryName(category)} could not be loaded.${
-        sources[category].snapshot
-          ? " The previously loaded snapshot is still shown."
-          : " Other available places remain usable."
-      }`,
-      retry: () => onRetry(category),
-    }),
+    (category) => {
+      const name = placeCategoryName(t, category);
+      return {
+        label: name,
+        message: sources[category].snapshot
+          ? t("nearbyPlaces.loadStatus.sourceError", { name })
+          : t("nearbyPlaces.loadStatus.sourceErrorNoSnapshot", { name }),
+        retry: () => onRetry(category),
+      };
+    },
   );
 }
 
 /**
  * Shows load errors with retry buttons, warnings and a loading indicator for
- * a places source or map layer named `label`.
+ * a places source or map layer named `label`. Pass `label`, issue messages and
+ * warnings already translated.
  */
 export default function PlacesLoadStatus({
   label,
@@ -58,6 +67,8 @@ export default function PlacesLoadStatus({
   loading?: boolean;
   warnings?: string[];
 }) {
+  const { t, i18n } = useTranslation();
+  const name = label.toLocaleLowerCase(i18n.language);
   return (
     <LoadStatus
       issues={issues}
@@ -65,13 +76,17 @@ export default function PlacesLoadStatus({
       loading={loading}
       className={`transit-places-load-status${issues.length ? "" : " transit-places-load-status--warning"}`}
       labels={{
-        retry: `Retry ${label.toLowerCase()}`,
-        loading: `Loading ${label.toLowerCase()}...`,
+        retry: t("nearbyPlaces.loadStatus.retry", { name }),
+        loading: t("nearbyPlaces.loadStatus.loading", { name }),
       }}
       renderHelp={({ message, tone }) => (
         <PlacesHelp
           label={label}
-          triggerLabel={`${label} ${tone}`}
+          triggerLabel={
+            tone === "error"
+              ? t("nearbyPlaces.loadStatus.error", { label })
+              : t("nearbyPlaces.loadStatus.warning", { label })
+          }
           icon="exclamation-triangle"
           text={message}
         />

@@ -48,6 +48,7 @@ const en = {
     showMore_one: "Show more places ({{count}} remaining)",
     showMore_other: "Show more places ({{count}} remaining)",
     results: "Matching places",
+    categoryAndAddress: "{{category}} / {{address}}",
     straightLine: "straight-line<hidden> from your shared location</hidden>",
   },
   footer: {
