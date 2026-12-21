@@ -1,15 +1,20 @@
-import React from "react";
+import React, { useCallback } from "react";
+import { METERS_PER_FOOT, useFormatters } from "@overworld/i18n";
 import type { TrimetRoute } from "../../../api/trimet/interfaces/types";
 import RouteIndicator from "../../../component/route/RouteIndicator";
-import { getDistanceUntilArrival } from "../util";
 
 /**
- * Formats a vehicle's distance from the stop as a whole number of miles.
- *
- * @param feet - The distance from the stop, in feet.
- * @returns The distance as text, such as `"2 miles"`.
+ * Returns a function that formats a vehicle's distance from the stop, given
+ * in feet, in the active locale's units, such as "850 ft", "1.2 mi" or
+ * "250 m".
  */
-export const formatArrivalDistance = (feet: number) => `${Math.round(getDistanceUntilArrival(feet))} miles`;
+export function useArrivalDistance() {
+  const { formatDistance } = useFormatters();
+  return useCallback(
+    (feet: number) => formatDistance(feet * METERS_PER_FOOT),
+    [formatDistance],
+  );
+}
 
 /**
  * Renders the route indicator shown in an arrival row.

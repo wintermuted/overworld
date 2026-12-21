@@ -11,36 +11,41 @@ import { PAGES } from "./routes";
 
 const LOCALES = ["en-XA", "en-Arab"] as const;
 
+// @wintermuted/ui-react 1.2.0's Dialog always labels its close button "Close"
+// and "Close dialog" in English, with no prop to change them:
+// https://github.com/wintermuted/wintermuted-ui/issues/166. The text isn't
+// from the catalog, so the pseudo-locales leave it unchanged. Longest first.
+const ALLOW = ["Close dialog", "Close"];
+
 // Until every area's text is in the catalog, a route skips the full check until
-// all of its issues are closed. Remove a route's entry when its last issue
-// closes. Every route waits for the shared UI (#1059), which the header uses.
+// its area's issue is closed. Each area's pull request removes its routes.
 const NOT_CONVERTED: Record<string, number[]> = {
-  "./": [1059, 1060],
-  "homepage-backup": [1059, 1060],
-  stops: [1059, 1061],
-  "stop/8334": [1059, 1061],
-  lines: [1059, 1062],
-  "lines/all": [1059, 1062],
-  "lines/max": [1059, 1062],
-  "lines/streetcar": [1059, 1062],
-  "lines/bus": [1059, 1062],
-  "lines/wes": [1059, 1062],
-  "lines/100": [1059, 1062],
-  planner: [1059, 1063],
-  bookmarks: [1059, 1064],
-  nearby: [1059, 1065],
-  "nearby/places": [1059, 1065],
-  "nearby/places/metro:library:albina-library": [1059, 1065],
-  "nearby/stops": [1059, 1066],
-  "nearby/stops/8334": [1059, 1066],
-  "nearby/routes": [1059, 1066],
-  "nearby/routes/100": [1059, 1066],
-  "nearby/simple-routes": [1059, 1066],
-  "nearby/simple-routes/100": [1059, 1066],
-  "nearby/planner": [1059, 1067],
-  "nearby/directions": [1059, 1067],
-  "nearby/directions/arrivals": [1059, 1067],
-  "nearby/directions/trip": [1059, 1067],
+  "./": [1060],
+  "homepage-backup": [1060],
+  stops: [1061],
+  "stop/8334": [1061],
+  lines: [1062],
+  "lines/all": [1062],
+  "lines/max": [1062],
+  "lines/streetcar": [1062],
+  "lines/bus": [1062],
+  "lines/wes": [1062],
+  "lines/100": [1062],
+  planner: [1063],
+  bookmarks: [1064],
+  nearby: [1065],
+  "nearby/places": [1065],
+  "nearby/places/metro:library:albina-library": [1065],
+  "nearby/stops": [1066],
+  "nearby/stops/8334": [1066],
+  "nearby/routes": [1066],
+  "nearby/routes/100": [1066],
+  "nearby/simple-routes": [1066],
+  "nearby/simple-routes/100": [1066],
+  "nearby/planner": [1067],
+  "nearby/directions": [1067],
+  "nearby/directions/arrivals": [1067],
+  "nearby/directions/trip": [1067],
 };
 
 /** Returns the issue links for a route that isn't converted yet, or an empty string. */
@@ -78,7 +83,7 @@ for (const { name, route } of PAGES) {
     test(`${name} (${route}) works in ${locale}`, async ({ page }) => {
       const issues = pendingIssues(route);
       test.skip(Boolean(issues), `Not converted yet: ${issues}`);
-      await expectPseudoLocalized(page, route, { locale, ready });
+      await expectPseudoLocalized(page, route, { locale, ready, allow: ALLOW });
     });
   }
 }

@@ -95,8 +95,8 @@ describe("accessible transit detail links", () => {
     expect(container.querySelector("tbody").textContent).toContain(
       "Estimated / Scheduled",
     );
-    expect(container.querySelector(".distance-in-miles").textContent).toContain(
-      "miles",
+    expect(container.querySelector(".distance-in-miles").textContent).toBe(
+      "500 ft",
     );
   });
 

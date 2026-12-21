@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import "./PlaceFilters.scss";
 
 /** The small sample of a map layer's style shown next to its label. */
@@ -49,12 +50,13 @@ export interface MapReferenceLayerControlsProps {
 
 /** Lets the user turn map reference layers on and off with checkboxes. */
 export function MapReferenceLayerControls({
-  label = "Map layers",
+  label,
   layers,
 }: MapReferenceLayerControlsProps) {
+  const { t } = useTranslation("ui");
   return (
     <fieldset className="transit-places-map-layers">
-      <legend className="wm-sr-only">{label}</legend>
+      <legend className="wm-sr-only">{label ?? t("places.mapLayers")}</legend>
       {layers.map((layer) => (
         <React.Fragment key={layer.id}>
           <div className="transit-places-layer-row">

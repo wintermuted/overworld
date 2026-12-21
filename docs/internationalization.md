@@ -15,8 +15,11 @@ aren't converted yet. Each skip links its area's issue; see
 | Piece                                    | Where                                                                                                   |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | i18next setup, document language, title  | `packages/util/i18n` (`@overworld/i18n`): `setupI18n`, `syncDocumentLanguage`, `syncDocumentTitle`      |
-| Formatters                               | `@overworld/i18n`: `useFormatters()` and `createFormatters(language)`, which use `Intl`                 |
+| Formatters                               | `@overworld/i18n`: `useFormatters()` and `createFormatters(language)`, which use `Intl`, plus `formatDistance` and `needsTimeZoneLabel` |
 | The app's catalogs and instance          | `packages/applications/go-by-transit/src/i18n/`: `config.ts`, `locales/en.ts`, `i18next.d.ts`           |
+| Shared packages' catalogs               | `@overworld/ui/i18n` (namespace `ui`) and `@overworld/maps/i18n` (namespace `maps`), which the app adds to its resources |
+| Times                                    | `@overworld/ui`: `useTimeDisplay()` and `AGENCY_TIME_ZONE`                                              |
+| Storybook                                | `packages/presentation/storybook/.storybook/i18n.ts`, with a locale menu in the toolbar                 |
 | Pseudo-locales                           | `packages/util/i18n/src/pseudo-locale.ts`, copied unchanged from corpo                                  |
 | Catalog check                            | `src/i18n/catalogs.test.ts`, using `tools/i18n/catalog-check.ts`, copied unchanged from corpo           |
 | Page check                               | `e2e/pseudo-locale.e2e.ts`, using `tools/i18n/pseudo-locale-page.ts`, copied unchanged from corpo       |
@@ -43,7 +46,11 @@ The app uses [i18next](https://www.i18next.com/) with
 ## Adding text
 
 1. Add the message to `src/i18n/locales/en.ts`, grouped by the screen or
-   component that shows it.
+   component that shows it. Text in `@overworld/ui` goes in its `ui` catalog,
+   `packages/presentation/ui/src/i18n/en/`, and is read with
+   `useTranslation("ui")`. Text that `@overworld/maps` writes into the map goes
+   in `packages/geography/maps/src/i18n/en.ts` and is read from the `maps`
+   namespace when the element is built.
 2. Render it with `t("group.key")` from `useTranslation()`, or with `<Trans>`
    for a message with markup, such as `"straight-line<hidden> from your shared
 location</hidden>"` with `components={{ hidden: <span className="wm-sr-only" /> }}`.
@@ -53,10 +60,9 @@ location</hidden>"` with `components={{ hidden: <span className="wm-sr-only" /> 
    braces.
 4. Use plural keys with `count`: `showMore_one` and `showMore_other`.
 5. Format numbers, dates, times, units and lists with `Intl` in the active
-   language, through `useFormatters()`. Never call `toLocale*String()` without a
-   locale or hard-code `en-US`. Transit times stay in the agency's time zone
-   (`America/Los_Angeles`), formatted for the active locale with the zone
-   labelled.
+   language, through `useFormatters()`, and times through `useTimeDisplay()`.
+   Never call `toLocale*String()` without a locale or hard-code `en-US`. See
+   [Times and distances](#times-and-distances).
 6. Mark text that's never translated with `translate="no"`. That covers TriMet
    and map data, such as stop, route and agency names, place names, and
    anything a user typed.
@@ -64,6 +70,41 @@ location</hidden>"` with `components={{ hidden: <span className="wm-sr-only" /> 
    directional icons when `dir` is `rtl`.
 8. APIs return error codes, and the UI turns each one into a catalog message.
 
+## Times and distances
+
+**Times.** Transit times are shown in the agency's time zone,
+`America/Los_Angeles` (`AGENCY_TIME_ZONE` in `@overworld/ui`), formatted for the
+active language. The reader can switch to the device's time zone or UTC in the
+time display settings. A time gets its zone's short name, such as
+`3:05 PM PST`, when the zone it's shown in has a different UTC offset from the
+device's at that instant. The rule compares offsets, not zone names, so:
+
+- a reader in Portland sees `3:05 PM`;
+- a reader in Vancouver, on the same offset, sees `3:05 PM`;
+- a reader in New York sees `3:05 PM PST`;
+- a reader in Phoenix sees no label in summer, when Arizona's offset matches
+  Pacific daylight time, and `PST` in winter;
+- a reader who picks UTC sees `UTC` unless the device is on UTC.
+
+`needsTimeZoneLabel(timeZone, at)` in `@overworld/i18n` decides this, and
+`useTimeDisplay().formatTime` applies it, so views don't add their own labels.
+The clock follows the language (12-hour for English, 24-hour for most others)
+until the reader picks one.
+
+**Distances.** `useFormatters().formatDistance(meters)` picks the units from the
+language's region: feet and miles for the United States, Liberia and Myanmar,
+and meters and kilometers everywhere else. A language without a region uses
+its likely one, so `en` gets feet and miles. Distances under 1,000 feet or
+meters are whole feet or meters, and longer ones are miles or kilometers to one
+decimal place.
+
+**In the pseudo-locales**, `Intl` formats `en-XA` and `en-Arab` like English, so
+formatted times, dates and distances keep ASCII letters such as `PM`, `PST`
+and `mi`. Put a formatted value that stands alone in an element with
+`translate="no"`, such as `<time translate="no">`, and a value inside a
+message in a `<Trans>` component with `translate="no"`.
+[wintermuted/corpo#273](https://github.com/wintermuted/corpo/issues/273) tracks
+making the pseudo-locales exercise formatting.
 ## What's checked
 
 | Check     | What it covers                                                                                                                                                                                                                                                   | Where it runs                                                           |
@@ -123,13 +164,16 @@ Current exceptions:
 - The `NOT_CONVERTED` list in `e2e/pseudo-locale.e2e.ts`, which skips the full
   page check for routes whose areas aren't converted yet, linking their issues.
 - `src/test/**`: test fixtures render literal English, as tests do.
+- The page check allows `@wintermuted/ui-react`'s `Dialog` close text, "Close"
+  and "Close dialog", which can't be changed in 1.2.0
+  ([wintermuted/wintermuted-ui#166](https://github.com/wintermuted/wintermuted-ui/issues/166)).
 
 ## Conversion status
 
 | Area                                                          | Routes                                                                                   | Issue                                                     |
 | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | App shell: navigation, footer, dialogs, buttons, page title   | All                                                                                      | Done                                                      |
-| Shared UI and maps, time and distance formatting              | All (the header uses the shared search and time display)                                 | [#1059](https://github.com/wintermuted/overworld/issues/1059) |
+| Shared UI and maps, time and distance formatting              | All (the header uses the shared search and time display)                                 | Done                                                      |
 | Home and search                                               | `./`, `homepage-backup`                                                                  | [#1060](https://github.com/wintermuted/overworld/issues/1060) |
 | Stops                                                         | `stops`, `stop/:id`                                                                      | [#1061](https://github.com/wintermuted/overworld/issues/1061) |
 | Lines                                                         | `lines`, `lines/all`, `lines/max`, `lines/streetcar`, `lines/bus`, `lines/wes`, `lines/:id` | [#1062](https://github.com/wintermuted/overworld/issues/1062) |
@@ -157,8 +201,11 @@ Current exceptions:
 - **Transit and map data**, such as stop, route and agency names and alerts,
   and anything users type, aren't translated.
 - **wintermuted-ui's built-in English.** `@wintermuted/ui-react` 1.2.0's
-  `Dialog` close button always says "Close" with the label "Close dialog".
-  Label and locale props are planned in wintermuted-ui.
+  `Dialog` close button always says "Close" with the label "Close dialog"
+  ([wintermuted/wintermuted-ui#166](https://github.com/wintermuted/wintermuted-ui/issues/166)).
+  A `closeLabel` prop is coming in a later wintermuted-ui release.
+- **Place category names** from `@overworld/places` are converted with the
+  nearby places area ([#1065](https://github.com/wintermuted/overworld/issues/1065)).
 
 Before a public release, work through the manual checklist in the standard on
 the pages the release changes, in both pseudo-locales.

@@ -9,8 +9,10 @@ import {
   RefreshAction,
 } from "@wintermuted/ui-react";
 import React from "react";
+import { Trans, useTranslation } from "react-i18next";
 import type { Alert } from "@overworld/trimet-client";
 import { useTimeDisplay } from "../TimeDisplay";
+import type { UiTranslate } from "../timeUtils";
 import type { AlertFeedState } from "./types";
 
 /** Returns a link to an alert's info page, or `null` if it has none. */
@@ -19,28 +21,37 @@ function getLink(alert: Alert) {
     return null;
   }
 
-  return <a href={alert.info_link_url}>{alert.info_link_url}</a>;
+  return (
+    <a href={alert.info_link_url} translate="no">
+      {alert.info_link_url}
+    </a>
+  );
 }
 
 /**
  * Returns an alert's heading: its header text, or "No Service" with its ID
  * when it has none, prefixed with "System Alert" for system-wide alerts.
  */
-function getHeader(alert: Alert) {
+function getHeader(alert: Alert, t: UiTranslate) {
   const title = alert.header_text ? (
-    alert.header_text
+    <span translate="no">{alert.header_text}</span>
   ) : (
     <span>
-      <strong>No Service:</strong> {alert.id}
+      <Trans
+        t={t}
+        i18nKey="alerts.noService"
+        values={{ id: alert.id }}
+        components={{ strong: <strong />, id: <span translate="no" /> }}
+      />
     </span>
   );
   const systemAlert = alert.system_wide_flag ? (
-    <strong>System Alert:</strong>
+    <strong>{t("alerts.systemAlert")}</strong>
   ) : null;
   return (
     <>
       <span>{systemAlert}</span>
-      <span>{title}</span>
+      {title}
     </>
   );
 }
@@ -49,19 +60,37 @@ function getHeader(alert: Alert) {
  * Returns an alert's start and end dates, or only its start date when it has
  * no end.
  */
-function getDates(alert: Alert, formatDate: (timestamp: number) => string) {
-  const startDate = formatDate(alert.begin);
-  const endDate = alert.end ? formatDate(alert.end) : undefined;
+function getDates(
+  alert: Alert,
+  formatDate: (timestamp: number) => string,
+  t: UiTranslate,
+) {
+  const start = formatDate(alert.begin);
+  const end = alert.end ? formatDate(alert.end) : undefined;
+  const components = {
+    start: <span translate="no" />,
+    end: <span translate="no" />,
+  };
 
-  if (endDate) {
+  if (end) {
     return (
-      <>
-        {startDate} to {endDate}
-      </>
+      <Trans
+        t={t}
+        i18nKey="alerts.dateRange"
+        values={{ start, end }}
+        components={components}
+      />
     );
   }
 
-  return <>Starting: {startDate}</>;
+  return (
+    <Trans
+      t={t}
+      i18nKey="alerts.starting"
+      values={{ start }}
+      components={components}
+    />
+  );
 }
 
 /** Props for {@link StopAlertsCard}. */
@@ -86,6 +115,7 @@ function getAlertsContent(
     renderRouteIndicator,
   }: StopAlertsCardProps,
   formatDate: (timestamp: number) => string,
+  t: UiTranslate,
 ) {
   const scopedAlerts = alertsData || [];
   if (loading && !alertsData) {
@@ -97,8 +127,8 @@ function getAlertsContent(
       {error && (
         <p role="alert">
           {alertsData !== undefined
-            ? "Could not refresh alerts. Showing the last received alerts."
-            : "Could not load alerts for this stop. Try again."}
+            ? t("alerts.refreshFailed")
+            : t("alerts.stopLoadFailed")}
         </p>
       )}
       {scopedAlerts.length ? (
@@ -110,14 +140,14 @@ function getAlertsContent(
               marginBottom: ".25rem",
             }}
           >
-            <CardHeader>{getHeader(alert)}</CardHeader>
+            <CardHeader>{getHeader(alert, t)}</CardHeader>
             <CardBody>
-              <CardText>{alert.desc}</CardText>
+              <CardText translate="no">{alert.desc}</CardText>
               {getLink(alert)}
             </CardBody>
             {alert.route && (
               <CardBody>
-                <CardTitle>Impacted Routes</CardTitle>
+                <CardTitle>{t("alerts.impactedRoutes")}</CardTitle>
                 {alert.route.map((route) => (
                   <React.Fragment key={route.route}>
                     {renderRouteIndicator(route.route)}
@@ -127,22 +157,32 @@ function getAlertsContent(
             )}
             {alert.location && (
               <CardBody>
-                <CardTitle>Impacted Stops</CardTitle>
+                <CardTitle>{t("alerts.impactedStops")}</CardTitle>
                 {alert.location.map((location) => (
                   <span key={location.id}>
-                    <Badge tone="info">{location.id}</Badge>
-                    {location.desc} - {location.dir}
+                    <Badge tone="info" translate="no">
+                      {location.id}
+                    </Badge>
+                    <Trans
+                      t={t}
+                      i18nKey="alerts.stopLocation"
+                      values={{ desc: location.desc, dir: location.dir }}
+                      components={{
+                        desc: <span translate="no" />,
+                        dir: <span translate="no" />,
+                      }}
+                    />
                   </span>
                 ))}
               </CardBody>
             )}
             <CardFooter style={{ color: "var(--wm-color-text-muted)" }}>
-              {getDates(alert, formatDate)}
+              {getDates(alert, formatDate, t)}
             </CardFooter>
           </Card>
         ))
       ) : !error ? (
-        <p role="status">No active alerts for this stop.</p>
+        <p role="status">{t("alerts.noStopAlerts")}</p>
       ) : null}
       <RefreshAction
         size="sm"
@@ -150,9 +190,9 @@ function getAlertsContent(
         loading={loading}
         error={error}
         labels={{
-          idle: "Refresh",
-          loading: "Refreshing...",
-          retry: "Try again",
+          idle: t("alerts.refresh.idle"),
+          loading: t("alerts.refresh.loading"),
+          retry: t("alerts.refresh.retry"),
         }}
       />
     </>
@@ -164,11 +204,12 @@ function getAlertsContent(
  * and lets the user refresh them.
  */
 export function StopAlertsCard(props: StopAlertsCardProps) {
+  const { t } = useTranslation("ui");
   const { formatDate } = useTimeDisplay();
   return (
     <div>
-      <h5>Alerts</h5>
-      <div>{getAlertsContent(props, formatDate)}</div>
+      <h5>{t("alerts.alerts")}</h5>
+      <div>{getAlertsContent(props, formatDate, t)}</div>
     </div>
   );
 }

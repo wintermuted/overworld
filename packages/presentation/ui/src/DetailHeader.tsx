@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import FontAwesome from "react-fontawesome";
 import "./DetailHeader.css";
 
@@ -25,7 +26,10 @@ export interface DetailHeaderProps {
   truncateTitle?: boolean;
   /** Content shown at the end of the header, such as a bookmark button. */
   action?: React.ReactNode;
-  /** The accessible label of the back control. Defaults to `"Back"`. */
+  /**
+   * The accessible label of the back control. Defaults to "Back" in the
+   * current language.
+   */
   backLabel?: string;
   /**
    * Called when the user clicks the back button. No back button is shown when
@@ -48,13 +52,14 @@ export function DetailHeader({
   subtitle,
   truncateTitle = false,
   action,
-  backLabel = "Back",
+  backLabel,
   onBack,
   renderBack,
 }: DetailHeaderProps) {
+  const { t } = useTranslation("ui");
   const backProps: DetailHeaderBackProps = {
     className: "transit-detail-back",
-    "aria-label": backLabel,
+    "aria-label": backLabel ?? t("common.back"),
     children: <FontAwesome name="caret-left" aria-hidden="true" />,
   };
 

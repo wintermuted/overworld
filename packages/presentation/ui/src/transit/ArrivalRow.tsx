@@ -1,4 +1,5 @@
 import React from "react";
+import { Trans, useTranslation } from "react-i18next";
 import type { TrimetRoute } from "@overworld/trimet-client";
 import OnTimeIndicator from "../arrivalIndicator/OnTimeIndicator";
 import TimeToArrivalIndicator from "../arrivalIndicator/TimeToArrivalIndicator";
@@ -22,7 +23,10 @@ export interface ArrivalRowProps {
   /** The route's details, if the stop lists the route. */
   route?: TrimetRoute;
   /** Renders the route badge for a route number and its details. */
-  renderRouteIndicator: (routeId: number, route?: TrimetRoute) => React.ReactNode;
+  renderRouteIndicator: (
+    routeId: number,
+    route?: TrimetRoute,
+  ) => React.ReactNode;
   /** Formats a distance in feet for display. */
   formatDistance: (feet: number) => string;
 }
@@ -42,6 +46,7 @@ export default function ArrivalRow({
   renderRouteIndicator,
   formatDistance,
 }: ArrivalRowProps) {
+  const { t } = useTranslation("ui");
   const { formatTime } = useTimeDisplay();
 
   return (
@@ -49,23 +54,34 @@ export default function ArrivalRow({
       <td className="route-indicator-column">
         {renderRouteIndicator(routeId, route)}
       </td>
-      <td className="short-sign">{shortSign}</td>
+      <td className="short-sign" translate="no">
+        {shortSign}
+      </td>
       <td>
         <TimeToArrivalIndicator estimated={estimated} now={now} />
       </td>
       <td>
-        <OnTimeIndicator
-          scheduled={scheduled}
-          estimated={estimated}
-        />
+        <OnTimeIndicator scheduled={scheduled} estimated={estimated} />
       </td>
       <td className="estimated-scheduled-time">
-        <small>Estimated / Scheduled</small>
+        <small>{t("transit.arrivals.estimatedScheduled")}</small>
         <br />
-        {formatTime(estimated, undefined, true)} /{" "}
-        {formatTime(scheduled, undefined, true)}
+        <Trans
+          t={t}
+          i18nKey="transit.arrivals.times"
+          values={{
+            estimated: formatTime(estimated, undefined, true),
+            scheduled: formatTime(scheduled, undefined, true),
+          }}
+          components={{
+            estimated: <span translate="no" />,
+            scheduled: <span translate="no" />,
+          }}
+        />
       </td>
-      <td className="distance-in-miles">{formatDistance(feet)}</td>
+      <td className="distance-in-miles" translate="no">
+        {formatDistance(feet)}
+      </td>
     </tr>
   );
 }

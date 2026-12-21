@@ -40,7 +40,13 @@ export const Snapshot: Story = {
     await expect(
       canvas.getByRole("link", { name: "Example catalog" }),
     ).toHaveAttribute("href", sample.sourceUrl);
-    await expect(canvas.getByText(/Retrieved Nov 18, 2026/)).toBeVisible();
+    await expect(
+      canvas.getByText(
+        (_, element) =>
+          element?.tagName === "P" &&
+          Boolean(element.textContent?.includes("Retrieved Nov 18, 2026.")),
+      ),
+    ).toBeVisible();
   },
 };
 export const MultipleSourcesAndNotice: Story = {

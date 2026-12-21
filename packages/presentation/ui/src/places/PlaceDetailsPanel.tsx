@@ -1,4 +1,5 @@
 import React, { useId } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import "./PlaceDetailsPanel.scss";
 
 /** Props for {@link PlaceDetailsPanel}. */
@@ -53,22 +54,23 @@ export function PlaceDetailsPanel({
   sourceUrl,
   website,
   sourceDate,
-  sourceLabel = "View source location",
-  websiteLabel = "Website",
+  sourceLabel,
+  websiteLabel,
 }: PlaceDetailsPanelProps) {
+  const { t } = useTranslation("ui");
   const id = useId();
   const titleId = headingId || `${id}-heading`;
   return (
     <section className="transit-place-detail" aria-labelledby={titleId}>
       <div className="transit-place-detail-heading">
-        <h2 id={titleId} ref={headingRef} tabIndex={-1}>
+        <h2 id={titleId} ref={headingRef} tabIndex={-1} translate="no">
           {name}
         </h2>
         {status}
       </div>
       <p>{category}</p>
       {bookmarkAction}
-      {address && <p>{address}</p>}
+      {address && <p translate="no">{address}</p>}
       {children}
       <p>{arrivalNotice}</p>
       {tripAction}
@@ -76,20 +78,26 @@ export function PlaceDetailsPanel({
         <p className="transit-place-source">
           {sourceUrl && (
             <a href={sourceUrl} target="_blank" rel="noreferrer">
-              {sourceLabel}
+              {sourceLabel ?? t("places.viewSource")}
             </a>
           )}
           {website && (
             <>
               {sourceUrl && <> · </>}
               <a href={website} target="_blank" rel="noreferrer">
-                {websiteLabel}
+                {websiteLabel ?? t("places.website")}
               </a>
             </>
           )}
           {sourceDate && (
             <>
-              {(sourceUrl || website) && <br />}Source data as of {sourceDate}.
+              {(sourceUrl || website) && <br />}
+              <Trans
+                t={t}
+                i18nKey="places.sourceDataAsOf"
+                values={{ date: sourceDate }}
+                components={{ date: <span translate="no" /> }}
+              />
             </>
           )}
         </p>

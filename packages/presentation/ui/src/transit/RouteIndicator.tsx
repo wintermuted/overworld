@@ -1,5 +1,6 @@
 import { Badge } from "@wintermuted/ui-react";
 import FontAwesome from "react-fontawesome";
+import { Trans, useTranslation } from "react-i18next";
 
 /** Props for {@link RouteIndicator}. */
 interface Props {
@@ -18,12 +19,19 @@ interface Props {
  * Shows a badge for a route: a train badge with its line name, a bus badge
  * with its number, or "-" when there is neither.
  */
-export default function RouteIndicator({ routeId, routeLabel, verbose }: Props) {
+export default function RouteIndicator({
+  routeId,
+  routeLabel,
+  verbose,
+}: Props) {
+  const { t } = useTranslation("ui");
   if (routeLabel) {
     return (
       <Badge tone="neutral">
         <FontAwesome name="train" />
-        <span className="route-indicator-text">{routeLabel}</span>
+        <span className="route-indicator-text" translate="no">
+          {routeLabel}
+        </span>
       </Badge>
     );
   }
@@ -31,7 +39,18 @@ export default function RouteIndicator({ routeId, routeLabel, verbose }: Props) 
   return (
     <Badge tone="neutral">
       <FontAwesome name="bus" />
-      <span>{routeId} {verbose && "Bus"}</span>
+      {verbose ? (
+        <span>
+          <Trans
+            t={t}
+            i18nKey="transit.busRoute"
+            values={{ id: routeId }}
+            components={{ id: <span translate="no" /> }}
+          />
+        </span>
+      ) : (
+        <span translate="no">{routeId}</span>
+      )}
     </Badge>
   );
 }
