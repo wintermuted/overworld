@@ -189,16 +189,6 @@
         "packages/applications/go-by-transit/src/view/nearby/components/SearchRadiusSelection.tsx"
       ],
       "rules": { "react/jsx-no-literals": "off" }
-    },
-    {
-      // Temporary: the nearby directions pages aren't converted yet. https://github.com/wintermuted/overworld/issues/1067
-      "files": [
-        "packages/applications/go-by-transit/src/view/nearby/components/NearbyDestinationPicker.tsx",
-        "packages/applications/go-by-transit/src/view/nearby/components/NearbyDirections.tsx",
-        "packages/applications/go-by-transit/src/view/nearby/components/NearbyPlannerPaths.tsx",
-        "packages/applications/go-by-transit/src/view/nearby/components/NearbyTripTimes.tsx"
-      ],
-      "rules": { "react/jsx-no-literals": "off" }
     }
   ]
 }

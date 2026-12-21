@@ -1,5 +1,6 @@
 import { Button } from "@wintermuted/ui-react";
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { getAllRoutes } from "../../../api/trimet/routeConfig";
 import {
   RouteDirectionStop,
@@ -7,6 +8,7 @@ import {
 } from "../../../api/trimet/interfaces/routes";
 import useStopHighlight from "../util/useStopHighlight";
 import { TopNavBar } from "./common/TopNavBar";
+import NearbyStopWithId from "./NearbyStopWithId";
 
 /**
  * Lets the user pick a destination stop on a route from a searchable list,
@@ -33,6 +35,7 @@ export default function NearbyDestinationPicker({
   onOpenChange: (open: boolean) => void;
   onStopHighlightChanged?: (stopId?: number) => void;
 }) {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [routes, setRoutes] = useState<TrimetRoute[] | null>(null);
   const [loading, setLoading] = useState(false);
@@ -41,7 +44,9 @@ export default function NearbyDestinationPicker({
   const picker = useRef<HTMLDivElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const wasOpen = useRef(false);
-  const { clearHighlight, focusStop, hoverStop } = useStopHighlight(onStopHighlightChanged);
+  const { clearHighlight, focusStop, hoverStop } = useStopHighlight(
+    onStopHighlightChanged,
+  );
 
   useEffect(() => {
     if (open) {
@@ -51,11 +56,12 @@ export default function NearbyDestinationPicker({
       }
       searchInput.current?.focus({ preventScroll: true });
     } else if (wasOpen.current) {
-      picker.current?.querySelector<HTMLButtonElement>("#trip-destination")?.focus();
+      picker.current
+        ?.querySelector<HTMLButtonElement>("#trip-destination")
+        ?.focus();
     }
     wasOpen.current = open;
   }, [open]);
-
 
   useEffect(() => {
     if (!open || routes) {
@@ -76,8 +82,8 @@ export default function NearbyDestinationPicker({
               Array.isArray(route.dir) &&
               route.dir.every(
                 (direction) =>
-                  direction.stop === undefined || Array.isArray(direction.stop)
-              )
+                  direction.stop === undefined || Array.isArray(direction.stop),
+              ),
           )
         ) {
           throw new Error("Invalid stop route information");
@@ -107,8 +113,8 @@ export default function NearbyDestinationPicker({
       .forEach((route) => {
         const servedStops = new Set(
           route.dir.flatMap((direction) =>
-            (direction.stop ?? []).map((stop) => stop.locid)
-          )
+            (direction.stop ?? []).map((stop) => stop.locid),
+          ),
         );
         servedStops.forEach((id) => {
           if (stopIds.has(id)) {
@@ -126,8 +132,8 @@ export default function NearbyDestinationPicker({
       otherRoutes
         .get(stop.locid)
         ?.some((route) =>
-          `${route.desc} ${route.route}`.toLowerCase().includes(query)
-        )
+          `${route.desc} ${route.route}`.toLowerCase().includes(query),
+        ),
   );
 
   function choose(stop: RouteDirectionStop) {
@@ -158,14 +164,16 @@ export default function NearbyDestinationPicker({
           }
         }}
       >
-        {destination
-          ? `${destination.desc} (${destination.locid})`
-          : "Choose a destination"}
+        {destination ? (
+          <NearbyStopWithId name={destination.desc} id={destination.locid} />
+        ) : (
+          t("nearbyDirections.shared.chooseDestination")
+        )}
       </Button>
       {open && (
         <section
           id="trip-destination-options"
-          aria-label="Choose a destination"
+          aria-label={t("nearbyDirections.shared.chooseDestination")}
           className="transit-destination-panel"
           onKeyDown={(event) => {
             if (event.key === "Escape") {
@@ -176,12 +184,15 @@ export default function NearbyDestinationPicker({
           }}
         >
           <div className="transit-destination-toolbar">
-            <TopNavBar id="Choose a destination" onBack={close} />
+            <TopNavBar
+              id={t("nearbyDirections.shared.chooseDestination")}
+              onBack={close}
+            />
             <input
               type="search"
               className="wm-input"
-              aria-label="Search stops or routes"
-              placeholder="Search stops or routes"
+              aria-label={t("nearbyDirections.destinationPicker.search")}
+              placeholder={t("nearbyDirections.destinationPicker.search")}
               ref={searchInput}
               value={search}
               onChange={(event) => {
@@ -191,16 +202,18 @@ export default function NearbyDestinationPicker({
             />
           </div>
           {loading && (
-            <p role="status">Loading other routes serving these stops...</p>
+            <p role="status">
+              {t("nearbyDirections.destinationPicker.loadingRoutes")}
+            </p>
           )}
           {error && (
             <div role="alert">
-              <p>Could not load other routes. You can still select a stop.</p>
+              <p>{t("nearbyDirections.destinationPicker.routesError")}</p>
               <Button
                 variant="secondary"
                 onClick={() => setRetry((value) => value + 1)}
               >
-                Retry routes
+                {t("nearbyDirections.destinationPicker.retryRoutes")}
               </Button>
             </div>
           )}
@@ -219,15 +232,32 @@ export default function NearbyDestinationPicker({
                   onBlur={() => focusStop()}
                 >
                   <span className="transit-destination-name">
-                    <strong title={stop.desc}>{stop.desc}</strong>
+                    <strong title={stop.desc} translate="no">
+                      {stop.desc}
+                    </strong>
                     <small>
-                      Stop {stop.locid}
-                      {destination?.locid === stop.locid ? " - Selected" : ""}
+                      {destination?.locid === stop.locid ? (
+                        <Trans
+                          t={t}
+                          i18nKey="nearbyDirections.destinationPicker.selectedStop"
+                          values={{ id: stop.locid }}
+                          components={{ id: <span translate="no" /> }}
+                        />
+                      ) : (
+                        <Trans
+                          t={t}
+                          i18nKey="nearbyDirections.destinationPicker.stop"
+                          values={{ id: stop.locid }}
+                          components={{ id: <span translate="no" /> }}
+                        />
+                      )}
                     </small>
                   </span>
                   {routes && (
                     <span className="transit-destination-connections">
-                      <small>Other routes: </small>
+                      <small>
+                        {t("nearbyDirections.destinationPicker.otherRoutes")}
+                      </small>
                       {otherRoutes.get(stop.locid)?.length ? (
                         otherRoutes.get(stop.locid).map((route) => (
                           <span
@@ -235,12 +265,17 @@ export default function NearbyDestinationPicker({
                             key={route.route}
                             title={route.desc}
                             aria-label={route.desc}
+                            translate="no"
                           >
                             {route.route}
                           </span>
                         ))
                       ) : (
-                        <small>None reported at this stop</small>
+                        <small>
+                          {t(
+                            "nearbyDirections.destinationPicker.noOtherRoutes",
+                          )}
+                        </small>
                       )}
                     </span>
                   )}
@@ -250,7 +285,7 @@ export default function NearbyDestinationPicker({
           </ul>
           {!visibleStops.length && (
             <p role="status">
-              No stops match. Try another stop name, number, or route.
+              {t("nearbyDirections.destinationPicker.noMatches")}
             </p>
           )}
         </section>
