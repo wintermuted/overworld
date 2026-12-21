@@ -1,8 +1,8 @@
 .stops-header {
     border-radius: 5px 5px 0px 0px;
     line-height: 35px;
-    padding-left: 10px;
-    padding-right: 10px;
+    padding-inline-start: 10px;
+    padding-inline-end: 10px;
     position: relative;
     display: flex;
     padding-top: 5px;
