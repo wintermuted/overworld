@@ -4,6 +4,21 @@
  * resources as `maps`.
  */
 const en = {
+  controls: {
+    toggleAttribution: "Toggle attribution",
+    enterFullscreen: "Enter fullscreen",
+    exitFullscreen: "Exit fullscreen",
+    findMyLocation: "Find my location",
+    locationNotAvailable: "Location not available",
+    mapboxHomepage: "Mapbox homepage",
+    map: "Map",
+    resetBearing: "Reset bearing to north",
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    ctrlScrollToZoom: "Use ctrl + scroll to zoom the map",
+    cmdScrollToZoom: "Use ⌘ + scroll to zoom the map",
+    twoFingersToMove: "Use two fingers to move the map",
+  },
   directions: {
     boardAt: "Board at: {{stop}}",
     boardAtWithId: "Board at: {{stop}} ({{id}})",
