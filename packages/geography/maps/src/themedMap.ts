@@ -1,5 +1,6 @@
 import mapboxgl from "mapbox-gl";
 import type { MapOptions } from "mapbox-gl";
+import { mapboxLocale } from "./i18n/mapboxLocale";
 
 /** The app's color theme, as a map needs it. */
 export interface MapTheme {
@@ -16,7 +17,9 @@ export interface MapTheme {
 /**
  * Creates a Mapbox Standard map whose lighting follows the app's theme.
  *
- * The map switches between day and night lighting when the theme changes,
+ * The map's own control text, such as its "Map" label, comes from the `maps`
+ * catalog in the active language. The map switches between day and night
+ * lighting when the theme changes,
  * and stops listening to the theme when the map is removed.
  *
  * @param options - The Mapbox map options. The style is always Mapbox
@@ -26,17 +29,21 @@ export interface MapTheme {
  */
 export function createThemedMap(
   options: Omit<MapOptions, "style" | "config">,
-  theme: MapTheme
+  theme: MapTheme,
 ) {
   const map = new mapboxgl.Map({
+    locale: mapboxLocale(),
     ...options,
     style: "mapbox://styles/mapbox/standard",
-    config: { basemap: { lightPreset: theme.lightPreset() } }
+    config: { basemap: { lightPreset: theme.lightPreset() } },
   });
   let styleReady = false;
 
   function updateTheme() {
-    if (styleReady && map.getConfigProperty("basemap", "lightPreset") !== theme.lightPreset()) {
+    if (
+      styleReady &&
+      map.getConfigProperty("basemap", "lightPreset") !== theme.lightPreset()
+    ) {
       map.setConfigProperty("basemap", "lightPreset", theme.lightPreset());
     }
   }
