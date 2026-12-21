@@ -8,11 +8,18 @@
   mirror's URLs into `package-lock.json`, and CI rejects lockfiles that resolve
   from registries other than `https://registry.npmjs.org/`.
 - Use the Node line in `.nvmrc`, the only Node pin. Workflows read it with
-  `node-version-file: .nvmrc`, and `engines.node` starts at the same line. Don't
-  add a Volta pin, a `.node-version` file or a hard-coded `node-version`.
+  `node-version-file: .nvmrc`, and `engines.node` and the `@types/node` major
+  start at the same line. Don't add a Volta pin, a `.node-version` file or a
+  hard-coded `node-version`.
   Resolve an engine mismatch by selecting that runtime, not weakening engines.
+- Keep `strict-allow-scripts=true` in `.npmrc`. `allowScripts` in the root
+  `package.json` decides every package the lockfile marks `hasInstallScript`,
+  including platform-only ones such as `fsevents`. When a dependency's install
+  script fails `npm ci` with `ESTRICTALLOWSCRIPTS`, record a reviewed decision:
+  `npm install-scripts approve --no-allow-scripts-pin <name>` for a build tool,
+  or `npm install-scripts deny <name>`. Never approve with `--all`.
 - Start with `npm ci`. Distinguish registry HTTP errors, TLS/network failures,
-  runtime warnings, and npm install-script approval warnings.
+  runtime warnings, and npm install-script failures.
 - For locked Wintermuted UI packages unavailable through a package mirror, follow
   `.github/skills/npm-mirror-install/SKILL.md`. Where the alternate source is
   explicitly approved, run `npm run install:tarballs` and then `npm ci` with the

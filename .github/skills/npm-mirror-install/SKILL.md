@@ -58,7 +58,9 @@ npm ci
   selection of an older version or a locally modified package.
 - Preserve `@overworld/ui`'s semver peer contract and verify `npm ls
   @wintermuted/ui-react @wintermuted/ui-theme` shows shared installations.
-- npm install-script approval warnings are separate. Explain them; do not approve
+- npm install-script failures are separate. With `strict-allow-scripts=true` in
+  `.npmrc`, `npm ci` fails with `ESTRICTALLOWSCRIPTS` when a dependency's install
+  script has no `allowScripts` decision. Explain it; do not approve or deny
   scripts without an explicit decision.
 
 ## Package upgrades and validation
