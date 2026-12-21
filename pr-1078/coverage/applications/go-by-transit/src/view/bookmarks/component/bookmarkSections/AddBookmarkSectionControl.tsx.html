@@ -36,7 +36,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>13/13</span>
+                <span class='fraction'>14/14</span>
             </div>
         
             
@@ -57,7 +57,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>13/13</span>
+                <span class='fraction'>14/14</span>
             </div>
         
             
@@ -179,7 +179,16 @@
 <a name='L103'></a><a href='#L103'>103</a>
 <a name='L104'></a><a href='#L104'>104</a>
 <a name='L105'></a><a href='#L105'>105</a>
-<a name='L106'></a><a href='#L106'>106</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a>
+<a name='L112'></a><a href='#L112'>112</a>
+<a name='L113'></a><a href='#L113'>113</a>
+<a name='L114'></a><a href='#L114'>114</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -252,8 +261,15 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">24x</span>
+<span class="cline-any cline-yes">24x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">24x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -287,10 +303,11 @@
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { Button, Input } from "@wintermuted/ui-react";
 import { isEmpty } from "lodash";
 import React, { Component } from "react";
+import { withTranslation, type WithTranslation } from "react-i18next";
 import "./AddBookmarkSectionControl.css";
 &nbsp;
 /** Props for {@link AddBookmarkSectionControl}. */
-interface Props {
+interface Props extends WithTranslation {
   /** Called when the user edits the section name, with the new name. */
   onSectionNameUpdate: (name: string) =&gt; void;
   /** The section name to show in the input. */
@@ -309,13 +326,13 @@ interface State {
  * Shows a form where the user names and creates a new bookmark section. The
  * Create button is disabled while the name is empty.
  */
-export default class AddBookmarkSectionControl extends Component&lt;Props, State&gt; {
+class AddBookmarkSectionControl extends Component&lt;Props, State&gt; {
   /** Creates the control with the input set to `bookmarkSectionName`. */
   constructor(props) {
     super(props);
 &nbsp;
     this.state = {
-      bookmarkSectionName: props.bookmarkSectionName
+      bookmarkSectionName: props.bookmarkSectionName,
     };
 &nbsp;
     this.onChange = this.onChange.bind(this);
@@ -325,7 +342,7 @@ export default class AddBookmarkSectionControl extends Component&lt;Props, State
   /** Resets the input to the `bookmarkSectionName` prop on each update. */
   public componentWillReceiveProps(nextProps: Readonly&lt;Props&gt;): void {
     this.setState({
-      bookmarkSectionName: nextProps.bookmarkSectionName
+      bookmarkSectionName: nextProps.bookmarkSectionName,
     });
   }
 &nbsp;
@@ -337,9 +354,9 @@ export default class AddBookmarkSectionControl extends Component&lt;Props, State
 &nbsp;
     this.setState(
       {
-        bookmarkSectionName: name
+        bookmarkSectionName: name,
       },
-      () =&gt; this.props.onSectionNameUpdate(name)
+      () =&gt; this.props.onSectionNameUpdate(name),
     );
   }
 &nbsp;
@@ -356,6 +373,7 @@ export default class AddBookmarkSectionControl extends Component&lt;Props, State
 &nbsp;
   /** Renders the name input and Create button. */
   public render() {
+    const { t } = this.props;
     const noTextEntered = isEmpty(this.state.bookmarkSectionName);
 &nbsp;
     return (
@@ -368,9 +386,9 @@ export default class AddBookmarkSectionControl extends Component&lt;Props, State
             &lt;div className="transit-field-row" style={{ marginBottom: "1rem" }}&gt;
               &lt;Input
                 type="text"
-                aria-label="Bookmark Section Name"
+                aria-label={t("bookmarks.sections.newName")}
                 value={this.state.bookmarkSectionName}
-                placeholder="Bookmark Section Name"
+                placeholder={t("bookmarks.sections.newName")}
                 onChange={this.onChange}
                 className="add-bookmark-name-input"
               /&gt;
@@ -380,7 +398,7 @@ export default class AddBookmarkSectionControl extends Component&lt;Props, State
                 type="submit"
                 disabled={noTextEntered}
               &gt;
-                Create
+                {t("bookmarks.sections.create")}
               &lt;/Button&gt;
             &lt;/div&gt;
           &lt;/div&gt;
@@ -389,6 +407,12 @@ export default class AddBookmarkSectionControl extends Component&lt;Props, State
     );
   }
 }
+&nbsp;
+/**
+ * Shows a form where the user names and creates a new bookmark section. The
+ * Create button is disabled while the name is empty.
+ */
+export default withTranslation()(AddBookmarkSectionControl);
 &nbsp;</pre></td></tr></table></pre>
 
                 <div class='push'></div><!-- for sticky footer -->
@@ -396,7 +420,7 @@ export default class AddBookmarkSectionControl extends Component&lt;Props, State
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T12:39:33.268Z
+                at 2026-12-21T16:55:15.512Z
             </div>
         <script src="../../../../../../../prettify.js"></script>
         <script>
