@@ -352,10 +352,7 @@
 <a name='L276'></a><a href='#L276'>276</a>
 <a name='L277'></a><a href='#L277'>277</a>
 <a name='L278'></a><a href='#L278'>278</a>
-<a name='L279'></a><a href='#L279'>279</a>
-<a name='L280'></a><a href='#L280'>280</a>
-<a name='L281'></a><a href='#L281'>281</a>
-<a name='L282'></a><a href='#L282'>282</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L279'></a><a href='#L279'>279</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -604,9 +601,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -702,7 +696,7 @@ function getRouteGroups(routes: Dictionary&lt;TrimetRoute[]&gt;): RouteGroup[] {
               routeId: route.route,
             });
           }
-        })
+        }),
       );
 &nbsp;
       return {
@@ -710,7 +704,7 @@ function getRouteGroups(routes: Dictionary&lt;TrimetRoute[]&gt;): RouteGroup[] {
         directions: Array.from(directions.values()).sort(
           (a, b) =&gt;
             a.direction.desc.localeCompare(b.direction.desc) ||
-<span class="branch-1 cbranch-no" title="branch not covered" >            a.direction.dir - b.direction.dir</span>
+<span class="branch-1 cbranch-no" title="branch not covered" >            a.direction.dir - b.direction.dir,</span>
         ),
         routeId,
       };
@@ -731,17 +725,17 @@ function getRouteGroups(routes: Dictionary&lt;TrimetRoute[]&gt;): RouteGroup[] {
  */
 export function filterRouteGroups(
   groups: RouteGroup[],
-  selectedValues: string[]
+  selectedValues: string[],
 ): Array&lt;RouteGroup &amp; { visibleDirections: RouteDirection[] }&gt; {
   const selectedRoutes = new Set(
     selectedValues
       .filter((value) =&gt; value.startsWith("route:"))
-      .map((value) =&gt; value.slice("route:".length))
+      .map((value) =&gt; value.slice("route:".length)),
   );
   const selectedDirections = new Set(
     selectedValues
       .filter((value) =&gt; value.startsWith("direction:"))
-      .map((value) =&gt; value.slice("direction:".length))
+      .map((value) =&gt; value.slice("direction:".length)),
   );
 &nbsp;
   return groups
@@ -751,7 +745,7 @@ export function filterRouteGroups(
         selectedValues.length === 0 || routeSelected
           ? group.directions
           : group.directions.filter((direction) =&gt;
-              selectedDirections.has(direction.key)
+              selectedDirections.has(direction.key),
             );
       return { ...group, visibleDirections };
     })
@@ -790,7 +784,7 @@ export default function NearbyRoutes({
   const isLoading = nearbyRoutes == null;
   const routeGroups = useMemo(
     () =&gt; getRouteGroups(nearbyRoutes),
-    [nearbyRoutes]
+    [nearbyRoutes],
   );
 &nbsp;
   const routeOptions: FilterOption[] = routeGroups.map((group) =&gt; ({
@@ -801,7 +795,7 @@ export default function NearbyRoutes({
     group.directions.map((direction) =&gt; ({
       label: `Route ${group.routeId} — ${direction.direction.desc}`,
       value: `direction:${direction.key}`,
-    }))
+    })),
   );
   const filterOptions = [
     { label: "Routes", options: routeOptions },
@@ -809,11 +803,11 @@ export default function NearbyRoutes({
   ];
   const availableValues = new Set(
     filterOptions.flatMap((group) =&gt;
-      group.options.map((option) =&gt; option.value)
-    )
+      group.options.map((option) =&gt; option.value),
+    ),
   );
   const activeValues = selectedValues.<span class="fstat-no" title="function not covered" >filter((v</span>alue) =&gt;
-<span class="cstat-no" title="statement not covered" >    availableValues.has(value)</span>
+<span class="cstat-no" title="statement not covered" >    availableValues.has(value),</span>
   );
   const filteredGroups = filterRouteGroups(routeGroups, activeValues);
 &nbsp;
@@ -886,10 +880,7 @@ export default function NearbyRoutes({
           {filteredGroups.map((group) =&gt; (
             &lt;Card key={group.routeId}&gt;
               &lt;CardHeader as="h5" className="transit-route-card-header"&gt;
-                &lt;Link
-                  to={`/lines/${group.routeId}`}
-                  aria-label={`View Route ${group.routeId} details`}
-                &gt;
+                &lt;Link to={`/lines/${group.routeId}`}&gt;
                   &lt;RouteIndicator routeId={group.routeId} linked={false} /&gt;
                   &lt;span&gt;{group.description}&lt;/span&gt;
                 &lt;/Link&gt;
@@ -924,7 +915,7 @@ export default function NearbyRoutes({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T01:03:24.966Z
+                at 2026-12-21T02:12:04.333Z
             </div>
         <script src="../../../../../../prettify.js"></script>
         <script>
