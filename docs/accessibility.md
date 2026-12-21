@@ -22,7 +22,8 @@ here. `.oxlintrc.json` extends it, and repository-specific rule options and
 
 The Go By Transit app has no sign-in, so every route in
 `packages/applications/go-by-transit/src/routes/RootAppRoutes.tsx` is checked.
-The list is in `packages/applications/go-by-transit/e2e/accessibility.spec.ts`.
+The list is in `packages/applications/go-by-transit/e2e/routes.ts`, which the
+[pseudo-locale page check](internationalization.md) shares.
 **Add new routes to it.**
 
 Playwright builds the app and serves it with `vite preview` on

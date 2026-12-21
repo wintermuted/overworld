@@ -2,6 +2,7 @@ import { Button } from "@wintermuted/ui-react";
 import cx from "classnames";
 import React from "react";
 import FontAwesome from "react-fontawesome";
+import { Translation } from "react-i18next";
 
 /** Props for {@link ReloadButton}. */
 interface Props {
@@ -21,13 +22,22 @@ interface Props {
 export default class ReloadButton extends React.PureComponent<Props> {
   /** Renders the button. */
   public render() {
+    return (
+      <Translation>
+        {(t) => this.renderButton(t("buttons.reloadArrivals"))}
+      </Translation>
+    );
+  }
+
+  /** Renders the button, with `reloadTitle` as its tooltip. */
+  private renderButton(reloadTitle: string) {
     const { disabled, className, children } = this.props;
     const classes = cx("reload-button", className);
 
     return (
       <Button
         disabled={disabled}
-        title="Reload arrivals for stop"
+        title={reloadTitle}
         className={classes}
         onClick={this.props.onClick}
       >

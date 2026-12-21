@@ -32,7 +32,7 @@ function checkStagedFiles() {
     for (const config of [".oxfmtrc.json", ".oxlintrc.json", ".gitignore"]) {
       copyFileSync(path.join(root, config), path.join(snapshot, config));
     }
-    for (const config of [".oxlintrc.jsdoc.json", ".oxlintrc.a11y.json", "tools/jsdoc-scope-plugin.mjs"]) {
+    for (const config of [".oxlintrc.jsdoc.json", ".oxlintrc.a11y.json", ".oxlintrc.i18n.json", "tools/jsdoc-scope-plugin.mjs"]) {
       if (!existsSync(path.join(root, config))) continue;
       mkdirSync(path.dirname(path.join(snapshot, config)), { recursive: true });
       copyFileSync(path.join(root, config), path.join(snapshot, config));
@@ -44,14 +44,18 @@ function checkStagedFiles() {
       mkdirSync(path.dirname(target), { recursive: true });
       writeFileSync(target, run("git", ["cat-file", "blob", `:${file}`], root));
     }
-    for (const [tool, options] of [["oxfmt", ["--check"]], ["oxlint", []]]) {
+    // Files named on the command line bypass the formatter's ignore list, such as files copied
+    // unchanged from corpo, so leave those out here.
+    const { ignorePatterns = [] } = JSON.parse(readFileSync(path.join(root, ".oxfmtrc.json"), "utf8"));
+    const formatted = files.filter(file => !ignorePatterns.some(pattern => path.posix.matchesGlob(file, pattern)));
+    for (const [tool, options, targets] of [["oxfmt", ["--check"], formatted], ["oxlint", [], files]]) {
       const directory = path.join(root, "node_modules", tool);
       const pkg = JSON.parse(readFileSync(path.join(directory, "package.json"), "utf8"));
       const executable = path.join(directory, pkg.bin[tool]);
       // Keep command lines below Windows' argument-length limit.
-      for (let offset = 0; offset < files.length; offset += 100) {
+      for (let offset = 0; offset < targets.length; offset += 100) {
         run(process.execPath, [
-          executable, ...options, "--", ...files.slice(offset, offset + 100)
+          executable, ...options, "--", ...targets.slice(offset, offset + 100)
         ], snapshot, "inherit");
       }
     }
