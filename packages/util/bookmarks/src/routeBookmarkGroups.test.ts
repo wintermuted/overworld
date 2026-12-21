@@ -4,7 +4,7 @@ import {
   fetchStoredRouteBookmarkGroups,
   removeStoredRouteFromAllBookmarkGroups,
   removeStoredRouteFromBookmarkGroup,
-  ROUTE_BOOKMARK_GROUPS
+  ROUTE_BOOKMARK_GROUPS,
 } from "./routeBookmarkGroups";
 
 describe("route bookmark groups local storage", () => {
@@ -18,7 +18,7 @@ describe("route bookmark groups local storage", () => {
 
   it("keeps route membership separate from existing stop sections", () => {
     const oldSections = {
-      2: { name: "Commute", order: 0, bookmarkedStops: [123, 456] }
+      2: { name: "Commute", order: 0, bookmarkedStops: [123, 456] },
     };
     localStorage.setItem("BOOKMARK_SECTIONS", JSON.stringify(oldSections));
 
@@ -28,10 +28,10 @@ describe("route bookmark groups local storage", () => {
     expect(fetchStoredRouteBookmarkGroups()).toEqual({ 2: [9] });
     expect(JSON.parse(localStorage.getItem(ROUTE_BOOKMARK_GROUPS))).toEqual({
       version: 1,
-      groups: { 2: [9] }
+      groups: { 2: [9] },
     });
     expect(JSON.parse(localStorage.getItem("BOOKMARK_SECTIONS"))).toEqual(
-      oldSections
+      oldSections,
     );
   });
 
@@ -40,8 +40,8 @@ describe("route bookmark groups local storage", () => {
       ROUTE_BOOKMARK_GROUPS,
       JSON.stringify({
         version: 1,
-        groups: { 1: [9, 9], 2: [12] }
-      })
+        groups: { 1: [9, 9], 2: [12] },
+      }),
     );
 
     expect(fetchStoredRouteBookmarkGroups()).toEqual({ 1: [9], 2: [12] });
@@ -59,12 +59,12 @@ describe("route bookmark groups local storage", () => {
   it("rejects malformed memberships without replacing stored data", () => {
     const malformed = JSON.stringify({
       version: 1,
-      groups: { 1: [9, "10"] }
+      groups: { 1: [9, "10"] },
     });
     localStorage.setItem(ROUTE_BOOKMARK_GROUPS, malformed);
 
     expect(() => fetchStoredRouteBookmarkGroups()).toThrow(
-      "Stored route groups contain malformed records."
+      expect.objectContaining({ code: "corrupt" }),
     );
     expect(localStorage.getItem(ROUTE_BOOKMARK_GROUPS)).toBe(malformed);
   });
@@ -72,11 +72,11 @@ describe("route bookmark groups local storage", () => {
   it("does not overwrite unsupported or unavailable storage", () => {
     localStorage.setItem(
       ROUTE_BOOKMARK_GROUPS,
-      JSON.stringify({ version: 2, groups: {} })
+      JSON.stringify({ version: 2, groups: {} }),
     );
     const unsupported = localStorage.getItem(ROUTE_BOOKMARK_GROUPS);
     expect(() => addStoredRouteToBookmarkGroup(1, 9)).toThrow(
-      "Stored route groups have an unsupported format."
+      expect.objectContaining({ code: "corrupt" }),
     );
     expect(localStorage.getItem(ROUTE_BOOKMARK_GROUPS)).toBe(unsupported);
 
@@ -84,7 +84,7 @@ describe("route bookmark groups local storage", () => {
       throw new Error("Storage unavailable");
     });
     expect(() => fetchStoredRouteBookmarkGroups()).toThrow(
-      "Storage unavailable"
+      "Storage unavailable",
     );
     vi.restoreAllMocks();
     localStorage.removeItem(ROUTE_BOOKMARK_GROUPS);
@@ -92,7 +92,7 @@ describe("route bookmark groups local storage", () => {
       throw new Error("Storage unavailable");
     });
     expect(() => addStoredRouteToBookmarkGroup(1, 9)).toThrow(
-      "Storage unavailable"
+      "Storage unavailable",
     );
   });
 });

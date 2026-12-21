@@ -9,7 +9,11 @@ vi.mock("../api/mapbox/walking");
 
 function Example({ stops }: { stops: StopLocation[] }) {
   const walking = useWalkingEstimates([0, 0], stops, true);
-  return <div>{walking.status}: {walking.error}</div>;
+  return (
+    <div>
+      {walking.status}: {walking.errorCode}
+    </div>
+  );
 }
 
 it("reports a missing stop ID without requesting walking estimates", async () => {
@@ -20,7 +24,7 @@ it("reports a missing stop ID without requesting walking estimates", async () =>
   vi.mocked(getWalkingEstimates).mockReset();
 
   await act(async () => root.render(<Example stops={stops} />));
-  expect(container.textContent).toContain("error: Walking estimates require valid");
+  expect(container.textContent).toContain("error: invalidInput");
   expect(getWalkingEstimates).not.toHaveBeenCalled();
 
   act(() => root.unmount());

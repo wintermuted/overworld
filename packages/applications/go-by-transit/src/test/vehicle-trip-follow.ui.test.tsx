@@ -10,22 +10,39 @@ import { VehicleFeed } from "../view/nearby/util/useVehiclePositions";
 import { VehicleFollowView } from "../view/nearby/util/mapbox/vehicleLayer";
 
 vi.mock("../api/trimet/vehicleTrip", async () => ({
-  ...(await vi.importActual<typeof import("../api/trimet/vehicleTrip")>("../api/trimet/vehicleTrip")), getVehicleTrip: vi.fn(),
+  ...(await vi.importActual<typeof import("../api/trimet/vehicleTrip")>(
+    "../api/trimet/vehicleTrip",
+  )),
+  getVehicleTrip: vi.fn(),
 }));
 
 describe("following a vehicle's current run", () => {
   const now = 1800000000000;
   const selection: VehiclePosition = {
-    id: "4003", type: "bus", tripId: "trip", blockId: "1547", routeNumber: 15,
-    longitude: -122.68, latitude: 45.51, time: now, expires: now + 60000,
+    id: "4003",
+    type: "bus",
+    tripId: "trip",
+    blockId: "1547",
+    routeNumber: 15,
+    longitude: -122.68,
+    latitude: 45.51,
+    time: now,
+    expires: now + 60000,
   };
   const snapshot = (passed = 1, progress = true): VehicleTripSnapshot => ({
-    queryTime: Date.now(), partial: false,
+    queryTime: Date.now(),
+    partial: false,
     trip: {
-      tripId: "trip", destination: "Gateway TC", progressAvailable: progress,
+      tripId: "trip",
+      destination: "Gateway TC",
+      progressAvailable: progress,
       stops: ["Alpha", "Bravo", "Charlie", "Delta"].map((name, index) => ({
-        id: String(index + 1), name, sequence: index + 1,
-        passed: index < passed, status: "normal", scheduled: now + index * 60000,
+        id: String(index + 1),
+        name,
+        sequence: index + 1,
+        passed: index < passed,
+        status: "normal",
+        scheduled: now + index * 60000,
       })),
     },
   });
@@ -36,14 +53,34 @@ describe("following a vehicle's current run", () => {
   const onViewChange = vi.fn();
   const onBack = vi.fn();
   async function render() {
-    await act(async () => { root.render(<MemoryRouter><FollowedVehicleTrip selection={selection} feed={feed}
-      view={view} onViewChange={onViewChange} backTo="/nearby/planner?from=101#options" onBack={onBack} /></MemoryRouter>); });
+    await act(async () => {
+      root.render(
+        <MemoryRouter>
+          <FollowedVehicleTrip
+            selection={selection}
+            feed={feed}
+            view={view}
+            onViewChange={onViewChange}
+            backTo="/nearby/planner?from=101#options"
+            onBack={onBack}
+          />
+        </MemoryRouter>,
+      );
+    });
   }
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(now);
-    Object.defineProperty(document, "hidden", { configurable: true, value: false });
-    feed = { vehicles: [selection], status: "current", updatedAt: now, rejected: 0 };
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      value: false,
+    });
+    feed = {
+      vehicles: [selection],
+      status: "current",
+      updatedAt: now,
+      rejected: 0,
+    };
     view = "north-up";
     vi.mocked(getVehicleTrip).mockResolvedValue(snapshot());
     container = document.createElement("div");
@@ -60,7 +97,9 @@ describe("following a vehicle's current run", () => {
     await render();
     const header = container.querySelector("header.transit-detail-header");
     expect(header.querySelector("h3").textContent).toBe("Following Route 15");
-    const back = header.querySelector<HTMLAnchorElement>('a[aria-label="Back"]');
+    const back = header.querySelector<HTMLAnchorElement>(
+      'a[aria-label="Back"]',
+    );
     expect(back).not.toBeNull();
     expect(back.getAttribute("href")).toBe("/nearby/planner?from=101#options");
     act(() => back.click());
@@ -70,14 +109,24 @@ describe("following a vehicle's current run", () => {
 
   it("lists actual stop-to-stop legs and advances the current leg with fresh reports", async () => {
     await render();
-    expect(getVehicleTrip).toHaveBeenCalledWith("1547", "trip", expect.any(AbortSignal));
-    expect(container.querySelector('[aria-current="step"]').textContent).toContain("Bravo");
-    expect(container.querySelectorAll(".transit-follow-legs li")).toHaveLength(3);
+    expect(getVehicleTrip).toHaveBeenCalledWith(
+      "1547",
+      "trip",
+      expect.any(AbortSignal),
+    );
+    expect(
+      container.querySelector('[aria-current="step"]').textContent,
+    ).toContain("Bravo");
+    expect(container.querySelectorAll(".transit-follow-legs li")).toHaveLength(
+      3,
+    );
     vi.setSystemTime(now + 15000);
     vi.mocked(getVehicleTrip).mockResolvedValue(snapshot(2));
     feed = { ...feed, updatedAt: now + 15000 };
     await render();
-    expect(container.querySelector('[aria-current="step"]').textContent).toContain("Charlie");
+    expect(
+      container.querySelector('[aria-current="step"]').textContent,
+    ).toContain("Charlie");
     expect(container.querySelector("details").textContent).toContain("Passed");
     expect(container.textContent).toContain("Next stop: Charlie");
   });
@@ -92,7 +141,9 @@ describe("following a vehicle's current run", () => {
 
   it("keeps last-known legs on failure and honors backoff while position polling continues", async () => {
     await render();
-    vi.mocked(getVehicleTrip).mockRejectedValue(new VehicleRequestError("Throttled", false, 60000));
+    vi.mocked(getVehicleTrip).mockRejectedValue(
+      new VehicleRequestError("Throttled", "rateLimited", false, 60000),
+    );
     vi.setSystemTime(now + 15000);
     feed = { ...feed, updatedAt: now + 15000 };
     await render();
@@ -104,14 +155,21 @@ describe("following a vehicle's current run", () => {
     await render();
     expect(getVehicleTrip).toHaveBeenCalledTimes(2);
     vi.mocked(getVehicleTrip).mockResolvedValue(snapshot(2));
-    await act(async () => { Array.from(container.querySelectorAll("button"))
-      .find(button => button.textContent === "Retry trip progress").click(); });
+    await act(async () => {
+      Array.from(container.querySelectorAll("button"))
+        .find((button) => button.textContent === "Retry trip progress")
+        .click();
+    });
     expect(getVehicleTrip).toHaveBeenCalledTimes(3);
   });
 
   it("does not follow a new trip automatically or pretend a lost vehicle is current", async () => {
     await render();
-    feed = { ...feed, vehicles: [{ ...selection, tripId: "new-trip" }], updatedAt: now + 15000 };
+    feed = {
+      ...feed,
+      vehicles: [{ ...selection, tripId: "new-trip" }],
+      updatedAt: now + 15000,
+    };
     await render();
     expect(container.textContent).toContain("Tracking this trip has ended");
     expect(getVehicleTrip).toHaveBeenCalledTimes(1);
@@ -144,7 +202,9 @@ describe("following a vehicle's current run", () => {
     view = "chase";
     await render();
     expect(chase.getAttribute("aria-pressed")).toBe("true");
-    expect(container.textContent).toContain("Heading unavailable; holding the last orientation");
+    expect(container.textContent).toContain(
+      "Heading unavailable; holding the last orientation",
+    );
     expect(container.textContent).toContain("not continuous GPS");
     act(() => north.click());
     expect(onViewChange).toHaveBeenLastCalledWith("north-up");

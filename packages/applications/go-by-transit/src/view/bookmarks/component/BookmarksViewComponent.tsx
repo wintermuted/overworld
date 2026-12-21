@@ -1,4 +1,7 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
+import type { BookmarkErrorCode } from "@overworld/bookmarks";
+import { bookmarkErrorText } from "../../../i18n/errorText";
 
 import { StopLocation } from "../../../api/trimet/interfaces/types";
 import BookmarkSectionsContainer from "../container/BookmarkSectionsContainer";
@@ -13,10 +16,10 @@ interface Props {
   /** The bookmarked stops. */
   bookmarks: StopLocation[];
   /**
-   * The error from loading or saving bookmarks, shown as an alert at the top.
-   * When left out, no alert is shown.
+   * The code of an error from loading or saving bookmarks, explained in an
+   * alert at the top. When left out, no alert is shown.
    */
-  routeBookmarkError?: string;
+  routeBookmarkErrorCode?: BookmarkErrorCode;
 }
 
 /**
@@ -24,15 +27,14 @@ interface Props {
  * the Home and Work shortcuts and the bookmark sections.
  */
 export default function BookmarksViewComponent(props: Props) {
-  const { bookmarks, routeBookmarkError } = props;
+  const { bookmarks, routeBookmarkErrorCode } = props;
+  const { t } = useTranslation();
 
   return (
     <div id="bookmarks-view-container" className="transit-container">
       <br />
-      {routeBookmarkError && (
-        <p role="alert" translate="no">
-          {routeBookmarkError}
-        </p>
+      {routeBookmarkErrorCode && (
+        <p role="alert">{bookmarkErrorText(t, routeBookmarkErrorCode)}</p>
       )}
       <div className="transit-columns">
         <div className="transit-column">
