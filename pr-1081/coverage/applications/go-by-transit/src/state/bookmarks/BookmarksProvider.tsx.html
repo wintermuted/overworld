@@ -34,30 +34,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">93.02% </span>
+                <span class="strong">92.94% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>80/86</span>
+                <span class='fraction'>79/85</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">77.77% </span>
+                <span class="strong">81.25% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>14/18</span>
+                <span class='fraction'>13/16</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">90.9% </span>
+                <span class="strong">90.69% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>40/44</span>
+                <span class='fraction'>39/43</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">94.87% </span>
+                <span class="strong">94.8% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>74/78</span>
+                <span class='fraction'>73/77</span>
             </div>
         
             
@@ -395,7 +395,13 @@
 <a name='L319'></a><a href='#L319'>319</a>
 <a name='L320'></a><a href='#L320'>320</a>
 <a name='L321'></a><a href='#L321'>321</a>
-<a name='L322'></a><a href='#L322'>322</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L322'></a><a href='#L322'>322</a>
+<a name='L323'></a><a href='#L323'>323</a>
+<a name='L324'></a><a href='#L324'>324</a>
+<a name='L325'></a><a href='#L325'>325</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -479,13 +485,6 @@
 <span class="cline-any cline-yes">39x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">11x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -701,6 +700,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">13x</span>
 <span class="cline-any cline-yes">13x</span>
 <span class="cline-any cline-yes">16x</span>
@@ -716,10 +718,15 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import React, { createContext, useContext, useMemo, useReducer } from "react";
 import { useTranslation } from "react-i18next";
 import {
   addStoredRouteToBookmarkGroup,
+  bookmarkErrorCode,
   fetchStoredBookmarkSections,
   fetchStoredBookmarks,
   fetchStoredRouteBookmarkGroups,
@@ -737,6 +744,7 @@ import {
   storeRouteBookmark,
   updateStoredBookmarkSection,
   updateStoredBookmarkSectionName,
+  type BookmarkErrorCode,
   type BookmarkSectionsProps,
   type RouteBookmark,
   type RouteBookmarkGroups,
@@ -744,6 +752,7 @@ import {
   type StoredBookmarks,
 } from "@overworld/bookmarks";
 import type { StopLocation } from "@overworld/trimet-client";
+import { bookmarkErrorText } from "../../i18n/errorText";
 &nbsp;
 /**
  * The kinds of bookmark data, each stored and reported on separately.
@@ -754,8 +763,8 @@ import type { StopLocation } from "@overworld/trimet-client";
  * - `routeGroups`: the routes in each bookmark section.
  */
 type Domain = "stops" | "routes" | "sections" | "routeGroups";
-/** Storage error messages for the user, by kind of bookmark data. */
-type BookmarkErrors = Partial&lt;Record&lt;Domain, string&gt;&gt;;
+/** Storage error codes, by kind of bookmark data. */
+type BookmarkErrorCodes = Partial&lt;Record&lt;Domain, BookmarkErrorCode&gt;&gt;;
 &nbsp;
 /** The user's bookmarks, loaded from local storage. */
 interface BookmarkState {
@@ -769,8 +778,8 @@ interface BookmarkState {
   routeGroups: RouteBookmarkGroups;
   /** The name typed into the new bookmark section field. */
   sectionName: string;
-  /** Messages for storage reads or writes that failed. */
-  errors: BookmarkErrors;
+  /** The error codes of storage reads or writes that failed. */
+  errorCodes: BookmarkErrorCodes;
 }
 &nbsp;
 /**
@@ -784,7 +793,7 @@ type Action =
   | { type: "sections"; value: BookmarkSectionsProps }
   | { type: "routeGroups"; value: RouteBookmarkGroups }
   | { type: "sectionName"; value: string }
-  | { type: "error"; domain: Domain; message: string };
+  | { type: "error"; domain: Domain; code: BookmarkErrorCode };
 &nbsp;
 /** Returns the bookmark state after applying an {@link Action}. */
 function reducer(state: BookmarkState, action: Action): BookmarkState {
@@ -794,21 +803,14 @@ function reducer(state: BookmarkState, action: Action): BookmarkState {
   if (action.type === "error") {
     return {
       ...state,
-      errors: { ...state.errors, [action.domain]: action.message },
+      errorCodes: { ...state.errorCodes, [action.domain]: action.code },
     };
   }
   return {
     ...state,
     [action.type]: action.value,
-    errors: { ...state.errors, [action.type]: undefined },
+    errorCodes: { ...state.errorCodes, [action.type]: undefined },
   };
-}
-&nbsp;
-/** Returns a message for a storage error, with a fallback for non-errors. */
-function errorMessage(error: unknown): string {
-  return error instanceof Error
-    ? error.message
-    : <span class="branch-1 cbranch-no" title="branch not covered" >"Browser storage is unavailable.";</span>
 }
 &nbsp;
 /**
@@ -816,13 +818,13 @@ function errorMessage(error: unknown): string {
  * and has its error recorded.
  */
 function loadInitialState(): BookmarkState {
-  const errors: BookmarkErrors = {};
+  const errorCodes: BookmarkErrorCodes = {};
   function read&lt;T&gt;(domain: Domain, load: () =&gt; T, empty: T): T {
     try {
       return load();
     } catch (error) {
       console.warn(`Could not load bookmark ${domain}.`, error);
-      errors[domain] = errorMessage(error);
+      errorCodes[domain] = bookmarkErrorCode(error);
       return empty;
     }
   }
@@ -832,7 +834,7 @@ function loadInitialState(): BookmarkState {
     sections: read("sections", fetchStoredBookmarkSections, {}),
     routeGroups: read("routeGroups", fetchStoredRouteBookmarkGroups, {}),
     sectionName: "",
-    errors,
+    errorCodes,
   };
 }
 &nbsp;
@@ -847,7 +849,7 @@ function createCommands(dispatch: React.Dispatch&lt;Action&gt;) {
       operation();
     } catch (error) {
       console.warn(`Could not save bookmark ${domain}.`, error);
-      dispatch({ type: "error", domain, message: errorMessage(error) });
+      dispatch({ type: "error", domain, code: bookmarkErrorCode(error) });
     }
   }
 &nbsp;
@@ -1015,26 +1017,33 @@ export function useBookmarkCommands() {
 }
 &nbsp;
 /**
- * Returns the storage error messages for some kinds of bookmark data, joined
- * into one string, or an empty string if there are none.
+ * Returns the storage error code for some kinds of bookmark data. When several
+ * kinds failed, the first one's code is returned.
  *
  * @param domains - The kinds of data to report on. When left out, all kinds
  *   are reported.
+ * @returns The error code, or `undefined` if there are no errors.
  */
-export function useBookmarkError(...domains: Domain[]) {
-  const { errors } = useBookmarks();
-  const messages = domains.length
-    ? domains.map((domain) =&gt; errors[domain])
-    : Object.values(errors);
-  return messages.filter(Boolean).join(" ");
+export function useBookmarkError(
+  ...domains: Domain[]
+): BookmarkErrorCode | undefined {
+  const { errorCodes } = useBookmarks();
+  const codes = domains.length
+    ? domains.map((domain) =&gt; errorCodes[domain])
+    : Object.values(errorCodes);
+  return codes.find(Boolean);
 }
 &nbsp;
 /** Shows an alert when bookmarks can't be read from or saved to storage. */
 export function BookmarkStorageErrors() {
   const { t } = useTranslation();
-  const error = useBookmarkError();
-  return error ? (
-    &lt;p role="alert"&gt;{t("bookmarks.storageError", { error })}&lt;/p&gt;
+  const errorCode = useBookmarkError();
+  return errorCode ? (
+    &lt;p role="alert"&gt;
+      {t("bookmarks.storageError", {
+        reason: bookmarkErrorText(t, errorCode),
+      })}
+    &lt;/p&gt;
   ) : null;
 }
 &nbsp;</pre></td></tr></table></pre>
@@ -1044,7 +1053,7 @@ export function BookmarkStorageErrors() {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T12:46:25.460Z
+                at 2026-12-21T16:54:39.607Z
             </div>
         <script src="../../../../../prettify.js"></script>
         <script>
