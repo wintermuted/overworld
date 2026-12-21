@@ -1,11 +1,7 @@
-import {
-  Card,
-  CardBody,
-  CardHeader,
-  CardText
-} from "@wintermuted/ui-react";
+import { Card, CardBody, CardHeader, CardText } from "@wintermuted/ui-react";
 import { sortBy, uniq } from "lodash";
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { getAlertsByLocationId } from "../../../api/trimet/alerts";
 import { getArrivals } from "../../../api/trimet/arrivals";
 import { Alert, AlertsData } from "../../../api/trimet/interfaces/alertsData";
@@ -27,7 +23,7 @@ import LocationInfoPane from "./StopLocationInfoPane";
  */
 export type OnBookmarkClick = (
   stopLocation: StopLocation,
-  stopIsBookmarked: boolean
+  stopIsBookmarked: boolean,
 ) => void;
 
 /** Props for {@link StopLocationView}. */
@@ -60,9 +56,10 @@ interface StopAlertsState {
 
 /** Shows a card with a map centered on a location. */
 function MapCard({ coordinates }: MapCardParams) {
+  const { t } = useTranslation();
   return (
     <Card>
-      <CardHeader as="h5">Map</CardHeader>
+      <CardHeader as="h5">{t("stops.stop.map")}</CardHeader>
       <CardBody>
         <CardText>
           <Map currentLocation={coordinates} />
@@ -85,24 +82,24 @@ export default function StopLocationView(props: Props) {
     locationId,
     alerts: undefined,
     loading: true,
-    error: false
+    error: false,
   });
   const [alertRefresh, setAlertRefresh] = useState(0);
 
   useEffect(() => {
     const locIDs = locationId.toString(10);
-    getArrivals(locIDs, 45).then(results => {
+    getArrivals(locIDs, 45).then((results) => {
       setArrivalData(results);
     });
   }, [locationId]);
 
   useEffect(() => {
     let active = true;
-    setAlertsState(previous => ({
+    setAlertsState((previous) => ({
       locationId,
       alerts: previous.locationId === locationId ? previous.alerts : undefined,
       loading: true,
-      error: false
+      error: false,
     }));
     getAlertsByLocationId(locationId)
       .then((result: AlertsData) => {
@@ -110,16 +107,22 @@ export default function StopLocationView(props: Props) {
           throw new Error("Invalid stop alerts response");
         }
         if (active) {
-          setAlertsState({ locationId, alerts: result.alert, loading: false, error: false });
+          setAlertsState({
+            locationId,
+            alerts: result.alert,
+            loading: false,
+            error: false,
+          });
         }
       })
       .catch(() => {
         if (active) {
-          setAlertsState(previous => ({
+          setAlertsState((previous) => ({
             locationId,
-            alerts: previous.locationId === locationId ? previous.alerts : undefined,
+            alerts:
+              previous.locationId === locationId ? previous.alerts : undefined,
             loading: false,
-            error: true
+            error: true,
           }));
         }
       });
@@ -127,9 +130,10 @@ export default function StopLocationView(props: Props) {
       active = false;
     };
   }, [locationId, alertRefresh]);
-  const currentAlertsState = alertsState.locationId === locationId
-    ? alertsState
-    : { alerts: undefined, loading: true, error: false };
+  const currentAlertsState =
+    alertsState.locationId === locationId
+      ? alertsState
+      : { alerts: undefined, loading: true, error: false };
 
   if (!arrivalData) {
     return <Loading />;
@@ -137,7 +141,7 @@ export default function StopLocationView(props: Props) {
 
   const location = arrivalData.location[0];
   const routes = sortBy(
-    uniq(arrivalData.arrival.map(arrival => arrival.route))
+    uniq(arrivalData.arrival.map((arrival) => arrival.route)),
   );
 
   const coordinates: LatLngCoords = [location.lng, location.lat];
@@ -161,7 +165,7 @@ export default function StopLocationView(props: Props) {
             stopId={locationId}
             loading={currentAlertsState.loading}
             error={currentAlertsState.error}
-            onRefresh={() => setAlertRefresh(value => value + 1)}
+            onRefresh={() => setAlertRefresh((value) => value + 1)}
           />
         </div>
         <div className="transit-column transit-column-9">

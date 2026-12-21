@@ -1,6 +1,7 @@
 import { Table } from "@wintermuted/ui-react";
 import { map } from "lodash";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import { Arrival, ArrivalData } from "../../../api/trimet/interfaces/arrivals";
 import StopLocationArrivalRow from "./StopLocationArrivalRow";
@@ -35,6 +36,7 @@ interface Props {
  * `routeId` parameter.
  */
 function StopLocationArrivalsTable({ arrivalData }: Props) {
+  const { t } = useTranslation();
   const { routeId } = useParams();
 
   const filteredArrivals = routeId
@@ -42,17 +44,19 @@ function StopLocationArrivalsTable({ arrivalData }: Props) {
     : arrivalData.arrival;
 
   return (
-    <Table responsive={true}>
+    <Table responsive={true} aria-label={t("stops.stop.table.label")}>
       <thead>
         <tr>
           <th>
-            <span className="wm-sr-only">Route number</span>
+            <span className="wm-sr-only">
+              {t("stops.stop.table.routeNumber")}
+            </span>
           </th>
-          <th>Route</th>
-          <th>Arriving In</th>
-          <th>Early / Late by</th>
-          <th>Scheduled / Estimated Arrivals </th>
-          <th>Distance to stop</th>
+          <th>{t("stops.stop.table.route")}</th>
+          <th>{t("stops.stop.table.arrivingIn")}</th>
+          <th>{t("stops.stop.table.earlyLate")}</th>
+          <th>{t("stops.stop.table.times")}</th>
+          <th>{t("stops.stop.table.distance")}</th>
         </tr>
       </thead>
       <tbody>{getArrivals(filteredArrivals)}</tbody>
