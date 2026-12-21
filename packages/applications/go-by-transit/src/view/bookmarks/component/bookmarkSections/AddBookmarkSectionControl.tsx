@@ -1,10 +1,11 @@
 import { Button, Input } from "@wintermuted/ui-react";
 import { isEmpty } from "lodash";
 import React, { Component } from "react";
+import { withTranslation, type WithTranslation } from "react-i18next";
 import "./AddBookmarkSectionControl.css";
 
 /** Props for {@link AddBookmarkSectionControl}. */
-interface Props {
+interface Props extends WithTranslation {
   /** Called when the user edits the section name, with the new name. */
   onSectionNameUpdate: (name: string) => void;
   /** The section name to show in the input. */
@@ -23,13 +24,13 @@ interface State {
  * Shows a form where the user names and creates a new bookmark section. The
  * Create button is disabled while the name is empty.
  */
-export default class AddBookmarkSectionControl extends Component<Props, State> {
+class AddBookmarkSectionControl extends Component<Props, State> {
   /** Creates the control with the input set to `bookmarkSectionName`. */
   constructor(props) {
     super(props);
 
     this.state = {
-      bookmarkSectionName: props.bookmarkSectionName
+      bookmarkSectionName: props.bookmarkSectionName,
     };
 
     this.onChange = this.onChange.bind(this);
@@ -39,7 +40,7 @@ export default class AddBookmarkSectionControl extends Component<Props, State> {
   /** Resets the input to the `bookmarkSectionName` prop on each update. */
   public componentWillReceiveProps(nextProps: Readonly<Props>): void {
     this.setState({
-      bookmarkSectionName: nextProps.bookmarkSectionName
+      bookmarkSectionName: nextProps.bookmarkSectionName,
     });
   }
 
@@ -51,9 +52,9 @@ export default class AddBookmarkSectionControl extends Component<Props, State> {
 
     this.setState(
       {
-        bookmarkSectionName: name
+        bookmarkSectionName: name,
       },
-      () => this.props.onSectionNameUpdate(name)
+      () => this.props.onSectionNameUpdate(name),
     );
   }
 
@@ -70,6 +71,7 @@ export default class AddBookmarkSectionControl extends Component<Props, State> {
 
   /** Renders the name input and Create button. */
   public render() {
+    const { t } = this.props;
     const noTextEntered = isEmpty(this.state.bookmarkSectionName);
 
     return (
@@ -82,9 +84,9 @@ export default class AddBookmarkSectionControl extends Component<Props, State> {
             <div className="transit-field-row" style={{ marginBottom: "1rem" }}>
               <Input
                 type="text"
-                aria-label="Bookmark Section Name"
+                aria-label={t("bookmarks.sections.newName")}
                 value={this.state.bookmarkSectionName}
-                placeholder="Bookmark Section Name"
+                placeholder={t("bookmarks.sections.newName")}
                 onChange={this.onChange}
                 className="add-bookmark-name-input"
               />
@@ -94,7 +96,7 @@ export default class AddBookmarkSectionControl extends Component<Props, State> {
                 type="submit"
                 disabled={noTextEntered}
               >
-                Create
+                {t("bookmarks.sections.create")}
               </Button>
             </div>
           </div>
@@ -103,3 +105,9 @@ export default class AddBookmarkSectionControl extends Component<Props, State> {
     );
   }
 }
+
+/**
+ * Shows a form where the user names and creates a new bookmark section. The
+ * Create button is disabled while the name is empty.
+ */
+export default withTranslation()(AddBookmarkSectionControl);
