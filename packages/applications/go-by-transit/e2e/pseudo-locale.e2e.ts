@@ -22,9 +22,7 @@ const ALLOW = ["Close dialog", "Close"];
 // its issue from the routes.
 const NOT_CONVERTED: Record<string, number[]> = {
   "lines/100": [1064],
-  planner: [1063],
   bookmarks: [1064],
-  "nearby/planner": [1063],
 };
 
 /** Returns the issue links for a route that isn't converted yet, or an empty string. */

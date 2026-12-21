@@ -1,9 +1,12 @@
 import type React from "react";
-import type { PlannerEndpoint } from "@overworld/journeys";
+import type { EndpointField, PlannerEndpoint } from "@overworld/journeys";
 import type { InterestPlace } from "@overworld/places/catalog";
 import type { PlannerRouteColors } from "../../api/trimet/plannerRouteColors";
 import type { StopCatalogStop } from "../../api/trimet/stopCatalog";
-import type { TripPlannerItinerary, TripPlannerResponse } from "../../api/trimet/tripplanner";
+import type {
+  TripPlannerItinerary,
+  TripPlannerResponse,
+} from "../../api/trimet/tripplanner";
 import type { SavedPlannerStop } from "./PlannerStopSelect";
 
 /**
@@ -25,7 +28,7 @@ export const EMPTY_STOPS: StopCatalogStop[] = [];
 export type TripState =
   | { status: "idle" }
   | { status: "loading" }
-  | { status: "error"; message: string }
+  | { status: "error"; message: PlannerMessage }
   | { status: "ready" | "empty" };
 
 /** The last successful trip search, with its endpoints and TriMet's response. */
@@ -38,8 +41,51 @@ export type PlannedSearch = {
   response: TripPlannerResponse;
 };
 
-/** The hint shown when the user enters coordinates that can't be parsed. */
-export const coordinateHelp = "Enter longitude, latitude (for example -122.68, 45.52).";
+/**
+ * A trip search or validation problem to show the user, shown by
+ * `PlannerMessageText`:
+ *
+ * - `placeUnverified`: a linked place doesn't match its location snapshot.
+ * - `linkedLocationInvalid`: a linked location can't be parsed.
+ * - `sameStops` / `sameLocations`: both ends of the trip are the same.
+ * - `uncertainLocation`: TriMet couldn't identify a location; `detail` is
+ *   TriMet's message.
+ * - `apiError`: TriMet's own error message, in `detail`.
+ * - `noTrip`: TriMet found no trip and gave no reason.
+ * - `loadFailed`: the trip request failed.
+ * - `noNearbyStop`: no stop is within a mile of the user's location.
+ * - `locationFailed`: the user's location couldn't be read.
+ * - `checkCoordinates`: the coordinates typed for `field` are invalid.
+ * - `chooseEndpoints`: an origin or destination is missing.
+ */
+export type PlannerMessage =
+  | {
+      kind:
+        | "placeUnverified"
+        | "linkedLocationInvalid"
+        | "sameStops"
+        | "sameLocations"
+        | "noTrip"
+        | "loadFailed"
+        | "noNearbyStop"
+        | "locationFailed"
+        | "chooseEndpoints";
+    }
+  | { kind: "uncertainLocation" | "apiError"; detail: string }
+  | { kind: "checkCoordinates"; field: EndpointField };
+
+/** Returns the message to show when both ends of a trip are the same. */
+export function sameEndpointMessage(
+  from: PlannerEndpoint,
+  to: PlannerEndpoint,
+): PlannerMessage {
+  return {
+    kind:
+      from.kind === "stop" && to.kind === "stop"
+        ? "sameStops"
+        : "sameLocations",
+  };
+}
 
 /** Props for {@link TripPlannerView}. */
 export interface TripPlannerProps {
@@ -78,7 +124,6 @@ export interface TripPlannerProps {
     highlightedLeg: number | undefined,
     onMapLeg: (leg?: number) => void,
     routeColors?: PlannerRouteColors,
-    previewTrip?: number
+    previewTrip?: number,
   ) => React.ReactNode;
 }
-
