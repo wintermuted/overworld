@@ -65,7 +65,7 @@ export function PlaceResultRow({
           <>
             {icon}
             <span className={labelClass}>
-              <strong>{name}</strong>
+              <strong translate="no">{name}</strong>
               {secondary && <small>{secondary}</small>}
             </span>
             {trailing}

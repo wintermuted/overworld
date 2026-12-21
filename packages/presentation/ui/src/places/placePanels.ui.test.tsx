@@ -164,7 +164,15 @@ it("retains detail heading focus, host caveats/actions, source links, and format
     "href",
     "https://example.org/venue",
   );
-  expect(screen.getByText(/Source data as of Nov 1, 2026/)).toBeInTheDocument();
+  expect(
+    screen.getByText(
+      (_, element) =>
+        element?.tagName === "P" &&
+        Boolean(
+          element.textContent?.includes("Source data as of Nov 1, 2026."),
+        ),
+    ),
+  ).toBeInTheDocument();
   rerender(
     <PlaceDetailsPanel
       name="Minimal place"

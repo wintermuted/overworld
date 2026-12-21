@@ -50,6 +50,11 @@ describe("DetailHeader", () => {
   });
 });
 
+/** Matches the innermost element whose text, across child elements, is `text`. */
+const withText = (text: string) => (_: string, element: Element | null) =>
+  element?.textContent === text &&
+  !Array.from(element.children).some((child) => child.textContent === text);
+
 describe("WalkingDistance", () => {
   it.each([
     [40, "Under 1 min"],
@@ -66,7 +71,7 @@ describe("WalkingDistance", () => {
       />,
     );
     expect(formatDistance).toHaveBeenCalledWith(250);
-    expect(screen.getByText("250 m walk")).toBeInTheDocument();
+    expect(screen.getByText(withText("250 m walk"))).toBeInTheDocument();
     expect(screen.getByText(duration)).toBeInTheDocument();
     expect(screen.queryByText(/straight-line/)).not.toBeInTheDocument();
   });
@@ -90,7 +95,9 @@ describe("WalkingDistance", () => {
         />,
       );
       expect(screen.getByText(message)).toBeInTheDocument();
-      expect(screen.getByText("100 ft (straight-line)")).toBeInTheDocument();
+      expect(
+        screen.getByText(withText("100 ft (straight-line)")),
+      ).toBeInTheDocument();
       expect(formatDistance).not.toHaveBeenCalled();
     },
   );
@@ -104,10 +111,12 @@ describe("WalkingDistance", () => {
     const { rerender } = render(
       <WalkingDistance {...props} enabled={false} loading />,
     );
-    expect(screen.getByText("75 m (straight-line)")).toBeInTheDocument();
+    expect(
+      screen.getByText(withText("75 m (straight-line)")),
+    ).toBeInTheDocument();
     expect(screen.queryByText(/walk/i)).not.toBeInTheDocument();
     rerender(<WalkingDistance {...props} enabled loading />);
-    expect(screen.getByText("100 m walk")).toBeInTheDocument();
+    expect(screen.getByText(withText("100 m walk"))).toBeInTheDocument();
     expect(screen.queryByText("Calculating walk...")).not.toBeInTheDocument();
   });
 });

@@ -1,6 +1,7 @@
 import { Accordion, ListGroup, ListItem } from "@wintermuted/ui-react";
 import React from "react";
 import FontAwesome from "react-fontawesome";
+import { Trans, useTranslation } from "react-i18next";
 import { useTimeDisplay } from "./TimeDisplay";
 import TimeDiffBadge from "./TimeDiffBadge";
 import "./DeparturePicker.scss";
@@ -54,25 +55,35 @@ export function DeparturePicker<T extends DepartureOption>({
   departures,
   selectedId,
   onSelect,
-  title = (
-    <>
-      <FontAwesome name="clock-o" aria-hidden="true" /> Departures
-    </>
-  ),
-  emptyContent = <p role="status">No departures available.</p>,
+  title,
+  emptyContent,
   status,
   disabled = false,
 }: DeparturePickerProps<T>) {
+  const { t } = useTranslation("ui");
   const { formatTime } = useTimeDisplay();
   return (
     <Accordion
       open
       className="transit-stop-panel ow-departure-picker"
-      title={title}
+      title={
+        title !== undefined ? (
+          title
+        ) : (
+          <>
+            <FontAwesome name="clock-o" aria-hidden="true" />{" "}
+            {t("transit.departures.title")}
+          </>
+        )
+      }
     >
       {status}
       {!departures.length ? (
-        emptyContent
+        emptyContent !== undefined ? (
+          emptyContent
+        ) : (
+          <p role="status">{t("transit.departures.empty")}</p>
+        )
       ) : (
         <ListGroup>
           {departures.map((departure) => {
@@ -99,8 +110,21 @@ export function DeparturePicker<T extends DepartureOption>({
                     />
                   </span>
                   <small>
-                    {departure.estimated ? "Estimated" : "Scheduled"}:{" "}
-                    {formatTime(departure.estimated || departure.scheduled)}
+                    {departure.estimated ? (
+                      <Trans
+                        t={t}
+                        i18nKey="transit.departures.estimated"
+                        values={{ time: formatTime(departure.estimated) }}
+                        components={{ time: <span translate="no" /> }}
+                      />
+                    ) : (
+                      <Trans
+                        t={t}
+                        i18nKey="transit.departures.scheduled"
+                        values={{ time: formatTime(departure.scheduled) }}
+                        components={{ time: <span translate="no" /> }}
+                      />
+                    )}
                   </small>
                 </button>
               </ListItem>

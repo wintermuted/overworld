@@ -8,12 +8,14 @@ import {
   Table,
 } from "@wintermuted/ui-react";
 import React from "react";
+import { Trans, useTranslation } from "react-i18next";
 import type {
   Alert,
   AlertLocation,
   RouteConfigRoute,
 } from "@overworld/trimet-client";
 import { useTimeDisplay } from "../TimeDisplay";
+import type { UiTranslate } from "../timeUtils";
 import type { AlertFeedState } from "./types";
 import "./Alerts.scss";
 
@@ -21,14 +23,15 @@ import "./Alerts.scss";
 function getStopClosureTable(
   locations: AlertLocation[],
   renderLink: AllAlertsCardProps["renderStopLink"],
+  t: UiTranslate,
 ) {
   return (
     <Table responsive={true}>
       <thead>
         <tr>
-          <th>Stop ID</th>
-          <th>Desc</th>
-          <th>Direction</th>
+          <th>{t("alerts.table.stopId")}</th>
+          <th>{t("alerts.table.description")}</th>
+          <th>{t("alerts.table.direction")}</th>
         </tr>
       </thead>
       <tbody>
@@ -36,8 +39,8 @@ function getStopClosureTable(
           return (
             <tr key={loc.id}>
               <td>{renderLink(loc.id)}</td>
-              <td>{loc.desc}</td>
-              <td>{loc.dir}</td>
+              <td translate="no">{loc.desc}</td>
+              <td translate="no">{loc.dir}</td>
             </tr>
           );
         })}
@@ -50,13 +53,14 @@ function getStopClosureTable(
 function getRouteAlertTable(
   routes: RouteConfigRoute[],
   renderLink: AllAlertsCardProps["renderRouteLink"],
+  t: UiTranslate,
 ) {
   return (
     <Table responsive={true}>
       <thead>
         <tr>
-          <th>Route ID</th>
-          <th>Desc</th>
+          <th>{t("alerts.table.routeId")}</th>
+          <th>{t("alerts.table.description")}</th>
         </tr>
       </thead>
       <tbody>
@@ -64,7 +68,7 @@ function getRouteAlertTable(
           return (
             <tr key={route.id}>
               <td>{renderLink(route.id)}</td>
-              <td>{route.desc}</td>
+              <td translate="no">{route.desc}</td>
             </tr>
           );
         })}
@@ -77,7 +81,7 @@ function getRouteAlertTable(
 function getImpactedRoutes(routes: RouteConfigRoute[]) {
   return routes.map((route) => {
     return (
-      <Badge tone="info" key={route.id}>
+      <Badge tone="info" key={route.id} translate="no">
         {route.id}
       </Badge>
     );
@@ -88,14 +92,32 @@ function getImpactedRoutes(routes: RouteConfigRoute[]) {
  * Returns an alert's start and end dates for its heading. The end date reads
  * "Unknown" when the alert has no end.
  */
-function getHeader(alert: Alert, formatDate: (timestamp: number) => string) {
-  const startDate = formatDate(alert.begin);
-  const endDate = alert.end ? formatDate(alert.end) : undefined;
+function getHeader(
+  alert: Alert,
+  formatDate: (timestamp: number) => string,
+  t: UiTranslate,
+) {
+  const start = formatDate(alert.begin);
+  const end = alert.end ? formatDate(alert.end) : undefined;
+  const components = {
+    start: <span translate="no" />,
+    end: <span translate="no" />,
+  };
 
-  return (
-    <>
-      {startDate} to {endDate ? endDate : "Unknown"}
-    </>
+  return end ? (
+    <Trans
+      t={t}
+      i18nKey="alerts.dateRange"
+      values={{ start, end }}
+      components={components}
+    />
+  ) : (
+    <Trans
+      t={t}
+      i18nKey="alerts.dateRangeNoEnd"
+      values={{ start }}
+      components={components}
+    />
   );
 }
 
@@ -124,31 +146,33 @@ function getAlertsAccordion(
     renderRouteLink,
   }: AllAlertsCardProps,
   formatDate: (timestamp: number) => string,
+  t: UiTranslate,
 ) {
   if (loading && !alertsData) {
     return loadingContent;
   }
+  const refreshLabels = {
+    idle: t("alerts.refresh.idle"),
+    loading: t("alerts.refresh.loading"),
+    retry: t("alerts.refresh.retry"),
+  };
   if (!alertsData?.length) {
     return (
       <>
         {error && (
           <p role="alert">
             {alertsData !== undefined
-              ? "Could not refresh alerts. Showing the last received alerts."
-              : "Could not load alerts. Try again."}
+              ? t("alerts.refreshFailed")
+              : t("alerts.loadFailed")}
           </p>
         )}
-        {!error && <p role="status">No route or stop alerts right now.</p>}
+        {!error && <p role="status">{t("alerts.noRouteOrStopAlerts")}</p>}
         <RefreshAction
           size="sm"
           onRefresh={onRefresh}
           loading={loading}
           error={error}
-          labels={{
-            idle: "Refresh",
-            loading: "Refreshing...",
-            retry: "Try again",
-          }}
+          labels={refreshLabels}
         />
       </>
     );
@@ -156,21 +180,13 @@ function getAlertsAccordion(
 
   return (
     <div>
-      {error && (
-        <p role="alert">
-          Could not refresh alerts. Showing the last received alerts.
-        </p>
-      )}
+      {error && <p role="alert">{t("alerts.refreshFailed")}</p>}
       <RefreshAction
         size="sm"
         onRefresh={onRefresh}
         loading={loading}
         error={error}
-        labels={{
-          idle: "Refresh",
-          loading: "Refreshing...",
-          retry: "Try again",
-        }}
+        labels={refreshLabels}
       />
       {alertsData &&
         alertsData.map((alert) => {
@@ -180,20 +196,31 @@ function getAlertsAccordion(
               open={String(alert.id) === "0"}
               title={
                 <span className="transit-alert-heading">
-                  {alert.location && <Badge tone="warning">Stop Closure</Badge>}
+                  {alert.location && (
+                    <Badge tone="warning">{t("alerts.stopClosure")}</Badge>
+                  )}
                   {alert.route && getImpactedRoutes(alert.route)}
                   <span>
-                    {alert.id} - {alert.header_text}
+                    <Trans
+                      t={t}
+                      i18nKey="alerts.heading"
+                      values={{ id: alert.id, text: alert.header_text }}
+                      components={{
+                        id: <span translate="no" />,
+                        text: <span translate="no" />,
+                      }}
+                    />
                   </span>
-                  <small>{getHeader(alert, formatDate)}</small>
+                  <small>{getHeader(alert, formatDate, t)}</small>
                 </span>
               }
             >
-              {alert.desc}
+              <span translate="no">{alert.desc}</span>
               <br />
               {alert.location &&
-                getStopClosureTable(alert.location, renderStopLink)}
-              {alert.route && getRouteAlertTable(alert.route, renderRouteLink)}
+                getStopClosureTable(alert.location, renderStopLink, t)}
+              {alert.route &&
+                getRouteAlertTable(alert.route, renderRouteLink, t)}
             </Accordion>
           );
         })}
@@ -206,11 +233,12 @@ function getAlertsAccordion(
  * and closed stops, and lets the user refresh the list.
  */
 function AllAlertsCard(props: AllAlertsCardProps) {
+  const { t } = useTranslation("ui");
   const { formatDate } = useTimeDisplay();
   return (
     <Card>
-      <CardHeader>Route & Stop Alerts</CardHeader>
-      <CardBody>{getAlertsAccordion(props, formatDate)}</CardBody>
+      <CardHeader>{t("alerts.routeAndStopAlerts")}</CardHeader>
+      <CardBody>{getAlertsAccordion(props, formatDate, t)}</CardBody>
     </Card>
   );
 }

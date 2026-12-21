@@ -1,6 +1,8 @@
 import type { TripPlannerItinerary } from "@overworld/trimet-client";
+import { METERS_PER_MILE, useFormatters } from "@overworld/i18n";
 import { Button } from "@wintermuted/ui-react";
 import React from "react";
+import { Trans, useTranslation } from "react-i18next";
 import {
   PlannerDisclosure,
   TripOptionSummary,
@@ -77,17 +79,20 @@ export function TripOptionPicker({
   currentOptionRef,
   editButtonRef,
   transitColor,
-  emptyContent = <p role="status">No trips available.</p>,
+  emptyContent,
 }: TripOptionPickerProps) {
+  const { t } = useTranslation("ui");
+  const { formatDistance, formatNumber } = useFormatters();
+  const time = <span translate="no" />;
   const active = itineraries[selectedIndex];
   return (
     <PlannerDisclosure
-      title="Choose a trip"
+      title={t("journeys.chooseTrip")}
       onCollapse={onCollapse}
       edit={
         active && !editing && onEdit
           ? {
-              label: "Edit trip",
+              label: t("journeys.editTrip"),
               buttonRef: editButtonRef ?? null,
               onClick: onEdit,
             }
@@ -97,11 +102,11 @@ export function TripOptionPicker({
       {!active || editing ? (
         <>
           {!itineraries.length ? (
-            emptyContent
+            (emptyContent ?? <p role="status">{t("journeys.noTrips")}</p>)
           ) : (
             <ul
               className="transit-planner-options"
-              aria-label="Available trips"
+              aria-label={t("journeys.availableTrips")}
             >
               {itineraries.map((itinerary, index) => (
                 <li key={itinerary.id || index}>
@@ -131,26 +136,58 @@ export function TripOptionPicker({
           )}
           {editing && onCancel && (
             <Button type="button" variant="secondary" onClick={onCancel}>
-              Cancel
+              {t("journeys.cancel")}
             </Button>
           )}
         </>
       ) : (
         <div className="transit-planner-summary">
           <h4>
-            Option {selectedIndex + 1}
-            {active.startTime &&
-              active.endTime &&
-              ` · ${active.startTime}–${active.endTime}`}
+            {t("journeys.option", { number: selectedIndex + 1 })}
+            {active.startTime && active.endTime && (
+              <>
+                {" · "}
+                <Trans
+                  t={t}
+                  i18nKey="journeys.timeRange"
+                  values={{ start: active.startTime, end: active.endTime }}
+                  components={{ start: time, end: time }}
+                />
+              </>
+            )}
           </h4>
           <p>
-            {active.duration !== undefined && `${active.duration} min · `}
-            {transferCount(active)}{" "}
-            {transferCount(active) === 1 ? "transfer" : "transfers"}
-            {active.distance !== undefined &&
-              ` · ${active.distance.toFixed(2)} mi`}
-            {active.fare !== undefined &&
-              ` · $${active.fare.toFixed(2)} regular fare`}
+            {[
+              active.duration !== undefined &&
+                t("time.minutes", { count: active.duration }),
+              t("journeys.transfers", { count: transferCount(active) }),
+              active.distance !== undefined && (
+                <span key="distance" translate="no">
+                  {formatDistance(active.distance * METERS_PER_MILE)}
+                </span>
+              ),
+              active.fare !== undefined && (
+                <Trans
+                  key="fare"
+                  t={t}
+                  i18nKey="journeys.regularFare"
+                  values={{
+                    fare: formatNumber(active.fare, {
+                      style: "currency",
+                      currency: "USD",
+                    }),
+                  }}
+                  components={{ fare: <span translate="no" /> }}
+                />
+              ),
+            ]
+              .filter(Boolean)
+              .map((part, index) => (
+                <React.Fragment key={index}>
+                  {index > 0 && " · "}
+                  {part}
+                </React.Fragment>
+              ))}
           </p>
         </div>
       )}

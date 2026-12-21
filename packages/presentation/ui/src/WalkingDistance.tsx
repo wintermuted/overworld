@@ -1,4 +1,5 @@
 import React from "react";
+import { Trans, useTranslation } from "react-i18next";
 import "./WalkingDistance.scss";
 
 /**
@@ -43,14 +44,25 @@ export function WalkingDistance({
   straightLine,
   formatDistance,
 }: WalkingDistanceProps) {
+  const { t } = useTranslation("ui");
+  const distance = <span translate="no" />;
   if (enabled && estimate?.status === "ready") {
     return (
       <span className="transit-simple-route-distance">
-        <span>{formatDistance(estimate.meters)} walk</span>
+        <span>
+          <Trans
+            t={t}
+            i18nKey="walking.walk"
+            values={{ distance: formatDistance(estimate.meters) }}
+            components={{ distance }}
+          />
+        </span>
         <small>
           {estimate.seconds < 60
-            ? "Under 1 min"
-            : `About ${Math.ceil(estimate.seconds / 60)} min`}
+            ? t("walking.underOneMinute")
+            : t("walking.aboutMinutes", {
+                count: Math.ceil(estimate.seconds / 60),
+              })}
         </small>
       </span>
     );
@@ -60,13 +72,20 @@ export function WalkingDistance({
       {enabled && (
         <span>
           {loading
-            ? "Calculating walk..."
+            ? t("walking.calculating")
             : estimate?.status === "unreachable"
-              ? "No walking route found"
-              : "Walking distance unavailable"}
+              ? t("walking.noRoute")
+              : t("walking.unavailable")}
         </span>
       )}
-      <small>{straightLine} (straight-line)</small>
+      <small>
+        <Trans
+          t={t}
+          i18nKey="walking.straightLine"
+          values={{ distance: straightLine }}
+          components={{ distance }}
+        />
+      </small>
     </span>
   );
 }
