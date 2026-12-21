@@ -52,7 +52,7 @@ Workspace folders are grouped by capability domain. Packages use the
 | `packages/api` | `trimet-client`, `geolocation`, `places` |
 | `packages/util` | `bookmarks`, `i18n`, `journeys`, `routing` |
 | `packages/geography` | `maps` |
-| `packages/presentation` | `ui` |
+| `packages/presentation` | `ui`, `storybook` |
 
 Domain folders are organizational containers, not packages. Maps and UI retain
 their existing cross-domain public subpaths rather than being split further.
@@ -89,6 +89,9 @@ flowchart TD
     routing -.->|Planner types| trimet
     journeys -->|Coordinate parser| trimet
     journeys -.->|Place metadata type| places
+    storybook["storybook"] --> i18n
+    storybook --> ui
+    storybook -.->|Story fixture types| trimet
     ui --> i18n
     ui -->|Stop search and types| trimet
 ```
@@ -103,6 +106,7 @@ flowchart TD
 | [`@overworld/maps`](../packages/geography/maps/README.md) | Mapbox lifecycle and transit overlays, plus React place/reference and itinerary renderers through `maps/places` and `maps/planner`. |
 | [`@overworld/places`](../packages/api/places/README.md) | Portland place discovery, saved places, and reference-layer snapshots and loading. |
 | [`@overworld/routing`](../packages/util/routing/README.md) | Walking client and React estimate hook, route assets, planner path assembly, and vehicle interpolation. |
+| [`@overworld/storybook`](../packages/presentation/storybook/README.md) | Storybook catalog of the `@overworld/ui` components, built from its public entry points and published under `/storybook/`. The app does not depend on it. |
 | [`@overworld/trimet-client`](../packages/api/trimet-client/README.md) | TriMet clients, stop catalog search, freshness rules, vehicle trip-leg derivation, and optional React catalog/vehicle hooks. |
 | [`@overworld/ui`](../packages/presentation/ui/README.md) | Time settings and router-free transit/arrival, itinerary/directions, disclosure, alert, vehicle-progress, and stop-search presentation. |
 
