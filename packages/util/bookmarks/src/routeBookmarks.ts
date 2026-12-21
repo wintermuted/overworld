@@ -1,4 +1,5 @@
 import { removeShortcutsForBookmark } from "./bookmarkShortcuts";
+import { BookmarkError } from "./errors";
 
 /** The local storage key for the saved route bookmarks. */
 export const ROUTE_BOOKMARKS = "ROUTE_BOOKMARKS_V1";
@@ -45,8 +46,8 @@ function isRouteBookmark(value: any, routeId: string): value is RouteBookmark {
  * Returns the route bookmarks saved in local storage, or an empty object if
  * there are none.
  *
- * @throws `Error` if the stored value is malformed, has an unsupported
- *   version or contains an invalid bookmark.
+ * @throws `BookmarkError` (`corrupt`) if the stored value is malformed, has an
+ *   unsupported version or contains an invalid bookmark.
  */
 function readStoredRouteBookmarks(): RouteBookmarks {
   const contents = localStorage.getItem(ROUTE_BOOKMARKS);
@@ -58,7 +59,7 @@ function readStoredRouteBookmarks(): RouteBookmarks {
   try {
     stored = JSON.parse(contents);
   } catch {
-    throw new Error("Stored route bookmarks are malformed.");
+    throw new BookmarkError("Stored route bookmarks are malformed.", "corrupt");
   }
 
   if (
@@ -68,13 +69,19 @@ function readStoredRouteBookmarks(): RouteBookmarks {
     typeof stored.routes !== "object" ||
     Array.isArray(stored.routes)
   ) {
-    throw new Error("Stored route bookmarks have an unsupported format.");
+    throw new BookmarkError(
+      "Stored route bookmarks have an unsupported format.",
+      "corrupt",
+    );
   }
 
   return Object.keys(stored.routes).reduce((routes, routeId) => {
     const bookmark = stored.routes[routeId];
     if (!isRouteBookmark(bookmark, routeId)) {
-      throw new Error("Stored route bookmarks contain malformed records.");
+      throw new BookmarkError(
+        "Stored route bookmarks contain malformed records.",
+        "corrupt",
+      );
     }
     routes[routeId] = bookmark;
     return routes;
@@ -85,7 +92,7 @@ function readStoredRouteBookmarks(): RouteBookmarks {
 function writeRouteBookmarks(routes: RouteBookmarks) {
   const stored: StoredRouteBookmarks = {
     routes,
-    version: ROUTE_BOOKMARKS_VERSION
+    version: ROUTE_BOOKMARKS_VERSION,
   };
   localStorage.setItem(ROUTE_BOOKMARKS, JSON.stringify(stored));
 }
@@ -94,8 +101,8 @@ function writeRouteBookmarks(routes: RouteBookmarks) {
  * Returns the route bookmarks saved in local storage, or an empty object if
  * there are none.
  *
- * @throws `Error` if the stored value is malformed, has an unsupported
- *   version or contains an invalid bookmark.
+ * @throws `BookmarkError` (`corrupt`) if the stored value is malformed, has an
+ *   unsupported version or contains an invalid bookmark.
  */
 export function fetchStoredRouteBookmarks(): RouteBookmarks {
   return readStoredRouteBookmarks();
@@ -106,19 +113,22 @@ export function fetchStoredRouteBookmarks(): RouteBookmarks {
  * A `desc` or `type` that isn't a string is saved as `""`.
  *
  * @returns All the route bookmarks, including the new one.
- * @throws `Error` if `route.route` is not a positive integer.
- * @throws `Error` if the saved route bookmarks can't be read.
+ * @throws `BookmarkError` (`invalidInput`) if `route.route` is not a positive integer.
+ * @throws `BookmarkError` if the saved route bookmarks can't be read.
  */
 export function storeRouteBookmark(route: RouteBookmark): RouteBookmarks {
   if (!route || !Number.isInteger(route.route) || route.route <= 0) {
-    throw new Error("A valid route is required to create a bookmark.");
+    throw new BookmarkError(
+      "A valid route is required to create a bookmark.",
+      "invalidInput",
+    );
   }
 
   const routes = readStoredRouteBookmarks();
   routes[route.route] = {
     desc: typeof route.desc === "string" ? route.desc : "",
     route: route.route,
-    type: typeof route.type === "string" ? route.type : ""
+    type: typeof route.type === "string" ? route.type : "",
   };
   writeRouteBookmarks(routes);
   return routes;
@@ -129,12 +139,15 @@ export function storeRouteBookmark(route: RouteBookmark): RouteBookmarks {
  * shortcut that points to it.
  *
  * @returns The remaining route bookmarks.
- * @throws `Error` if `routeId` is not a positive integer.
- * @throws `Error` if the saved route bookmarks can't be read.
+ * @throws `BookmarkError` (`invalidInput`) if `routeId` is not a positive integer.
+ * @throws `BookmarkError` if the saved route bookmarks can't be read.
  */
 export function removeStoredRouteBookmark(routeId: number): RouteBookmarks {
   if (!Number.isInteger(routeId) || routeId <= 0) {
-    throw new Error("A valid route ID is required to remove a bookmark.");
+    throw new BookmarkError(
+      "A valid route ID is required to remove a bookmark.",
+      "invalidInput",
+    );
   }
 
   const routes = readStoredRouteBookmarks();

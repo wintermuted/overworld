@@ -18,11 +18,11 @@ export default function RouteBookmarkButtonContainer({
 }) {
   const { routes } = useBookmarks();
   const commands = useBookmarkCommands();
-  const error = useBookmarkError("routes", "routeGroups");
+  const errorCode = useBookmarkError("routes", "routeGroups");
   return (
     <RouteBookmarkButton
       route={route}
-      error={error}
+      errorCode={errorCode}
       isBookmarked={Boolean(routes[route.route])}
       onBookmark={commands.bookmarkRoute}
       onRemove={commands.removeRoute}

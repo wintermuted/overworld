@@ -75,7 +75,7 @@ const nearbyStops = {
     close: "Close",
     walkingLoading: "Calculating walking distances...",
     walkingFailed:
-      "Walking estimates unavailable. <error>{{error}}</error> Straight-line distances are labeled below.",
+      "Walking estimates unavailable. {{reason}} Straight-line distances are labeled below.",
     walkingRetry: "Retry walking estimates",
     walkingRefresh: "Refresh walking estimates",
     sort: "Sort: {{sort}}",
@@ -128,7 +128,7 @@ const nearbyStops = {
     walkingOff:
       "Enable walking estimates in Feature flags to sort by walking distance.",
     walkingFailed:
-      "Walking estimates unavailable. <error>{{error}}</error> Stops are not ranked by walking distance.",
+      "Walking estimates unavailable. {{reason}} Stops are not ranked by walking distance.",
     walkingSorted: "Closest walk first; unavailable estimates last.",
   },
   stopArrivals: {
@@ -160,9 +160,7 @@ const nearbyStops = {
   walkingAccess: {
     title: "Walk to boarding stop",
     distanceUnavailable: "Distance unavailable",
-    failed: "Could not load walking directions. <error>{{error}}</error>",
-    failedUnknown:
-      "Could not load walking directions. Could not load the walking route.",
+    failed: "Could not load walking directions. {{reason}}",
     uncertain:
       "Mapbox could not match this location reliably to nearby walking paths.",
     pathShown: "The dashed green line shows the estimated walking path.",
@@ -179,6 +177,7 @@ const nearbyStops = {
   },
   stop: {
     loading: "Loading stop {{id}}...",
+    loadFailed: "Unable to load arrivals for stop {{id}}. Please try again.",
     showingLast: "Showing the last received arrivals.",
     tryAgain: "Try again",
     distance: "{{distance}} away",

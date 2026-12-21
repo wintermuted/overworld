@@ -1,19 +1,52 @@
 import { vehicleFixtureData } from "./fixture/vehicles";
-import type { VehicleBounds, VehiclePosition, VehicleSnapshot } from "./interfaces/vehicles";
+import type {
+  VehicleBounds,
+  VehiclePosition,
+  VehicleSnapshot,
+} from "./interfaces/vehicles";
 import type { TrimetClientOptions } from "./options";
 import { normalizeRouteColor } from "./routeColor";
 
-/** An error from a vehicle position or trip progress request, with how the caller should retry. */
+/**
+ * Why a vehicle position or trip progress request failed:
+ *
+ * - `invalidInput`: the map bounds, block ID or trip ID isn't valid.
+ * - `rateLimited`: TriMet's request limit was reached (HTTP 429).
+ * - `rejected`: TriMet refused the request, such as for the app ID (other 4xx statuses).
+ * - `unavailable`: TriMet didn't answer successfully (5xx statuses and 408).
+ * - `agencyError`: TriMet answered with an error instead of data.
+ * - `invalidResponse`: TriMet's data can't be read.
+ * - `notReported`: TriMet no longer reports the vehicle's block.
+ */
+export type VehicleErrorCode =
+  | "invalidInput"
+  | "rateLimited"
+  | "rejected"
+  | "unavailable"
+  | "agencyError"
+  | "invalidResponse"
+  | "notReported";
+
+/**
+ * An error from a vehicle position or trip progress request, with why it failed and how the
+ * caller should retry. The message is English for logs.
+ */
 export class VehicleRequestError extends Error {
   /**
    * Creates a vehicle request error.
    *
-   * @param message - The error message.
+   * @param message - The English message, for logs.
+   * @param code - Why the request failed.
    * @param permanent - Whether retrying the same request can't succeed, such as for a client error
    *   or invalid input. Defaults to `false`.
    * @param retryAfterMs - The least time to wait before retrying, in milliseconds. Defaults to `0`.
    */
-  constructor(message: string, public readonly permanent = false, public readonly retryAfterMs = 0) {
+  constructor(
+    message: string,
+    public readonly code: VehicleErrorCode,
+    public readonly permanent = false,
+    public readonly retryAfterMs = 0,
+  ) {
     super(message);
     this.name = "VehicleRequestError";
     Object.setPrototypeOf(this, VehicleRequestError.prototype);
@@ -42,27 +75,49 @@ function finite(value: unknown): value is number {
  */
 export function parseVehicleSnapshot(value: unknown): VehicleSnapshot {
   const result = record(value) && value.resultSet;
-  if (!record(result)) throw new VehicleRequestError("TriMet returned an invalid vehicle response.");
+  if (!record(result))
+    throw new VehicleRequestError(
+      "TriMet returned an invalid vehicle response.",
+      "invalidResponse",
+    );
   if (result.error || result.errorMessage) {
-    throw new VehicleRequestError("TriMet could not provide vehicle positions.");
+    throw new VehicleRequestError(
+      "TriMet could not provide vehicle positions.",
+      "agencyError",
+    );
   }
-  if (!finite(result.queryTime) || result.queryTime <= 0 ||
-      (result.vehicle !== undefined && !Array.isArray(result.vehicle))) {
-    throw new VehicleRequestError("TriMet returned an invalid vehicle snapshot.");
+  if (
+    !finite(result.queryTime) ||
+    result.queryTime <= 0 ||
+    (result.vehicle !== undefined && !Array.isArray(result.vehicle))
+  ) {
+    throw new VehicleRequestError(
+      "TriMet returned an invalid vehicle snapshot.",
+      "invalidResponse",
+    );
   }
   const vehicles = new Map<string, VehiclePosition>();
   let rejected = 0;
   // TriMet omits the vehicle property entirely for an empty viewport.
   const entries = Array.isArray(result.vehicle) ? result.vehicle : [];
   for (const raw of entries) {
-    if (!record(raw) ||
-        !((typeof raw.vehicleID === "string" && raw.vehicleID.trim()) ||
-          (finite(raw.vehicleID) && Number.isInteger(raw.vehicleID))) ||
-        (raw.type !== "bus" && raw.type !== "rail") ||
-        !finite(raw.longitude) || Math.abs(raw.longitude) > 180 ||
-        !finite(raw.latitude) || Math.abs(raw.latitude) > 90 ||
-        !finite(raw.time) || raw.time <= 0 || raw.time > result.queryTime + 5000 ||
-        !finite(raw.expires) || raw.expires < raw.time) {
+    if (
+      !record(raw) ||
+      !(
+        (typeof raw.vehicleID === "string" && raw.vehicleID.trim()) ||
+        (finite(raw.vehicleID) && Number.isInteger(raw.vehicleID))
+      ) ||
+      (raw.type !== "bus" && raw.type !== "rail") ||
+      !finite(raw.longitude) ||
+      Math.abs(raw.longitude) > 180 ||
+      !finite(raw.latitude) ||
+      Math.abs(raw.latitude) > 90 ||
+      !finite(raw.time) ||
+      raw.time <= 0 ||
+      raw.time > result.queryTime + 5000 ||
+      !finite(raw.expires) ||
+      raw.expires < raw.time
+    ) {
       rejected += 1;
       continue;
     }
@@ -73,21 +128,49 @@ export function parseVehicleSnapshot(value: unknown): VehicleSnapshot {
       latitude: raw.latitude,
       time: raw.time,
       expires: raw.expires,
-      bearing: finite(raw.bearing) && raw.bearing >= 0 && raw.bearing < 360 ? raw.bearing : undefined,
-      routeNumber: finite(raw.routeNumber) && raw.routeNumber > 0 ? raw.routeNumber : undefined,
-      direction: finite(raw.direction) && Number.isInteger(raw.direction) && raw.direction >= 0 ? raw.direction : undefined,
-      tripId: typeof raw.tripID === "string" ? raw.tripID.trim() || undefined :
-        finite(raw.tripID) ? String(raw.tripID) : undefined,
-      blockId: typeof raw.blockID === "string" ? raw.blockID.trim() || undefined :
-        finite(raw.blockID) ? String(raw.blockID) : undefined,
-      destination: typeof raw.signMessageLong === "string" ? raw.signMessageLong :
-        typeof raw.signMessage === "string" ? raw.signMessage : undefined,
+      bearing:
+        finite(raw.bearing) && raw.bearing >= 0 && raw.bearing < 360
+          ? raw.bearing
+          : undefined,
+      routeNumber:
+        finite(raw.routeNumber) && raw.routeNumber > 0
+          ? raw.routeNumber
+          : undefined,
+      direction:
+        finite(raw.direction) &&
+        Number.isInteger(raw.direction) &&
+        raw.direction >= 0
+          ? raw.direction
+          : undefined,
+      tripId:
+        typeof raw.tripID === "string"
+          ? raw.tripID.trim() || undefined
+          : finite(raw.tripID)
+            ? String(raw.tripID)
+            : undefined,
+      blockId:
+        typeof raw.blockID === "string"
+          ? raw.blockID.trim() || undefined
+          : finite(raw.blockID)
+            ? String(raw.blockID)
+            : undefined,
+      destination:
+        typeof raw.signMessageLong === "string"
+          ? raw.signMessageLong
+          : typeof raw.signMessage === "string"
+            ? raw.signMessage
+            : undefined,
       color: normalizeRouteColor(raw.routeColor),
     };
     const previous = vehicles.get(vehicle.id);
-    if (!previous || previous.time < vehicle.time) vehicles.set(vehicle.id, vehicle);
+    if (!previous || previous.time < vehicle.time)
+      vehicles.set(vehicle.id, vehicle);
   }
-  return { queryTime: result.queryTime, vehicles: Array.from(vehicles.values()), rejected };
+  return {
+    queryTime: result.queryTime,
+    vehicles: Array.from(vehicles.values()),
+    rejected,
+  };
 }
 
 /**
@@ -109,17 +192,38 @@ export async function getVehicles(
   bounds: VehicleBounds | undefined,
   { baseUrl, appId, useFixtures }: TrimetClientOptions,
   signal?: AbortSignal,
-  vehicleId?: string
+  vehicleId?: string,
 ): Promise<VehicleSnapshot> {
   const [west, south, east, north] = bounds || [];
-  if ((!bounds && !vehicleId) || (bounds && (!bounds.every(finite) || west < -180 || east > 180 ||
-      south < -90 || north > 90 || west >= east || south >= north))) {
-    throw new VehicleRequestError("The map bounds are not valid for vehicle lookup.", true);
+  if (
+    (!bounds && !vehicleId) ||
+    (bounds &&
+      (!bounds.every(finite) ||
+        west < -180 ||
+        east > 180 ||
+        south < -90 ||
+        north > 90 ||
+        west >= east ||
+        south >= north))
+  ) {
+    throw new VehicleRequestError(
+      "The map bounds are not valid for vehicle lookup.",
+      "invalidInput",
+      true,
+    );
   }
-  if (signal?.aborted) throw new DOMException("Vehicle lookup cancelled.", "AbortError");
+  if (signal?.aborted)
+    throw new DOMException("Vehicle lookup cancelled.", "AbortError");
   if (useFixtures) {
     const snapshot = vehicleFixtureData(bounds || [-180, -90, 180, 90]);
-    return vehicleId ? { ...snapshot, vehicles: snapshot.vehicles.filter(vehicle => vehicle.id === vehicleId) } : snapshot;
+    return vehicleId
+      ? {
+          ...snapshot,
+          vehicles: snapshot.vehicles.filter(
+            (vehicle) => vehicle.id === vehicleId,
+          ),
+        }
+      : snapshot;
   }
 
   const url = new URL("v2/vehicles", baseUrl);
@@ -136,19 +240,37 @@ export async function getVehicles(
  * Fetches JSON from a TriMet vehicle API URL.
  *
  * @returns A promise for the parsed JSON body.
- * @throws `VehicleRequestError` if the HTTP response is not successful. It is permanent for 4xx
- *   statuses other than 408 and 429, and `retryAfterMs` comes from any `Retry-After` header.
+ * @throws `VehicleRequestError` if the HTTP response is not successful. Its code is `rateLimited`
+ *   for 429, `rejected` (and permanent) for other 4xx statuses except 408, and `unavailable`
+ *   otherwise. `retryAfterMs` comes from any `Retry-After` header.
  */
-export async function requestVehicleData(url: URL, signal?: AbortSignal): Promise<unknown> {
+export async function requestVehicleData(
+  url: URL,
+  signal?: AbortSignal,
+): Promise<unknown> {
   const response = await fetch(url.toString(), { signal });
   if (!response.ok) {
     const retry = response.headers.get("Retry-After");
-    const retryAfterMs = retry === null ? 0 : /^\d+$/.test(retry.trim())
-      ? Number(retry) * 1000 : Math.max(0, Date.parse(retry) - Date.now());
+    const retryAfterMs =
+      retry === null
+        ? 0
+        : /^\d+$/.test(retry.trim())
+          ? Number(retry) * 1000
+          : Math.max(0, Date.parse(retry) - Date.now());
+    const permanent =
+      response.status >= 400 &&
+      response.status < 500 &&
+      response.status !== 408 &&
+      response.status !== 429;
     throw new VehicleRequestError(
       `Vehicle lookup failed (HTTP ${response.status}).`,
-      response.status >= 400 && response.status < 500 && response.status !== 408 && response.status !== 429,
-      Number.isFinite(retryAfterMs) ? retryAfterMs : 0
+      response.status === 429
+        ? "rateLimited"
+        : permanent
+          ? "rejected"
+          : "unavailable",
+      permanent,
+      Number.isFinite(retryAfterMs) ? retryAfterMs : 0,
     );
   }
   return response.json();
