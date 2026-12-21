@@ -1,8 +1,11 @@
 import React, { useEffect } from "react";
 import { Button } from "@wintermuted/ui-react";
 import FontAwesome from "react-fontawesome";
+import { Trans, useTranslation } from "react-i18next";
+import { useTimeDisplay } from "@overworld/ui";
 import { SearchRadiusSelection } from "./SearchRadiusSelection";
 import { VehicleFeed } from "../util/useVehiclePositions";
+import { PlacesScope, placesScopeName } from "../util/placeLabels";
 import PlacesLoadStatus from "./PlacesLoadStatus";
 
 /** A map position as `[longitude, latitude]`, despite the name. */
@@ -65,7 +68,7 @@ interface Props {
    * Which places are shown, for the status label in places mode. Defaults to
    * `"map area"`.
    */
-  placesScope?: "map area" | "saved view" | "trip corridor";
+  placesScope?: PlacesScope;
 }
 
 /** Shows a loading placeholder over the map with a status message. */
@@ -106,6 +109,8 @@ function NearbyMapV2({
   placesMode = false,
   placesScope = "map area",
 }: Props) {
+  const { t } = useTranslation();
+  const { formatTime } = useTimeDisplay();
   // Initialize Map
   useEffect(() => {
     initializeMap();
@@ -122,23 +127,31 @@ function NearbyMapV2({
     vehicleMapError ||
     vehicleFeed.status === "error" ||
     vehicleFeed.status === "delayed";
-  const vehicleMessage = vehicleMapError
-    ? "Vehicle symbols could not be displayed."
-    : vehicleFeed.message ||
-      {
-        loading: "Loading vehicle positions...",
-        current: "Reported vehicle positions",
-        empty: "No vehicles in this view.",
-        delayed: "Waiting for fresh vehicle reports.",
-        error: "Vehicle updates are unavailable.",
-        paused: "Vehicle updates paused.",
-      }[vehicleFeed.status];
+  const vehicleStatus = {
+    loading: t("nearbyPlaces.map.vehiclesLoading"),
+    current: t("nearbyPlaces.map.vehiclesCurrent"),
+    empty: t("nearbyPlaces.map.vehiclesEmpty"),
+    delayed: t("nearbyPlaces.map.vehiclesDelayed"),
+    error: t("nearbyPlaces.map.vehiclesError"),
+    paused: t("nearbyPlaces.map.vehiclesPaused"),
+  };
+  // The feed's own message is English text from the vehicle client.
+  const vehicleMessage = vehicleMapError ? (
+    t("nearbyPlaces.map.vehicleSymbolsError")
+  ) : vehicleFeed.message ? (
+    <span translate="no">{vehicleFeed.message}</span>
+  ) : (
+    vehicleStatus[vehicleFeed.status]
+  );
+  const locationLabel = t("nearbyPlaces.map.currentLocation");
 
   return (
     <div className="transit-nearby-map">
       <div className="transit-nearby-map-stage">
         <div className="transit-nearby-map-canvas" ref={mapContainerRef} />
-        {isMapLoading && <NearbyMapSkeleton message="Loading map…" />}
+        {isMapLoading && (
+          <NearbyMapSkeleton message={t("nearbyPlaces.map.loading")} />
+        )}
       </div>
       <div className="sidebar transit-nearby-map-controls">
         <span className="transit-map-location-status" role="status">
@@ -153,14 +166,16 @@ function NearbyMapV2({
             aria-hidden="true"
           />
           {placesMode
-            ? `Places in ${placesScope}`
+            ? t("nearbyPlaces.map.placesIn", {
+                area: placesScopeName(t, placesScope),
+              })
             : searchMode === "pin"
-              ? "Dropped pin"
+              ? t("nearbyPlaces.map.droppedPin")
               : searchMode === "area"
-                ? "Map center"
+                ? t("nearbyPlaces.map.mapCenter")
                 : searchMode === "device"
-                  ? "Near me"
-                  : "Choose area"}
+                  ? t("nearbyPlaces.map.nearMe")
+                  : t("nearbyPlaces.map.chooseArea")}
         </span>
         <div className="transit-nearby-map-actions">
           <Button
@@ -170,7 +185,8 @@ function NearbyMapV2({
             aria-pressed={vehiclesEnabled}
             onClick={onVehiclesToggle}
           >
-            <FontAwesome name="bus" aria-hidden="true" /> Vehicles
+            <FontAwesome name="bus" aria-hidden="true" />{" "}
+            {t("nearbyPlaces.map.vehicles")}
           </Button>
           {!placesMode && (
             <SearchRadiusSelection
@@ -185,8 +201,8 @@ function NearbyMapV2({
               variant="secondary"
               className="transit-map-control-button"
               onClick={onSearchArea}
-              title="Search this area"
-              aria-label="Search this area"
+              title={t("nearbyPlaces.map.searchArea")}
+              aria-label={t("nearbyPlaces.map.searchArea")}
             >
               <FontAwesome name="search" aria-hidden="true" />
             </Button>
@@ -197,8 +213,8 @@ function NearbyMapV2({
               variant="secondary"
               className="transit-map-control-button"
               onClick={onDropPin}
-              title="Drop a pin at the map center"
-              aria-label="Drop a pin at the map center"
+              title={t("nearbyPlaces.map.dropPin")}
+              aria-label={t("nearbyPlaces.map.dropPin")}
             >
               <FontAwesome name="map-marker" aria-hidden="true" />
             </Button>
@@ -209,8 +225,12 @@ function NearbyMapV2({
             className="transit-map-control-button"
             onClick={onFindMe}
             disabled={isLocating}
-            title="Find near me"
-            aria-label={isLocating ? "Finding your location" : "Find near me"}
+            title={t("nearbyPlaces.map.findMe")}
+            aria-label={
+              isLocating
+                ? t("nearbyPlaces.map.finding")
+                : t("nearbyPlaces.map.findMe")
+            }
           >
             <FontAwesome
               name={isLocating ? "spinner" : "location-arrow"}
@@ -219,14 +239,13 @@ function NearbyMapV2({
             />
           </Button>
           <PlacesLoadStatus
-            label="Current location"
+            label={locationLabel}
             issues={
               locationError
                 ? [
                     {
-                      label: "Current location",
-                      message:
-                        "Current location is unavailable. Check browser permissions and retry, or keep browsing the map.",
+                      label: locationLabel,
+                      message: t("nearbyPlaces.map.locationError"),
                       retry: onFindMe,
                     },
                   ]
@@ -240,14 +259,21 @@ function NearbyMapV2({
           <span role="status">{vehicleMessage}</span>
           {vehicleFeed.updatedAt && !vehicleMapError && (
             <small>
-              Updated{" "}
-              <time dateTime={new Date(vehicleFeed.updatedAt).toISOString()}>
-                {new Date(vehicleFeed.updatedAt).toLocaleTimeString([], {
-                  hour: "numeric",
-                  minute: "2-digit",
-                  second: "2-digit",
-                })}
-              </time>
+              <Trans
+                t={t}
+                i18nKey="nearbyPlaces.map.updated"
+                values={{
+                  time: formatTime(vehicleFeed.updatedAt, undefined, true),
+                }}
+                components={{
+                  time: (
+                    <time
+                      dateTime={new Date(vehicleFeed.updatedAt).toISOString()}
+                      translate="no"
+                    />
+                  ),
+                }}
+              />
             </small>
           )}
           {vehicleProblem && (
@@ -257,14 +283,16 @@ function NearbyMapV2({
               variant="secondary"
               onClick={onVehiclesRetry}
             >
-              Retry vehicles
+              {t("nearbyPlaces.map.retryVehicles")}
             </Button>
           )}
           {children}
           <span className="transit-vehicle-legend">
-            <span className="wm-sr-only">Vehicle symbols: </span>
-            <FontAwesome name="bus" aria-hidden="true" /> Bus
-            <FontAwesome name="train" aria-hidden="true" /> Train
+            <span className="wm-sr-only">{t("nearbyPlaces.map.legend")} </span>
+            <FontAwesome name="bus" aria-hidden="true" />{" "}
+            {t("nearbyPlaces.map.bus")}
+            <FontAwesome name="train" aria-hidden="true" />{" "}
+            {t("nearbyPlaces.map.train")}
           </span>
         </div>
       )}

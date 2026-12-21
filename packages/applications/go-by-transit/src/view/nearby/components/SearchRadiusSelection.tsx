@@ -1,6 +1,8 @@
 import { Select } from "@wintermuted/ui-react";
 import React from "react";
 import FontAwesome from "react-fontawesome";
+import { useTranslation } from "react-i18next";
+import { useFormatters } from "@overworld/i18n";
 
 /** Props for {@link SearchRadiusSelection}. */
 export interface SearchRadiusSelectionParams {
@@ -19,23 +21,34 @@ export interface SearchRadiusSelectionParams {
 export function SearchRadiusSelection({
   radiusSize,
   handleRadiusSelectionChange,
-  compact = false
+  compact = false,
 }: SearchRadiusSelectionParams) {
+  const { t } = useTranslation();
+  const { formatNumber } = useFormatters();
   const options = [250, 500, 750, 1000, 1500, 2000, 2500, 5000];
   return (
-    <label className={compact ? "transit-map-radius" : undefined} htmlFor="nearby-search-radius">
+    <label
+      className={compact ? "transit-map-radius" : undefined}
+      htmlFor="nearby-search-radius"
+    >
       {compact && <FontAwesome name="bullseye" aria-hidden="true" />}
-      {compact && <span className="wm-sr-only">Search radius</span>}
+      {compact && (
+        <span className="wm-sr-only">{t("nearbyPlaces.radius.label")}</span>
+      )}
       <Select
         id="nearby-search-radius"
-        aria-label={compact ? "Search radius" : undefined}
+        aria-label={compact ? t("nearbyPlaces.radius.label") : undefined}
         className={compact ? "transit-map-radius-select" : undefined}
         value={radiusSize}
         onChange={handleRadiusSelectionChange}
       >
-        {options.map(option => (
-          <option key={option} value={option}>
-            {option.toLocaleString("en-US")} ft
+        {options.map((option) => (
+          <option key={option} value={option} translate="no">
+            {formatNumber(option, {
+              style: "unit",
+              unit: "foot",
+              unitDisplay: "short",
+            })}
           </option>
         ))}
       </Select>
