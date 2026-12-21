@@ -1,4 +1,5 @@
 import mapboxgl from "mapbox-gl";
+import i18next from "i18next";
 import type { Map, MapLayerMouseEvent, MapboxGeoJSONFeature } from "mapbox-gl";
 import type { Feature, Point } from "geojson";
 import type { ArrivalLocation, StopLocation } from "@overworld/trimet-client";
@@ -8,16 +9,23 @@ import {
   CURRENT_LOCATION_CIRCLE_LAYER,
   CURRENT_LOCATION_CIRCLE,
   CURRENT_LOCATION_RADIUS_LAYER,
-  CURRENT_LOCATION_RADIUS
+  CURRENT_LOCATION_RADIUS,
 } from "./consts";
+import { stopPopupContent } from "./i18n/stopPopup";
 
 /** The stops to draw on the nearby map, keyed by TriMet stop id. */
-export type NearbyStopLocations = Record<number, Pick<StopLocation, "lat" | "lng" | "locid">>;
+export type NearbyStopLocations = Record<
+  number,
+  Pick<StopLocation, "lat" | "lng" | "locid">
+>;
 
-const stopHoverControls = new WeakMap<Map, {
-  dispose: () => void;
-  highlight: (stopId?: number) => void;
-}>();
+const stopHoverControls = new WeakMap<
+  Map,
+  {
+    dispose: () => void;
+    highlight: (stopId?: number) => void;
+  }
+>();
 
 const STOP_DETAIL_MARKER = "stop-detail-marker";
 
@@ -30,14 +38,17 @@ const STOP_DETAIL_MARKER = "stop-detail-marker";
  * @throws The Mapbox error if the marker can't be added, after removing what
  *   was added.
  */
-export function showStopDetailMarker(mapBoxMap: Map, stop: Pick<ArrivalLocation, "lat" | "lng" | "desc" | "id">) {
+export function showStopDetailMarker(
+  mapBoxMap: Map,
+  stop: Pick<ArrivalLocation, "lat" | "lng" | "desc" | "id">,
+) {
   mapBoxMap.addSource(STOP_DETAIL_MARKER, {
     type: "geojson",
     data: {
       type: "Feature",
       geometry: { type: "Point", coordinates: [stop.lng, stop.lat] },
-      properties: { locid: stop.id }
-    }
+      properties: { locid: stop.id },
+    },
   });
   let popup: InstanceType<typeof mapboxgl.Popup>;
   try {
@@ -50,28 +61,36 @@ export function showStopDetailMarker(mapBoxMap: Map, stop: Pick<ArrivalLocation,
         "circle-emissive-strength": 1,
         "circle-radius": 8,
         "circle-stroke-color": "#ffffff",
-        "circle-stroke-width": 2
-      }
+        "circle-stroke-width": 2,
+      },
     });
     popup = new mapboxgl.Popup({
       anchor: "bottom",
       closeButton: false,
       closeOnClick: false,
-      offset: 10
+      offset: 10,
     });
-    popup.setLngLat([stop.lng, stop.lat])
-      .setText(`${stop.desc}\nStop ID: ${stop.id}`)
+    popup
+      .setLngLat([stop.lng, stop.lat])
+      .setDOMContent(
+        stopPopupContent(stop.desc, [
+          i18next.getFixedT(null, "maps")("stops.stopId", { id: stop.id }),
+        ]),
+      )
       .addTo(mapBoxMap);
   } catch (error) {
     popup?.remove();
-    if (mapBoxMap.getLayer(STOP_DETAIL_MARKER)) mapBoxMap.removeLayer(STOP_DETAIL_MARKER);
+    if (mapBoxMap.getLayer(STOP_DETAIL_MARKER))
+      mapBoxMap.removeLayer(STOP_DETAIL_MARKER);
     mapBoxMap.removeSource(STOP_DETAIL_MARKER);
     throw error;
   }
   return () => {
     popup.remove();
-    if (mapBoxMap.getLayer(STOP_DETAIL_MARKER)) mapBoxMap.removeLayer(STOP_DETAIL_MARKER);
-    if (mapBoxMap.getSource(STOP_DETAIL_MARKER)) mapBoxMap.removeSource(STOP_DETAIL_MARKER);
+    if (mapBoxMap.getLayer(STOP_DETAIL_MARKER))
+      mapBoxMap.removeLayer(STOP_DETAIL_MARKER);
+    if (mapBoxMap.getSource(STOP_DETAIL_MARKER))
+      mapBoxMap.removeSource(STOP_DETAIL_MARKER);
   };
 }
 
@@ -138,32 +157,34 @@ export function setNearbyStops(
   mapBoxMap: Map,
   stopLocations: NearbyStopLocations,
   routeIds: string[],
-  handleStopMarkerClick: (data: MapboxGeoJSONFeature) => void
+  handleStopMarkerClick: (data: MapboxGeoJSONFeature) => void,
 ) {
   const isLoaded = mapBoxMap?.loaded();
   console.log("is map loaded", isLoaded);
   console.log("setting nearby stops", stopLocations, routeIds);
 
-  const features: Array<Feature<Point>> = Object.values(stopLocations).map(stopLocation => {
-    return {
-      geometry: {
-        type: "Point",
-        coordinates: [stopLocation.lng, stopLocation.lat]
-      },
-      properties: {
-        locid: stopLocation.locid,
-        routeids: routeIds.join(",") // Ensure routeids are included
-      },
-      type: "Feature"
-    };
-  });
+  const features: Array<Feature<Point>> = Object.values(stopLocations).map(
+    (stopLocation) => {
+      return {
+        geometry: {
+          type: "Point",
+          coordinates: [stopLocation.lng, stopLocation.lat],
+        },
+        properties: {
+          locid: stopLocation.locid,
+          routeids: routeIds.join(","), // Ensure routeids are included
+        },
+        type: "Feature",
+      };
+    },
+  );
 
   mapBoxMap.addSource(STOP_LOCATIONS_SOURCE, {
     data: {
       type: "FeatureCollection",
-      features
+      features,
     },
-    type: "geojson"
+    type: "geojson",
   });
 
   mapBoxMap.addLayer({
@@ -173,10 +194,10 @@ export function setNearbyStops(
       "circle-emissive-strength": 1,
       "circle-radius": 8,
       "circle-stroke-color": "#ffffff",
-      "circle-stroke-width": 2
+      "circle-stroke-width": 2,
     },
     source: STOP_LOCATIONS_SOURCE,
-    type: "circle"
+    type: "circle",
   });
 
   function handleClick(e: MapLayerMouseEvent) {
@@ -185,7 +206,10 @@ export function setNearbyStops(
       return;
     }
     mapBoxMap.flyTo({
-      center: [feature.geometry.coordinates[0], feature.geometry.coordinates[1]]
+      center: [
+        feature.geometry.coordinates[0],
+        feature.geometry.coordinates[1],
+      ],
     });
     mapBoxMap.setZoom(16);
     handleStopMarkerClick(feature);
@@ -193,7 +217,7 @@ export function setNearbyStops(
 
   const popup = new mapboxgl.Popup({
     closeButton: false,
-    closeOnClick: false
+    closeOnClick: false,
   });
   let highlightedStop: number | undefined;
   let hoveredMapStop: number | undefined;
@@ -207,17 +231,24 @@ export function setNearbyStops(
       return;
     }
     const coordinates: [number, number] = [stop.lng, stop.lat];
-    const longitude = hoveredMapStop === undefined
-      ? mapBoxMap.getCenter().lng : hoveredLongitude;
+    const longitude =
+      hoveredMapStop === undefined
+        ? mapBoxMap.getCenter().lng
+        : hoveredLongitude;
 
     while (Math.abs(longitude - coordinates[0]) > 180) {
       coordinates[0] += longitude > coordinates[0] ? 360 : -360;
     }
 
-    const popupHtml = `<strong>Stop ID</strong>: ${stop.locid}<br><strong>Routes</strong>: ${routeIds.join(", ")}`;
+    const t = i18next.getFixedT(null, "maps");
     popup
       .setLngLat(coordinates)
-      .setHTML(popupHtml)
+      .setDOMContent(
+        stopPopupContent(undefined, [
+          t("stops.stopId", { id: stop.locid }),
+          t("stops.routes", { routes: routeIds.join(", ") }),
+        ]),
+      )
       .addTo(mapBoxMap);
   }
 
@@ -248,7 +279,7 @@ export function setNearbyStops(
     highlight: (stopId?: number) => {
       highlightedStop = stopId;
       showPopup();
-    }
+    },
   });
 
   return mapBoxMap;
@@ -263,7 +294,11 @@ export function setNearbyStops(
  *   highlight.
  */
 export function highlightNearbyStop(mapBoxMap: Map, stopId?: number) {
-  updateStopMarkerColor(mapBoxMap, stopId === undefined ? undefined : String(stopId), "#ff0000");
+  updateStopMarkerColor(
+    mapBoxMap,
+    stopId === undefined ? undefined : String(stopId),
+    "#ff0000",
+  );
   stopHoverControls.get(mapBoxMap)?.highlight(stopId);
 }
 
@@ -279,16 +314,21 @@ export function highlightNearbyStop(mapBoxMap: Map, stopId?: number) {
 export function updateStopMarkerColor(
   mapBoxMap: Map,
   stopId: string | undefined,
-  color: string
+  color: string,
 ) {
   if (!mapBoxMap?.getLayer(STOP_LOCATION_LAYER)) {
     return;
   }
-  mapBoxMap.setPaintProperty(STOP_LOCATION_LAYER, "circle-color",
-    stopId === undefined ? "#4264fb" : [
-      "case",
-      ["==", ["get", "locid"], parseInt(stopId, 10)],
-      color,
-      "#4264fb"
-    ]);
+  mapBoxMap.setPaintProperty(
+    STOP_LOCATION_LAYER,
+    "circle-color",
+    stopId === undefined
+      ? "#4264fb"
+      : [
+          "case",
+          ["==", ["get", "locid"], parseInt(stopId, 10)],
+          color,
+          "#4264fb",
+        ],
+  );
 }

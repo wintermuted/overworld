@@ -36,6 +36,9 @@ The root entry also exports `DetailHeader`, `WalkingDistance`, and
 product styles and use the host's Wintermuted theme tokens.
 
 - `DetailHeader` takes a title, optional subtitle/action, and optional truncation.
+  The title and subtitle can be elements, to mark data in them with
+  `translate="no"`. Pass `titleIsData` when the whole title is data, such as a
+  stop name, and `titleText` for the hover text of a truncated element title.
   Supply `onBack` for a native button or `renderBack` for a navigation element.
   The renderer receives the back icon, class, and accessible label; spread those
   props onto the host's link. With neither callback, no back control is rendered.

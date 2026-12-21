@@ -1,5 +1,6 @@
 import { BookmarkToggle } from "@overworld/ui";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { StopLocation } from "../../api/trimet/interfaces/types";
 
 /**
@@ -34,14 +35,15 @@ export default function BookmarkButton({
   stopIsBookmarked = false,
   showLabel = false,
 }: Props) {
+  const { t } = useTranslation();
   return (
     <BookmarkToggle
       onClick={(event) =>
         onBookmarkClick(stopLocation, stopIsBookmarked, event)
       }
       isBookmarked={stopIsBookmarked}
-      bookmarkLabel="Bookmark this stop"
-      removeLabel="Remove stop bookmark"
+      bookmarkLabel={t("buttons.bookmarkStop")}
+      removeLabel={t("buttons.removeStopBookmark")}
       showLabel={showLabel}
       variant="secondary"
     />

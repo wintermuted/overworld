@@ -78,6 +78,8 @@ const en = {
   nearbyDirections,
   buttons: {
     reloadArrivals: "Reload arrivals for stop",
+    bookmarkStop: "Bookmark this stop",
+    removeStopBookmark: "Remove stop bookmark",
     removeFromSection: "Remove bookmark from Bookmark Section",
     removeSection: "Remove Bookmark Section",
     confirmRemoveSection: "Are you sure you want to remove this section?",

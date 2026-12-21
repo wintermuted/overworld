@@ -1,6 +1,7 @@
 import { Button } from "@wintermuted/ui-react";
 import { map, split } from "lodash";
 import React, { Component } from "react";
+import { Trans, Translation } from "react-i18next";
 import { TrimetRoute } from "../../../api/trimet/interfaces/types";
 import RouteIndicator from "../../../component/route/RouteIndicator";
 import "./StopRouteListing.scss";
@@ -26,9 +27,15 @@ function getDetailedRouteList(routes: TrimetRoute[], onClick) {
       <li className="route-detail-list-item">
         <RouteIndicator key={route.route} routeId={route.route} route={route} />
         <span className="route-description">
-          <span>{description}</span>
-          <span className="route-description-divider">-</span>
-          <span>{route.dir[0].desc}</span>
+          <Trans
+            i18nKey="nearbyStops.stop.routeDescription"
+            values={{ desc: description, dir: route.dir[0].desc }}
+            components={{
+              desc: <span translate="no" />,
+              divider: <span className="route-description-divider" />,
+              dir: <span translate="no" />,
+            }}
+          />
         </span>
       </li>
     );
@@ -59,7 +66,7 @@ export default class StopRouteListing extends Component<Props, State> {
     super(props);
 
     this.state = {
-      expanded: false
+      expanded: false,
     };
 
     this.toggleDetails = this.toggleDetails.bind(this);
@@ -68,7 +75,7 @@ export default class StopRouteListing extends Component<Props, State> {
   /** Switches between the compact and detailed route lists. */
   public toggleDetails() {
     this.setState({
-      expanded: !this.state.expanded
+      expanded: !this.state.expanded,
     });
   }
 
@@ -77,23 +84,33 @@ export default class StopRouteListing extends Component<Props, State> {
     const { routes, onClick } = this.props;
     const { expanded } = this.state;
 
-    if (expanded) {
-      return (
-        <div>
-          <Button onClick={this.toggleDetails}>Details</Button>
-          <ul className="route-detail-list">
-            {getDetailedRouteList(routes, onClick)}
-          </ul>
-        </div>
-      );
-    }
-
     return (
-      <div>
-        <span className="serving-label">Routes: </span>
-        <span className="route-indicators">{getSimpleRouteList(routes)}</span>
-        <Button onClick={this.toggleDetails}>Details</Button>
-      </div>
+      <Translation>
+        {(t) =>
+          expanded ? (
+            <div>
+              <Button onClick={this.toggleDetails}>
+                {t("nearbyStops.stop.details")}
+              </Button>
+              <ul className="route-detail-list">
+                {getDetailedRouteList(routes, onClick)}
+              </ul>
+            </div>
+          ) : (
+            <div>
+              <span className="serving-label">
+                {t("nearbyStops.stop.routes")}{" "}
+              </span>
+              <span className="route-indicators">
+                {getSimpleRouteList(routes)}
+              </span>
+              <Button onClick={this.toggleDetails}>
+                {t("nearbyStops.stop.details")}
+              </Button>
+            </div>
+          )
+        }
+      </Translation>
     );
   }
 }

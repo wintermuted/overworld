@@ -1,20 +1,40 @@
 import { FeatureCollection, Point } from "geojson";
-import { LngLatBounds, Map as MapboxMap, MapLayerMouseEvent, Popup } from "mapbox-gl";
+import {
+  LngLatBounds,
+  Map as MapboxMap,
+  MapLayerMouseEvent,
+  Popup,
+} from "mapbox-gl";
 import type { RouteConfigRoute as TrimetRoute } from "@overworld/trimet-client";
+import i18next from "i18next";
 import { STOP_LOCATION_LAYER } from "./consts";
+import { stopPopupContent } from "./i18n/stopPopup";
 import { addMapboxLayer, removeRoutes } from "./routeLines";
 import type { RouteGeometryLoader } from "./transitTypes";
 
 const STOPS = "route-info-stops";
-const routeInfoControls = new WeakMap<MapboxMap, { highlight: (stopId?: number) => void }>();
+const routeInfoControls = new WeakMap<
+  MapboxMap,
+  { highlight: (stopId?: number) => void }
+>();
 
 /** Sets the color and size of the route stops to highlight one stop. */
 function paintHighlight(map: MapboxMap, stopId?: number) {
   if (!map?.getLayer(STOPS)) return;
-  map.setPaintProperty(STOPS, "circle-color", stopId === undefined
-    ? "#4264fb" : ["case", ["==", ["get", "locid"], stopId], "#ff0000", "#4264fb"]);
-  map.setPaintProperty(STOPS, "circle-radius", stopId === undefined
-    ? 6 : ["case", ["==", ["get", "locid"], stopId], 12, 6]);
+  map.setPaintProperty(
+    STOPS,
+    "circle-color",
+    stopId === undefined
+      ? "#4264fb"
+      : ["case", ["==", ["get", "locid"], stopId], "#ff0000", "#4264fb"],
+  );
+  map.setPaintProperty(
+    STOPS,
+    "circle-radius",
+    stopId === undefined
+      ? 6
+      : ["case", ["==", ["get", "locid"], stopId], 12, 6],
+  );
 }
 
 /**
@@ -61,36 +81,49 @@ export function showRouteInfo(
   getRouteGeometry: RouteGeometryLoader,
   onStopClick?: (stopId: number) => void,
   canFit = () => true,
-  isActive = () => true
+  isActive = () => true,
 ): () => void {
   const abort = new AbortController();
   let closed = false;
   const previousCenter = map.getCenter();
   const previousZoom = map.getZoom();
   const previousVisibility = map.getLayer(STOP_LOCATION_LAYER)
-    ? map.getLayoutProperty(STOP_LOCATION_LAYER, "visibility") : undefined;
+    ? map.getLayoutProperty(STOP_LOCATION_LAYER, "visibility")
+    : undefined;
   if (map.getLayer(STOP_LOCATION_LAYER)) {
     map.setLayoutProperty(STOP_LOCATION_LAYER, "visibility", "none");
   }
-  const stops = Array.from(new Map(route.dir.flatMap((direction) =>
-    direction.stop.filter((stop) => Number.isFinite(stop.lng) && Number.isFinite(stop.lat))
-      .map((stop) => [stop.locid, stop] as const)
-  )).values());
+  const stops = Array.from(
+    new Map(
+      route.dir.flatMap((direction) =>
+        direction.stop
+          .filter(
+            (stop) => Number.isFinite(stop.lng) && Number.isFinite(stop.lat),
+          )
+          .map((stop) => [stop.locid, stop] as const),
+      ),
+    ).values(),
+  );
   const data: FeatureCollection<Point> = {
     type: "FeatureCollection",
     features: stops.map((stop) => ({
       type: "Feature",
       geometry: { type: "Point", coordinates: [stop.lng, stop.lat] },
-      properties: { locid: stop.locid, desc: stop.desc }
-    }))
+      properties: { locid: stop.locid, desc: stop.desc },
+    })),
   };
   map.addSource(STOPS, { type: "geojson", data });
   map.addLayer({
-    id: STOPS, type: "circle", source: STOPS,
+    id: STOPS,
+    type: "circle",
+    source: STOPS,
     paint: {
-      "circle-color": "#4264fb", "circle-emissive-strength": 1,
-      "circle-radius": 6, "circle-stroke-color": "#ffffff", "circle-stroke-width": 2
-    }
+      "circle-color": "#4264fb",
+      "circle-emissive-strength": 1,
+      "circle-radius": 6,
+      "circle-stroke-color": "#ffffff",
+      "circle-stroke-width": 2,
+    },
   });
   const stopsById = new Map(stops.map((stop) => [stop.locid, stop]));
   const popup = new Popup({ closeButton: false, closeOnClick: false });
@@ -107,12 +140,24 @@ export function showRouteInfo(
       return;
     }
     const coordinates: [number, number] = [stop.lng, stop.lat];
-    const longitude = mapStop === undefined ? map.getCenter().lng : mapLongitude;
-    while (longitude !== undefined && Math.abs(longitude - coordinates[0]) > 180) {
+    const longitude =
+      mapStop === undefined ? map.getCenter().lng : mapLongitude;
+    while (
+      longitude !== undefined &&
+      Math.abs(longitude - coordinates[0]) > 180
+    ) {
       coordinates[0] += longitude > coordinates[0] ? 360 : -360;
     }
-    popup.setLngLat(coordinates)
-      .setText(`${stop.desc}\nStop ID: ${stop.locid}\nRoute: ${route.route}`)
+    popup
+      .setLngLat(coordinates)
+      .setDOMContent(
+        stopPopupContent(stop.desc, [
+          i18next.getFixedT(null, "maps")("stops.stopId", { id: stop.locid }),
+          i18next.getFixedT(null, "maps")("stops.route", {
+            route: route.route,
+          }),
+        ]),
+      )
       .addTo(map);
   }
 
@@ -142,7 +187,7 @@ export function showRouteInfo(
     highlight: (stopId?: number) => {
       listStop = stopId;
       updateHighlight();
-    }
+    },
   };
   routeInfoControls.set(map, controls);
   map.on("mouseenter", STOPS, handleMapHover);
@@ -156,25 +201,40 @@ export function showRouteInfo(
     const container = map.getContainer();
     const horizontal = Math.min(48, container.clientWidth / 5);
     map.fitBounds(bounds, {
-      padding: { left: horizontal, right: horizontal, top: Math.min(48, container.clientHeight / 5), bottom: Math.min(48, container.clientHeight / 5) },
-      maxZoom: 16, duration: 500
+      padding: {
+        left: horizontal,
+        right: horizontal,
+        top: Math.min(48, container.clientHeight / 5),
+        bottom: Math.min(48, container.clientHeight / 5),
+      },
+      maxZoom: 16,
+      duration: 500,
     });
   };
   fit();
   const ids = route.dir.map((direction) => `route-info-${direction.dir}`);
   route.dir.forEach((direction, index) => {
-    getRouteGeometry(String(route.route), direction.dir, abort.signal).then((feature) => {
-      if (closed) return;
-      addMapboxLayer(map, feature, ids[index], {
-        "line-color": index % 2 ? "#c55316" : "#0080ff",
-        "line-opacity": 0.9, "line-width": 4
+    getRouteGeometry(String(route.route), direction.dir, abort.signal)
+      .then((feature) => {
+        if (closed) return;
+        addMapboxLayer(map, feature, ids[index], {
+          "line-color": index % 2 ? "#c55316" : "#0080ff",
+          "line-opacity": 0.9,
+          "line-width": 4,
+        });
+        map.moveLayer(ids[index], STOPS);
+        const lines =
+          feature.geometry.type === "LineString"
+            ? [feature.geometry.coordinates]
+            : feature.geometry.coordinates;
+        lines.forEach((line) =>
+          line.forEach((point) => bounds.extend([point[0], point[1]])),
+        );
+        fit();
+      })
+      .catch(() => {
+        if (!closed) onError();
       });
-      map.moveLayer(ids[index], STOPS);
-      const lines = feature.geometry.type === "LineString"
-        ? [feature.geometry.coordinates] : feature.geometry.coordinates;
-      lines.forEach((line) => line.forEach((point) => bounds.extend([point[0], point[1]])));
-      fit();
-    }).catch(() => { if (!closed) onError(); });
   });
   return () => {
     closed = true;
@@ -188,7 +248,11 @@ export function showRouteInfo(
     if (routeInfoControls.get(map) === controls) routeInfoControls.delete(map);
     removeRoutes(map, [...ids, STOPS]);
     if (map.getLayer(STOP_LOCATION_LAYER)) {
-      map.setLayoutProperty(STOP_LOCATION_LAYER, "visibility", previousVisibility ?? "visible");
+      map.setLayoutProperty(
+        STOP_LOCATION_LAYER,
+        "visibility",
+        previousVisibility ?? "visible",
+      );
     }
     if (isActive()) map.jumpTo({ center: previousCenter, zoom: previousZoom });
   };

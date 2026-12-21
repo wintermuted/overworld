@@ -5,43 +5,66 @@ import {
   CardFooter,
   CardHeader,
   ListGroup,
-  ListItem
+  ListItem,
 } from "@wintermuted/ui-react";
+import { useFormatters } from "@overworld/i18n";
+import type { TFunction } from "i18next";
 import React, { useEffect } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import {
   StopData,
   StopLocation,
-  TrimetRoute
+  TrimetRoute,
 } from "../../../api/trimet/interfaces/types";
 import RouteIndicator from "../../../component/route/RouteIndicator";
 import Loading from "../../loading/Loading";
-import { getNormalizedDistanceString } from "../util/turfUtils";
+import { getDistance } from "../util/turfUtils";
 import useStopHighlight from "../util/useStopHighlight";
 import useWalkingEstimates from "../util/useWalkingEstimates";
 import NearbySubNav from "./common/NearbySubNav";
 import { WalkingDistance } from "./common/WalkingDistance";
 import "./NearbyViewComponent.scss";
 
+/** The number of meters in a mile. */
+const METERS_PER_MILE = 1609.344;
+
 /**
  * Returns a list item for each direction of a route at a stop, with a link to
  * directions on that route from the stop.
  */
-function getRouteDirections(route: TrimetRoute, stop: StopLocation) {
-  return route.dir.map(direction => (
+function getRouteDirections(
+  route: TrimetRoute,
+  stop: StopLocation,
+  t: TFunction,
+) {
+  return route.dir.map((direction) => (
     <ListItem
       key={`${route.route}-${direction.dir}`}
       className="transit-nearby-stop-route"
     >
       <span className="transit-nearby-stop-route-description">
-        <RouteIndicator routeId={route.route} /> {direction.desc}
+        <RouteIndicator routeId={route.route} />{" "}
+        <span translate="no">{direction.desc}</span>
       </span>
       <Link
         className="wm-btn wm-btn-primary transit-nearby-stop-route-go"
         to={`/nearby/directions?route=${route.route}&direction=${direction.dir}&from=${stop.locid}`}
-        aria-label={`Go on route ${route.route}, ${direction.desc}, from ${stop.desc} (${stop.locid})`}
       >
-        Go
+        <Trans
+          t={t}
+          i18nKey="nearbyStops.stops.go"
+          values={{
+            route: route.route,
+            direction: direction.desc,
+            stop: stop.desc,
+            id: stop.locid,
+          }}
+          components={{
+            hidden: <span className="wm-sr-only" />,
+            name: <span translate="no" />,
+          }}
+        />
       </Link>
     </ListItem>
   ));
@@ -86,15 +109,17 @@ export default function NearbyStops({
   stopCount,
   currentLocation,
   onStopHighlightChanged,
-  walkingEnabled = false
+  walkingEnabled = false,
 }: NearbyStopsProps) {
+  const { t } = useTranslation();
+  const { formatDistance } = useFormatters();
   const { clearHighlight, focusStop, hoverStop } = useStopHighlight(
-    onStopHighlightChanged
+    onStopHighlightChanged,
   );
   const walking = useWalkingEstimates(
     currentLocation,
     nearbyStops?.location ?? [],
-    walkingEnabled
+    walkingEnabled,
   );
 
   useEffect(() => {
@@ -122,30 +147,30 @@ export default function NearbyStops({
     <div className="stops-wrapper scrollarea">
       <NearbySubNav routeCount={routeCount} stopCount={stopCount} />
       <br />
-      {!walkingEnabled && (
-        <p>
-          Enable walking estimates in Feature flags to sort by walking distance.
-        </p>
-      )}
+      {!walkingEnabled && <p>{t("nearbyStops.stops.walkingOff")}</p>}
       {walkingEnabled && walking.status === "loading" && (
-        <p role="status">Calculating walking distances...</p>
+        <p role="status">{t("nearbyStops.routes.walkingLoading")}</p>
       )}
       {walkingEnabled && walking.status === "error" && (
         <div role="alert">
           <p>
-            Walking estimates unavailable. {walking.error} Stops are not ranked
-            by walking distance.
+            <Trans
+              t={t}
+              i18nKey="nearbyStops.stops.walkingFailed"
+              values={{ error: walking.error }}
+              components={{ error: <span translate="no" /> }}
+            />
           </p>
           <Button variant="secondary" onClick={walking.refresh}>
-            Retry walking estimates
+            {t("nearbyStops.routes.walkingRetry")}
           </Button>
         </div>
       )}
       {walkingEnabled && walking.status === "ready" && (
         <>
-          <p role="status">Closest walk first; unavailable estimates last.</p>
+          <p role="status">{t("nearbyStops.stops.walkingSorted")}</p>
           <Button variant="link" onClick={walking.refresh}>
-            Refresh walking estimates
+            {t("nearbyStops.routes.walkingRefresh")}
           </Button>
         </>
       )}
@@ -156,7 +181,7 @@ export default function NearbyStops({
             onMouseEnter={() => hoverStop(stopLocation.locid)}
             onMouseLeave={() => hoverStop()}
             onFocusCapture={() => focusStop(stopLocation.locid)}
-            onBlurCapture={event => {
+            onBlurCapture={(event) => {
               if (
                 !(event.relatedTarget instanceof Node) ||
                 !event.currentTarget.contains(event.relatedTarget)
@@ -170,7 +195,7 @@ export default function NearbyStops({
                 className="transit-nearby-stop-heading-link"
                 to={`/nearby/stops/${stopLocation.locid}`}
               >
-                <span className="transit-nearby-stop-name">
+                <span className="transit-nearby-stop-name" translate="no">
                   {stopLocation.desc}
                 </span>
                 <span className="transit-nearby-stop-id">
@@ -179,17 +204,21 @@ export default function NearbyStops({
               </Link>
             </CardHeader>
             <ListGroup>
-              {stopLocation.route.map(r => getRouteDirections(r, stopLocation))}
+              {stopLocation.route.map((r) =>
+                getRouteDirections(r, stopLocation, t),
+              )}
             </ListGroup>
             <CardFooter style={{ color: "var(--wm-color-text-muted)" }}>
               <WalkingDistance
                 enabled={walkingEnabled}
                 loading={walking.status === "loading"}
                 estimate={walking.estimates.get(stopLocation.locid)}
-                straightLine={getNormalizedDistanceString(currentLocation, [
-                  stopLocation.lng,
-                  stopLocation.lat
-                ])}
+                straightLine={formatDistance(
+                  getDistance(currentLocation, [
+                    stopLocation.lng,
+                    stopLocation.lat,
+                  ]) * METERS_PER_MILE,
+                )}
               />
             </CardFooter>
           </Card>
