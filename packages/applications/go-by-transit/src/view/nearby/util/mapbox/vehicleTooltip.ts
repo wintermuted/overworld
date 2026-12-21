@@ -14,6 +14,9 @@ import { getRouteById } from "../../../../api/trimet/routeConfig";
  *   `undefined` if it isn't shown.
  * @param onFollow - Called when the user chooses to follow a vehicle, with
  *   that vehicle.
+ * @param formatTime - Formats when a vehicle reported its position, in
+ *   milliseconds since the Unix epoch, with the reader's time display
+ *   settings.
  * @returns Controls for opening, refreshing, hiding and removing tooltips.
  */
 export function createVehicleTooltips(
@@ -23,9 +26,11 @@ export function createVehicleTooltips(
     id: string,
   ) => { vehicle: VehiclePosition; point: [number, number] } | undefined,
   onFollow: (vehicle: VehiclePosition) => void,
+  formatTime: (time: number) => string,
 ) {
   return createTooltips(map, layer, find, onFollow, {
     routeDisplay: ROUTE_DISPLAY,
     getRouteById,
+    formatTime,
   });
 }

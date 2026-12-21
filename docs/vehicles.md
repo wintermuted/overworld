@@ -21,7 +21,8 @@ When no valid route color is supplied, the badge uses the app's standard transit
 ## Inspect vehicle details
 
 Hover a vehicle (or tap it) to see its vehicle ID, route, direction description,
-trip ID, destination sign, and last position-report time. Route descriptions
+trip ID, destination sign, and last position-report time, shown with the time
+display settings like the app's other times. Route descriptions
 load on demand and are cached only while the overlay is enabled. Missing fields
 and unavailable route descriptions are labeled explicitly; direction codes
 are never guessed to mean inbound or outbound. Hover details close on mouse

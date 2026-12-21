@@ -37,3 +37,15 @@ export interface VehicleRouteDetails {
     signal?: AbortSignal,
   ): Promise<RouteDataResultSet>;
 }
+
+/** The route details and time formatter that vehicle tooltips use. */
+export interface VehicleTooltipOptions extends VehicleRouteDetails {
+  /**
+   * Formats when a vehicle reported its position, with seconds, in the
+   * reader's language and time display settings, such as `3:05:12 PM`.
+   * The tooltip shows the result untranslated.
+   *
+   * @param time - The report time, in milliseconds since the Unix epoch.
+   */
+  formatTime(time: number): string;
+}

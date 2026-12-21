@@ -103,6 +103,8 @@ device's at that instant. The rule compares offsets, not zone names, so:
 
 `needsTimeZoneLabel(timeZone, at)` in `@overworld/i18n` decides this, and
 `useTimeDisplay().formatTime` applies it, so views don't add their own labels.
+The map's vehicle tooltips get their report times from the same formatter,
+which the app passes to `@overworld/maps`.
 The clock follows the language (12-hour for English, 24-hour for most others)
 until the reader picks one.
 

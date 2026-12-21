@@ -13,7 +13,8 @@ circle in feet, and load-event initialization.
 
 The `@overworld/maps/transit` entry owns stop markers, route and directions
 overlays, vehicle symbols/camera following, and vehicle tooltips. Route geometry
-loaders, route names, route-detail requests, and tooltip factories are injected.
+loaders, route names, route-detail requests, tooltip factories, and the vehicle
+report time formatter are injected.
 Nearby inputs are structural stop/route records, not Redux state.
 Request failures retain usable routes and report errors; rendering failures
 clean up resources and propagate instead of returning an empty success.
@@ -25,8 +26,8 @@ configured requests, route display names, navigation, and screen orchestration.
 Marker, popup, tooltip and attribution text comes from the `maps` i18next
 namespace, exported as `mapsEn` from `@overworld/maps/i18n`. The package reads
 it from the global i18next instance when it builds the map content, so apps
-register `mapsEn` as `maps` on that instance. Vehicle report times are shown in
-TriMet's time zone, naming the zone when the device's clock differs.
+register `mapsEn` as `maps` on that instance. Vehicle report times come from the
+injected `formatTime`, so they follow the app's time display settings.
 
 The optional React `@overworld/maps/places` entry exports `PlacesMap`,
 `NeighborhoodsMap`, `ContextOverlayMap`, and `LineOverlayMap`, plus place icon

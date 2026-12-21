@@ -1,6 +1,7 @@
 import { Map as MapboxMap } from "mapbox-gl";
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useTimeDisplay } from "@overworld/ui";
 import { Button, Select } from "@wintermuted/ui-react";
 import { ROUTE_DISPLAY } from "../../../api/trimet/constants";
 import { VehiclePosition } from "../../../api/trimet/interfaces/vehicles";
@@ -15,7 +16,8 @@ import {
  *
  * The map layer calls `onFollow` when the user follows a vehicle, and
  * `onError` with `true` when the layer fails. When `following` is set, the
- * camera tracks that vehicle using `followView`.
+ * camera tracks that vehicle using `followView`. Vehicle report times follow
+ * the reader's time display settings.
  */
 export default function NearbyVehicles({
   map,
@@ -33,13 +35,20 @@ export default function NearbyVehicles({
   followView: VehicleFollowView;
 }) {
   const { t } = useTranslation();
+  const { formatTime } = useTimeDisplay();
+  const formatTimeRef = useRef(formatTime);
   const layer = useRef<ReturnType<typeof createVehicleLayer>>(undefined);
   const [selectedId, setSelectedId] = useState("");
   const selectedIsAvailable = vehicles.some(
     (vehicle) => vehicle.id === selectedId,
   );
   useEffect(() => {
-    layer.current = createVehicleLayer(map, onError, onFollow);
+    formatTimeRef.current = formatTime;
+  }, [formatTime]);
+  useEffect(() => {
+    layer.current = createVehicleLayer(map, onError, onFollow, (time) =>
+      formatTimeRef.current(time, undefined, true),
+    );
     return () => {
       layer.current?.dispose();
       layer.current = undefined;

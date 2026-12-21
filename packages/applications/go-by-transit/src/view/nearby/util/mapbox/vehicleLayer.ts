@@ -15,15 +15,20 @@ export type { VehicleFollowView } from "@overworld/maps/transit";
  *   the camera, and with `false` when an update succeeds.
  * @param onFollow - Called when the user chooses to follow a vehicle, with
  *   that vehicle.
+ * @param formatTime - Formats when a vehicle reported its position, in
+ *   milliseconds since the Unix epoch, with the reader's time display
+ *   settings. Called each time a tooltip is shown or refreshed.
  * @returns Controls for updating, following and removing the vehicles.
  */
 export function createVehicleLayer(
   map: Map,
   onError: (failed: boolean) => void,
   onFollow: (vehicle: VehiclePosition) => void,
+  formatTime: (time: number) => string,
 ) {
   return createLayer(map, onError, onFollow, {
     routeDisplay: ROUTE_DISPLAY,
-    createTooltips: createVehicleTooltips,
+    createTooltips: (tooltipMap, layer, find, follow) =>
+      createVehicleTooltips(tooltipMap, layer, find, follow, formatTime),
   });
 }

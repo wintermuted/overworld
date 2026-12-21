@@ -126,7 +126,7 @@ describe("vehicle symbol layer", () => {
           }),
         }) as CanvasRenderingContext2D,
     );
-    layer = createVehicleLayer(map as MapboxMap, onError, vi.fn());
+    layer = createVehicleLayer(map as MapboxMap, onError, vi.fn(), vi.fn());
   });
   afterEach(() => {
     layer.dispose();

@@ -28,6 +28,7 @@ describe("vehicle hover details", () => {
   const content = document.createElement("div");
   const popupElement = document.createElement("div");
   const onFollow = vi.fn();
+  const formatTime = vi.fn(() => "12:00:00 AM");
   let closed: () => void;
   let tooltip: ReturnType<typeof createVehicleTooltips>;
   const popup = {
@@ -120,6 +121,7 @@ describe("vehicle hover details", () => {
         );
       },
       onFollow,
+      formatTime,
     );
   });
   afterEach(() => tooltip.dispose());
@@ -131,6 +133,8 @@ describe("vehicle hover details", () => {
     expect(content.textContent).toContain("loading description");
     expect(content.textContent).toContain("15 Belmont to Gateway TC");
     expect(content.textContent).toContain("Position reported");
+    expect(content.textContent).toContain("12:00:00 AM");
+    expect(formatTime).toHaveBeenCalledWith(bus.time);
     await flush();
     expect(content.textContent).toContain("15-Belmont/NW 23rd");
     expect(content.textContent).toContain("To Gateway Transit Center");

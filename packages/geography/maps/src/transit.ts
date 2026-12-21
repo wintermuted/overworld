@@ -31,5 +31,6 @@ export type {
   NearbyRouteDirections,
   RouteGeometryLoader,
   VehicleRouteDetails,
+  VehicleTooltipOptions,
 } from "./transitTypes";
 export * from "./consts";
