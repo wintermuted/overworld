@@ -1,6 +1,8 @@
 import { Table } from "@wintermuted/ui-react";
 import { filter, flatten, includes, isEmpty, map, mapKeys } from "lodash";
+import type { TFunction } from "i18next";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import FontAwesome from "react-fontawesome";
 import { Link } from "react-router-dom";
 import { Alert } from "../../../api/trimet/interfaces/alertsData";
@@ -16,10 +18,12 @@ import "./LineDetailView.scss";
  * Returns a table row for each stop, linking to the stop and marking stops
  * that have alerts.
  *
+ * @param t - The function that translates the alerts label.
  * @param stops - The stops to show.
  * @param stopsWithAlerts - The location IDs of stops that have alerts.
  */
 function getRouteDirectionStops(
+  t: TFunction,
   stops: RouteDirectionStop[],
   stopsWithAlerts: number[],
 ) {
@@ -29,20 +33,25 @@ function getRouteDirectionStops(
     return (
       <tr>
         <td>
-          <Link className="transit-line-stop-id" to={`/stop/${stop.locid}`}>
+          <Link
+            className="transit-line-stop-id"
+            to={`/stop/${stop.locid}`}
+            translate="no"
+          >
             {stop.locid}
           </Link>
         </td>
         <td>
-          <small>{stop.desc}</small>
+          <small translate="no">{stop.desc}</small>
         </td>
         <td>
-          <small>{stop.dir}</small>
+          <small translate="no">{stop.dir}</small>
         </td>
         <td>
           {stopHasAlert && (
             <span>
-              <FontAwesome name="bell-exclamation" /> Alerts
+              <FontAwesome name="bell-exclamation" />{" "}
+              {t("lines.stopsCard.hasAlerts")}
             </span>
           )}
         </td>
@@ -54,10 +63,12 @@ function getRouteDirectionStops(
 /**
  * Returns a column for each direction of a route, with a table of its stops.
  *
+ * @param t - The function that translates the table headings.
  * @param routeDirections - The directions of the route.
  * @param stopsWithAlerts - The location IDs of stops that have alerts.
  */
 function getRouteDirections(
+  t: TFunction,
   routeDirections: RouteStopDirection[],
   stopsWithAlerts: number[],
 ) {
@@ -65,18 +76,23 @@ function getRouteDirections(
     return (
       <div className="transit-column">
         <header>
-          <h3 style={{ fontSize: "1rem" }}>{routeDirection.desc}</h3>
-          <Table responsive={true}>
+          <h3 style={{ fontSize: "1rem" }} translate="no">
+            {routeDirection.desc}
+          </h3>
+          <Table
+            responsive={true}
+            aria-label={t("lines.stopsCard.scrollableTable")}
+          >
             <thead>
               <tr>
-                <th>Stop ID</th>
-                <th>Name</th>
-                <th>Direction</th>
-                <th>Alerts</th>
+                <th>{t("lines.stopsCard.stopId")}</th>
+                <th>{t("lines.stopsCard.name")}</th>
+                <th>{t("lines.stopsCard.direction")}</th>
+                <th>{t("lines.stopsCard.alerts")}</th>
               </tr>
             </thead>
             <tbody>
-              {getRouteDirectionStops(routeDirection.stop, stopsWithAlerts)}
+              {getRouteDirectionStops(t, routeDirection.stop, stopsWithAlerts)}
             </tbody>
           </Table>
         </header>
@@ -99,6 +115,7 @@ interface Props {
  */
 export default function LineDetailViewStops(props: Props) {
   const { route, alertsData } = props;
+  const { t } = useTranslation();
 
   if (!route.dir) {
     return <Loading />;
@@ -112,7 +129,7 @@ export default function LineDetailViewStops(props: Props) {
 
   return (
     <div className="transit-columns">
-      {getRouteDirections(route.dir, mappedAlerts)}
+      {getRouteDirections(t, route.dir, mappedAlerts)}
     </div>
   );
 }
