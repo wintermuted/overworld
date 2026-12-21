@@ -76,7 +76,7 @@
 
 .stops-reload-button {
   position: absolute;
-  right: 7px;
+  inset-inline-end: 7px;
   top: -2px;
 }
 
@@ -84,8 +84,8 @@
   display: inline-block;
   padding-top: 3px;
   padding-bottom: 2px;
-  padding-left: 5px;
-  padding-right: 5px;
+  padding-inline-start: 5px;
+  padding-inline-end: 5px;
   cursor: pointer;
 }
 
@@ -96,7 +96,7 @@
 }
 
 .count-down-label {
-  margin-left: 5px;
+  margin-inline-start: 5px;
   font-size: 16px;
 }
 

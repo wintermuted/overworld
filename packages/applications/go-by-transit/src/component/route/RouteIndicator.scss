@@ -13,8 +13,8 @@
   display: inline-block;
   cursor: pointer;
   border: 1px solid var(--wm-color-border);
-  padding-left: 2px;
-  padding-right: 2px;
+  padding-inline-start: 2px;
+  padding-inline-end: 2px;
 }
 
 .route-indicator-schedule-wrapper {
@@ -25,7 +25,7 @@
 }
 
 .train-route-indicator {
-  margin-right: 5px;
+  margin-inline-end: 5px;
 }
 
 .route-indicator-green {

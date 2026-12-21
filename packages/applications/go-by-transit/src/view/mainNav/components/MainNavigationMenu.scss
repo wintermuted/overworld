@@ -133,7 +133,7 @@
   position: absolute;
   z-index: 20;
   top: calc(100% + var(--wm-space-2));
-  right: 0;
+  inset-inline-end: 0;
   width: min(21rem, calc(100vw - 2 * var(--transit-shell-gutter)));
   padding: var(--wm-space-3);
   border: 1px solid var(--wm-color-border);
