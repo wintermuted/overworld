@@ -10,12 +10,19 @@ returns an unsubscribe function. Subscribers receive relevant cross-tab storage
 changes, storage clears, and same-tab notifications after successful shortcut
 writes or bookmark-deletion cleanup. Failed writes do not notify subscribers.
 
+Storage functions throw a `BookmarkError` whose `code` is a `BookmarkErrorCode`
+(`corrupt`, `invalidInput`, `storageUnavailable`, or `unknown`); its English
+message is for logs. `bookmarkErrorCode(error)` returns the code of any caught
+error.
+
 The optional `@overworld/bookmarks/react` entry exports
-`useBookmarkShortcuts(stops?, routes?)`, returning `shortcuts`, `error`,
+`useBookmarkShortcuts(stops?, routes?)`, returning `shortcuts`, `errorCode`,
 `setShortcut(key, id?)`, and `refresh()`. Supplied bookmark registries validate
 assignments; omitting an ID clears the shortcut. The hook manages subscriptions,
 refreshes when registries change, and reports read/save failures while retaining
-the previous shortcuts after a failed save. React is an optional peer; the main
+the previous shortcuts after a failed save. `errorCode` is a
+`BookmarkShortcutsErrorCode` (`readFailed` or `saveFailed`) that the app maps to
+its own text. React is an optional peer; the main
 entry does not load it. Bookmark context and navigation stay in the app.
 
 From the repository root: `npx nx run @overworld/bookmarks:test:package`.

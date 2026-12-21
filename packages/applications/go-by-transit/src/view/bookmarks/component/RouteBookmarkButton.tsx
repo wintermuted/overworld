@@ -1,7 +1,9 @@
 import { BookmarkToggle } from "@overworld/ui";
 import React from "react";
 import { useTranslation } from "react-i18next";
+import type { BookmarkErrorCode } from "@overworld/bookmarks";
 import { TrimetRoute } from "../../../api/trimet/interfaces/routes";
+import { bookmarkErrorText } from "../../../i18n/errorText";
 
 /** Props for {@link RouteBookmarkButton}. */
 interface Props {
@@ -9,8 +11,11 @@ interface Props {
   route: TrimetRoute;
   /** Whether the route is already bookmarked. */
   isBookmarked: boolean;
-  /** An error to show under the button. When left out, none is shown. */
-  error?: string;
+  /**
+   * The code of a storage error to explain under the button. When left out,
+   * none is shown.
+   */
+  errorCode?: BookmarkErrorCode;
   /** Called when the user bookmarks the route, with the route. */
   onBookmark: (route: TrimetRoute) => void;
   /** Called when the user removes the bookmark, with the route number. */
@@ -21,7 +26,7 @@ interface Props {
 export default function RouteBookmarkButton({
   route,
   isBookmarked,
-  error,
+  errorCode,
   onBookmark,
   onRemove,
 }: Props) {
@@ -40,11 +45,7 @@ export default function RouteBookmarkButton({
         showLabel
         showIcon={false}
       />
-      {error && (
-        <p role="alert" translate="no">
-          {error}
-        </p>
-      )}
+      {errorCode && <p role="alert">{bookmarkErrorText(t, errorCode)}</p>}
     </div>
   );
 }
