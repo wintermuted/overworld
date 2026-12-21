@@ -56,11 +56,14 @@ install prompt.
 
 ## Setup and local development
 
-Use the Node.js version in [`.nvmrc`](../.nvmrc) (26.13.1) and npm.
-The deployment workflows read the same pinned version from `.nvmrc`.
-Volta users automatically select the matching version pinned in `package.json`
-instead of their global Node default. Keep both pins in sync. Node version
-managers are installed separately, not through the deprecated npm `nvm` package.
+Use Node.js 26, the major line in [`.nvmrc`](../.nvmrc), and npm. `.nvmrc` is
+the only Node pin, following the wintermuted
+[Node version policy](https://github.com/wintermuted/corpo/blob/main/docs/adr/0002-node-version-policy.md):
+every workflow reads it with `actions/setup-node`'s `node-version-file`, and
+`engines.node` in `package.json` starts at the same line (`>=26`). Don't add a
+Volta pin, a `.node-version` file or a hard-coded `node-version`. Node version
+managers such as nvm and fnm read `.nvmrc`; they are installed separately, not
+through the deprecated npm `nvm` package.
 Use npm for workspace dependencies and commit changes to `package-lock.json`.
 All package manifests and the lockfile use normal npm dependencies. If your
 registry cannot serve the locked Wintermuted UI packages and GitHub Release
@@ -354,7 +357,7 @@ The map loader also accepts the existing line-based GeometryCollection assets.
 ## GitHub Copilot app
 
 Review and accept `.github/github-app.yml` in the app to enable the repository
-scripts. Node.js 26.13.1 (see `.nvmrc`) and npm must be available on your PATH.
+scripts. Node.js 26 (see `.nvmrc`) and npm must be available on your PATH.
 
 - **Setup** runs `npm ci` automatically when a new session is created. Wait for
   setup to finish before starting the dev server; it can also be rerun manually.
