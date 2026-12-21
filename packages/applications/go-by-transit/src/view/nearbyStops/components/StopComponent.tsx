@@ -16,8 +16,8 @@ interface Props {
   locationId: number;
   /** Whether the stop's arrivals are loading. */
   loading: boolean;
-  /** The message shown when loading failed. No error is shown when unset. */
-  error?: string;
+  /** Whether loading failed. No error is shown when unset. */
+  loadFailed?: boolean;
   /** The stop's latest arrivals, if any have been received. */
   arrivals?: Arrival[];
   /** Called when the user asks to reload the arrivals. */
@@ -40,7 +40,7 @@ interface Props {
  * error messages.
  */
 export default function StopComponent(props: Props) {
-  const { error, loading, locationId, refresh, showArrivals } = props;
+  const { loadFailed, loading, locationId, refresh, showArrivals } = props;
   const { t } = useTranslation();
   return (
     <article className="stop">
@@ -48,10 +48,10 @@ export default function StopComponent(props: Props) {
       {loading && !props.stopLocation && (
         <p role="status">{t("nearbyStops.stop.loading", { id: locationId })}</p>
       )}
-      {error && (
+      {loadFailed && (
         <div>
           <p role="alert">
-            <span translate="no">{error}</span>
+            {t("nearbyStops.stop.loadFailed", { id: locationId })}
             {props.arrivals && ` ${t("nearbyStops.stop.showingLast")}`}
           </p>
           <Button onClick={refresh} disabled={loading}>

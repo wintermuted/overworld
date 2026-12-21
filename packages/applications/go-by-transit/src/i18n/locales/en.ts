@@ -1,4 +1,5 @@
 import bookmarks from "./en/bookmarks";
+import errors from "./en/errors";
 import home from "./en/home";
 import lines from "./en/lines";
 import nearbyDirections from "./en/nearbyDirections";
@@ -77,6 +78,7 @@ const en = {
   nearbyPlaces,
   nearbyStops,
   nearbyDirections,
+  errors,
   buttons: {
     reloadArrivals: "Reload arrivals for stop",
     bookmarkStop: "Bookmark this stop",

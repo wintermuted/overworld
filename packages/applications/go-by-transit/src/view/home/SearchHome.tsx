@@ -94,7 +94,7 @@ function RecentJourneys() {
 function BookmarkPreview() {
   const { t } = useTranslation();
   const { stops, routes } = useBookmarks();
-  const { shortcuts, error } = useBookmarkShortcuts(stops, routes);
+  const { shortcuts, errorCode } = useBookmarkShortcuts(stops, routes);
   const quickLinks = SHORTCUTS.flatMap(({ key, kind }) => {
     const id = shortcuts[key];
     const bookmark =
@@ -121,7 +121,7 @@ function BookmarkPreview() {
       aria-labelledby="homepage-bookmarks"
     >
       <h3 id="homepage-bookmarks">{t("home.bookmarks.title")}</h3>
-      {error && <p role="alert">{t("home.bookmarks.shortcutsError")}</p>}
+      {errorCode && <p role="alert">{t("home.bookmarks.shortcutsError")}</p>}
       {quickLinks.length > 0 ||
       stopEntries.length > 0 ||
       routeEntries.length > 0 ? (

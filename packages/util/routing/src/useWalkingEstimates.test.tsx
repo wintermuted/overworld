@@ -9,15 +9,29 @@ describe("walking estimates hook", () => {
   let request: MockedFunction<WalkingEstimateRequest>;
   let walking: ReturnType<typeof useWalkingEstimates>;
 
-  function Harness({ origin = [-122.7, 45.6], stops = [stop], enabled = true }: {
-    origin?: number[]; stops?: WalkingEstimateInput[]; enabled?: boolean;
+  function Harness({
+    origin = [-122.7, 45.6],
+    stops = [stop],
+    enabled = true,
+  }: {
+    origin?: number[];
+    stops?: WalkingEstimateInput[];
+    enabled?: boolean;
   }) {
     walking = useWalkingEstimates(origin, stops, enabled, request);
-    return <output>{walking.status}: {walking.error} {walking.estimates.size}</output>;
+    return (
+      <output>
+        {walking.status}: {walking.errorCode} {walking.estimates.size}
+      </output>
+    );
   }
 
   beforeEach(() => {
-    request = vi.fn().mockResolvedValue(new Map([[101, { status: "ready", meters: 100, seconds: 80 }]]));
+    request = vi
+      .fn()
+      .mockResolvedValue(
+        new Map([[101, { status: "ready", meters: 100, seconds: 80 }]]),
+      );
   });
 
   it("waits for opt-in and reports invalid stop IDs without requesting routes", async () => {
@@ -25,24 +39,39 @@ describe("walking estimates hook", () => {
     expect(screen.getByText("off: 0")).toBeInTheDocument();
     expect(request).not.toHaveBeenCalled();
     rerender(<Harness stops={[{ lat: 45.5, lng: -122.6 }]} />);
-    expect(screen.getByText(/error: Walking estimates require valid/)).toBeInTheDocument();
+    expect(screen.getByText(/error: invalidInput/)).toBeInTheDocument();
     expect(request).not.toHaveBeenCalled();
-    await act(async () => { rerender(<Harness />); });
+    await act(async () => {
+      rerender(<Harness />);
+    });
     expect(screen.getByText("ready: 1")).toBeInTheDocument();
-    expect(request).toHaveBeenCalledWith([-122.7, 45.6], [stop], expect.any(AbortSignal));
+    expect(request).toHaveBeenCalledWith(
+      [-122.7, 45.6],
+      [stop],
+      expect.any(AbortSignal),
+    );
   });
 
   it("cancels changed input and ignores late results without refetching equivalent inputs", async () => {
     let finish: (value: Map<number, WalkingEstimate>) => void;
-    request.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+    request.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
     const { rerender, unmount } = render(<Harness />);
     const firstSignal = request.mock.calls[0][2];
     rerender(<Harness stops={[{ ...stop }]} />);
     expect(request).toHaveBeenCalledTimes(1);
-    await act(async () => { rerender(<Harness origin={[-122.8, 45.7]} />); });
+    await act(async () => {
+      rerender(<Harness origin={[-122.8, 45.7]} />);
+    });
     expect(firstSignal.aborted).toBe(true);
     expect(walking.estimates.size).toBe(1);
-    await act(async () => { finish(new Map()); });
+    await act(async () => {
+      finish(new Map());
+    });
     expect(walking.estimates.size).toBe(1);
     const secondSignal = request.mock.calls[1][2];
     unmount();
@@ -53,8 +82,10 @@ describe("walking estimates hook", () => {
     request.mockRejectedValueOnce(new Error("Walking access unavailable"));
     const { rerender } = render(<Harness />);
     await act(async () => {});
-    expect(screen.getByText(/error: Walking access unavailable/)).toBeInTheDocument();
-    await act(async () => { walking.refresh(); });
+    expect(screen.getByText(/error: unknown/)).toBeInTheDocument();
+    await act(async () => {
+      walking.refresh();
+    });
     expect(screen.getByText("ready: 1")).toBeInTheDocument();
     rerender(<Harness enabled={false} />);
     expect(screen.getByText("off: 0")).toBeInTheDocument();
