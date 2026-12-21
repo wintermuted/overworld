@@ -237,7 +237,8 @@ export async function stubNetwork(page: Page, origin: string) {
       const body = trimetResponse(url);
       if (body) return route.fulfill({ json: body });
     }
-    if (url.hostname.endsWith("mapbox.com")) return mapboxResponse(route);
+    if (url.hostname === "mapbox.com" || url.hostname.endsWith(".mapbox.com"))
+      return mapboxResponse(route);
     refused.push(url.href);
     return route.abort("blockedbyclient");
   });

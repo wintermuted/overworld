@@ -26,6 +26,14 @@ function lineParts(geometry: Geometry): Position[][] {
   throw new Error(`Unsupported route geometry: ${geometry.type}`);
 }
 
+/** Returns a URL without its trailing slashes. */
+function withoutTrailingSlashes(url: string) {
+  // A loop rather than `/\/+$/`, which backtracks quadratically on a long run of slashes.
+  let end = url.length;
+  while (end > 0 && url[end - 1] === "/") end--;
+  return url.slice(0, end);
+}
+
 /**
  * Loads the line a route follows in one direction, such as `0` or `1`, from
  * the TriMet GeoJSON files served under `baseUrl`. Geometry collections are
@@ -41,7 +49,7 @@ export async function getRouteGeometry(
 ): Promise<Feature<LineString | MultiLineString>> {
   const routePath = `${routeId}/${routeId}_${directionId}.json`;
   const response = await fetch(
-    `${baseUrl.replace(/\/+$/, "")}/data/trimet/geoJSON/${routePath}`,
+    `${withoutTrailingSlashes(baseUrl)}/data/trimet/geoJSON/${routePath}`,
     { signal }
   );
 

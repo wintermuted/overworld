@@ -21,6 +21,19 @@ describe("planner endpoint modeling", () => {
     expect(locationEndpoint("Library address", true)).toBeUndefined();
   });
 
+  it("reads text that starts with a number and a comma as coordinates, and stays fast on long numbers", () => {
+    for (const value of ["-122,not-a-latitude", "45.5, somewhere", "45., somewhere", ".5 , somewhere", "+122 ,x"]) {
+      expect(locationEndpoint(value)).toBeUndefined();
+    }
+    for (const value of ["12 Main St, Portland", "1.2.3, Portland", "Main St, 12"]) {
+      expect(locationEndpoint(value)).toEqual({ kind: "place", value });
+    }
+    const digits = `${"9".repeat(100_000)}x`;
+    const started = performance.now();
+    expect(locationEndpoint(digits)).toEqual({ kind: "place", value: digits });
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
+
   it("serializes directional stop, place and named-coordinate queries without mixing parameter kinds", () => {
     expect(endpointParams(stop, "from")).toEqual({ from: "101" });
     expect(endpointParams({ kind: "place", value: "Library address" }, "to")).toEqual({ toPlace: "Library address" });
