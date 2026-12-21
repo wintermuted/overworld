@@ -4,6 +4,11 @@ import {
   type InterestPlace,
   type PlaceSnapshot,
 } from "@overworld/places/catalog";
+import type {
+  LineOverlayCategory,
+  LineOverlaySnapshot,
+} from "@overworld/places/lineOverlays";
+import type { NeighborhoodSnapshot } from "@overworld/places/neighborhoods";
 
 /** A park from the City of Portland snapshot, for the nearby places tests. */
 export const park: InterestPlace = {
@@ -139,3 +144,57 @@ export const snapshot: PlaceSnapshot = {
   coverage: "Test parks",
   places: [park],
 };
+/** A neighborhood boundary snapshot with one area, from the same source as {@link snapshot}. */
+export const neighborhoodSnapshot: NeighborhoodSnapshot = {
+  type: "FeatureCollection",
+  version: 1,
+  retrievedAt: snapshot.retrievedAt,
+  source: snapshot.source,
+  sourceUrl: snapshot.sourceUrl,
+  license: snapshot.license,
+  licenseUrl: snapshot.licenseUrl,
+  coverage: "Neighborhood bylaw boundaries, including shared areas",
+  features: [
+    {
+      type: "Feature",
+      id: "portland:neighborhood:1",
+      properties: { name: "Example", shared: false, areaId: 1 },
+      geometry: {
+        type: "Polygon",
+        coordinates: [
+          [
+            [-122.7, 45.5],
+            [-122.6, 45.5],
+            [-122.6, 45.6],
+            [-122.7, 45.5],
+          ],
+        ],
+      },
+    },
+  ],
+};
+/** Returns a line overlay snapshot of a category with one standard line. */
+export const overlaySnapshot = (
+  category: LineOverlayCategory,
+): LineOverlaySnapshot => ({
+  ...neighborhoodSnapshot,
+  category,
+  features: [
+    {
+      type: "Feature",
+      id: `portland:${category}:1`,
+      properties: {
+        name: "Example line",
+        kind: "standard",
+        detail: "Source-listed facility",
+      },
+      geometry: {
+        type: "LineString",
+        coordinates: [
+          [-122.7, 45.5],
+          [-122.69, 45.51],
+        ],
+      },
+    },
+  ],
+});

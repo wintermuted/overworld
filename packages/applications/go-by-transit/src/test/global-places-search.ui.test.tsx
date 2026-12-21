@@ -2,73 +2,19 @@ import { vi, type MockInstance } from "vitest";
 import React, { act } from "react";
 import { createRoot, Root } from "react-dom/client";
 import { fireEvent } from "@testing-library/react";
-import { MemoryRouter, useLocation } from "react-router-dom";
+import { MemoryRouter } from "react-router-dom";
 import * as places from "@overworld/places/catalog";
 import GlobalPlacesSearch from "../view/mainNav/components/GlobalPlacesSearch";
 import { placeIconDefinition } from "../view/nearby/util/mapbox/placeIcons";
 import * as deviceGeolocation from "../api/geolocation/geoLocateCurrentPosition";
-
-const cafe: places.InterestPlace = {
-  id: "osm:cafe:node:1",
-  category: "cafe",
-  name: "Café Yarrow",
-  coordinates: [-122.7, 45.6],
-  address: "20 Northeast Broadway",
-  siteType: "Cafe",
-  arrival: "approximate",
-  sourceUrl: "https://www.openstreetmap.org/node/1",
-};
-const bike: places.InterestPlace = {
-  ...cafe,
-  id: "portland:bike:rack-2",
-  category: "bicycle-parking",
-  name: "Broadway rack",
-  siteType: undefined,
-};
-const park: places.InterestPlace = {
-  ...cafe,
-  id: "portland:park:3",
-  category: "park",
-  name: "Yarrow Park",
-  siteType: undefined,
-};
-const reserve: places.InterestPlace = {
-  ...park,
-  id: "osm:nature-reserve:way:4",
-  category: "nature-reserve",
-};
-
-function loadedSources(records: places.InterestPlace[]) {
-  const sources = places.emptyPlaceSources();
-  places.PLACE_CATEGORIES.forEach((category) => {
-    sources[category] = {
-      loading: false,
-      error: false,
-      snapshot: {
-        version: 1,
-        category,
-        retrievedAt: "2026-11-19T12:00:00Z",
-        source: "Test source",
-        sourceUrl: cafe.sourceUrl,
-        license: "ODbL-1.0",
-        licenseUrl: "https://opendatacommons.org/licenses/odbl/1-0/",
-        coverage: "Test",
-        places: records.filter((place) => place.category === category),
-      },
-    };
-  });
-  return sources;
-}
-
-function LocationProbe() {
-  const location = useLocation();
-  return (
-    <output data-location>
-      {location.pathname}
-      {location.search}
-    </output>
-  );
-}
+import {
+  bike,
+  cafe,
+  loadedSources,
+  LocationProbe,
+  park,
+  reserve,
+} from "./globalPlacesSearchFixtures";
 
 describe("Global navbar Places search", () => {
   let container: HTMLDivElement, root: Root;
