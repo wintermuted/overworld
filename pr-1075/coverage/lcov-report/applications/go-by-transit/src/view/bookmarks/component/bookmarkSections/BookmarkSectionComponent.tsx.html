@@ -272,11 +272,7 @@
 <a name='L196'></a><a href='#L196'>196</a>
 <a name='L197'></a><a href='#L197'>197</a>
 <a name='L198'></a><a href='#L198'>198</a>
-<a name='L199'></a><a href='#L199'>199</a>
-<a name='L200'></a><a href='#L200'>200</a>
-<a name='L201'></a><a href='#L201'>201</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L199'></a><a href='#L199'>199</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -477,6 +473,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { Card, CardHeader, CardBody } from "@wintermuted/ui-react";
 import { isEmpty, map } from "lodash";
 import React, { Component } from "react";
+import { Trans } from "react-i18next";
 import { StopLocation } from "../../../../api/trimet/interfaces/types";
 import { RouteBookmark } from "../../../../api/localstorage/routeBookmarks";
 import { RemoveBookmarkButton } from "../../../../component/buttons/RemoveBookmarkButton";
@@ -505,23 +502,20 @@ interface Props {
    */
   removeBookmarkFromSection: (
     bookmarkSectionId: number,
-    stopId: number
+    stopId: number,
   ) =&gt; void;
   /**
    * Called when the user removes a route from the section, with the section ID
    * and the route number.
    */
-  removeRouteFromSection: (
-    bookmarkSectionId: number,
-    routeId: number
-  ) =&gt; void;
+  removeRouteFromSection: (bookmarkSectionId: number, routeId: number) =&gt; void;
   /**
    * Called when the user edits the section name, with the section ID and the
    * new name.
    */
   updateBookmarkSectionName: (
     bookmarkSectionId: number,
-    bookmarkSectionName: string
+    bookmarkSectionName: string,
   ) =&gt; void;
 }
 &nbsp;
@@ -541,7 +535,7 @@ export default class BookmarkSectionComponent extends Component&lt;Props, State&
     super(props);
 &nbsp;
     this.state = {
-      editMode: false
+      editMode: false,
     };
 &nbsp;
     this.toggleEditMode = this.toggleEditMode.bind(this);
@@ -560,7 +554,7 @@ export default class BookmarkSectionComponent extends Component&lt;Props, State&
   public getBookmarksInSection(
     bookmarkedStops: StopLocation[],
     id: number,
-    hasRoutes: boolean
+    hasRoutes: boolean,
   ) {
     <span class="missing-if-branch" title="else path not taken" >E</span>if (isEmpty(bookmarkedStops)) {
       if (hasRoutes) {
@@ -568,7 +562,7 @@ export default class BookmarkSectionComponent extends Component&lt;Props, State&
       }
       return (
         &lt;p className="bookmark-section-add-more"&gt;
-          Add stops or routes using the edit controls.
+          &lt;Trans i18nKey="bookmarks.sections.empty" /&gt;
         &lt;/p&gt;
       );
     }
@@ -577,7 +571,7 @@ export default class BookmarkSectionComponent extends Component&lt;Props, State&
       ? removeBookmarkFromSection.bind(this, id)
       : undefined;
 &nbsp;
-    return map(<span class="fstat-no" title="function not covered" >bookmarkedStops, s</span>topLocation =&gt; {
+    return map(<span class="fstat-no" title="function not covered" >bookmarkedStops, (s</span>topLocation) =&gt; {
 <span class="cstat-no" title="statement not covered" >      if (isEmpty(stopLocation)) {</span>
 <span class="cstat-no" title="statement not covered" >        return null;</span>
       }
@@ -622,7 +616,7 @@ export default class BookmarkSectionComponent extends Component&lt;Props, State&
       id,
       updateBookmarkSectionName,
       removeBookmarkSection,
-      removeRouteFromSection
+      removeRouteFromSection,
     } = this.props;
 &nbsp;
     const onUpdateBookmarkSectionName = updateBookmarkSectionName
@@ -648,15 +642,15 @@ export default class BookmarkSectionComponent extends Component&lt;Props, State&
             {this.getBookmarksInSection(
               bookmarksInSection,
               id,
-              routesInSection.length &gt; 0
+              routesInSection.length &gt; 0,
             )}
-            {routesInSection.map(route =&gt; (
+            {routesInSection.map((route) =&gt; (
               &lt;BookmarkedRouteItem
                 key={route.route}
                 route={route}
                 onRemove={
                   this.state.<span class="fstat-no" title="function not covered" ><span class="branch-0 cbranch-no" title="branch not covered" >editMode</span></span>
-                    ? routeId =&gt; <span class="cstat-no" title="statement not covered" >removeRouteFromSection(id, routeId)</span>
+                    ? (routeId) =&gt; <span class="cstat-no" title="statement not covered" >removeRouteFromSection(id, routeId)</span>
                     : undefined
                 }
               /&gt;
@@ -670,7 +664,7 @@ export default class BookmarkSectionComponent extends Component&lt;Props, State&
   /** Turns edit mode on or off. */
   public toggleEditMode() {
     this.setState({
-      editMode: !this.state.editMode
+      editMode: !this.state.editMode,
     });
   }
 }
@@ -681,7 +675,7 @@ export default class BookmarkSectionComponent extends Component&lt;Props, State&
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T12:32:07.605Z
+                at 2026-12-21T16:55:48.732Z
             </div>
         <script src="../../../../../../../prettify.js"></script>
         <script>

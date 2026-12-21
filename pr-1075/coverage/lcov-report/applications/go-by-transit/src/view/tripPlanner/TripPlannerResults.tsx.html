@@ -36,7 +36,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>11/11</span>
+                <span class='fraction'>13/13</span>
             </div>
         
             
@@ -57,7 +57,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>11/11</span>
+                <span class='fraction'>13/13</span>
             </div>
         
             
@@ -239,7 +239,24 @@
 <a name='L163'></a><a href='#L163'>163</a>
 <a name='L164'></a><a href='#L164'>164</a>
 <a name='L165'></a><a href='#L165'>165</a>
-<a name='L166'></a><a href='#L166'>166</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L166'></a><a href='#L166'>166</a>
+<a name='L167'></a><a href='#L167'>167</a>
+<a name='L168'></a><a href='#L168'>168</a>
+<a name='L169'></a><a href='#L169'>169</a>
+<a name='L170'></a><a href='#L170'>170</a>
+<a name='L171'></a><a href='#L171'>171</a>
+<a name='L172'></a><a href='#L172'>172</a>
+<a name='L173'></a><a href='#L173'>173</a>
+<a name='L174'></a><a href='#L174'>174</a>
+<a name='L175'></a><a href='#L175'>175</a>
+<a name='L176'></a><a href='#L176'>176</a>
+<a name='L177'></a><a href='#L177'>177</a>
+<a name='L178'></a><a href='#L178'>178</a>
+<a name='L179'></a><a href='#L179'>179</a>
+<a name='L180'></a><a href='#L180'>180</a>
+<a name='L181'></a><a href='#L181'>181</a>
+<a name='L182'></a><a href='#L182'>182</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -289,6 +306,18 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">326x</span>
 <span class="cline-any cline-yes">326x</span>
+<span class="cline-any cline-yes">326x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -375,6 +404,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">326x</span>
 <span class="cline-any cline-yes">326x</span>
+<span class="cline-any cline-yes">326x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -404,8 +434,11 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import React from "react";
 import { createPortal } from "react-dom";
+import { Trans, useTranslation } from "react-i18next";
 import {
   JourneyDirections,
   ItineraryDetails,
@@ -453,15 +486,27 @@ export default function TripPlannerResults({
     setHoveredLeg,
     setFocusedLeg,
   } = state;
+  const { t } = useTranslation();
   return (
     &lt;&gt;
       {itineraries.length &gt; 0 &amp;&amp; (
-        &lt;section className="transit-planner-results" aria-label="Trip options"&gt;
+        &lt;section
+          className="transit-planner-results"
+          aria-label={t("planner.results.label")}
+        &gt;
           {editingStops &amp;&amp; plannedSearch &amp;&amp; (
             &lt;p className="transit-planner-select-hint"&gt;
-              Showing results for{" "}
-              {endpointLabel(plannedSearch.from, response?.from)} to{" "}
-              {endpointLabel(plannedSearch.to, response?.to)}.
+              &lt;Trans
+                i18nKey="planner.results.showingFor"
+                components={{
+                  from: &lt;span translate="no" /&gt;,
+                  to: &lt;span translate="no" /&gt;,
+                }}
+                values={{
+                  from: endpointLabel(plannedSearch.from, response?.from),
+                  to: endpointLabel(plannedSearch.to, response?.to),
+                }}
+              /&gt;
             &lt;/p&gt;
           )}
           {renderMapStatus?.(
@@ -539,12 +584,13 @@ export function TripPlannerJourney({
     setJourneyItinerary,
     openJourney,
   } = state;
+  const { t } = useTranslation();
   return (
     &lt;&gt;
       {inJourney &amp;&amp; journeyItinerary &amp;&amp; (
         &lt;section
           className="transit-planner transit-planner--sidebar"
-          aria-label="Journey directions"
+          aria-label={t("planner.results.journey")}
         &gt;
           &lt;JourneyDirections
             itinerary={journeyItinerary}
@@ -562,7 +608,9 @@ export function TripPlannerJourney({
               inJourney ? () =&gt; setJourneyItinerary(undefined) : openJourney
             }
           &gt;
-            {inJourney ? "Back to planning" : "Get directions"}
+            {inJourney
+              ? t("planner.results.backToPlanning")
+              : t("planner.results.getDirections")}
           &lt;/Button&gt;,
           directionsFooter,
         )}
@@ -576,7 +624,7 @@ export function TripPlannerJourney({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T12:32:07.605Z
+                at 2026-12-21T16:55:48.732Z
             </div>
         <script src="../../../../../prettify.js"></script>
         <script>

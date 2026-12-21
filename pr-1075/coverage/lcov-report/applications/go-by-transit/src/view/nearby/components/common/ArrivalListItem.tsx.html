@@ -36,7 +36,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>5/5</span>
+                <span class='fraction'>6/6</span>
             </div>
         
             
@@ -57,7 +57,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>5/5</span>
+                <span class='fraction'>6/6</span>
             </div>
         
             
@@ -126,7 +126,28 @@
 <a name='L50'></a><a href='#L50'>50</a>
 <a name='L51'></a><a href='#L51'>51</a>
 <a name='L52'></a><a href='#L52'>52</a>
-<a name='L53'></a><a href='#L53'>53</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -150,8 +171,27 @@
 <span class="cline-any cline-yes">38x</span>
 <span class="cline-any cline-yes">38x</span>
 <span class="cline-any cline-yes">38x</span>
+<span class="cline-any cline-yes">38x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">38x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -179,6 +219,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import React from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Arrival } from "../../../../api/trimet/interfaces/arrivals";
 import { useTimeDisplay } from "@overworld/ui";
@@ -198,6 +239,7 @@ interface ArrivalListItemParams {
  * the route's detail page for the arrival's stop and direction.
  */
 function ArrivalListItem({ id, arrival }: ArrivalListItemParams) {
+  const { t } = useTranslation("ui");
   const { formatTime } = useTimeDisplay();
   const estimatedArrivalTime = arrival.estimated;
   const scheduledArrivalTime = arrival.scheduled;
@@ -209,7 +251,11 @@ function ArrivalListItem({ id, arrival }: ArrivalListItemParams) {
         className="transit-arrival-link transit-stop-arrival-link"
         to={`/nearby/simple-routes/${arrival.route}?stop=${arrival.locid}&amp;direction=${arrival.dir}`}
       &gt;
-        &lt;strong className="transit-stop-arrival-sign" title={arrival.shortSign}&gt;
+        &lt;strong
+          className="transit-stop-arrival-sign"
+          title={arrival.shortSign}
+          translate="no"
+        &gt;
           {arrival.shortSign}
         &lt;/strong&gt;
         &lt;div className="transit-stop-arrival-times"&gt;
@@ -219,9 +265,23 @@ function ArrivalListItem({ id, arrival }: ArrivalListItemParams) {
           /&gt;
           &lt;span className="transit-stop-arrival-clock-times"&gt;
             {estimatedArrivalTime ? (
-              &lt;small&gt;Estimated: {formatTime(estimatedArrivalTime)}&lt;/small&gt;
+              &lt;small&gt;
+                &lt;Trans
+                  t={t}
+                  i18nKey="transit.departures.estimated"
+                  values={{ time: formatTime(estimatedArrivalTime) }}
+                  components={{ time: &lt;span translate="no" /&gt; }}
+                /&gt;
+              &lt;/small&gt;
             ) : null}
-            &lt;small&gt;Scheduled: {scheduledTime}&lt;/small&gt;
+            &lt;small&gt;
+              &lt;Trans
+                t={t}
+                i18nKey="transit.departures.scheduled"
+                values={{ time: scheduledTime }}
+                components={{ time: &lt;span translate="no" /&gt; }}
+              /&gt;
+            &lt;/small&gt;
           &lt;/span&gt;
         &lt;/div&gt;
       &lt;/Link&gt;
@@ -237,7 +297,7 @@ export default ArrivalListItem;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T12:32:07.605Z
+                at 2026-12-21T16:55:48.732Z
             </div>
         <script src="../../../../../../../prettify.js"></script>
         <script>

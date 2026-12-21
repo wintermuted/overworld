@@ -36,7 +36,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>4/4</span>
+                <span class='fraction'>6/6</span>
             </div>
         
             
@@ -57,7 +57,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>4/4</span>
+                <span class='fraction'>6/6</span>
             </div>
         
             
@@ -117,7 +117,23 @@
 <a name='L41'></a><a href='#L41'>41</a>
 <a name='L42'></a><a href='#L42'>42</a>
 <a name='L43'></a><a href='#L43'>43</a>
-<a name='L44'></a><a href='#L44'>44</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -138,6 +154,10 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
 <span class="cline-any cline-yes">10x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -160,8 +180,22 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { Card, CardBody, CardHeader } from "@wintermuted/ui-react";
+import { useFormatters } from "@overworld/i18n";
 import React from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { TrimetRoute } from "../../../api/trimet/interfaces/types";
 import StopLocationIndicator from "../../../component/stop/StopLocationIndicator";
 import { StopLocationWithDistance } from "../../../state/arrivals/formatStopLocations";
@@ -177,10 +211,12 @@ interface Props {
 }
 &nbsp;
 /**
- * Shows a card with a stop's name, direction, distance in feet and the
+ * Shows a card with a stop's name, direction, distance and the
  * routes that serve it.
  */
 export default function StopInfo({ stopLocation, onClick }: Props) {
+  const { t } = useTranslation();
+  const { formatDistance } = useFormatters();
   if (!stopLocation) {
     return null;
   }
@@ -192,9 +228,21 @@ export default function StopInfo({ stopLocation, onClick }: Props) {
         &lt;h3 style={{ fontSize: "1rem" }}&gt;
           &lt;StopLocationIndicator locationId={id} /&gt;
           &lt;span className="stop-info"&gt;
-            {stopLocation.desc} - {stopLocation.dir} -
+            &lt;Trans
+              t={t}
+              i18nKey="nearbyStops.stop.heading"
+              values={{ desc: stopLocation.desc, dir: stopLocation.dir }}
+              components={{
+                desc: &lt;span translate="no" /&gt;,
+                dir: &lt;span translate="no" /&gt;,
+              }}
+            /&gt;
           &lt;/span&gt;
-          &lt;span&gt;{stopLocation.distance} feet away&lt;/span&gt;
+          &lt;span&gt;
+            {t("nearbyStops.stop.distance", {
+              distance: formatDistance(stopLocation.distance),
+            })}
+          &lt;/span&gt;
         &lt;/h3&gt;
       &lt;/CardHeader&gt;
       &lt;CardBody&gt;
@@ -210,7 +258,7 @@ export default function StopInfo({ stopLocation, onClick }: Props) {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T12:32:07.536Z
+                at 2026-12-21T16:55:48.619Z
             </div>
         <script src="../../../../../../prettify.js"></script>
         <script>

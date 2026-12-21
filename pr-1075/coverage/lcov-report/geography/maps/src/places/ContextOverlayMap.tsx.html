@@ -34,30 +34,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">92.75% </span>
+                <span class="strong">91.78% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>64/69</span>
+                <span class='fraction'>67/73</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">71.42% </span>
+                <span class="strong">69.44% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>25/35</span>
+                <span class='fraction'>25/36</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">100% </span>
+                <span class="strong">93.33% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>14/14</span>
+                <span class='fraction'>14/15</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">93.65% </span>
+                <span class="strong">92.53% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>59/63</span>
+                <span class='fraction'>62/67</span>
             </div>
         
             
@@ -253,7 +253,17 @@
 <a name='L177'></a><a href='#L177'>177</a>
 <a name='L178'></a><a href='#L178'>178</a>
 <a name='L179'></a><a href='#L179'>179</a>
-<a name='L180'></a><a href='#L180'>180</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L180'></a><a href='#L180'>180</a>
+<a name='L181'></a><a href='#L181'>181</a>
+<a name='L182'></a><a href='#L182'>182</a>
+<a name='L183'></a><a href='#L183'>183</a>
+<a name='L184'></a><a href='#L184'>184</a>
+<a name='L185'></a><a href='#L185'>185</a>
+<a name='L186'></a><a href='#L186'>186</a>
+<a name='L187'></a><a href='#L187'>187</a>
+<a name='L188'></a><a href='#L188'>188</a>
+<a name='L189'></a><a href='#L189'>189</a>
+<a name='L190'></a><a href='#L190'>190</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -278,6 +288,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -289,6 +300,14 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-yes">6x</span>
@@ -400,6 +419,7 @@
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">4x</span>
@@ -457,6 +477,7 @@ export default function ContextOverlayMap({
   map,
   snapshot,
   onError,
+<span class="fstat-no" title="function not covered" ><span class="branch-0 cbranch-no" title="branch not covered" >  overlayName = (c</span>ategory) =&gt; <span class="cstat-no" title="statement not covered" >CONTEXT_OVERLAY_INFO[category].label,</span></span>
 }: {
   /** The map to draw on. Nothing is drawn until it is set. */
   map?: MapboxMap;
@@ -467,9 +488,17 @@ export default function ContextOverlayMap({
    * its data fails to load, or `false` when it is drawn.
    */
   onError: (category: ContextCategory, error: boolean) =&gt; void;
+  /**
+   * Returns the overlay's name in the current language, shown in the popup of
+   * a feature that has no name of its own. Defaults to the English name in
+   * {@link CONTEXT_OVERLAY_INFO}.
+   */
+  overlayName?: (category: ContextCategory) =&gt; string;
 }) {
   const latest = useRef(snapshot);
   latest.current = snapshot;
+  const latestName = useRef(overlayName);
+  latestName.current = overlayName;
   const category = snapshot.category;
   useEffect(() =&gt; {
     <span class="missing-if-branch" title="if path not taken" >I</span>if (!map) <span class="cstat-no" title="statement not covered" >return;</span>
@@ -574,8 +603,9 @@ export default function ContextOverlayMap({
       const title = document.createElement("strong");
       const name = feature.properties?.name;
       <span class="missing-if-branch" title="else path not taken" >E</span>if (name) title.setAttribute("translate", "no");
-      title.textContent = name || <span class="branch-1 cbranch-no" title="branch not covered" >CONTEXT_OVERLAY_INFO[category].label;</span>
+      title.textContent = name || <span class="branch-1 cbranch-no" title="branch not covered" >latestName.current(category);</span>
       const detail = document.createElement("p");
+      detail.setAttribute("translate", "no");
       detail.textContent = feature.properties?.detail || <span class="branch-1 cbranch-no" title="branch not covered" >"";</span>
       content.append(title, detail);
       popup.setLngLat(event.lngLat).setDOMContent(content).addTo(map);
@@ -618,7 +648,7 @@ export default function ContextOverlayMap({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T12:32:07.605Z
+                at 2026-12-21T16:55:48.732Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>
