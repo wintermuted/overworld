@@ -50,15 +50,16 @@ Workspace folders are grouped by capability domain. Packages use the
 | --- | --- |
 | `packages/applications` | `go-by-transit` |
 | `packages/api` | `trimet-client`, `geolocation`, `places` |
-| `packages/util` | `bookmarks`, `journeys`, `routing` |
+| `packages/util` | `bookmarks`, `i18n`, `journeys`, `routing` |
 | `packages/geography` | `maps` |
 | `packages/presentation` | `ui` |
 
 Domain folders are organizational containers, not packages. Maps and UI retain
 their existing cross-domain public subpaths rather than being split further.
 `api` groups service, device-location, and place-data providers; `util` groups
-reusable persistence, journey models, and routing helpers. These folders do not
-change package APIs or introduce new dependency restrictions.
+reusable persistence, journey models, routing helpers, and the shared i18next
+setup. These folders do not change package APIs or introduce new dependency
+restrictions.
 
 Runtime dependencies belong to the leaf workspaces that import them, not the
 repository root. The app declares its shared-workspace and browser dependencies;
@@ -73,6 +74,7 @@ type-only dependencies, which do not load the other package at runtime.
 flowchart TD
     app["go-by-transit"] --> bookmarks["bookmarks"]
     app --> geolocation["geolocation"]
+    app --> i18n["i18n"]
     app --> journeys["journeys"]
     app --> maps["maps"]
     app --> places["places"]
@@ -80,12 +82,14 @@ flowchart TD
     app --> trimet["trimet-client"]
     app --> ui["ui"]
     bookmarks -.->|StopLocation type only| trimet
+    maps --> i18n
     maps --> routing
     maps -->|Place snapshots and category metadata| places
     maps -.->|Transit types| trimet
     routing -.->|Planner types| trimet
     journeys -->|Coordinate parser| trimet
     journeys -.->|Place metadata type| places
+    ui --> i18n
     ui -->|Stop search and types| trimet
 ```
 
@@ -94,6 +98,7 @@ flowchart TD
 | [`@overworld/go-by-transit`](../packages/applications/go-by-transit/README.md) | The Go By Transit web app: screens, navigation, React state, and map rendering. |
 | [`@overworld/bookmarks`](../packages/util/bookmarks/README.md) | Browser storage for stop and route bookmarks, sections, route groups, and shortcuts, plus optional React shortcut subscriptions. |
 | [`@overworld/geolocation`](../packages/api/geolocation/README.md) | Browser device-location requests and shared React location subscription. |
+| [`@overworld/i18n`](../packages/util/i18n/README.md) | i18next setup with language detection, `<html lang>` and `dir` syncing, locale-aware formatters, and pseudo-locales. See [internationalization](internationalization.md). |
 | [`@overworld/journeys`](../packages/util/journeys/README.md) | Recent journey storage, planner endpoint model, parsing, labels, and query serialization. |
 | [`@overworld/maps`](../packages/geography/maps/README.md) | Mapbox lifecycle and transit overlays, plus React place/reference and itinerary renderers through `maps/places` and `maps/planner`. |
 | [`@overworld/places`](../packages/api/places/README.md) | Portland place discovery, saved places, and reference-layer snapshots and loading. |
