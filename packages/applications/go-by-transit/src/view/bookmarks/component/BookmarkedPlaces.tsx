@@ -1,43 +1,43 @@
 import { SavedPlacesList, type SavedPlaceItem } from "@overworld/ui";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import React from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import {
-  categoryName,
-  placeCategoryForId,
-  placeDetailLink,
-} from "@overworld/places/catalog";
+import { placeCategoryForId, placeDetailLink } from "@overworld/places/catalog";
 import { useSavedPlaces } from "@overworld/places/savedPlaces";
 import PlacesLoadStatus from "../../nearby/components/PlacesLoadStatus";
 import { placeIconDefinition } from "../../nearby/util/mapbox/placeIcons";
+import { placeCategoryName } from "../../nearby/util/placeLabels";
 
 /**
  * Shows the places the user has saved, sorted by name, with links to their
  * details and buttons to remove them.
  */
 export default function BookmarkedPlaces() {
+  const { t } = useTranslation();
   const { saved, error, remove, retry } = useSavedPlaces();
   const places = Object.entries(saved).sort(
     ([aId, aName], [bId, bName]) =>
       aName.localeCompare(bName) || aId.localeCompare(bId),
   );
+  const label = t("bookmarks.places.title");
 
   return (
     <SavedPlacesList
       onRemove={remove}
       status={
         <PlacesLoadStatus
-          label="Saved places"
-          issues={
-            error ? [{ label: "Saved places", message: error, retry }] : []
-          }
+          label={label}
+          issues={error ? [{ label, message: error, retry }] : []}
         />
       }
       emptyContent={
         !error && (
           <p>
-            Save a place from <Link to="/nearby/places">Places nearby</Link> to
-            see it here.
+            <Trans
+              i18nKey="bookmarks.places.empty"
+              components={{ anchor: <Link to="/nearby/places" /> }}
+            />
           </p>
         )
       }
@@ -46,7 +46,7 @@ export default function BookmarkedPlaces() {
         return {
           id,
           name,
-          secondary: category && categoryName(category),
+          secondary: category && placeCategoryName(t, category),
           icon: category && (
             <FontAwesomeIcon
               icon={placeIconDefinition(category)}
