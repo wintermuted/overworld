@@ -2,6 +2,7 @@ import { Button, CardHeader } from "@wintermuted/ui-react";
 import cx from "classnames";
 import React from "react";
 import FontAwesome from "react-fontawesome";
+import { useTranslation } from "react-i18next";
 import { RemoveBookmarkSectionButton } from "../../../../../component/buttons/RemoveBookmarkSectionButton";
 import EditSectionNameInput from "./EditSectionNameInput";
 
@@ -11,10 +12,15 @@ import EditSectionNameInput from "./EditSectionNameInput";
  * clicks the button.
  */
 function EditModeToggleButton({ onClick, editMode }) {
+  const { t } = useTranslation();
   return (
     <Button
       onClick={onClick}
-      aria-label={editMode ? "Finish editing section" : "Edit bookmark section"}
+      aria-label={
+        editMode
+          ? t("bookmarks.sections.finishEditing")
+          : t("bookmarks.sections.edit")
+      }
       aria-pressed={editMode}
     >
       <FontAwesome name="edit" />
@@ -45,7 +51,7 @@ export default function BookmarkSectionNameControl({
   name,
   removeBookmarkSection,
   toggleEditMode,
-  updateBookmarkSectionName
+  updateBookmarkSectionName,
 }: Props) {
   return (
     <CardHeader
@@ -56,7 +62,7 @@ export default function BookmarkSectionNameControl({
         flexWrap: "wrap",
         paddingTop: "1rem",
         paddingBottom: ".5rem",
-        marginBottom: "1rem"
+        marginBottom: "1rem",
       }}
     >
       {editMode && (
@@ -65,7 +71,11 @@ export default function BookmarkSectionNameControl({
           updateBookmarkSectionName={updateBookmarkSectionName}
         />
       )}
-      {!editMode && <h3 style={{ fontSize: "1rem" }}>{name}</h3>}
+      {!editMode && (
+        <h3 style={{ fontSize: "1rem" }} translate="no">
+          {name}
+        </h3>
+      )}
       {editMode && (
         <RemoveBookmarkSectionButton
           removeBookmarkSection={removeBookmarkSection}

@@ -1,6 +1,7 @@
 import { Card, CardBody, CardHeader } from "@wintermuted/ui-react";
 import { isEmpty } from "lodash";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { RouteBookmark } from "../../../api/localstorage/routeBookmarks";
 import BookmarkedRouteItem from "./BookmarkedRouteItem";
 
@@ -14,15 +15,16 @@ interface Props {
 
 /** Shows a card listing the user's bookmarked routes. */
 export default function BookmarkedRoutes({ routes, onRemove }: Props) {
+  const { t } = useTranslation();
   return (
     <Card>
-      <CardHeader>Routes</CardHeader>
+      <CardHeader>{t("bookmarks.routes.title")}</CardHeader>
       <CardBody>
         {isEmpty(routes) ? (
-          <p>Bookmark a route to see it here.</p>
+          <p>{t("bookmarks.routes.empty")}</p>
         ) : (
           <ul>
-            {routes.map(route => (
+            {routes.map((route) => (
               <BookmarkedRouteItem
                 key={route.route}
                 route={route}

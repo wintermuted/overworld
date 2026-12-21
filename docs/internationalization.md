@@ -6,9 +6,7 @@ Go By Transit is ready to translate: English is the source language, and adding
 a language means adding a catalog. No other language ships yet.
 
 The work is tracked in [#1058](https://github.com/wintermuted/overworld/issues/1058).
-Until every area's text is in the catalog, the checks below skip the areas that
-aren't converted yet. Each skip links its area's issue; see
-[Conversion status](#conversion-status).
+Every view is converted; see [Conversion status](#conversion-status).
 
 ## How it works
 
@@ -122,7 +120,7 @@ making the pseudo-locales exercise formatting.
 | Lint      | oxlint's `react/jsx-no-literals`: text written in JSX, and string literals in `alt`, `aria-*`, `label`, `placeholder` and `title`, in every TSX file under `packages/`. Tests, stories and `e2e/` are exempt.                                                     | `npm run lint`, the pre-commit hook, and the Deploy PR Preview workflow |
 | Types     | `t()` and `<Trans i18nKey>` only take keys in the English catalog                                                                                                                                                                                                | `npm run typecheck`, in the Deploy PR Preview workflow                  |
 | Catalogs  | Every literal key that the app, `@overworld/ui` and `@overworld/maps` use is in English, and every other language has English's keys, plural forms and variables                                                                                                 | `npm test` (`src/i18n/catalogs.test.ts`), in the Deploy PR Preview workflow |
-| Pages     | Every route, in `en-XA` and `en-Arab`: `<html lang>` and `dir`, and, for converted routes, that the title, visible text and user-facing attributes are pseudo-localized and the page doesn't scroll sideways                                                     | `npm run test:pseudo-locale`, in the Internationalization workflow      |
+| Pages     | Every route, in `en-XA` and `en-Arab`: `<html lang>` and `dir`, and that the title, visible text and user-facing attributes are pseudo-localized and the page doesn't scroll sideways                                                     | `npm run test:pseudo-locale`, in the Internationalization workflow      |
 | Build     | The production build doesn't contain the pseudo-locales                                                                                                                                                                                                          | The Internationalization workflow                                       |
 
 The routes are listed once, in `e2e/routes.ts`, for the accessibility and
@@ -168,11 +166,6 @@ that match those patterns out of its format check.
 
 Current exceptions:
 
-- Temporary `react/jsx-no-literals` overrides in `.oxlintrc.json`, one for each
-  area that isn't converted yet, each linking its issue. Each area's pull
-  request removes its override.
-- The `NOT_CONVERTED` list in `e2e/pseudo-locale.e2e.ts`, which skips the full
-  page check for routes whose areas aren't converted yet, linking their issues.
 - `src/test/**`: test fixtures render literal English, as tests do.
 - The page check allows `@wintermuted/ui-react`'s `Dialog` close text, "Close"
   and "Close dialog", which can't be changed in 1.2.0
@@ -188,7 +181,7 @@ Current exceptions:
 | Stops                                                         | `stops`, `stop/:id`                                                                      | Done                                                      |
 | Lines                                                         | `lines`, `lines/all`, `lines/max`, `lines/streetcar`, `lines/bus`, `lines/wes`, `lines/:id` | Done                                                      |
 | Trip planner                                                  | `planner`                                                                                | Done                                                      |
-| Bookmarks                                                     | `bookmarks`                                                                              | [#1064](https://github.com/wintermuted/overworld/issues/1064) |
+| Bookmarks                                                     | `bookmarks`                                                                              | Done                                                      |
 | Nearby places                                                 | `nearby`, `nearby/places`, `nearby/places/:placeId`                                      | Done                                                      |
 | Nearby stops and routes                                       | `nearby/stops`, `nearby/routes`, `nearby/simple-routes` and their detail routes          | Done                                                      |
 | Nearby directions                                             | `nearby/planner`, `nearby/directions`, `nearby/directions/arrivals`, `nearby/directions/trip` | Done                                                      |

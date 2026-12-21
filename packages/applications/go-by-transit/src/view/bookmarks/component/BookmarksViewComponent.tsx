@@ -29,7 +29,11 @@ export default function BookmarksViewComponent(props: Props) {
   return (
     <div id="bookmarks-view-container" className="transit-container">
       <br />
-      {routeBookmarkError && <p role="alert">{routeBookmarkError}</p>}
+      {routeBookmarkError && (
+        <p role="alert" translate="no">
+          {routeBookmarkError}
+        </p>
+      )}
       <div className="transit-columns">
         <div className="transit-column">
           <BookmarkedStops bookmarks={bookmarks} />
