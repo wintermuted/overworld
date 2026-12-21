@@ -35,6 +35,53 @@ export type WalkingRoute =
     }
   | { status: "unreachable" | "uncertain" };
 
+/**
+ * Why a walking request failed, grouped by what the user can do about it:
+ *
+ * - `invalidInput`: the origin, a stop or a stop ID isn't valid.
+ * - `notConfigured`: no Mapbox access token is set.
+ * - `network`: Mapbox couldn't be reached.
+ * - `rateLimited`: Mapbox's request limit was reached.
+ * - `rejected`: Mapbox refused the request, such as for the token's
+ *   restrictions.
+ * - `invalidResponse`: Mapbox returned data that can't be read or used.
+ * - `unknown`: anything else.
+ */
+export type WalkingErrorCode =
+  | "invalidInput"
+  | "notConfigured"
+  | "network"
+  | "rateLimited"
+  | "rejected"
+  | "invalidResponse"
+  | "unknown";
+
+/**
+ * An error from a walking request. The message is English for logs; show the
+ * user text for `code` instead.
+ */
+export class WalkingError extends Error {
+  /**
+   * Creates a walking error.
+   *
+   * @param message - The English message, for logs.
+   * @param code - Why the request failed.
+   */
+  constructor(
+    message: string,
+    public readonly code: WalkingErrorCode,
+  ) {
+    super(message);
+    this.name = "WalkingError";
+    Object.setPrototypeOf(this, WalkingError.prototype);
+  }
+}
+
+/** Returns the {@link WalkingErrorCode} for a caught error: `unknown` unless it's a {@link WalkingError}. */
+export function walkingErrorCode(error: unknown): WalkingErrorCode {
+  return error instanceof WalkingError ? error.code : "unknown";
+}
+
 /** A point Mapbox snapped a requested coordinate to. */
 interface Waypoint {
   /** The distance from the requested coordinate, in meters. */
@@ -99,7 +146,7 @@ export function clearWalkingCache() {
 /** Returns a cached value, or `undefined` if it is missing or has expired. */
 function readCache<T>(
   cache: Map<string, CacheEntry<T>>,
-  key: string
+  key: string,
 ): T | undefined {
   const entry = cache.get(key);
   if (entry?.expires > Date.now()) return entry.value;
@@ -140,8 +187,8 @@ function validCoordinates(point: number[]): boolean {
 /**
  * Checks that an origin and a stop can be routed between.
  *
- * @throws `Error` if the origin or stop coordinates, or the stop's ID, are
- *   invalid.
+ * @throws `WalkingError` with code `invalidInput` if the origin or stop
+ *   coordinates, or the stop's ID, are invalid.
  */
 function validateInput(origin: number[], stop: WalkingStop) {
   if (
@@ -150,8 +197,9 @@ function validateInput(origin: number[], stop: WalkingStop) {
     !Number.isSafeInteger(stop.locid) ||
     stop.locid <= 0
   ) {
-    throw new Error(
-      "Walking estimates require valid current-location and stop coordinates."
+    throw new WalkingError(
+      "Walking estimates require valid current-location and stop coordinates.",
+      "invalidInput",
     );
   }
 }
@@ -180,41 +228,50 @@ function validMetric(value: number): boolean {
  * @param signal - Cancels the request.
  * @returns The parsed JSON response, unchecked.
  * @throws `DOMException` named `AbortError` if `signal` is aborted.
- * @throws `Error` if no access token is set, the network request fails, the
- *   response isn't OK or its body isn't JSON. The message is user-facing.
+ * @throws `WalkingError` if no access token is set (`notConfigured`), the
+ *   network request fails (`network`), the response is a 429 (`rateLimited`)
+ *   or otherwise isn't OK (`rejected`), or its body isn't JSON
+ *   (`invalidResponse`).
  */
 async function request<T>(
   endpoint: "directions-matrix/v1" | "directions/v5",
   coordinates: number[][],
   parameters: Record<string, string>,
-  signal: AbortSignal
+  signal: AbortSignal,
 ): Promise<T> {
   checkCancelled(signal);
   const token = accessToken;
-  if (!token) throw new Error("Mapbox walking routing is not configured.");
+  if (!token)
+    throw new WalkingError(
+      "Mapbox walking routing is not configured.",
+      "notConfigured",
+    );
   const query = new URLSearchParams({ ...parameters, access_token: token });
   const points = coordinates.map((point) => point.join(",")).join(";");
   let response: Response;
   try {
     response = await fetch(
       `https://api.mapbox.com/${endpoint}/mapbox/walking/${points}?${query}`,
-      { cache: "no-store", signal }
+      { cache: "no-store", signal },
     );
   } catch {
     checkCancelled(signal);
-    throw new Error(
-      "Could not reach Mapbox walking routing. Check your connection and retry."
+    throw new WalkingError(
+      "Could not reach Mapbox walking routing. Check your connection and retry.",
+      "network",
     );
   }
   checkCancelled(signal);
   if (response.status === 429) {
-    throw new Error(
-      "Mapbox walking request limit reached. Wait before retrying."
+    throw new WalkingError(
+      "Mapbox walking request limit reached. Wait before retrying.",
+      "rateLimited",
     );
   }
   if (!response.ok) {
-    throw new Error(
-      `Walking routing failed (HTTP ${response.status}). Check Mapbox routing access and token restrictions.`
+    throw new WalkingError(
+      `Walking routing failed (HTTP ${response.status}). Check Mapbox routing access and token restrictions.`,
+      "rejected",
     );
   }
   let result: T;
@@ -222,7 +279,10 @@ async function request<T>(
     result = await response.json();
   } catch {
     checkCancelled(signal);
-    throw new Error("Mapbox returned unreadable walking routing data.");
+    throw new WalkingError(
+      "Mapbox returned unreadable walking routing data.",
+      "invalidResponse",
+    );
   }
   checkCancelled(signal);
   return result;
@@ -240,16 +300,22 @@ function stopKey(origin: number[], stop: WalkingStop) {
  * @param origin - The start point, as `[longitude, latitude]`.
  * @param stop - The stop to walk to.
  * @param signal - Cancels the request.
- * @throws `Error` if the origin or stop is invalid, or the request fails.
+ * @throws `WalkingError` if the origin or stop is invalid, or the request
+ *   fails.
  * @throws `DOMException` named `AbortError` if `signal` is aborted.
  */
 export async function getWalkingRoute(
   origin: number[],
   stop: WalkingStop,
-  signal: AbortSignal
+  signal: AbortSignal,
 ): Promise<WalkingRoute> {
   validateInput(origin, stop);
-  return requestWalkingPath(origin, [stop.lng, stop.lat], stopKey(origin, stop), signal);
+  return requestWalkingPath(
+    origin,
+    [stop.lng, stop.lat],
+    stopKey(origin, stop),
+    signal,
+  );
 }
 
 /**
@@ -259,18 +325,26 @@ export async function getWalkingRoute(
  * @param origin - The start point, as `[longitude, latitude]`.
  * @param destination - The end point, as `[longitude, latitude]`.
  * @param signal - Cancels the request.
- * @throws `Error` if either point is invalid, or the request fails.
+ * @throws `WalkingError` if either point is invalid, or the request fails.
  * @throws `DOMException` named `AbortError` if `signal` is aborted.
  */
 export async function getWalkingPath(
   origin: number[],
   destination: number[],
-  signal: AbortSignal
+  signal: AbortSignal,
 ): Promise<WalkingRoute> {
   if (!validCoordinates(origin) || !validCoordinates(destination)) {
-    throw new Error("Walking paths require valid endpoint coordinates.");
+    throw new WalkingError(
+      "Walking paths require valid endpoint coordinates.",
+      "invalidInput",
+    );
   }
-  return requestWalkingPath(origin, destination, JSON.stringify([origin, destination]), signal);
+  return requestWalkingPath(
+    origin,
+    destination,
+    JSON.stringify([origin, destination]),
+    signal,
+  );
 }
 
 /**
@@ -281,14 +355,15 @@ export async function getWalkingPath(
  * @param destination - The end point, as `[longitude, latitude]`.
  * @param key - The key to cache the result under.
  * @param signal - Cancels the request.
- * @throws `Error` if the request fails or Mapbox returns an invalid route.
+ * @throws `WalkingError` if the request fails or Mapbox returns an invalid
+ *   route.
  * @throws `DOMException` named `AbortError` if `signal` is aborted.
  */
 async function requestWalkingPath(
   origin: number[],
   destination: number[],
   key: string,
-  signal: AbortSignal
+  signal: AbortSignal,
 ): Promise<WalkingRoute> {
   checkCancelled(signal);
   const cached = readCache(routeCache, key);
@@ -300,7 +375,7 @@ async function requestWalkingPath(
       geometries: "geojson",
       overview: "full",
     },
-    signal
+    signal,
   );
   let result: WalkingRoute;
   if (data?.code === "NoRoute") {
@@ -321,7 +396,10 @@ async function requestWalkingPath(
       data.waypoints?.length !== 2 ||
       !data.waypoints.every(validWaypoint)
     ) {
-      throw new Error("Mapbox returned an invalid walking route.");
+      throw new WalkingError(
+        "Mapbox returned an invalid walking route.",
+        "invalidResponse",
+      );
     }
     result = data.waypoints.some((point) => point.distance > MAX_SNAP_METERS)
       ? { status: "uncertain" }
@@ -351,17 +429,17 @@ async function requestWalkingPath(
  * @param stops - The stops to walk to. Duplicates by `locid` are ignored.
  * @param signal - Cancels the requests.
  * @returns The estimate for each stop, by location ID.
- * @throws `Error` if the origin or a stop is invalid, a request fails or
- *   Mapbox returns invalid data.
+ * @throws `WalkingError` if the origin or a stop is invalid, a request fails
+ *   or Mapbox returns invalid data.
  * @throws `DOMException` named `AbortError` if `signal` is aborted.
  */
 export async function getWalkingEstimates(
   origin: number[],
   stops: WalkingStop[],
-  signal: AbortSignal
+  signal: AbortSignal,
 ): Promise<Map<number, WalkingEstimate>> {
   const unique = Array.from(
-    new Map(stops.map((stop) => [stop.locid, stop])).values()
+    new Map(stops.map((stop) => [stop.locid, stop])).values(),
   ).sort((a, b) => a.locid - b.locid);
   unique.forEach((stop) => validateInput(origin, stop));
   checkCancelled(signal);
@@ -393,7 +471,7 @@ export async function getWalkingEstimates(
         destinations: batch.map((_, index) => String(index + 1)).join(";"),
         sources: "0",
       },
-      signal
+      signal,
     );
     if (
       data?.code !== "Ok" ||
@@ -412,11 +490,14 @@ export async function getWalkingEstimates(
         batch.forEach((stop) =>
           estimates.set(stop.locid, {
             status: data.code === "NoRoute" ? "unreachable" : "uncertain",
-          })
+          }),
         );
         continue;
       }
-      throw new Error("Mapbox returned invalid walking estimates.");
+      throw new WalkingError(
+        "Mapbox returned invalid walking estimates.",
+        "invalidResponse",
+      );
     }
     batch.forEach((stop, index) => {
       const meters = data.distances[0][index];
@@ -425,8 +506,9 @@ export async function getWalkingEstimates(
       if (meters === null && seconds === null) {
         estimate = { status: "unreachable" };
       } else if (!validMetric(meters) || !validMetric(seconds)) {
-        throw new Error(
-          "Mapbox returned an invalid walking distance or duration."
+        throw new WalkingError(
+          "Mapbox returned an invalid walking distance or duration.",
+          "invalidResponse",
         );
       } else if (
         data.sources[0].distance > MAX_SNAP_METERS ||

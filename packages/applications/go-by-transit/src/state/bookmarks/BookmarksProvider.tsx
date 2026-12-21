@@ -2,6 +2,7 @@ import React, { createContext, useContext, useMemo, useReducer } from "react";
 import { useTranslation } from "react-i18next";
 import {
   addStoredRouteToBookmarkGroup,
+  bookmarkErrorCode,
   fetchStoredBookmarkSections,
   fetchStoredBookmarks,
   fetchStoredRouteBookmarkGroups,
@@ -19,6 +20,7 @@ import {
   storeRouteBookmark,
   updateStoredBookmarkSection,
   updateStoredBookmarkSectionName,
+  type BookmarkErrorCode,
   type BookmarkSectionsProps,
   type RouteBookmark,
   type RouteBookmarkGroups,
@@ -26,6 +28,7 @@ import {
   type StoredBookmarks,
 } from "@overworld/bookmarks";
 import type { StopLocation } from "@overworld/trimet-client";
+import { bookmarkErrorText } from "../../i18n/errorText";
 
 /**
  * The kinds of bookmark data, each stored and reported on separately.
@@ -36,8 +39,8 @@ import type { StopLocation } from "@overworld/trimet-client";
  * - `routeGroups`: the routes in each bookmark section.
  */
 type Domain = "stops" | "routes" | "sections" | "routeGroups";
-/** Storage error messages for the user, by kind of bookmark data. */
-type BookmarkErrors = Partial<Record<Domain, string>>;
+/** Storage error codes, by kind of bookmark data. */
+type BookmarkErrorCodes = Partial<Record<Domain, BookmarkErrorCode>>;
 
 /** The user's bookmarks, loaded from local storage. */
 interface BookmarkState {
@@ -51,8 +54,8 @@ interface BookmarkState {
   routeGroups: RouteBookmarkGroups;
   /** The name typed into the new bookmark section field. */
   sectionName: string;
-  /** Messages for storage reads or writes that failed. */
-  errors: BookmarkErrors;
+  /** The error codes of storage reads or writes that failed. */
+  errorCodes: BookmarkErrorCodes;
 }
 
 /**
@@ -66,7 +69,7 @@ type Action =
   | { type: "sections"; value: BookmarkSectionsProps }
   | { type: "routeGroups"; value: RouteBookmarkGroups }
   | { type: "sectionName"; value: string }
-  | { type: "error"; domain: Domain; message: string };
+  | { type: "error"; domain: Domain; code: BookmarkErrorCode };
 
 /** Returns the bookmark state after applying an {@link Action}. */
 function reducer(state: BookmarkState, action: Action): BookmarkState {
@@ -76,21 +79,14 @@ function reducer(state: BookmarkState, action: Action): BookmarkState {
   if (action.type === "error") {
     return {
       ...state,
-      errors: { ...state.errors, [action.domain]: action.message },
+      errorCodes: { ...state.errorCodes, [action.domain]: action.code },
     };
   }
   return {
     ...state,
     [action.type]: action.value,
-    errors: { ...state.errors, [action.type]: undefined },
+    errorCodes: { ...state.errorCodes, [action.type]: undefined },
   };
-}
-
-/** Returns a message for a storage error, with a fallback for non-errors. */
-function errorMessage(error: unknown): string {
-  return error instanceof Error
-    ? error.message
-    : "Browser storage is unavailable.";
 }
 
 /**
@@ -98,13 +94,13 @@ function errorMessage(error: unknown): string {
  * and has its error recorded.
  */
 function loadInitialState(): BookmarkState {
-  const errors: BookmarkErrors = {};
+  const errorCodes: BookmarkErrorCodes = {};
   function read<T>(domain: Domain, load: () => T, empty: T): T {
     try {
       return load();
     } catch (error) {
       console.warn(`Could not load bookmark ${domain}.`, error);
-      errors[domain] = errorMessage(error);
+      errorCodes[domain] = bookmarkErrorCode(error);
       return empty;
     }
   }
@@ -114,7 +110,7 @@ function loadInitialState(): BookmarkState {
     sections: read("sections", fetchStoredBookmarkSections, {}),
     routeGroups: read("routeGroups", fetchStoredRouteBookmarkGroups, {}),
     sectionName: "",
-    errors,
+    errorCodes,
   };
 }
 
@@ -129,7 +125,7 @@ function createCommands(dispatch: React.Dispatch<Action>) {
       operation();
     } catch (error) {
       console.warn(`Could not save bookmark ${domain}.`, error);
-      dispatch({ type: "error", domain, message: errorMessage(error) });
+      dispatch({ type: "error", domain, code: bookmarkErrorCode(error) });
     }
   }
 
@@ -297,25 +293,32 @@ export function useBookmarkCommands() {
 }
 
 /**
- * Returns the storage error messages for some kinds of bookmark data, joined
- * into one string, or an empty string if there are none.
+ * Returns the storage error code for some kinds of bookmark data. When several
+ * kinds failed, the first one's code is returned.
  *
  * @param domains - The kinds of data to report on. When left out, all kinds
  *   are reported.
+ * @returns The error code, or `undefined` if there are no errors.
  */
-export function useBookmarkError(...domains: Domain[]) {
-  const { errors } = useBookmarks();
-  const messages = domains.length
-    ? domains.map((domain) => errors[domain])
-    : Object.values(errors);
-  return messages.filter(Boolean).join(" ");
+export function useBookmarkError(
+  ...domains: Domain[]
+): BookmarkErrorCode | undefined {
+  const { errorCodes } = useBookmarks();
+  const codes = domains.length
+    ? domains.map((domain) => errorCodes[domain])
+    : Object.values(errorCodes);
+  return codes.find(Boolean);
 }
 
 /** Shows an alert when bookmarks can't be read from or saved to storage. */
 export function BookmarkStorageErrors() {
   const { t } = useTranslation();
-  const error = useBookmarkError();
-  return error ? (
-    <p role="alert">{t("bookmarks.storageError", { error })}</p>
+  const errorCode = useBookmarkError();
+  return errorCode ? (
+    <p role="alert">
+      {t("bookmarks.storageError", {
+        reason: bookmarkErrorText(t, errorCode),
+      })}
+    </p>
   ) : null;
 }

@@ -1,9 +1,33 @@
 import { vehicleIsFresh } from "./vehicleFreshness";
 import { useEffect, useRef, useState } from "react";
 import { VehicleRequestError } from "./vehicles";
-import type { VehicleBounds, VehiclePosition, VehicleSnapshot } from "./interfaces/vehicles";
+import type {
+  VehicleBounds,
+  VehiclePosition,
+  VehicleSnapshot,
+} from "./interfaces/vehicles";
 
 const POLL_MS = 15000;
+
+/**
+ * Something to tell the user about a vehicle feed, beyond its status:
+ *
+ * - `expired`: some positions expired, and the feed is waiting for fresh reports.
+ * - `rejected`: some vehicle reports couldn't be shown.
+ * - `noRecentReport`: some vehicles have no recent position report.
+ * - `accessUnavailable`: a permanent failure stopped updates until `retry` is called.
+ * - `timedOut`: the latest request timed out, and it will retry.
+ * - `unavailable`: the latest request failed, and it will retry.
+ * - `paused`: updates are paused while the tab is hidden.
+ */
+export type VehicleFeedMessageCode =
+  | "expired"
+  | "rejected"
+  | "noRecentReport"
+  | "accessUnavailable"
+  | "timedOut"
+  | "unavailable"
+  | "paused";
 
 /** The live vehicle positions shown on a map, and the state of the feed that supplies them. */
 export interface VehicleFeed {
@@ -24,8 +48,11 @@ export interface VehicleFeed {
   updatedAt?: number;
   /** The number of vehicle reports in the latest response that couldn't be shown. */
   rejected: number;
-  /** A message for the user about the feed's state. `undefined` when there is nothing to say. */
-  message?: string;
+  /**
+   * What to tell the user about the feed's state. Map it to text for the user. `undefined` when
+   * there is nothing to say.
+   */
+  messageCode?: VehicleFeedMessageCode;
 }
 
 /** The map view that {@link useVehiclePositions} loads vehicles for. */
@@ -45,7 +72,9 @@ export interface VehicleViewport {
  * It should reject with a {@link VehicleRequestError} to control retries.
  */
 export type VehiclePositionRequest = (
-  bounds: VehicleBounds | undefined, signal: AbortSignal, vehicleId?: string
+  bounds: VehicleBounds | undefined,
+  signal: AbortSignal,
+  vehicleId?: string,
 ) => Promise<VehicleSnapshot>;
 
 /**
@@ -68,11 +97,19 @@ export function useVehiclePositions(
   viewport: VehicleViewport | undefined,
   enabled: boolean,
   getVehicles: VehiclePositionRequest,
-  vehicleId?: string
+  vehicleId?: string,
 ) {
-  const [feed, setFeed] = useState<VehicleFeed>({ vehicles: [], rejected: 0, status: "loading" });
+  const [feed, setFeed] = useState<VehicleFeed>({
+    vehicles: [],
+    rejected: 0,
+    status: "loading",
+  });
   const [attempt, setAttempt] = useState(0);
-  const lastReport = useRef<{ viewport: VehicleViewport; feed: VehicleFeed; clock: { server: number; received: number } }>(undefined);
+  const lastReport = useRef<{
+    viewport: VehicleViewport;
+    feed: VehicleFeed;
+    clock: { server: number; received: number };
+  }>(undefined);
 
   useEffect(() => {
     if (!viewport || !enabled) {
@@ -94,8 +131,16 @@ export function useVehiclePositions(
     if (vehicleId && cached?.viewport === viewport) {
       clock = cached.clock;
       const now = clock.server + Date.now() - clock.received;
-      const vehicles = cached.feed.vehicles.filter(vehicle => vehicle.id === vehicleId && vehicleIsFresh(vehicle, now));
-      if (vehicles.length) current = { ...cached.feed, vehicles, status: "loading", message: undefined };
+      const vehicles = cached.feed.vehicles.filter(
+        (vehicle) => vehicle.id === vehicleId && vehicleIsFresh(vehicle, now),
+      );
+      if (vehicles.length)
+        current = {
+          ...cached.feed,
+          vehicles,
+          status: "loading",
+          messageCode: undefined,
+        };
     }
 
     function publish(next: VehicleFeed) {
@@ -116,18 +161,24 @@ export function useVehiclePositions(
     function schedule(delay: number) {
       clearTimeout(nextRequest);
       if (!disposed && !document.hidden && !permanentFailure) {
-        nextRequest = setTimeout(refresh, Math.max(delay, retryNotBefore - Date.now()));
+        nextRequest = setTimeout(
+          refresh,
+          Math.max(delay, retryNotBefore - Date.now()),
+        );
       }
     }
 
     function expire() {
       const now = clock.server + Date.now() - clock.received;
-      const vehicles = current.vehicles.filter(vehicle => vehicleIsFresh(vehicle, now));
+      const vehicles = current.vehicles.filter((vehicle) =>
+        vehicleIsFresh(vehicle, now),
+      );
       if (vehicles.length !== current.vehicles.length) {
         publish({
-          ...current, vehicles,
+          ...current,
+          vehicles,
           status: current.status === "current" ? "delayed" : current.status,
-          message: "Some vehicle positions expired. Waiting for fresh reports.",
+          messageCode: "expired",
         });
       }
     }
@@ -139,43 +190,73 @@ export function useVehiclePositions(
       controller = new AbortController();
       const signal = controller.signal;
       let timedOut = false;
-      timeout = setTimeout(() => { timedOut = true; controller.abort(); }, 20000);
+      timeout = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, 20000);
       try {
-        const snapshot = await getVehicles(vehicleId ? undefined : viewport.getBounds(), signal, vehicleId);
+        const snapshot = await getVehicles(
+          vehicleId ? undefined : viewport.getBounds(),
+          signal,
+          vehicleId,
+        );
         if (disposed || signal.aborted || generation !== request) return;
-        const previous = new Map(current.vehicles.map(vehicle => [vehicle.id, vehicle]));
+        const previous = new Map(
+          current.vehicles.map((vehicle) => [vehicle.id, vehicle]),
+        );
         clock = { server: snapshot.queryTime, received: Date.now() };
         let expired = 0;
-        const vehicles = snapshot.vehicles.map(vehicle => {
-          const cached = previous.get(vehicle.id);
-          return cached && cached.time > vehicle.time ? cached : vehicle;
-        }).filter(vehicle => {
-          if (vehicleIsFresh(vehicle, snapshot.queryTime)) return true;
-          expired += 1;
-          return false;
-        });
+        const vehicles = snapshot.vehicles
+          .map((vehicle) => {
+            const cached = previous.get(vehicle.id);
+            return cached && cached.time > vehicle.time ? cached : vehicle;
+          })
+          .filter((vehicle) => {
+            if (vehicleIsFresh(vehicle, snapshot.queryTime)) return true;
+            expired += 1;
+            return false;
+          });
         failures = 0;
         retryNotBefore = 0;
         publish({
-          vehicles, rejected: snapshot.rejected, updatedAt: Date.now(),
-          status: expired || snapshot.rejected ? "delayed" : vehicles.length ? "current" : "empty",
-          message: snapshot.rejected ? "Some vehicle reports could not be displayed." :
-            expired ? "Some vehicles have no recent position report." : undefined,
+          vehicles,
+          rejected: snapshot.rejected,
+          updatedAt: Date.now(),
+          status:
+            expired || snapshot.rejected
+              ? "delayed"
+              : vehicles.length
+                ? "current"
+                : "empty",
+          messageCode: snapshot.rejected
+            ? "rejected"
+            : expired
+              ? "noRecentReport"
+              : undefined,
         });
         schedule(POLL_MS);
       } catch (error) {
-        if (disposed || generation !== request || (signal.aborted && !timedOut)) return;
+        if (disposed || generation !== request || (signal.aborted && !timedOut))
+          return;
         failures += 1;
-        permanentFailure = error instanceof VehicleRequestError && error.permanent;
-        const retryAfter = error instanceof VehicleRequestError ? error.retryAfterMs : 0;
-        const delay = Math.max(Math.min(POLL_MS * 2 ** (failures - 1), 120000), retryAfter);
+        permanentFailure =
+          error instanceof VehicleRequestError && error.permanent;
+        const retryAfter =
+          error instanceof VehicleRequestError ? error.retryAfterMs : 0;
+        const delay = Math.max(
+          Math.min(POLL_MS * 2 ** (failures - 1), 120000),
+          retryAfter,
+        );
         retryNotBefore = Date.now() + delay;
         expire();
         publish({
-          ...current, status: "error",
-          message: permanentFailure ? "Vehicle access is unavailable. Try again later." :
-            timedOut ? "Vehicle updates timed out. Retrying shortly." :
-              "Vehicle updates are unavailable. Retrying shortly.",
+          ...current,
+          status: "error",
+          messageCode: permanentFailure
+            ? "accessUnavailable"
+            : timedOut
+              ? "timedOut"
+              : "unavailable",
         });
         if (!permanentFailure) schedule(delay);
       } finally {
@@ -193,9 +274,13 @@ export function useVehiclePositions(
       cancel();
       expire();
       if (document.hidden) {
-        publish({ ...current, status: "paused", message: "Vehicle updates paused while this tab is hidden." });
+        publish({ ...current, status: "paused", messageCode: "paused" });
       } else {
-        publish({ ...current, status: permanentFailure ? "error" : "loading", message: undefined });
+        publish({
+          ...current,
+          status: permanentFailure ? "error" : "loading",
+          messageCode: undefined,
+        });
         schedule(0);
       }
     }
@@ -211,7 +296,9 @@ export function useVehiclePositions(
 
     publish(current);
     const expiryTimer = setInterval(expire, 1000);
-    const unsubscribeMove = vehicleId ? undefined : viewport.subscribeMove(viewportChanged);
+    const unsubscribeMove = vehicleId
+      ? undefined
+      : viewport.subscribeMove(viewportChanged);
     const unsubscribeRemove = viewport.subscribeRemove(dispose);
     document.addEventListener("visibilitychange", visibilityChanged);
     if (document.hidden) visibilityChanged();
@@ -219,5 +306,5 @@ export function useVehiclePositions(
     return dispose;
   }, [viewport, enabled, attempt, vehicleId, getVehicles]);
 
-  return { ...feed, retry: () => setAttempt(value => value + 1) };
+  return { ...feed, retry: () => setAttempt((value) => value + 1) };
 }

@@ -3,3 +3,4 @@ export * from "./bookmarks.localstorage";
 export * from "./routeBookmarks";
 export * from "./bookmarkShortcuts";
 export * from "./routeBookmarkGroups";
+export * from "./errors";

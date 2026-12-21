@@ -11,6 +11,7 @@ import { useFormatters } from "@overworld/i18n";
 import type { TFunction } from "i18next";
 import React, { useEffect } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { walkingErrorText } from "../../../i18n/errorText";
 import { Link } from "react-router-dom";
 import {
   StopData,
@@ -154,12 +155,9 @@ export default function NearbyStops({
       {walkingEnabled && walking.status === "error" && (
         <div role="alert">
           <p>
-            <Trans
-              t={t}
-              i18nKey="nearbyStops.stops.walkingFailed"
-              values={{ error: walking.error }}
-              components={{ error: <span translate="no" /> }}
-            />
+            {t("nearbyStops.stops.walkingFailed", {
+              reason: walkingErrorText(t, walking.errorCode ?? "unknown"),
+            })}
           </p>
           <Button variant="secondary" onClick={walking.refresh}>
             {t("nearbyStops.routes.walkingRetry")}
