@@ -11,7 +11,7 @@ Use this skill for `npm ci` failures involving a package mirror, the locked
 
 ## Diagnose before changing anything
 
-1. Inspect the error, `node --version`, `npm --version`, `.nvmrc`, the Volta pin,
+1. Inspect the error, `node --version`, `npm --version`, `.nvmrc`,
    and `npm config get registry`. Do not print full npm configuration, auth tokens,
    or credentials. Select the pinned runtime if engine warnings show another
    Node version. Do not change the user's global runtime default.

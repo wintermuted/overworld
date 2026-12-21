@@ -7,7 +7,9 @@
   before committing. Installs through a private registry mirror write the
   mirror's URLs into `package-lock.json`, and CI rejects lockfiles that resolve
   from registries other than `https://registry.npmjs.org/`.
-- Use the Node version in `.nvmrc` and the matching `package.json` Volta pin.
+- Use the Node line in `.nvmrc`, the only Node pin. Workflows read it with
+  `node-version-file: .nvmrc`, and `engines.node` starts at the same line. Don't
+  add a Volta pin, a `.node-version` file or a hard-coded `node-version`.
   Resolve an engine mismatch by selecting that runtime, not weakening engines.
 - Start with `npm ci`. Distinguish registry HTTP errors, TLS/network failures,
   runtime warnings, and npm install-script approval warnings.

@@ -51,7 +51,7 @@ and adding tenants.
 
 ## Run locally
 
-From the repository root, use Node.js **26.13.1** (see [`.nvmrc`](.nvmrc)) and npm:
+From the repository root, use Node.js **26** (see [`.nvmrc`](.nvmrc)) and npm:
 
 ```powershell
 npm ci
