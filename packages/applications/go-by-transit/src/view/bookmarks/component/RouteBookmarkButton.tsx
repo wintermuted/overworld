@@ -1,5 +1,6 @@
 import { BookmarkToggle } from "@overworld/ui";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { TrimetRoute } from "../../../api/trimet/interfaces/routes";
 
 /** Props for {@link RouteBookmarkButton}. */
@@ -24,6 +25,7 @@ export default function RouteBookmarkButton({
   onBookmark,
   onRemove,
 }: Props) {
+  const { t } = useTranslation();
   return (
     <div>
       <BookmarkToggle
@@ -31,12 +33,18 @@ export default function RouteBookmarkButton({
           isBookmarked ? onRemove(route.route) : onBookmark(route)
         }
         isBookmarked={isBookmarked}
-        bookmarkLabel={`Bookmark Route ${route.route}`}
-        removeLabel={`Remove Route ${route.route} bookmark`}
+        bookmarkLabel={t("bookmarks.routes.bookmark", { route: route.route })}
+        removeLabel={t("bookmarks.routes.removeBookmark", {
+          route: route.route,
+        })}
         showLabel
         showIcon={false}
       />
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p role="alert" translate="no">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

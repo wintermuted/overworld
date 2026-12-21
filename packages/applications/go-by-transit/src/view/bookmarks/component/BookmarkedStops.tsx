@@ -1,6 +1,7 @@
 import { Card, CardBody, CardHeader } from "@wintermuted/ui-react";
 import { isEmpty, map } from "lodash";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { StopLocation } from "../../../api/trimet/interfaces/types";
 import StopContainer from "../../nearbyStops/containers/StopContainer";
 
@@ -35,18 +36,19 @@ function getBookmarks(bookmarks: StopLocation[]) {
  * when there are none.
  */
 function BookmarkedStops({ bookmarks }: Props) {
+  const { t } = useTranslation();
   if (isEmpty(bookmarks)) {
     return (
       <Card>
-        <CardHeader>Uncategorized Bookmarks</CardHeader>
-        <CardBody>Bookmark a stop and see it here.</CardBody>
+        <CardHeader>{t("bookmarks.stops.emptyTitle")}</CardHeader>
+        <CardBody>{t("bookmarks.stops.empty")}</CardBody>
       </Card>
     );
   }
 
   return (
     <div>
-      <h2 style={{ fontSize: "1.5rem" }}>Stops</h2>
+      <h2 style={{ fontSize: "1.5rem" }}>{t("bookmarks.stops.title")}</h2>
       {getBookmarks(bookmarks)}
     </div>
   );

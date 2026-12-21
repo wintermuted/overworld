@@ -2,10 +2,7 @@
 // from the catalog, a wrong <html lang> or dir, and sideways scrolling. Run with
 // `npx nx run @overworld/go-by-transit:pseudo-locale`. See docs/internationalization.md.
 import { expect, test, type Page } from "@playwright/test";
-import {
-  expectPseudoLocalized,
-  findPseudoLocaleProblems,
-} from "../../../../tools/i18n/pseudo-locale-page";
+import { expectPseudoLocalized } from "../../../../tools/i18n/pseudo-locale-page";
 import { PORTLAND, stubNetwork } from "./network";
 import { PAGES } from "./routes";
 
@@ -16,21 +13,6 @@ const LOCALES = ["en-XA", "en-Arab"] as const;
 // https://github.com/wintermuted/wintermuted-ui/issues/166. The text isn't
 // from the catalog, so the pseudo-locales leave it unchanged. Longest first.
 const ALLOW = ["Close dialog", "Close"];
-
-// Until every area's text is in the catalog, a route skips the full check until
-// the issues of every area it shows are closed. Each area's pull request removes
-// its issue from the routes.
-const NOT_CONVERTED: Record<string, number[]> = {
-  "lines/100": [1064],
-  bookmarks: [1064],
-};
-
-/** Returns the issue links for a route that isn't converted yet, or an empty string. */
-function pendingIssues(route: string) {
-  return (NOT_CONVERTED[route] ?? [])
-    .map((issue) => `https://github.com/wintermuted/overworld/issues/${issue}`)
-    .join(" ");
-}
 
 /** Waits for the app to render the page and finish loading its data. */
 async function ready(page: Page) {
@@ -46,20 +28,7 @@ test.beforeEach(async ({ page, baseURL }) => {
 
 for (const { name, route } of PAGES) {
   for (const locale of LOCALES) {
-    test(`${name} (${route}) sets <html lang> and dir in ${locale}`, async ({
-      page,
-    }) => {
-      await page.goto(`${route}?lng=${locale}`);
-      await ready(page);
-      const problems = await findPseudoLocaleProblems(page, { locale });
-      expect(problems.filter((problem) => problem.startsWith("<html"))).toEqual(
-        [],
-      );
-    });
-
     test(`${name} (${route}) works in ${locale}`, async ({ page }) => {
-      const issues = pendingIssues(route);
-      test.skip(Boolean(issues), `Not converted yet: ${issues}`);
       await expectPseudoLocalized(page, route, { locale, ready, allow: ALLOW });
     });
   }
