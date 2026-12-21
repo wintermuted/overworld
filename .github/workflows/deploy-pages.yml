@@ -117,8 +117,11 @@ jobs:
 
       - name: Deploy to gh-pages
         if: ${{ (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && (github.event_name == 'push' || inputs.publish) }}
-        uses: peaceiris/actions-gh-pages@v3
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./build
-          keep_files: true
+        # Keeps the PR previews and retries on the new gh-pages tip when a preview pushed first (#1084).
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          node scripts/publish-gh-pages.mjs
+          --source build
+          --target .
+          --message "deploy: ${{ github.sha }}"

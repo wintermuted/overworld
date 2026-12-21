@@ -60,6 +60,9 @@ jobs:
       - name: Test app download size reporting
         run: node --test scripts/report-app-size.test.mjs
 
+      - name: Test gh-pages publishing
+        run: npm run test:gh-pages
+
       - name: Typecheck
         run: npx nx run-many -t typecheck
 
@@ -90,12 +93,14 @@ jobs:
         run: test -s build/storybook/index.html && test -s build/storybook/iframe.html && test -s build/storybook/index.json
 
       - name: Deploy to gh-pages
-        uses: peaceiris/actions-gh-pages@v3
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./build
-          destination_dir: pr-${{ github.event.pull_request.number }}
-          keep_files: true
+        # Retries on the new gh-pages tip when another preview or deploy pushed first (#1084).
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          node scripts/publish-gh-pages.mjs
+          --source build
+          --target pr-${{ github.event.pull_request.number }}
+          --message "Deploy preview for PR #${{ github.event.pull_request.number }} from ${{ github.event.pull_request.head.sha }}"
 
       - name: Comment PR
         uses: actions/github-script@v7
