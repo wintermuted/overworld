@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import i18n from "./i18n";
 import "@wintermuted/ui-theme/index.css";
 import "font-awesome/css/font-awesome.css";
+import "@overworld/ui/directional-icons.css";
 
 const preview: Preview = {
   globalTypes: {
