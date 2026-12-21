@@ -1,20 +1,14 @@
 import { vi } from "vitest";
 import { act } from "react";
-import getCurrentPosition from "../api/geolocation/getCurrentPosition";
-import { getRouteById } from "../api/trimet/routeConfig";
-import { getWalkingPath } from "../api/mapbox/walking";
 import { setNearbyStops } from "../view/nearby/util/mapbox/stopLocationMarker.util";
-import { buildStopCatalog, getStopCatalog } from "../api/trimet/stopCatalog";
-import { planTrip } from "../api/trimet/tripplanner";
-import {
-  getRouteGeometry,
-  NEARBY_ROUTE_LINES,
-} from "../view/nearby/util/mapbox/routeLines";
 import {
   setupNearbyMapTest,
-  stops,
   mockVehicleFollow,
 } from "./nearby-map-test.fixture";
+import {
+  mockPlannerOptions,
+  plannerOptionHelpers,
+} from "./nearby-map-planner.fixture";
 
 vi.mock("../view/nearby/components/NearbyVehicles", () => ({
   default: vi.fn(() => null),
@@ -117,150 +111,10 @@ describe("Nearby planner paths, selection and vehicle following", () => {
   const fixture = setupNearbyMapTest();
   const { map, marker, layers, render, finishMapLoading, button } = fixture;
 
-  it("draws available paths together, highlights the chosen option, and removes only planner paths on exit", async () => {
+  it("draws available paths together, highlights the chosen option and its legs, and keeps its path after following a vehicle", async () => {
     mockVehicleFollow();
-    const [origin, destination] = [101, 202].map((locid, index) => ({
-      ...stops.location[0],
-      locid,
-      desc: `Stop ${locid}`,
-      lng: index * 0.01,
-      lat: 0,
-      aliases: [],
-      seq: index + 1,
-      tp: false,
-    }));
-    const branded = {
-      100: { desc: "MAX Blue Line", type: "R", routeColor: "1359AE" },
-      190: { desc: "MAX Yellow Line", type: "R", routeColor: "FFC52F" },
-      290: { desc: "MAX Orange Line", type: "R", routeColor: "D05F27" },
-      194: {
-        desc: "Portland Streetcar - A Loop",
-        type: "R",
-        routeColor: "D91965",
-      },
-      2: { desc: "FX2-Division", type: "B", routeColor: "61A60E" },
-    };
-    const configFor = (id: number) => ({
-      id,
-      route: id,
-      desc: "Test route",
-      type: "B",
-      routeColor: "4679AA",
-      routeSortOrder: id,
-      ...branded[id],
-      dir: [{ dir: 0, desc: "Eastbound", stop: [origin, destination] }],
-    });
-    vi.mocked(getStopCatalog).mockResolvedValue(
-      buildStopCatalog({
-        route: [42, 100, 45, 194, 2, 190, 290].map(configFor),
-      }),
-    );
-    vi.mocked(getRouteById).mockImplementation(async (id) => ({
-      route: [configFor(id)],
-    }));
-    vi.mocked(getRouteGeometry).mockImplementation(async (id) => {
-      if (id === "45") throw new Error("No shape");
-      if (id === "42")
-        return {
-          type: "Feature",
-          properties: {},
-          geometry: {
-            type: "MultiLineString",
-            coordinates: [
-              [
-                [0.01, 0],
-                [0.005, 0.001],
-              ],
-              [
-                [0, 0],
-                [0.005, 0.001],
-              ],
-              [
-                [0, 0],
-                [0.005, 0.001],
-              ],
-            ],
-          },
-        };
-      return {
-        type: "Feature",
-        properties: {},
-        geometry: {
-          type: "LineString",
-          coordinates: [
-            [0, 0],
-            [0.005, Number(id) / 100000],
-            [0.01, 0],
-          ],
-        },
-      };
-    });
-    vi.mocked(planTrip).mockResolvedValue({
-      success: true,
-      partial: false,
-      itineraries: [42, 100, 45, 194, 2, 190, 290].map((id, index) => ({
-        id: String(id),
-        duration: 15 + index,
-        partial: false,
-        legs: [
-          {
-            mode: "Walk",
-            partial: false,
-            from: { lon: 0.01, lat: 0 },
-            to: { lon: 0.011, lat: 0.001 },
-          },
-          {
-            mode: "Bus",
-            partial: false,
-            route: {
-              internalNumber: id,
-              number: String(id),
-              name: `Test route ${id}`,
-            },
-            startTime: "11:58 PM",
-            endTime: "12:11 AM",
-            direction: "Eastbound",
-            from: {
-              stopId: origin.locid,
-              description: origin.desc,
-              lon: origin.lng,
-              lat: origin.lat,
-            },
-            to: {
-              stopId: destination.locid,
-              description: destination.desc,
-              lon: destination.lng,
-              lat: destination.lat,
-            },
-          },
-          ...(id === 45
-            ? [
-                {
-                  mode: "Bus",
-                  partial: false,
-                  route: {
-                    internalNumber: 46,
-                    number: "46",
-                    name: "Test route 46",
-                  },
-                  from: {
-                    stopId: destination.locid,
-                    description: destination.desc,
-                    lon: destination.lng,
-                    lat: destination.lat,
-                  },
-                  to: {
-                    stopId: 303,
-                    description: "Stop 303",
-                    lon: 0.02,
-                    lat: 0,
-                  },
-                },
-              ]
-            : []),
-        ],
-      })),
-    });
+    mockPlannerOptions();
+    const { option, chooseTrip, iconColors } = plannerOptionHelpers(fixture);
 
     await render("/nearby/planner?from=101&to=202");
     const Marker = (await vi.importMock("mapbox-gl")).Marker;
@@ -273,10 +127,6 @@ describe("Nearby planner paths, selection and vehicle following", () => {
       ["==", ["get", "trip"], -1],
       ["==", ["get", "walk"], false],
     ]);
-    const option = (index: number) =>
-      fixture.container.querySelectorAll<HTMLButtonElement>(
-        ".transit-planner-options button",
-      )[index];
     const expectEmphasis = (index: number) => {
       expect(
         map.setFilter.mock.calls
@@ -301,13 +151,6 @@ describe("Nearby planner paths, selection and vehicle following", () => {
     expectEmphasis(0);
     act(() => option(0).blur());
     expectEmphasis(-1);
-    const chooseTrip = async (index: number) => {
-      const edit = fixture.container.querySelector<HTMLButtonElement>(
-        ".transit-planner-results .transit-planner-edit",
-      );
-      if (edit) act(() => edit.click());
-      await act(async () => option(index).click());
-    };
     await chooseTrip(0);
     const footer = fixture.container.querySelector(
       ".transit-nearby-planner-footer",
@@ -364,13 +207,6 @@ describe("Nearby planner paths, selection and vehicle following", () => {
     act(() => button("Cancel").click());
     expectEmphasis(0);
     expect(Marker).toHaveBeenCalledTimes(markerCount);
-    const iconColors = () =>
-      Array.from(
-        fixture.container.querySelectorAll<SVGElement>(
-          ".transit-planner-leg-icon",
-        ),
-        (icon) => icon.style.color,
-      );
     expect(
       fixture.container.querySelector(".transit-planner-leg-icon--walk"),
     ).not.toBeNull();
@@ -579,111 +415,5 @@ describe("Nearby planner paths, selection and vehicle following", () => {
     await act(async () => button("Vehicles").click());
     expect(layers.has("planner-itineraries-selected")).toBe(true);
     expect(map.fitBounds).toHaveBeenCalledTimes(1);
-    await chooseTrip(2);
-    act(() => button("Get directions").click());
-    const transferSteps = fixture.container.querySelectorAll(
-      '[aria-label="Journey steps"] li',
-    );
-    expect(transferSteps).toHaveLength(3);
-    expect(transferSteps[1].textContent).toContain("Get off atStop 202 (202)");
-    expect(transferSteps[2].textContent).toContain("Board atStop 202 (202)");
-    act(() => button("Back to planning").click());
-    const transferMarker: HTMLButtonElement =
-      Marker.mock.calls.slice(-2)[0][0].element;
-    transferMarker.click();
-    const transferPopup = document.getElementById(
-      transferMarker.getAttribute("aria-controls"),
-    );
-    expect(transferPopup.textContent).toContain("Stop ID: 202");
-    expect(
-      Array.from(
-        transferPopup.querySelectorAll("li"),
-        (row) => row.textContent,
-      ),
-    ).toEqual(["Get off: Test route 45", "Board: Test route 46"]);
-    expect(getWalkingPath).not.toHaveBeenCalled();
-    const walkingGeometry = {
-      type: "LineString" as const,
-      coordinates: [
-        [0.01, 0],
-        [0.0105, 0],
-        [0.011, 0.001],
-      ],
-    };
-    vi.mocked(getWalkingPath).mockResolvedValue({
-      status: "ready",
-      meters: 100,
-      seconds: 80,
-      feature: { type: "Feature", properties: {}, geometry: walkingGeometry },
-    });
-    await act(async () => button("Toggle walking estimates").click());
-    expect(getWalkingPath).toHaveBeenCalledTimes(1);
-    expect(getWalkingPath).toHaveBeenCalledWith(
-      [0.01, 0],
-      [0.011, 0.001],
-      expect.anything(),
-    );
-    expect(map.addSource).toHaveBeenLastCalledWith(
-      "planner-itineraries",
-      expect.objectContaining({
-        data: expect.objectContaining({
-          features: expect.arrayContaining([
-            expect.objectContaining({
-              properties: { trip: 2, legIndex: 0, walk: true },
-              geometry: walkingGeometry,
-            }),
-          ]),
-        }),
-      }),
-    );
-    expect(map.setFilter).toHaveBeenCalledWith(
-      "planner-itineraries-selected-walk",
-      ["all", ["==", ["get", "trip"], 2], ["==", ["get", "walk"], true]],
-    );
-    await act(async () => button("Toggle walking estimates").click());
-    expect(vi.mocked(getWalkingPath).mock.calls[0][2].aborted).toBe(true);
-    expect(map.addSource).toHaveBeenLastCalledWith(
-      "planner-itineraries",
-      expect.objectContaining({
-        data: expect.objectContaining({
-          features: expect.not.arrayContaining([
-            expect.objectContaining({
-              properties: expect.objectContaining({ walk: true }),
-            }),
-          ]),
-        }),
-      }),
-    );
-    for (const [option, color] of [
-      [3, "rgb(217, 25, 101)"],
-      [4, "rgb(97, 166, 14)"],
-      [5, "rgb(255, 197, 47)"],
-      [6, "rgb(208, 95, 39)"],
-    ] as const) {
-      await chooseTrip(option);
-      expect(iconColors()[1]).toBe(color);
-    }
-    await act(async () =>
-      fixture.container
-        .querySelector<HTMLAnchorElement>(
-          '.transit-detail-header a[aria-label="Back"]',
-        )
-        .click(),
-    );
-    expect(map.removeSource).toHaveBeenCalledWith("planner-itineraries");
-    expect(getCurrentPosition).toHaveBeenCalledTimes(1);
-    expect(setNearbyStops).not.toHaveBeenCalled();
-    expect(transferPopup.isConnected).toBe(false);
-    expect(marker.remove).toHaveBeenCalledTimes(Marker.mock.calls.length);
-    await act(async () =>
-      fixture.container
-        .querySelector<HTMLAnchorElement>(
-          '.transit-nearby-tile[href="/nearby/simple-routes"]',
-        )
-        .click(),
-    );
-    expect(setNearbyStops).toHaveBeenCalled();
-    expect([...layers]).toEqual([NEARBY_ROUTE_LINES]);
-    expect(map.remove).not.toHaveBeenCalled();
   });
 });

@@ -248,8 +248,8 @@ lint/typecheck/build validation remains CI-owned.
 ### File length
 
 Workspace TypeScript and TSX files must stay at or below **500 total lines**.
-Oxlint's `max-lines` rule counts comments and blank lines and is enforced by
-the existing CI lint target and staged-file hook.
+Oxlint's `max-lines` rule counts blank lines but not comment lines, and is
+enforced by the existing CI lint target and staged-file hook.
 
 All workspace source and test files meet this limit; there are no per-file
 exceptions. Do not raise the limit or add broad exceptions.

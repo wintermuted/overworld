@@ -161,26 +161,6 @@
       // Test fixtures render literal English, as the tests that use them do.
       "files": ["packages/applications/go-by-transit/src/test/**"],
       "rules": { "react/jsx-no-literals": "off" }
-    },
-    {
-      // Over 500 lines once formatted (#1092). Split each file and remove it
-      // from this list; the higher limit stops them growing in the meantime.
-      "files": [
-        "packages/api/places/src/places.ts",
-        "packages/applications/go-by-transit/src/test/directions-map-geometry.ui.test.tsx",
-        "packages/applications/go-by-transit/src/test/global-places-search.ui.test.tsx",
-        "packages/applications/go-by-transit/src/test/nearby-directions.ui.test.tsx",
-        "packages/applications/go-by-transit/src/test/nearby-map-places-navigation.ui.test.tsx",
-        "packages/applications/go-by-transit/src/test/nearby-map-planner-paths.ui.test.tsx",
-        "packages/applications/go-by-transit/src/test/nearby-places-reference-layers.ui.test.tsx",
-        "packages/applications/go-by-transit/src/test/nearby-places.ui.test.tsx"
-      ],
-      "rules": {
-        "max-lines": [
-          "error",
-          { "max": 800, "skipBlankLines": false, "skipComments": true }
-        ]
-      }
     }
   ]
 }
