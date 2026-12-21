@@ -1,0 +1,32 @@
+/*
+ * Font Awesome 4 icons that point along the reading direction mirror in
+ * right-to-left languages, so a back caret points toward the start of the line
+ * and a disclosure caret toward the end. Icons that don't point, such as a clock
+ * or a bus, stay as they are. The rule reads the dir attribute rather than
+ * :dir(rtl), which the build turns into a list of right-to-left languages that
+ * leaves out the en-Arab pseudo-locale. Zero specificity, so a component's own
+ * transform, such as the rotation of an open disclosure's caret, still wins.
+ */
+:where([dir="rtl"])
+  :where(
+    .fa-caret-left,
+    .fa-caret-right,
+    .fa-chevron-left,
+    .fa-chevron-right,
+    .fa-angle-left,
+    .fa-angle-right,
+    .fa-angle-double-left,
+    .fa-angle-double-right,
+    .fa-arrow-left,
+    .fa-arrow-right,
+    .fa-long-arrow-left,
+    .fa-long-arrow-right,
+    .fa-arrow-circle-left,
+    .fa-arrow-circle-right,
+    .fa-chevron-circle-left,
+    .fa-chevron-circle-right,
+    .fa-caret-square-o-left,
+    .fa-caret-square-o-right
+  ) {
+  transform: scaleX(-1);
+}
