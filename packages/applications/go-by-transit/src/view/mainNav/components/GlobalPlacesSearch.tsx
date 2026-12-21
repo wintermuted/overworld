@@ -2,6 +2,7 @@ import { Button } from "@wintermuted/ui-react";
 import { GlobalPlaceSearch, PlaceResultRow } from "@overworld/ui";
 import React, { useEffect, useMemo, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { Trans, useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 import {
   categoryName,
@@ -82,6 +83,7 @@ function highlightMatches(text: string, query: string) {
  * show the distance from the user's shared location, if there is one.
  */
 export default function GlobalPlacesSearch() {
+  const { t } = useTranslation();
   const [activated, setActivated] = useState(false);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -115,25 +117,28 @@ export default function GlobalPlacesSearch() {
         if (next) setActivated(true);
         setOpen(next);
       }}
-      hint="Search every place category across Portland, regardless of map filters. Use Arrow Down or Tab to browse results. Escape closes search."
-      scope="All categories, across Portland. Map filters stay unchanged."
+      hint={t("search.hint")}
+      scope={t("search.scope")}
       loadStatus={
         <PlacesLoadStatus
-          label="All places"
+          label={t("search.allPlaces")}
           issues={issues}
           loading={loading && !issues.length}
         />
       }
       status={
         !hasQuery
-          ? "Search by name, category, address or source-listed type."
+          ? t("search.prompt")
           : matches.length
-            ? `Showing ${Math.min(limit, matches.length)} of ${matches.length} ${matches.length === 1 ? "place" : "places"}${loading ? " found so far" : ""}.`
+            ? t(loading ? "search.showingSoFar" : "search.showing", {
+                shown: Math.min(limit, matches.length),
+                count: matches.length,
+              })
             : loading
-              ? "Loading the place catalog..."
+              ? t("search.loading")
               : issues.length
-                ? "No matching places in the loaded categories. Retry unavailable categories above."
-                : "No places match. Try another name, category or address."
+                ? t("search.noneLoaded")
+                : t("search.none")
       }
       moreAction={
         hasQuery &&
@@ -144,14 +149,14 @@ export default function GlobalPlacesSearch() {
             variant="secondary"
             onClick={() => setLimit((previous) => previous + PAGE_SIZE)}
           >
-            Show more places ({matches.length - limit} remaining)
+            {t("search.showMore", { count: matches.length - limit })}
           </Button>
         )
       }
     >
       {hasQuery && matches.length > 0 && (
         <ul
-          aria-label="Matching places"
+          aria-label={t("search.results")}
           className="transit-global-search-results"
         >
           {matches.slice(0, limit).map((place) => (
@@ -185,11 +190,10 @@ export default function GlobalPlacesSearch() {
                       {distanceLabel(deviceLocation, place.coordinates)}
                     </span>
                     <small>
-                      straight-line
-                      <span className="wm-sr-only">
-                        {" "}
-                        from your shared location
-                      </span>
+                      <Trans
+                        i18nKey="search.straightLine"
+                        components={{ hidden: <span className="wm-sr-only" /> }}
+                      />
                     </small>
                   </span>
                 )

@@ -17,7 +17,8 @@ export default defineConfig({
       ]
     : [["list"]],
   use: {
-    baseURL: `http://127.0.0.1:${port}`,
+    // The trailing slash keeps Vite's base path for the relative routes in e2e/routes.ts.
+    baseURL: `http://127.0.0.1:${port}/`,
     trace: "retain-on-failure",
   },
   projects: [

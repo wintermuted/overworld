@@ -1,9 +1,10 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import {
   BrowserRouter as Router,
   Route,
   Routes,
-  useParams
+  useParams,
 } from "react-router-dom";
 import BookmarksViewContainer from "../view/bookmarks/container/BookmarksViewContainer";
 import Home from "../view/home/Home";
@@ -23,7 +24,7 @@ import NearbyView, {
   NearbySimpleRoutesComp,
   NearbyStopDetailComponent,
   NearbyStopsComponent,
-  NearbyTripPlannerComponent
+  NearbyTripPlannerComponent,
 } from "../view/nearby/components/NearbyViewComponent";
 import StopLocationViewContainer from "../view/stop/container/StopLocationViewContainer";
 import StopCatalogView from "../view/stops/StopCatalogView";
@@ -38,7 +39,8 @@ function StopLocationViewRouter() {
 
 /** Shows placeholder text for a nearby route's details. */
 function NearbyRouteDetails() {
-  return <div>Nearby Route Details</div>;
+  const { t } = useTranslation();
+  return <div>{t("nearbyRouteDetails")}</div>;
 }
 
 /** Shows the main navigation and the page for the current URL. */
@@ -61,8 +63,14 @@ export default function RootAppRoutes() {
               element={<NearbySimpleRouteArrivalsComp />}
             />
             <Route path="directions" element={<NearbyDirectionsComp />} />
-            <Route path="directions/arrivals" element={<NearbyDirectionsComp showTripTimes />} />
-            <Route path="directions/trip" element={<NearbyDirectionsComp showTrip />} />
+            <Route
+              path="directions/arrivals"
+              element={<NearbyDirectionsComp showTripTimes />}
+            />
+            <Route
+              path="directions/trip"
+              element={<NearbyDirectionsComp showTrip />}
+            />
             <Route path="stops" element={<NearbyStopsComponent />} />
             <Route path="stops/:id" element={<NearbyStopDetailComponent />} />
             <Route path="routes" element={<NearbyRoutesComponent />} />

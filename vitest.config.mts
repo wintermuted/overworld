@@ -68,6 +68,7 @@ export default defineConfig(env => mergeConfig(viteConfig(env), {
       },
       ...[
         ["bookmarks", "util"],
+        ["i18n", "util"],
         ["routing", "util"],
         ["geolocation", "api"],
         ["maps", "geography"],

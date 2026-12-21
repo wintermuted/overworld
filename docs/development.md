@@ -219,7 +219,9 @@ Those rules run through Oxlint's JavaScript plugin bridge with
 catch rules that stop reporting.
 
 `.oxlintrc.json` also extends the shared `.oxlintrc.a11y.json`, which adds 27
-jsx-a11y rules; see [accessibility](accessibility.md).
+jsx-a11y rules; see [accessibility](accessibility.md). It extends
+`.oxlintrc.i18n.json` last, which flags hard-coded text in JSX; see
+[internationalization](internationalization.md).
 
 Use `npm run lint` (or the Nx `lint` target) for checks and `npm run lint:fix`
 for fixes. Both Pages workflows run lint before tests. Agent-run local
@@ -253,7 +255,11 @@ Vitest still loads and exercises them through their importing test suites.
 Husky 9 installs hooks through `npm install`/`npm ci` via the `prepare` script.
 The pre-commit hook runs Oxfmt checks followed by Oxlint on staged TypeScript/TSX
 contents in a temporary snapshot, without changing the index or working files.
-The snapshot includes `.oxlintrc.a11y.json`, which `.oxlintrc.json` extends.
+The snapshot includes `.oxlintrc.a11y.json` and `.oxlintrc.i18n.json`, which
+`.oxlintrc.json` extends. Staged files that match `.oxfmtrc.json`'s
+`ignorePatterns`, such as the files copied unchanged from corpo, are linted but
+left out of the format check, because naming a file on the command line
+bypasses the formatter's ignore list.
 Partially staged files retain their unstaged edits. Formatting or lint failures
 block the commit; fix the files and stage the intended changes before retrying.
 The commit-msg hook validates the message with Commitlint. lint-staged is no

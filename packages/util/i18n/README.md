@@ -1,0 +1,22 @@
+# @overworld/i18n
+
+Shared internationalization setup for the apps and libraries, following the
+wintermuted internationalization standard (`i18n/STANDARD.md` in
+wintermuted/corpo). See [docs/internationalization.md](../../../docs/internationalization.md).
+
+- `setupI18n({ resources })` starts i18next with react-i18next and the browser
+  language detector. It detects `?lng=`, then the language saved by
+  `chooseLanguage`, then the browser's languages, and never saves what it
+  detects (`caches: []`).
+- `chooseLanguage(i18n, language)` is for a language picker: it saves the
+  choice under the `language` storage key and switches to it.
+- `syncDocumentLanguage(i18n)` keeps `<html lang>` and `dir` in step with
+  `i18n.resolvedLanguage`, and `syncDocumentTitle(i18n, key)` keeps the page
+  title translated.
+- `useFormatters()` and `createFormatters(language)` format numbers, dates,
+  relative times and lists with `Intl` in the active language.
+- `Translation<T>` types another language's catalog from the English one.
+- `addPseudoLocales(resources)` adds the `en-XA` and `en-Arab` pseudo-locales.
+  `src/pseudo-locale.ts` is copied unchanged from corpo; don't edit it.
+
+From the repository root: `npx nx run @overworld/i18n:test:package`.

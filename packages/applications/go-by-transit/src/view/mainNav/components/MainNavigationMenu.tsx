@@ -1,6 +1,7 @@
 import { Button, Nav } from "@wintermuted/ui-react";
 import React, { useEffect, useId, useRef, useState } from "react";
 import FontAwesome from "react-fontawesome";
+import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 import TimeDisplayMenu from "../../../component/time/TimeDisplayMenu";
 import GlobalPlacesSearch from "./GlobalPlacesSearch";
@@ -22,6 +23,7 @@ interface Props {
  * changes or the user presses Escape.
  */
 export default function MainNavigationMenu(props: Props) {
+  const { t } = useTranslation();
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuId = useId();
@@ -83,20 +85,20 @@ export default function MainNavigationMenu(props: Props) {
             width={32}
             height={32}
           />
-          <h1>Go By Transit</h1>
+          <h1>{t("app.name")}</h1>
         </Link>
         <Button
           ref={menuButton}
           className="wm-docs-topbar-toggle transit-nav-toggle"
           variant="ghost"
-          aria-label={menuOpen ? "Close menu" : "Menu"}
+          aria-label={menuOpen ? t("nav.closeMenu") : t("nav.menu")}
           aria-expanded={menuOpen}
           aria-controls={menuId}
           onClick={toggleMenu}
         >
           <FontAwesome name={menuOpen ? "times" : "bars"} aria-hidden="true" />
           <span className="transit-nav-toggle-label">
-            {menuOpen ? "Close" : "Menu"}
+            {menuOpen ? t("nav.close") : t("nav.menu")}
           </span>
         </Button>
         <div
@@ -105,7 +107,7 @@ export default function MainNavigationMenu(props: Props) {
         >
           <Nav
             className="wm-docs-topbar-nav transit-primary-nav"
-            aria-label="Primary navigation"
+            aria-label={t("nav.label")}
           >
             <Link
               to="/"
@@ -116,7 +118,7 @@ export default function MainNavigationMenu(props: Props) {
               onClick={closeMenu}
             >
               <FontAwesome name="home" fixedWidth={true} aria-hidden="true" />
-              Home
+              {t("nav.home")}
             </Link>
             <Link
               to="/nearby"
@@ -131,7 +133,7 @@ export default function MainNavigationMenu(props: Props) {
                 fixedWidth
                 aria-hidden="true"
               />
-              Nearby
+              {t("nav.nearby")}
             </Link>
             <Link
               to="/planner"
@@ -146,7 +148,7 @@ export default function MainNavigationMenu(props: Props) {
                 fixedWidth={true}
                 aria-hidden="true"
               />
-              Plan a trip
+              {t("nav.planner")}
             </Link>
             <Link
               to="/stops"
@@ -161,7 +163,7 @@ export default function MainNavigationMenu(props: Props) {
                 fixedWidth={true}
                 aria-hidden="true"
               />
-              Stops
+              {t("nav.stops")}
             </Link>
             <Link
               to="/lines/all"
@@ -172,7 +174,7 @@ export default function MainNavigationMenu(props: Props) {
               onClick={closeMenu}
             >
               <FontAwesome name="train" fixedWidth={true} aria-hidden="true" />
-              Lines
+              {t("nav.lines")}
             </Link>
             <Link
               to="/bookmarks"
@@ -187,7 +189,7 @@ export default function MainNavigationMenu(props: Props) {
                 fixedWidth={true}
                 aria-hidden="true"
               />
-              Bookmarks
+              {t("nav.bookmarks")}
             </Link>
           </Nav>
         </div>

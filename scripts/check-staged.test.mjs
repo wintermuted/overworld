@@ -35,7 +35,7 @@ function fixture(t) {
       fs.appendFileSync(process.env.HOOK_LOG, JSON.stringify({
         tool: ${JSON.stringify(tool)}, args, cwd: process.cwd(),
         files: files.map(file => [file, fs.readFileSync(file, "utf8")]),
-        present: [".oxlintrc.jsdoc.json", "tools/jsdoc-scope-plugin.mjs", "node_modules/oxlint/cli.cjs"]
+        present: [".oxlintrc.jsdoc.json", ".oxlintrc.i18n.json", "tools/jsdoc-scope-plugin.mjs", "node_modules/oxlint/cli.cjs"]
           .filter(file => fs.existsSync(file))
       }) + "\\n");
       process.exit(process.env.HOOK_FAIL === ${JSON.stringify(tool)} ? 1 : 0);
@@ -136,4 +136,22 @@ test("gives the linter the accessibility config that .oxlintrc.json extends", t 
     .find(record => record.tool === "oxlint");
   assert.equal(lint.a11y, shared);
   assert.equal(existsSync(lint.cwd), false, "temporary snapshot was not removed");
+});
+
+test("leaves files the formatter ignores out of its check, and still lints them with the i18n config", t => {
+  const { root, git, check, checks } = fixture(t);
+  writeFileSync(path.join(root, ".oxfmtrc.json"), JSON.stringify({ ignorePatterns: ["tools/i18n/**"] }));
+  writeFileSync(path.join(root, ".oxlintrc.i18n.json"), "{}");
+  mkdirSync(path.join(root, "tools", "i18n"), { recursive: true });
+  for (const file of ["tools/i18n/copied.ts", "staged.ts"]) {
+    writeFileSync(path.join(root, file), "export const staged = true;\n");
+  }
+  git("add", "--", "tools/i18n/copied.ts", "staged.ts");
+  const result = check();
+  assert.equal(result.status, 0, result.stderr);
+  const records = checks();
+  const files = tool => records.find(record => record.tool === tool).files.map(([file]) => file);
+  assert.deepEqual(files("oxfmt"), ["staged.ts"]);
+  assert.deepEqual(files("oxlint").sort(), ["staged.ts", "tools/i18n/copied.ts"]);
+  assert.ok(records.find(record => record.tool === "oxlint").present.includes(".oxlintrc.i18n.json"));
 });

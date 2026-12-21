@@ -1,6 +1,7 @@
 import { Button } from "@wintermuted/ui-react";
 import React from "react";
 import FontAwesome from "react-fontawesome";
+import { useTranslation } from "react-i18next";
 import { Direction, TrimetRoute } from "../../api/trimet/interfaces/types";
 
 /** Props for {@link ModalContent}. */
@@ -11,13 +12,14 @@ interface Props {
   closeModal: () => void;
 }
 
-/** Returns the header, with a title and a close button. */
-function getHeader(closeModal: () => void) {
+/** Shows the header, with a title and a close button. */
+function Header({ closeModal }: { closeModal: () => void }) {
+  const { t } = useTranslation();
   return (
     <header className="info-header">
-      <h4>Route Info</h4>
+      <h4>{t("routeInfo.title")}</h4>
       <div className="close-button-container">
-        <Button onClick={closeModal} name="Close" title="Close">
+        <Button onClick={closeModal} name="Close" title={t("routeInfo.close")}>
           <FontAwesome name="times" />
         </Button>
       </div>
@@ -25,12 +27,15 @@ function getHeader(closeModal: () => void) {
   );
 }
 
-/** Returns a list for each route direction, showing its name and ID. */
+/**
+ * Returns a list for each route direction, showing its name and ID, which are
+ * TriMet data and aren't translated.
+ */
 function getRouteDirections(routeDirections: Direction[]) {
   return routeDirections.map((route: Direction) => {
     return (
       <ul key={route.dir}>
-        <li>
+        <li translate="no">
           {route.desc} | {route.dir}
         </li>
       </ul>
@@ -39,19 +44,20 @@ function getRouteDirections(routeDirections: Direction[]) {
 }
 
 /**
- * Returns a section with a route's name, type and directions, or `null` when
+ * Shows a section with a route's name, type and directions, or nothing when
  * there is no route.
  */
-function getSection(route: TrimetRoute) {
+function Section({ route }: { route: TrimetRoute }) {
+  const { t } = useTranslation();
   if (!route) {
     return null;
   }
 
   return (
     <section>
-      <h5>{route.desc}</h5>
-      <p>Type: {route.type}</p>
-      <h4>Directions:</h4>
+      <h5 translate="no">{route.desc}</h5>
+      <p>{t("routeInfo.type", { type: route.type })}</p>
+      <h4>{t("routeInfo.directions")}</h4>
       {getRouteDirections(route.dir)}
     </section>
   );
@@ -61,8 +67,8 @@ function getSection(route: TrimetRoute) {
 export default function ModalContent({ route, closeModal }: Props) {
   return (
     <div className="modal-content">
-      {getHeader(closeModal)}
-      {getSection(route)}
+      <Header closeModal={closeModal} />
+      <Section route={route} />
     </div>
   );
 }

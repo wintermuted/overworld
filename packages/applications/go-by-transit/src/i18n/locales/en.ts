@@ -1,0 +1,79 @@
+/**
+ * The English catalog, the source every other language is translated from.
+ * Group keys by the screen or component that shows them.
+ */
+const en = {
+  app: {
+    name: "Go By Transit",
+    documentTitle: "Go By Transit | Explore Portland by bus and MAX",
+    loading: "Loading...",
+  },
+  nav: {
+    label: "Primary navigation",
+    home: "Home",
+    nearby: "Nearby",
+    planner: "Plan a trip",
+    stops: "Stops",
+    lines: "Lines",
+    bookmarks: "Bookmarks",
+    menu: "Menu",
+    close: "Close",
+    closeMenu: "Close menu",
+    timeSettings: "Time display settings, current time {{time}}",
+  },
+  search: {
+    hint: "Search every place category across Portland, regardless of map filters. Use Arrow Down or Tab to browse results. Escape closes search.",
+    scope: "All categories, across Portland. Map filters stay unchanged.",
+    allPlaces: "All places",
+    prompt: "Search by name, category, address or source-listed type.",
+    showing_one: "Showing {{shown}} of {{count}} place.",
+    showing_other: "Showing {{shown}} of {{count}} places.",
+    showingSoFar_one: "Showing {{shown}} of {{count}} place found so far.",
+    showingSoFar_other: "Showing {{shown}} of {{count}} places found so far.",
+    loading: "Loading the place catalog...",
+    noneLoaded:
+      "No matching places in the loaded categories. Retry unavailable categories above.",
+    none: "No places match. Try another name, category or address.",
+    showMore_one: "Show more places ({{count}} remaining)",
+    showMore_other: "Show more places ({{count}} remaining)",
+    results: "Matching places",
+    straightLine: "straight-line<hidden> from your shared location</hidden>",
+  },
+  footer: {
+    label: "Footer navigation",
+    source: "Source",
+    releases: "Releases",
+    useLightTheme: "Use light theme",
+    useDarkTheme: "Use dark theme",
+    lightTheme: "<hidden>Use </hidden>Light<hidden> theme</hidden>",
+    darkTheme: "<hidden>Use </hidden>Dark<hidden> theme</hidden>",
+    featureFlags: "Feature flags",
+  },
+  featureFlags: {
+    title: "Feature flags",
+    intro:
+      "Experimental features are off by default. Changes apply immediately in this tab and reset on reload.",
+    walking: "Enable walking estimates",
+    walkingDescription:
+      "Nearby sends your current location and stop coordinates, or the endpoints of trip-planner walking legs, to Mapbox to estimate walking distances and paths. GPS and mapped paths may be inaccurate; accessibility is not verified. Turning this off cancels requests and removes the walking path.",
+  },
+  bookmarks: {
+    storageError:
+      "Bookmarks could not be loaded or saved. {{error}} Check browser storage and try again.",
+  },
+  buttons: {
+    reloadArrivals: "Reload arrivals for stop",
+    removeFromSection: "Remove bookmark from Bookmark Section",
+    removeSection: "Remove Bookmark Section",
+    confirmRemoveSection: "Are you sure you want to remove this section?",
+  },
+  routeInfo: {
+    title: "Route Info",
+    close: "Close",
+    type: "Type: {{type}}",
+    directions: "Directions:",
+  },
+  nearbyRouteDetails: "Nearby Route Details",
+};
+
+export default en;
