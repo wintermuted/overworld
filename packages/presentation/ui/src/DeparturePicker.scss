@@ -18,7 +18,7 @@
   background: transparent;
   color: var(--wm-color-text);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   &:hover { background: var(--wm-color-surface-muted); }
   &[aria-pressed="true"] { background: var(--wm-color-accent-soft); }
