@@ -177,6 +177,10 @@ leg ordering, and accessible disclosure/highlight interactions. The app
 supplies `transitColor(leg)`, focus refs, selection callbacks, and navigation.
 Shared disclosure Sass mixins are available at `@overworld/ui/disclosure`.
 
+`@overworld/ui/directional-icons.css` mirrors Font Awesome's directional
+icons, such as `caret-left` and `chevron-right`, when `dir` is `rtl`. Load it
+once, next to Font Awesome's stylesheet.
+
 The `@overworld/ui/alerts` entry exports system, route/stop, and scoped-stop
 alert cards. Callers supply loading content, feed state/retry callbacks, and
 route/stop link or badge renderers. Stop alerts must already be scoped by the

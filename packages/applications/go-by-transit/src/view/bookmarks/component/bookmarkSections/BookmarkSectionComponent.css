@@ -20,7 +20,7 @@ ul.bookmark-section-bookmarks {
 }
 
 .bookmark-remove-flex-item {
-  padding-left: 10px;
+  padding-inline-start: 10px;
 }
 
 .bookmark-section-add-more {
