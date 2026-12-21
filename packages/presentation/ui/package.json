@@ -11,7 +11,8 @@
     "./vehicles": "./src/vehicles.ts",
     "./search": "./src/search.ts",
     "./i18n": "./src/catalog.ts",
-    "./disclosure": "./src/styles/_disclosure.scss"
+    "./disclosure": "./src/styles/_disclosure.scss",
+    "./directional-icons.css": "./src/styles/directional-icons.css"
   },
   "types": "./src/index.ts",
   "typesVersions": {
