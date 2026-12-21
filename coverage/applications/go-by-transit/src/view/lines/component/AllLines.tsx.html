@@ -36,7 +36,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>27/27</span>
+                <span class='fraction'>28/28</span>
             </div>
         
             
@@ -57,7 +57,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>26/26</span>
+                <span class='fraction'>27/27</span>
             </div>
         
             
@@ -191,7 +191,26 @@
 <a name='L115'></a><a href='#L115'>115</a>
 <a name='L116'></a><a href='#L116'>116</a>
 <a name='L117'></a><a href='#L117'>117</a>
-<a name='L118'></a><a href='#L118'>118</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L118'></a><a href='#L118'>118</a>
+<a name='L119'></a><a href='#L119'>119</a>
+<a name='L120'></a><a href='#L120'>120</a>
+<a name='L121'></a><a href='#L121'>121</a>
+<a name='L122'></a><a href='#L122'>122</a>
+<a name='L123'></a><a href='#L123'>123</a>
+<a name='L124'></a><a href='#L124'>124</a>
+<a name='L125'></a><a href='#L125'>125</a>
+<a name='L126'></a><a href='#L126'>126</a>
+<a name='L127'></a><a href='#L127'>127</a>
+<a name='L128'></a><a href='#L128'>128</a>
+<a name='L129'></a><a href='#L129'>129</a>
+<a name='L130'></a><a href='#L130'>130</a>
+<a name='L131'></a><a href='#L131'>131</a>
+<a name='L132'></a><a href='#L132'>132</a>
+<a name='L133'></a><a href='#L133'>133</a>
+<a name='L134'></a><a href='#L134'>134</a>
+<a name='L135'></a><a href='#L135'>135</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -269,6 +288,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">1x</span>
@@ -287,6 +307,20 @@
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -310,18 +344,20 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { filter, includes, isEmpty, map } from "lodash";
 import React, { useEffect, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 &nbsp;
 import {
   RouteDataResultSet,
-  TrimetRoute
+  TrimetRoute,
 } from "../../../api/trimet/interfaces/routes";
 import { getAllRoutes } from "../../../api/trimet/routeConfig";
 import RouteListItem from "../../../component/route/RouteListItem";
 import {
   createRoutesDictionary,
-  RouteDataDictionary
+  RouteDataDictionary,
 } from "../routeDictionary";
 import Loading from "../../loading/Loading";
+import { SERVICE_BRANDS } from "../serviceBrands";
 &nbsp;
 const WES = 203;
 const AREIAL_TRAM = 208;
@@ -331,12 +367,12 @@ const STREET_CAR_THREE = 195;
 /** The kinds of TriMet route, as given in a route's `type`. */
 enum ROUTE_TYPE {
   BUS = "B",
-  RAIL = "R"
+  RAIL = "R",
 }
 &nbsp;
 /** Returns the bus routes in a set of routes. */
 export function getBusLines(routes: RouteDataDictionary): TrimetRoute[] {
-  return filter(routes, route =&gt; route.type === ROUTE_TYPE.BUS);
+  return filter(routes, (route) =&gt; route.type === ROUTE_TYPE.BUS);
 }
 &nbsp;
 /**
@@ -344,12 +380,12 @@ export function getBusLines(routes: RouteDataDictionary): TrimetRoute[] {
  * than WES, the aerial tram and the streetcar lines.
  */
 export function getMaxLines(routes: RouteDataDictionary): TrimetRoute[] {
-  return filter(routes, route =&gt; {
+  return filter(routes, (route) =&gt; {
     return (
       route.type === ROUTE_TYPE.RAIL &amp;&amp;
       !includes(
         [WES, AREIAL_TRAM, STREET_CAR_ONE, STREET_CAR_TWO, STREET_CAR_THREE],
-        route.id
+        route.id,
       )
     );
   });
@@ -357,7 +393,7 @@ export function getMaxLines(routes: RouteDataDictionary): TrimetRoute[] {
 &nbsp;
 /** Returns the Portland Streetcar routes in a set of routes. */
 export function getStreetCarLines(routes: RouteDataDictionary): TrimetRoute[] {
-  return filter(routes, route =&gt; {
+  return filter(routes, (route) =&gt; {
     return (
       route.type === ROUTE_TYPE.RAIL &amp;&amp;
       includes([STREET_CAR_ONE, STREET_CAR_TWO, STREET_CAR_THREE], route.id)
@@ -367,7 +403,7 @@ export function getStreetCarLines(routes: RouteDataDictionary): TrimetRoute[] {
 &nbsp;
 /** Returns the WES commuter rail route in a set of routes. */
 export function getWesCommuterRail(routes: RouteDataDictionary): TrimetRoute[] {
-  return filter(routes, route =&gt; {
+  return filter(routes, (route) =&gt; {
     return route.type === ROUTE_TYPE.RAIL &amp;&amp; includes([WES], route.id);
   });
 }
@@ -385,6 +421,7 @@ export function getRoutes(routes: TrimetRoute[]) {
  * Fetches the routes from the TriMet API when it mounts.
  */
 export function AllLines() {
+  const { t } = useTranslation();
   const [routes, setRoutes] = useState({});
 &nbsp;
   useEffect(() =&gt; {
@@ -406,20 +443,34 @@ export function AllLines() {
   return (
     &lt;div className="transit-container"&gt;
       &lt;div className="line-detail-view-wrapper"&gt;
-        &lt;h2&gt;Max Light Rail&lt;/h2&gt;
+        &lt;h2&gt;
+          &lt;Trans
+            t={t}
+            i18nKey="lines.allLines.max"
+            values={{ brand: SERVICE_BRANDS.max }}
+            components={{ brand: &lt;span translate="no" /&gt; }}
+          /&gt;
+        &lt;/h2&gt;
         &lt;div className="transit-grid transit-grid-4"&gt;{getRoutes(maxLines)}&lt;/div&gt;
         &lt;br /&gt;
-        &lt;h2&gt;Portland Street Car&lt;/h2&gt;
+        &lt;h2 translate="no"&gt;{SERVICE_BRANDS.portlandStreetcar}&lt;/h2&gt;
         &lt;div className="transit-grid transit-grid-4"&gt;
           {getRoutes(streetCarLines)}
         &lt;/div&gt;
         &lt;br /&gt;
-        &lt;h2&gt;WES Commuter Rail&lt;/h2&gt;
+        &lt;h2&gt;
+          &lt;Trans
+            t={t}
+            i18nKey="lines.allLines.wes"
+            values={{ brand: SERVICE_BRANDS.wes }}
+            components={{ brand: &lt;span translate="no" /&gt; }}
+          /&gt;
+        &lt;/h2&gt;
         &lt;div className="transit-grid transit-grid-4"&gt;
           {getRoutes(wesCommuterRail)}
         &lt;/div&gt;
         &lt;br /&gt;
-        &lt;h2&gt;Bus&lt;/h2&gt;
+        &lt;h2&gt;{t("lines.allLines.bus")}&lt;/h2&gt;
         &lt;div className="transit-grid transit-grid-4"&gt;{getRoutes(busLines)}&lt;/div&gt;
       &lt;/div&gt;
     &lt;/div&gt;
@@ -432,7 +483,7 @@ export function AllLines() {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T17:47:28.855Z
+                at 2026-12-21T17:54:00.884Z
             </div>
         <script src="../../../../../../prettify.js"></script>
         <script>

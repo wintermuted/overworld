@@ -36,7 +36,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">0% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>0/2</span>
+                <span class='fraction'>0/3</span>
             </div>
         
             
@@ -57,7 +57,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">0% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>0/2</span>
+                <span class='fraction'>0/3</span>
             </div>
         
             
@@ -123,7 +123,18 @@
 <a name='L47'></a><a href='#L47'>47</a>
 <a name='L48'></a><a href='#L48'>48</a>
 <a name='L49'></a><a href='#L49'>49</a>
-<a name='L50'></a><a href='#L50'>50</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -145,8 +156,17 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -177,9 +197,10 @@
   Card,
   CardHeader,
   ListGroup,
-  ListItem
+  ListItem,
 } from "@wintermuted/ui-react";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { ArrivalData } from "../../../api/trimet/interfaces/arrivals";
 &nbsp;
 /** Props for {@link LocationInfoPane}. */
@@ -193,27 +214,36 @@ interface LocationInfoPaneProps {
  * and when its arrivals were queried.
  */
 function <span class="fstat-no" title="function not covered" >LocationInfoPane({</span> arrivalData }: LocationInfoPaneProps) {
+  const { t } = <span class="cstat-no" title="statement not covered" >useTranslation()</span>;
   const location = <span class="cstat-no" title="statement not covered" >arrivalData.location[0];</span>
 &nbsp;
 <span class="cstat-no" title="statement not covered" >  return (</span>
     &lt;Card&gt;
-      &lt;CardHeader as="h5"&gt;Info&lt;/CardHeader&gt;
+      &lt;CardHeader as="h5"&gt;{t("stops.stop.info.title")}&lt;/CardHeader&gt;
       &lt;ListGroup&gt;
         &lt;ListItem&gt;
-          &lt;strong&gt;ID:&lt;/strong&gt;
-          &lt;Badge&gt;{location.id}&lt;/Badge&gt;
+          &lt;strong&gt;{t("stops.stop.info.id")}&lt;/strong&gt;
+          &lt;Badge&gt;
+            &lt;span translate="no"&gt;{location.id}&lt;/span&gt;
+          &lt;/Badge&gt;
         &lt;/ListItem&gt;
         &lt;ListItem&gt;
-          &lt;strong&gt;Direction:&lt;/strong&gt; {location.dir}
+          &lt;strong&gt;{t("stops.stop.info.direction")}&lt;/strong&gt;{" "}
+          &lt;span translate="no"&gt;{location.dir}&lt;/span&gt;
         &lt;/ListItem&gt;
         &lt;ListItem&gt;
-          &lt;strong&gt;Queried:&lt;/strong&gt; {arrivalData.queryTime}
+          &lt;strong&gt;{t("stops.stop.info.queried")}&lt;/strong&gt;{" "}
+          &lt;span translate="no"&gt;{arrivalData.queryTime}&lt;/span&gt;
         &lt;/ListItem&gt;
         &lt;ListItem&gt;
-          &lt;strong&gt;Lat / Lng:&lt;/strong&gt; {location.lat} / {location.lng}
+          &lt;strong&gt;{t("stops.stop.info.latLng")}&lt;/strong&gt;{" "}
+          &lt;span translate="no"&gt;
+            {location.lat} / {location.lng}
+          &lt;/span&gt;
         &lt;/ListItem&gt;
         &lt;ListItem&gt;
-          &lt;strong&gt;Passenger Code:&lt;/strong&gt; {location.passengerCode}
+          &lt;strong&gt;{t("stops.stop.info.passengerCode")}&lt;/strong&gt;{" "}
+          &lt;span translate="no"&gt;{location.passengerCode}&lt;/span&gt;
         &lt;/ListItem&gt;
       &lt;/ListGroup&gt;
     &lt;/Card&gt;
@@ -228,7 +258,7 @@ export default LocationInfoPane;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T17:47:28.855Z
+                at 2026-12-21T17:54:00.884Z
             </div>
         <script src="../../../../../../prettify.js"></script>
         <script>

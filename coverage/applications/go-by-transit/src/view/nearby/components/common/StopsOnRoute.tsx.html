@@ -41,9 +41,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">90.36% </span>
+                <span class="strong">92.4% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>75/83</span>
+                <span class='fraction'>73/79</span>
             </div>
         
             
@@ -362,20 +362,8 @@
 <a name='L286'></a><a href='#L286'>286</a>
 <a name='L287'></a><a href='#L287'>287</a>
 <a name='L288'></a><a href='#L288'>288</a>
-<a name='L289'></a><a href='#L289'>289</a>
-<a name='L290'></a><a href='#L290'>290</a>
-<a name='L291'></a><a href='#L291'>291</a>
-<a name='L292'></a><a href='#L292'>292</a>
-<a name='L293'></a><a href='#L293'>293</a>
-<a name='L294'></a><a href='#L294'>294</a>
-<a name='L295'></a><a href='#L295'>295</a>
-<a name='L296'></a><a href='#L296'>296</a>
-<a name='L297'></a><a href='#L297'>297</a>
-<a name='L298'></a><a href='#L298'>298</a>
-<a name='L299'></a><a href='#L299'>299</a>
-<a name='L300'></a><a href='#L300'>300</a>
-<a name='L301'></a><a href='#L301'>301</a>
-<a name='L302'></a><a href='#L302'>302</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L289'></a><a href='#L289'>289</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -603,17 +591,6 @@
 <span class="cline-any cline-yes">60x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -626,9 +603,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">36x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -680,13 +654,14 @@
 import { map } from "lodash";
 import React, { useEffect, useState } from "react";
 import FontAwesome from "react-fontawesome";
+import { useTranslation } from "react-i18next";
 import { getArrivals } from "../../../../api/trimet/arrivals";
 import { Arrival } from "../../../../api/trimet/interfaces/arrivals";
 import { RouteDirectionStop } from "../../../../api/trimet/interfaces/routes";
 import { StopData, TrimetRoute } from "../../../../api/trimet/interfaces/types";
 import { getNearbyStops } from "../../../../api/trimet/stops";
 import { getMatchingStopTime, reportedTime } from "../../util/tripTimes";
-import { StopPredictionList, useTimeDisplay } from "@overworld/ui";
+import { StopPredictionList } from "@overworld/ui";
 &nbsp;
 /** Props for {@link StopsOnRoute}. */
 interface StopsOnRouteParams {
@@ -794,7 +769,7 @@ export function StopsOnRoute({
   selectedArrival,
   repeatedStopIds = [],
 }: StopsOnRouteParams) {
-  const { timezone } = useTimeDisplay();
+  const { t } = useTranslation();
   const [retry, setRetry] = useState(0);
   const [state, setState] = useState&lt;PredictionsState&gt;();
   const ids = Array.from(
@@ -903,41 +878,27 @@ export function StopsOnRoute({
 &nbsp;
   return (
     &lt;StopPredictionList
-      updateNote={
-        canFetch &amp;&amp; (
-          &lt;&gt;
-            {timezone === "utc"
-              ? <span class="branch-0 cbranch-no" title="branch not covered" >"UTC"</span>
-              : timezone === "local"
-                ? <span class="branch-0 cbranch-no" title="branch not covered" >"Device local time"</span>
-                : "Pacific time"}
-            {" · "}Updates every 30 seconds
-          &lt;/&gt;
-        )
-      }
+      updateNote={canFetch &amp;&amp; t("nearbyStops.stopsOnRoute.updates")}
       onRefresh={canFetch ? () =&gt; setRetry((value) =&gt; value + 1) : undefined}
       refreshLabel={
         !current || current.loading
-          ? "Retry"
+          ? t("nearbyStops.stopsOnRoute.retry")
           : hasError
-            ? "Try again"
-            : "Refresh"
+            ? t("nearbyStops.stopsOnRoute.tryAgain")
+            : t("nearbyStops.stopsOnRoute.refresh")
       }
       loading={
         canFetch &amp;&amp;
         (!current ||
           current.batches.some((batch) =&gt; batch.loading &amp;&amp; !batch.arrivals))
       }
-      error={
-        hasError &amp;&amp;
-        "Some stop predictions could not be loaded or refreshed. Last received times are labeled; try again."
-      }
+      error={hasError &amp;&amp; t("nearbyStops.stopsOnRoute.error")}
       notices={[
         ...(selectedArrival &amp;&amp; !selectedArrival.tripID
-          ? ["This departure has no trip ID; stop times are not reported."]
+          ? [t("nearbyStops.stopsOnRoute.noTripId")]
           : []),
         ...(hasRepeatedStops
-          ? ["Times for repeated stops cannot be matched reliably."]
+          ? [t("nearbyStops.stopsOnRoute.repeatedStops")]
           : []),
       ]}
       stops={remainingStopsOnRoute.map((routeDirectionStop) =&gt; {
@@ -954,16 +915,16 @@ export function StopsOnRoute({
               )
             : undefined;
         const predictionLabel = !selectedArrival
-          ? "Select a departure"
+          ? t("nearbyStops.stopsOnRoute.selectDeparture")
           : repeated ||
               !selectedArrival.tripID ||
               !reportedTime(selectedArrival)
-            ? "Not reported"
+            ? t("nearbyStops.stopsOnRoute.notReported")
             : !batch || (batch.loading &amp;&amp; !batch.arrivals)
-              ? "Loading..."
+              ? t("nearbyStops.stopsOnRoute.loading")
               : batch.error
-                ? "Unavailable"
-                : "Not reported";
+                ? t("nearbyStops.stopsOnRoute.unavailable")
+                : t("nearbyStops.stopsOnRoute.notReported");
         return {
           id: `${routeDirectionStop.locid}-${routeDirectionStop.seq}`,
           name: routeDirectionStop.desc,
@@ -984,7 +945,7 @@ export function StopsOnRoute({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T17:47:28.855Z
+                at 2026-12-21T17:54:00.884Z
             </div>
         <script src="../../../../../../../prettify.js"></script>
         <script>

@@ -36,7 +36,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>2/2</span>
+                <span class='fraction'>6/6</span>
             </div>
         
             
@@ -50,14 +50,14 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>1/1</span>
+                <span class='fraction'>3/3</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>2/2</span>
+                <span class='fraction'>6/6</span>
             </div>
         
             
@@ -148,7 +148,16 @@
 <a name='L72'></a><a href='#L72'>72</a>
 <a name='L73'></a><a href='#L73'>73</a>
 <a name='L74'></a><a href='#L74'>74</a>
-<a name='L75'></a><a href='#L75'>75</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -180,6 +189,19 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -199,10 +221,6 @@
 <span class="cline-any cline-yes">10x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">10x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -223,6 +241,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import React from "react";
+import { useTranslation } from "react-i18next";
 import { Arrival } from "../../../api/trimet/interfaces/arrivals";
 import {
   StopLocation,
@@ -240,10 +259,10 @@ interface Props {
   /** The arrivals to show. `undefined` until they have loaded. */
   arrivals?: Arrival[];
   /**
-   * The error from fetching arrivals. When set, the "No arrivals available."
+   * Whether fetching arrivals failed. When set, the "No arrivals available."
    * message is hidden.
    */
-  error?: string;
+  loadFailed?: boolean;
   /** Whether to show the arrivals and their status messages. */
   showArrivals: boolean;
   /** The current time, in milliseconds since the epoch. */
@@ -254,6 +273,18 @@ interface Props {
    * Called when the user clicks a route indicator, with that arrival's route.
    */
   onRouteIndicatorClick?: (route: TrimetRoute) =&gt; void;
+}
+&nbsp;
+/** Shows that a stop's arrivals are loading. */
+function LoadingArrivals() {
+  const { t } = useTranslation();
+  return &lt;p role="status"&gt;{t("stops.arrivals.loading")}&lt;/p&gt;;
+}
+&nbsp;
+/** Shows that a stop has no upcoming arrivals. */
+function NoArrivals() {
+  const { t } = useTranslation();
+  return &lt;p className="no-arrivals"&gt;{t("stops.arrivals.none")}&lt;/p&gt;;
 }
 &nbsp;
 /**
@@ -274,15 +305,11 @@ export default class ArrivalsComponent extends React.Component&lt;Props&gt; {
 &nbsp;
     return (
       &lt;div className="arrivals-wrapper"&gt;
-        {loading &amp;&amp; showArrivals &amp;&amp; !arrivals &amp;&amp; (
-          &lt;p role="status"&gt;Loading arrivals...&lt;/p&gt;
-        )}
+        {loading &amp;&amp; showArrivals &amp;&amp; !arrivals &amp;&amp; &lt;LoadingArrivals /&gt;}
         {!loading &amp;&amp;
-          !this.props.error &amp;&amp;
+          !this.props.loadFailed &amp;&amp;
           showArrivals &amp;&amp;
-          arrivals?.length === 0 &amp;&amp; (
-            &lt;p className="no-arrivals"&gt;No arrivals available.&lt;/p&gt;
-          )}
+          arrivals?.length === 0 &amp;&amp; &lt;NoArrivals /&gt;}
         {showArrivals &amp;&amp; arrivals &amp;&amp; arrivals.length &gt; 0 &amp;&amp; (
           &lt;ArrivalsTableLoadMore
             arrivals={arrivals}
@@ -303,7 +330,7 @@ export default class ArrivalsComponent extends React.Component&lt;Props&gt; {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T17:47:28.928Z
+                at 2026-12-21T17:54:01.008Z
             </div>
         <script src="../../../../../../prettify.js"></script>
         <script>
