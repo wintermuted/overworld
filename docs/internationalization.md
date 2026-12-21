@@ -73,6 +73,9 @@ location</hidden>"` with `components={{ hidden: <span className="wm-sr-only" /> 
    lines" are catalog text. A detail header whose title is data, such as a
    stop name, passes `idIsData` to `TopNavBar` or `titleIsData` to
    `DetailHeader`; a title that mixes data and text passes a `<Trans>` element.
+   Place category names, such as "Parks", are catalog text: use
+   `placeCategoryName(t, category)` from `view/nearby/util/placeLabels.ts`. The
+   English labels in `@overworld/places` are only used for search.
 7. Use CSS logical properties, such as `margin-inline-start`, and mirror
    directional icons when `dir` is `rtl`.
 8. APIs return error codes, and the UI turns each one into a catalog message.
@@ -186,7 +189,7 @@ Current exceptions:
 | Lines                                                         | `lines`, `lines/all`, `lines/max`, `lines/streetcar`, `lines/bus`, `lines/wes`, `lines/:id` | Done                                                      |
 | Trip planner                                                  | `planner`                                                                                | [#1063](https://github.com/wintermuted/overworld/issues/1063) |
 | Bookmarks                                                     | `bookmarks`                                                                              | [#1064](https://github.com/wintermuted/overworld/issues/1064) |
-| Nearby places                                                 | `nearby`, `nearby/places`, `nearby/places/:placeId`                                      | [#1065](https://github.com/wintermuted/overworld/issues/1065) |
+| Nearby places                                                 | `nearby`, `nearby/places`, `nearby/places/:placeId`                                      | Done                                                      |
 | Nearby stops and routes                                       | `nearby/stops`, `nearby/routes`, `nearby/simple-routes` and their detail routes          | Done                                                      |
 | Nearby directions                                             | `nearby/planner`, `nearby/directions`, `nearby/directions/arrivals`, `nearby/directions/trip` | Done                                                      |
 | API error codes                                               | None                                                                                     | [#1068](https://github.com/wintermuted/overworld/issues/1068) |
@@ -213,8 +216,6 @@ Current exceptions:
   A `closeLabel` prop is coming in a later wintermuted-ui release. A
   responsive `Table` labels its scroll region "Scrollable table" unless it's
   given an `aria-label`, so views pass their own.
-- **Place category names** from `@overworld/places` are converted with the
-  nearby places area ([#1065](https://github.com/wintermuted/overworld/issues/1065)).
 
 Before a public release, work through the manual checklist in the standard on
 the pages the release changes, in both pseudo-locales.
