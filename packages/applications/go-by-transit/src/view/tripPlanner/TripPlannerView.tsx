@@ -20,7 +20,7 @@ import "./TripPlannerView.scss";
 export function ConnectedTripPlannerView(props: TripPlannerProps) {
   const { t } = useTranslation();
   const { stops: bookmarks } = useBookmarks();
-  const { shortcuts, error } = useBookmarkShortcuts(bookmarks);
+  const { shortcuts, errorCode } = useBookmarkShortcuts(bookmarks);
   const savedStops = SHORTCUTS.flatMap(({ key, kind }) => {
     const id = shortcuts[key];
     if (kind !== "stop" || id === undefined || !bookmarks[id]) return [];
@@ -36,7 +36,7 @@ export function ConnectedTripPlannerView(props: TripPlannerProps) {
   });
   return (
     <>
-      {error && <p role="alert">{t("planner.shortcutsUnavailable")}</p>}
+      {errorCode && <p role="alert">{t("planner.shortcutsUnavailable")}</p>}
       <TripPlannerView {...props} savedStops={savedStops} />
     </>
   );

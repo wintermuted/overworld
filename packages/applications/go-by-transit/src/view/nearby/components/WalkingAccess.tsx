@@ -2,12 +2,14 @@ import { Button } from "@wintermuted/ui-react";
 import { Feature, LineString } from "geojson";
 import { useFormatters } from "@overworld/i18n";
 import React, { useEffect, useState } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import {
   getWalkingRoute,
   WalkingRoute,
   WalkingStop,
 } from "../../../api/mapbox/walking";
+import { walkingErrorCode, type WalkingErrorCode } from "@overworld/routing";
+import { walkingErrorText } from "../../../i18n/errorText";
 import { getDistance } from "../util/turfUtils";
 import { WalkingDistance } from "./common/WalkingDistance";
 
@@ -40,7 +42,7 @@ interface Props {
  */
 type State =
   | { key: string; status: "loading" }
-  | { key: string; status: "error"; message?: string }
+  | { key: string; status: "error"; errorCode: WalkingErrorCode }
   | { key: string; status: "ready"; route: WalkingRoute };
 
 /**
@@ -79,7 +81,7 @@ export default function WalkingAccess({
         if (!request.signal.aborted)
           setState({
             key,
-            message: error instanceof Error ? error.message : undefined,
+            errorCode: walkingErrorCode(error),
             status: "error",
           });
       });
@@ -115,16 +117,9 @@ export default function WalkingAccess({
       />
       {state.key === key && state.status === "error" && (
         <p role="alert">
-          {state.message ? (
-            <Trans
-              t={t}
-              i18nKey="nearbyStops.walkingAccess.failed"
-              values={{ error: state.message }}
-              components={{ error: <span translate="no" /> }}
-            />
-          ) : (
-            t("nearbyStops.walkingAccess.failedUnknown")
-          )}
+          {t("nearbyStops.walkingAccess.failed", {
+            reason: walkingErrorText(t, state.errorCode),
+          })}
         </p>
       )}
       {route?.status === "uncertain" && (

@@ -1,21 +1,36 @@
 import { useCallback, useEffect, useState } from "react";
-import { readBookmarkShortcuts, setBookmarkShortcut, subscribeBookmarkShortcuts, SHORTCUTS } from "./bookmarkShortcuts";
+import {
+  readBookmarkShortcuts,
+  setBookmarkShortcut,
+  subscribeBookmarkShortcuts,
+  SHORTCUTS,
+} from "./bookmarkShortcuts";
 import type { BookmarkShortcuts, ShortcutKey } from "./bookmarkShortcuts";
+import { BookmarkError } from "./errors";
 
 const EMPTY_BOOKMARKS: Record<number, unknown> = {};
 
 /**
+ * Why the bookmark shortcuts failed: `readFailed` if they couldn't be read, or
+ * `saveFailed` if a change couldn't be saved.
+ */
+export type BookmarkShortcutsErrorCode = "readFailed" | "saveFailed";
+
+/**
  * Reads the saved bookmark shortcuts, catching storage errors.
  *
- * @returns The shortcuts, or no shortcuts and a user-facing `error` message
- *   if they could not be read.
+ * @returns The shortcuts, or no shortcuts and the `readFailed` error code if
+ *   they could not be read.
  */
-function loadShortcuts(): { shortcuts: BookmarkShortcuts; error?: string } {
+function loadShortcuts(): {
+  shortcuts: BookmarkShortcuts;
+  errorCode?: BookmarkShortcutsErrorCode;
+} {
   try {
     return { shortcuts: readBookmarkShortcuts() };
   } catch (error) {
     console.warn("Could not read bookmark shortcuts.", error);
-    return { shortcuts: {}, error: "Could not read Home and Work shortcuts on this device." };
+    return { shortcuts: {}, errorCode: "readFailed" };
   }
 }
 
@@ -31,7 +46,8 @@ function loadShortcuts(): { shortcuts: BookmarkShortcuts; error?: string } {
  *   point to. Defaults to none.
  * @returns An object with:
  *   - `shortcuts`: the bookmark ID for each shortcut that is set;
- *   - `error`: a user-facing message if reading or saving failed;
+ *   - `errorCode`: why reading or saving failed, if it did. Map it to text
+ *     for the user;
  *   - `setShortcut(key, id)`: saves a shortcut to local storage, or clears it
  *     when `id` is `undefined`. The ID must be a bookmark of the shortcut's
  *     kind;
@@ -49,18 +65,27 @@ export function useBookmarkShortcuts(
     return unsubscribe;
   }, [stops, routes, refresh]);
 
-  const setShortcut = useCallback((key: ShortcutKey, id?: number) => {
-    try {
-      const slot = SHORTCUTS.find(slot => slot.key === key);
-      if (!slot) throw new Error("Unknown bookmark shortcut.");
-      const shortcuts = setBookmarkShortcut(key, id, slot.kind === "stop" ? stops : routes);
-      setState({ shortcuts });
-    } catch (error) {
-      console.warn("Could not save bookmark shortcut.", error);
-      setState(previous => ({
-        ...previous, error: "Could not save the shortcut. Check your browser storage and try again.",
-      }));
-    }
-  }, [stops, routes]);
+  const setShortcut = useCallback(
+    (key: ShortcutKey, id?: number) => {
+      try {
+        const slot = SHORTCUTS.find((slot) => slot.key === key);
+        if (!slot)
+          throw new BookmarkError("Unknown bookmark shortcut.", "invalidInput");
+        const shortcuts = setBookmarkShortcut(
+          key,
+          id,
+          slot.kind === "stop" ? stops : routes,
+        );
+        setState({ shortcuts });
+      } catch (error) {
+        console.warn("Could not save bookmark shortcut.", error);
+        setState((previous) => ({
+          ...previous,
+          errorCode: "saveFailed",
+        }));
+      }
+    },
+    [stops, routes],
+  );
   return { ...state, setShortcut, refresh };
 }

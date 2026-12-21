@@ -1,6 +1,7 @@
 import { isVehicleTripStale, vehicleTripLegs } from "@overworld/trimet-client";
 import type {
   VehiclePosition,
+  VehicleTripErrorCode,
   VehicleTripSnapshot,
   VehicleTripStop,
   VehicleTripProgressMode,
@@ -23,8 +24,8 @@ export interface VehicleTripProgressState {
   receivedAt?: number;
   /** Whether a request is in progress. */
   loading: boolean;
-  /** The error message of the last failed request. */
-  error?: string;
+  /** Why the last request failed, if it did. */
+  errorCode?: VehicleTripErrorCode;
   /** Requests the trip progress again. */
   retry: () => void;
 }
@@ -150,7 +151,7 @@ export default function VehicleTripProgress({
   const trip = data?.trip;
   const stale = isVehicleTripStale(result.receivedAt, Date.now());
   const mode: VehicleTripProgressMode = trip?.progressAvailable
-    ? tracking && !result.error && !stale && !paused
+    ? tracking && !result.errorCode && !stale && !paused
       ? "live"
       : "last-known"
     : "scheduled";
@@ -200,6 +201,14 @@ export default function VehicleTripProgress({
     );
   }
 
+  function stopName(stop: VehicleTripStop) {
+    return stop.name ? (
+      <span translate="no">{stop.name}</span>
+    ) : (
+      <span>{t("vehicles.unnamedStop")}</span>
+    );
+  }
+
   function legList(entries: typeof legs, start: number) {
     return (
       <ol className="transit-follow-legs" start={start}>
@@ -214,12 +223,12 @@ export default function VehicleTripProgress({
             </strong>
             <div className="transit-follow-stop-pair">
               <div>
-                <span translate="no">{leg.from.name}</span>
+                {stopName(leg.from)}
                 {stopId(leg.from)}
                 {stopTime(leg.from)}
               </div>
               <div>
-                <span translate="no">{leg.to.name}</span>
+                {stopName(leg.to)}
                 {stopId(leg.to)}
                 {stopTime(leg.to)}
               </div>
@@ -303,12 +312,19 @@ export default function VehicleTripProgress({
           t("vehicles.status.scheduleBased")
         ) : mode === "last-known" ? (
           t("vehicles.status.lastKnown")
-        ) : next ? (
+        ) : next?.name ? (
           <Trans
             t={t}
             i18nKey="vehicles.status.nextStop"
             values={{ stop: next.name }}
             components={{ stop: <span translate="no" /> }}
+          />
+        ) : next ? (
+          <Trans
+            t={t}
+            i18nKey="vehicles.status.nextStopId"
+            values={{ id: next.id }}
+            components={{ id: <span translate="no" /> }}
           />
         ) : (
           t("vehicles.status.allPassed")
@@ -317,9 +333,13 @@ export default function VehicleTripProgress({
       {result.loading && !data && tracking && (
         <p role="status">{t("vehicles.loading")}</p>
       )}
-      {result.error && (
+      {result.errorCode && (
         <div role="alert">
-          <p>{t("vehicles.error", { error: result.error })}</p>
+          <p>
+            {result.errorCode === "timedOut"
+              ? t("vehicles.errorTimedOut")
+              : t("vehicles.errorFailed")}
+          </p>
           <Button
             type="button"
             size="sm"

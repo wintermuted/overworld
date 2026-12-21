@@ -152,10 +152,10 @@ export function NearbyPlacesSidebar({
                     setSavedOnly(false);
                     setAlongTrip(false);
                   }
-                  if (sharedPlacesView.error)
+                  if (sharedPlacesView.errorCode)
                     navigate(location.pathname, { replace: true });
                 }}
-                viewError={sharedPlacesView.error}
+                viewError={Boolean(sharedPlacesView.errorCode)}
                 shareHref={`/nearby/places${shareSearch}`}
                 savedPlaces={savedPlaces}
                 savedOnly={savedOnly}

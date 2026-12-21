@@ -33,6 +33,7 @@ import {
 } from "@overworld/places/contextOverlays";
 import { SavedPlaceControls } from "@overworld/places/savedPlaces";
 import LoadStatus, { LoadIssue, placeSourceIssues } from "./PlacesLoadStatus";
+import { savedPlacesErrorText } from "../../../i18n/errorText";
 import { placeCategoryName, placeCategorySingular } from "../util/placeLabels";
 import { CATEGORY_GROUPS, categoryGroupName } from "./placeCategoryGroups";
 
@@ -175,11 +176,11 @@ export default function NearbyPlaces({
         },
       ]
     : [];
-  const savedIssues: LoadIssue[] = savedPlaces?.error
+  const savedIssues: LoadIssue[] = savedPlaces?.errorCode
     ? [
         {
           label: savedPlacesLabel,
-          message: savedPlaces.error,
+          message: savedPlacesErrorText(t, savedPlaces.errorCode),
           retry: savedPlaces.retry,
         },
       ]

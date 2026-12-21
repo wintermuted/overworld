@@ -16,7 +16,7 @@ import { placePresetName } from "../util/placeLabels";
 /**
  * Shows the places discovery tools: a filter preset picker, a copyable link to
  * the current view, a saved-places-only filter and, when a trip is set, a
- * filter for places near the trip. When `viewError` is set, a fixed message
+ * filter for places near the trip. When `viewError` is set, a message
  * explains that the shared view's settings could not be used.
  */
 export default function NearbyDiscoveryControls({
@@ -37,7 +37,7 @@ export default function NearbyDiscoveryControls({
   view: PlacesView;
   onPreset: (preset: PlacePreset) => void;
   shareHref: string;
-  viewError?: string;
+  viewError?: boolean;
   savedPlaces: SavedPlaceControls;
   savedOnly: boolean;
   onSavedOnly: (value: boolean) => void;

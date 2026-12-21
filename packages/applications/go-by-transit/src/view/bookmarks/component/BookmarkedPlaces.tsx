@@ -5,6 +5,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { placeCategoryForId, placeDetailLink } from "@overworld/places/catalog";
 import { useSavedPlaces } from "@overworld/places/savedPlaces";
+import { savedPlacesErrorText } from "../../../i18n/errorText";
 import PlacesLoadStatus from "../../nearby/components/PlacesLoadStatus";
 import { placeIconDefinition } from "../../nearby/util/mapbox/placeIcons";
 import { placeCategoryName } from "../../nearby/util/placeLabels";
@@ -15,7 +16,7 @@ import { placeCategoryName } from "../../nearby/util/placeLabels";
  */
 export default function BookmarkedPlaces() {
   const { t } = useTranslation();
-  const { saved, error, remove, retry } = useSavedPlaces();
+  const { saved, errorCode, remove, retry } = useSavedPlaces();
   const places = Object.entries(saved).sort(
     ([aId, aName], [bId, bName]) =>
       aName.localeCompare(bName) || aId.localeCompare(bId),
@@ -28,11 +29,21 @@ export default function BookmarkedPlaces() {
       status={
         <PlacesLoadStatus
           label={label}
-          issues={error ? [{ label, message: error, retry }] : []}
+          issues={
+            errorCode
+              ? [
+                  {
+                    label,
+                    message: savedPlacesErrorText(t, errorCode),
+                    retry,
+                  },
+                ]
+              : []
+          }
         />
       }
       emptyContent={
-        !error && (
+        !errorCode && (
           <p>
             <Trans
               i18nKey="bookmarks.places.empty"
