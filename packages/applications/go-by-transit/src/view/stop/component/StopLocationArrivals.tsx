@@ -20,9 +20,10 @@ function StopLocationArrivals({ arrivalData }: Props) {
         path="/"
         element={<StopLocationArrivalsTable arrivalData={arrivalData} />}
       />
-      <Route path={`/route/:routeId`}>
-        <StopLocationArrivalsTable arrivalData={arrivalData} />
-      </Route>
+      <Route
+        path="/route/:routeId"
+        element={<StopLocationArrivalsTable arrivalData={arrivalData} />}
+      />
     </Routes>
   );
 }

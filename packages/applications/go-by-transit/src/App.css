@@ -102,6 +102,11 @@
   outline-offset: 3px;
 }
 
+/* Mapbox's attribution links differ from the text around them only by color. */
+.mapboxgl-ctrl-attrib a {
+  text-decoration: underline;
+}
+
 .main-view .transit-container {
   padding-inline: 0;
 }

@@ -127,8 +127,10 @@ npm run storybook
 ```
 
 Open `http://localhost:6006`. The separate Storybook workflow runs
-`npm run typecheck:storybook` and `npm run build:storybook` and retains its static
-output as an artifact; local build/type validation stays in CI. See the
+`npm run typecheck:storybook` and `npm run build:storybook`, retains its static
+output as an artifact, and runs every story as a Chromium test with
+`npm run test:storybook`, failing on WCAG 2.2 AA axe violations. See
+[accessibility](accessibility.md) for that and the page-level axe checks. See the
 PR preview comment for the published component library at
 `https://wintermuted.github.io/overworld/pr-<number>/storybook/`; it is built and
 deployed with the test app, and removed by the same PR cleanup workflow.
@@ -216,6 +218,9 @@ Those rules run through Oxlint's JavaScript plugin bridge with
 `node --test tools/*.test.mjs` after upgrading either plugin; PR CI runs it to
 catch rules that stop reporting.
 
+`.oxlintrc.json` also extends the shared `.oxlintrc.a11y.json`, which adds 27
+jsx-a11y rules; see [accessibility](accessibility.md).
+
 Use `npm run lint` (or the Nx `lint` target) for checks and `npm run lint:fix`
 for fixes. Both Pages workflows run lint before tests. Agent-run local
 lint/typecheck/build validation remains CI-owned.
@@ -248,6 +253,7 @@ Vitest still loads and exercises them through their importing test suites.
 Husky 9 installs hooks through `npm install`/`npm ci` via the `prepare` script.
 The pre-commit hook runs Oxfmt checks followed by Oxlint on staged TypeScript/TSX
 contents in a temporary snapshot, without changing the index or working files.
+The snapshot includes `.oxlintrc.a11y.json`, which `.oxlintrc.json` extends.
 Partially staged files retain their unstaged edits. Formatting or lint failures
 block the commit; fix the files and stage the intended changes before retrying.
 The commit-msg hook validates the message with Commitlint. lint-staged is no

@@ -27,7 +27,8 @@ export default function MainNavigationMenu(props: Props) {
   const menuId = useId();
   const menuButton = useRef<HTMLButtonElement>(null);
   const homeActive = pathname === "/";
-  const nearbyActive = pathname === "/nearby" || pathname.startsWith("/nearby/");
+  const nearbyActive =
+    pathname === "/nearby" || pathname.startsWith("/nearby/");
   const plannerActive =
     pathname === "/planner" || pathname.startsWith("/planner/");
   const linesActive = pathname === "/lines" || pathname.startsWith("/lines/");
@@ -88,7 +89,7 @@ export default function MainNavigationMenu(props: Props) {
           ref={menuButton}
           className="wm-docs-topbar-toggle transit-nav-toggle"
           variant="ghost"
-          aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+          aria-label={menuOpen ? "Close menu" : "Menu"}
           aria-expanded={menuOpen}
           aria-controls={menuId}
           onClick={toggleMenu}
@@ -125,7 +126,11 @@ export default function MainNavigationMenu(props: Props) {
               aria-current={nearbyActive ? "page" : undefined}
               onClick={closeMenu}
             >
-              <FontAwesome name="location-arrow" fixedWidth aria-hidden="true" />
+              <FontAwesome
+                name="location-arrow"
+                fixedWidth
+                aria-hidden="true"
+              />
               Nearby
             </Link>
             <Link

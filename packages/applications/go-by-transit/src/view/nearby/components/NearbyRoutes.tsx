@@ -64,7 +64,7 @@ function getRouteGroups(routes: Dictionary<TrimetRoute[]>): RouteGroup[] {
               routeId: route.route,
             });
           }
-        })
+        }),
       );
 
       return {
@@ -72,7 +72,7 @@ function getRouteGroups(routes: Dictionary<TrimetRoute[]>): RouteGroup[] {
         directions: Array.from(directions.values()).sort(
           (a, b) =>
             a.direction.desc.localeCompare(b.direction.desc) ||
-            a.direction.dir - b.direction.dir
+            a.direction.dir - b.direction.dir,
         ),
         routeId,
       };
@@ -93,17 +93,17 @@ function getRouteGroups(routes: Dictionary<TrimetRoute[]>): RouteGroup[] {
  */
 export function filterRouteGroups(
   groups: RouteGroup[],
-  selectedValues: string[]
+  selectedValues: string[],
 ): Array<RouteGroup & { visibleDirections: RouteDirection[] }> {
   const selectedRoutes = new Set(
     selectedValues
       .filter((value) => value.startsWith("route:"))
-      .map((value) => value.slice("route:".length))
+      .map((value) => value.slice("route:".length)),
   );
   const selectedDirections = new Set(
     selectedValues
       .filter((value) => value.startsWith("direction:"))
-      .map((value) => value.slice("direction:".length))
+      .map((value) => value.slice("direction:".length)),
   );
 
   return groups
@@ -113,7 +113,7 @@ export function filterRouteGroups(
         selectedValues.length === 0 || routeSelected
           ? group.directions
           : group.directions.filter((direction) =>
-              selectedDirections.has(direction.key)
+              selectedDirections.has(direction.key),
             );
       return { ...group, visibleDirections };
     })
@@ -152,7 +152,7 @@ export default function NearbyRoutes({
   const isLoading = nearbyRoutes == null;
   const routeGroups = useMemo(
     () => getRouteGroups(nearbyRoutes),
-    [nearbyRoutes]
+    [nearbyRoutes],
   );
 
   const routeOptions: FilterOption[] = routeGroups.map((group) => ({
@@ -163,7 +163,7 @@ export default function NearbyRoutes({
     group.directions.map((direction) => ({
       label: `Route ${group.routeId} — ${direction.direction.desc}`,
       value: `direction:${direction.key}`,
-    }))
+    })),
   );
   const filterOptions = [
     { label: "Routes", options: routeOptions },
@@ -171,11 +171,11 @@ export default function NearbyRoutes({
   ];
   const availableValues = new Set(
     filterOptions.flatMap((group) =>
-      group.options.map((option) => option.value)
-    )
+      group.options.map((option) => option.value),
+    ),
   );
   const activeValues = selectedValues.filter((value) =>
-    availableValues.has(value)
+    availableValues.has(value),
   );
   const filteredGroups = filterRouteGroups(routeGroups, activeValues);
 
@@ -248,10 +248,7 @@ export default function NearbyRoutes({
           {filteredGroups.map((group) => (
             <Card key={group.routeId}>
               <CardHeader as="h5" className="transit-route-card-header">
-                <Link
-                  to={`/lines/${group.routeId}`}
-                  aria-label={`View Route ${group.routeId} details`}
-                >
+                <Link to={`/lines/${group.routeId}`}>
                   <RouteIndicator routeId={group.routeId} linked={false} />
                   <span>{group.description}</span>
                 </Link>
