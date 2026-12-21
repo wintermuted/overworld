@@ -1,7 +1,8 @@
 import { Input } from "@wintermuted/ui-react";
 import React, { Component } from "react";
+import { withTranslation, type WithTranslation } from "react-i18next";
 /** Props for {@link EditSectionNameInput}. */
-interface Props {
+interface Props extends WithTranslation {
   /** The section's name when the input is first shown. */
   sectionName: string;
   /** Called on each edit, with the new name. */
@@ -15,13 +16,13 @@ interface State {
 }
 
 /** Shows an input for renaming a bookmark section. */
-export default class EditSectionNameInput extends Component<Props, State> {
+class EditSectionNameInput extends Component<Props, State> {
   /** Creates the input with `sectionName` filled in. */
   constructor(props) {
     super(props);
 
     this.state = {
-      sectionName: props.sectionName
+      sectionName: props.sectionName,
     };
 
     this.onChange = this.onChange.bind(this);
@@ -34,11 +35,11 @@ export default class EditSectionNameInput extends Component<Props, State> {
   public onChange(e) {
     this.setState(
       {
-        sectionName: e.target.value
+        sectionName: e.target.value,
       },
       () => {
         this.props.updateBookmarkSectionName(this.state.sectionName);
-      }
+      },
     );
   }
 
@@ -49,10 +50,13 @@ export default class EditSectionNameInput extends Component<Props, State> {
         type="text"
         value={this.state.sectionName}
         onChange={this.onChange}
-        aria-label="Bookmark section name"
+        aria-label={this.props.t("bookmarks.sections.name")}
         className="transit-responsive-margin edit-section-name-input"
         style={{ marginBottom: ".5rem" }}
       />
     );
   }
 }
+
+/** Shows an input for renaming a bookmark section. */
+export default withTranslation()(EditSectionNameInput);

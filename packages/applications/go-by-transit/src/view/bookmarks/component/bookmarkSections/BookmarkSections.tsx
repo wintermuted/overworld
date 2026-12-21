@@ -1,5 +1,6 @@
 import { isEmpty } from "lodash";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { BookmarkSectionsProps } from "@overworld/bookmarks";
 import BookmarkSectionContainer from "../../container/BookmarkSectionContainer";
 import "./BookmarkSections.css";
@@ -15,10 +16,11 @@ interface Props {
  * there are none.
  */
 export default function BookmarkSections({ bookmarkSections }: Props) {
+  const { t } = useTranslation();
   if (isEmpty(bookmarkSections)) {
     return (
       <div className="bookmark-section-message">
-        Add a bookmark section to begin organizing bookmarks.
+        {t("bookmarks.sections.none")}
       </div>
     );
   }
