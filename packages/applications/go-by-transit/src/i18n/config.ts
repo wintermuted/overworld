@@ -4,14 +4,17 @@ import {
   syncDocumentLanguage,
   syncDocumentTitle,
 } from "@overworld/i18n";
+import { mapsEn } from "@overworld/maps/i18n";
+import { uiEn } from "@overworld/ui/i18n";
 import en from "./locales/en";
 
 /**
- * The catalogs for every language the app ships, by BCP 47 language tag. To
- * add a language, add its catalog here.
+ * The catalogs for every language the app ships, by BCP 47 language tag: the
+ * app's own text in `translation`, and the shared packages' text in `ui` and
+ * `maps`. To add a language, add its catalogs here.
  */
 export const resources = {
-  en: { translation: en },
+  en: { translation: en, ui: uiEn, maps: mapsEn },
 };
 
 /**

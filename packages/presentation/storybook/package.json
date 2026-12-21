@@ -11,13 +11,16 @@
     "typecheck:storybook": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@overworld/i18n": "0.0.0",
     "@overworld/trimet-client": "0.0.0",
     "@overworld/ui": "0.0.0",
     "@wintermuted/ui-react": "1.2.0",
     "@wintermuted/ui-theme": "1.0.3",
     "font-awesome": "^4.7.0",
+    "i18next": "^27.2.12",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-i18next": "^18.0.3",
     "react-select": "^5.10.2"
   },
   "devDependencies": {
