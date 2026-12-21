@@ -34,12 +34,12 @@ or define branding for future tenants. See
 
 Libraries use the `@overworld/*` namespace and are grouped by capability:
 
-| Location                | Packages                                 |
-| ----------------------- | ---------------------------------------- |
-| `packages/api`          | `trimet-client`, `geolocation`, `places` |
-| `packages/util`         | `bookmarks`, `journeys`, `routing`       |
-| `packages/geography`    | `maps`                                   |
-| `packages/presentation` | `ui`                                     |
+| Location                | Packages                                   |
+| ----------------------- | ------------------------------------------ |
+| `packages/api`          | `trimet-client`, `geolocation`, `places`   |
+| `packages/util`         | `bookmarks`, `i18n`, `journeys`, `routing` |
+| `packages/geography`    | `maps`                                     |
+| `packages/presentation` | `ui`                                       |
 
 Tenants import public library entry points and own their screens, navigation,
 state orchestration, and service configuration. Libraries must not import tenant
