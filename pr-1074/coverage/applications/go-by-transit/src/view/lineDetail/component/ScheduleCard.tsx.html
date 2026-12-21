@@ -34,9 +34,9 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">40% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>0/1</span>
+                <span class='fraction'>2/5</span>
             </div>
         
             
@@ -55,9 +55,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">40% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>0/1</span>
+                <span class='fraction'>2/5</span>
             </div>
         
             
@@ -120,7 +120,42 @@
 <a name='L44'></a><a href='#L44'>44</a>
 <a name='L45'></a><a href='#L45'>45</a>
 <a name='L46'></a><a href='#L46'>46</a>
-<a name='L47'></a><a href='#L47'>47</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -135,15 +170,8 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -166,16 +194,32 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import {
-  Card,
-  CardBody,
-  CardHeader,
-  CardText
-} from "@wintermuted/ui-react";
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { Card, CardBody, CardHeader, CardText } from "@wintermuted/ui-react";
+import { useTimeDisplay } from "@overworld/ui";
 import React from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { TrimetRoute } from "../../../api/trimet/interfaces/routes";
 import FrequentServiceIndicator from "../../../component/route/FrequentServiceIndicator";
 import { LineScheduleInfo } from "../../../data/trimet/schedules/maxLightRail";
+&nbsp;
+/**
+ * The placeholder start of service, 5:00 AM in TriMet's time zone, as a
+ * timestamp in milliseconds on a fixed winter day.
+ */
+const SERVICE_START = Date.UTC(2026, 0, 5, 13);
+/**
+ * The placeholder end of service, 12:00 PM in TriMet's time zone, as a
+ * timestamp in milliseconds on a fixed winter day.
+ */
+const SERVICE_END = Date.UTC(2026, 0, 5, 20);
 &nbsp;
 /** Props for {@link ScheduleCard}. */
 interface ScheduleCardParams {
@@ -190,9 +234,11 @@ interface ScheduleCardParams {
 &nbsp;
 /** Shows a card with a line's frequent service, hours and connections. */
 export function <span class="fstat-no" title="function not covered" >ScheduleCard({</span> routeSchedule, route }: ScheduleCardParams) {
+  const { t } = <span class="cstat-no" title="statement not covered" >useTranslation()</span>;
+  const { formatTime } = <span class="cstat-no" title="statement not covered" >useTimeDisplay()</span>;
 <span class="cstat-no" title="statement not covered" >  return (</span>
     &lt;Card&gt;
-      &lt;CardHeader as="h5"&gt;Schedule&lt;/CardHeader&gt;
+      &lt;CardHeader as="h5"&gt;{t("lines.scheduleCard.title")}&lt;/CardHeader&gt;
       &lt;CardBody&gt;
         &lt;CardText&gt;
           &lt;&gt;
@@ -201,11 +247,19 @@ export function <span class="fstat-no" title="function not covered" >ScheduleCar
                 frequentService={routeSchedule.frequentService}
               /&gt;
             )}
-            &lt;strong&gt;Hours of Operation:&lt;/strong&gt; 5:00 AM - 12:00 PM
+            &lt;Trans
+              t={t}
+              i18nKey="lines.scheduleCard.hours"
+              values={{
+                start: formatTime(SERVICE_START),
+                end: formatTime(SERVICE_END),
+              }}
+              components={{ strong: &lt;strong /&gt;, time: &lt;time translate="no" /&gt; }}
+            /&gt;
             &lt;br /&gt;
-            &lt;strong&gt;Connections:&lt;/strong&gt;
+            &lt;strong&gt;{t("lines.scheduleCard.connections")}&lt;/strong&gt;
             &lt;br /&gt;
-            &lt;strong&gt;Areas served:&lt;/strong&gt;
+            &lt;strong&gt;{t("lines.scheduleCard.areasServed")}&lt;/strong&gt;
           &lt;/&gt;
         &lt;/CardText&gt;
       &lt;/CardBody&gt;
@@ -219,7 +273,7 @@ export function <span class="fstat-no" title="function not covered" >ScheduleCar
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T12:28:30.639Z
+                at 2026-12-21T17:03:23.262Z
             </div>
         <script src="../../../../../../prettify.js"></script>
         <script>

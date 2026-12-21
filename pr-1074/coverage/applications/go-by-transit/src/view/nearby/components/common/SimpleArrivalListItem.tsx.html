@@ -34,9 +34,9 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">90% </span>
+                <span class="strong">90.9% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>9/10</span>
+                <span class='fraction'>10/11</span>
             </div>
         
             
@@ -55,9 +55,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">90% </span>
+                <span class="strong">90.9% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>9/10</span>
+                <span class='fraction'>10/11</span>
             </div>
         
             
@@ -151,7 +151,20 @@
 <a name='L75'></a><a href='#L75'>75</a>
 <a name='L76'></a><a href='#L76'>76</a>
 <a name='L77'></a><a href='#L77'>77</a>
-<a name='L78'></a><a href='#L78'>78</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a>
+<a name='L87'></a><a href='#L87'>87</a>
+<a name='L88'></a><a href='#L88'>88</a>
+<a name='L89'></a><a href='#L89'>89</a>
+<a name='L90'></a><a href='#L90'>90</a>
+<a name='L91'></a><a href='#L91'>91</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -187,6 +200,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-no">&nbsp;</span>
@@ -228,9 +242,21 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { ListItem } from "@wintermuted/ui-react";
 import React from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Arrival } from "../../../../api/trimet/interfaces/arrivals";
 import {
@@ -265,6 +291,7 @@ function SimpleArrivalListItem({
   stop,
 }: ArrivalListItemParams) {
   const { t } = useTranslation("ui");
+  const { t: tApp } = useTranslation();
   <span class="missing-if-branch" title="if path not taken" >I</span>if (!arrival || !route || !stop) {
 <span class="cstat-no" title="statement not covered" >    return null;</span>
   }
@@ -288,11 +315,23 @@ function SimpleArrivalListItem({
       &gt;
         &lt;div className="transit-simple-arrival-content"&gt;
           &lt;div className="transit-arrival-heading"&gt;
-            &lt;strong className="transit-arrival-route"&gt;{routeId}&lt;/strong&gt;
-            &lt;span title={routeDirection.desc}&gt;{routeDirection.desc}&lt;/span&gt;
+            &lt;strong className="transit-arrival-route" translate="no"&gt;
+              {routeId}
+            &lt;/strong&gt;
+            &lt;span title={routeDirection.desc} translate="no"&gt;
+              {routeDirection.desc}
+            &lt;/span&gt;
           &lt;/div&gt;
-          &lt;small title={`at ${stopName} (${stop.locid})`}&gt;
-            at {stopName} ({stop.locid})
+          &lt;small&gt;
+            &lt;Trans
+              t={tApp}
+              i18nKey="nearbyStops.simpleArrival.atStop"
+              values={{ name: stopName, id: stop.locid }}
+              components={{
+                name: &lt;span title={stopName} translate="no" /&gt;,
+                id: &lt;span translate="no" /&gt;,
+              }}
+            /&gt;
           &lt;/small&gt;
         &lt;/div&gt;
         &lt;div&gt;
@@ -312,7 +351,7 @@ export default SimpleArrivalListItem;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T12:28:30.639Z
+                at 2026-12-21T17:03:23.262Z
             </div>
         <script src="../../../../../../../prettify.js"></script>
         <script>

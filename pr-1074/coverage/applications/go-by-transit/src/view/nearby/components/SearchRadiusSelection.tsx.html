@@ -36,7 +36,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>3/3</span>
+                <span class='fraction'>5/5</span>
             </div>
         
             
@@ -57,7 +57,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>3/3</span>
+                <span class='fraction'>5/5</span>
             </div>
         
             
@@ -118,7 +118,22 @@
 <a name='L42'></a><a href='#L42'>42</a>
 <a name='L43'></a><a href='#L43'>43</a>
 <a name='L44'></a><a href='#L44'>44</a>
-<a name='L45'></a><a href='#L45'>45</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -143,6 +158,13 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">218x</span>
 <span class="cline-any cline-yes">218x</span>
+<span class="cline-any cline-yes">218x</span>
+<span class="cline-any cline-yes">218x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -162,9 +184,15 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { Select } from "@wintermuted/ui-react";
 import React from "react";
 import FontAwesome from "react-fontawesome";
+import { useTranslation } from "react-i18next";
+import { useFormatters } from "@overworld/i18n";
 &nbsp;
 /** Props for {@link SearchRadiusSelection}. */
 export interface SearchRadiusSelectionParams {
@@ -183,23 +211,34 @@ export interface SearchRadiusSelectionParams {
 export function SearchRadiusSelection({
   radiusSize,
   handleRadiusSelectionChange,
-  compact = false
+  compact = false,
 }: SearchRadiusSelectionParams) {
+  const { t } = useTranslation();
+  const { formatNumber } = useFormatters();
   const options = [250, 500, 750, 1000, 1500, 2000, 2500, 5000];
   return (
-    &lt;label className={compact ? "transit-map-radius" : undefined} htmlFor="nearby-search-radius"&gt;
+    &lt;label
+      className={compact ? "transit-map-radius" : undefined}
+      htmlFor="nearby-search-radius"
+    &gt;
       {compact &amp;&amp; &lt;FontAwesome name="bullseye" aria-hidden="true" /&gt;}
-      {compact &amp;&amp; &lt;span className="wm-sr-only"&gt;Search radius&lt;/span&gt;}
+      {compact &amp;&amp; (
+        &lt;span className="wm-sr-only"&gt;{t("nearbyPlaces.radius.label")}&lt;/span&gt;
+      )}
       &lt;Select
         id="nearby-search-radius"
-        aria-label={compact ? "Search radius" : undefined}
+        aria-label={compact ? t("nearbyPlaces.radius.label") : undefined}
         className={compact ? "transit-map-radius-select" : undefined}
         value={radiusSize}
         onChange={handleRadiusSelectionChange}
       &gt;
-        {options.map(option =&gt; (
-          &lt;option key={option} value={option}&gt;
-            {option.toLocaleString("en-US")} ft
+        {options.map((option) =&gt; (
+          &lt;option key={option} value={option} translate="no"&gt;
+            {formatNumber(option, {
+              style: "unit",
+              unit: "foot",
+              unitDisplay: "short",
+            })}
           &lt;/option&gt;
         ))}
       &lt;/Select&gt;
@@ -213,7 +252,7 @@ export function SearchRadiusSelection({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T12:28:30.639Z
+                at 2026-12-21T17:03:23.262Z
             </div>
         <script src="../../../../../../prettify.js"></script>
         <script>
