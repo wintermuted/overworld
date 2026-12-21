@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import "./Indicator.css";
 import EarlyIndicator from "./EarlyIndicator";
 import LateIndicator from "./LateIndicator";
@@ -17,7 +18,11 @@ interface Props {
  * Returns `false` when either time is invalid.
  */
 export function isEstimatedEarly(scheduled: number, estimated: number) {
-  return isValidTimestamp(scheduled) && isValidTimestamp(estimated) && estimated < scheduled;
+  return (
+    isValidTimestamp(scheduled) &&
+    isValidTimestamp(estimated) &&
+    estimated < scheduled
+  );
 }
 
 /**
@@ -26,9 +31,13 @@ export function isEstimatedEarly(scheduled: number, estimated: number) {
  */
 export function estimatedToArriveAtSameTime(
   scheduled: number,
-  estimated: number
+  estimated: number,
 ) {
-  return isValidTimestamp(scheduled) && isValidTimestamp(estimated) && scheduled === estimated;
+  return (
+    isValidTimestamp(scheduled) &&
+    isValidTimestamp(estimated) &&
+    scheduled === estimated
+  );
 }
 
 /**
@@ -36,9 +45,10 @@ export function estimatedToArriveAtSameTime(
  * nothing when either time is invalid.
  */
 export default function OnTimeIndicator({ scheduled, estimated }: Props) {
+  const { t } = useTranslation("ui");
   if (isValidTimestamp(scheduled) && isValidTimestamp(estimated)) {
     if (estimatedToArriveAtSameTime(scheduled, estimated)) {
-      return <span className="arrival-on-time"> On time</span>;
+      return <span className="arrival-on-time"> {t("transit.onTime")}</span>;
     } else {
       if (isEstimatedEarly(scheduled, estimated)) {
         return <EarlyIndicator scheduled={scheduled} estimated={estimated} />;

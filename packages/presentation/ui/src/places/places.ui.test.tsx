@@ -120,7 +120,7 @@ it("derives mixed state and sends only changed category values, independently of
   }
   render(<Harness />);
   const bulk = screen.getByRole<HTMLInputElement>("checkbox", {
-    name: "Toggle all parks & nature",
+    name: "Toggle all Parks & nature",
   });
   expect(bulk.indeterminate).toBe(true);
   const expand = screen.getByRole("button", { name: "Parks & nature" });
@@ -163,7 +163,7 @@ it("gives each filter instance its own disclosure target and disables empty grou
     ).toHaveAttribute("hidden");
   }
   for (const checkbox of screen.getAllByRole("checkbox", {
-    name: "Toggle all empty group",
+    name: "Toggle all Empty group",
   })) {
     expect(checkbox).toBeDisabled();
     expect(checkbox).not.toBeChecked();

@@ -85,7 +85,7 @@ export const MixedSelection: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const bulk = canvas.getByRole("checkbox", {
-      name: "Toggle all parks & nature",
+      name: "Toggle all Parks & nature",
     });
     await expect(bulk).toHaveProperty("indeterminate", true);
     await userEvent.click(

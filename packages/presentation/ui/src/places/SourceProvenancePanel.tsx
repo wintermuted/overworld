@@ -1,4 +1,5 @@
 import React from "react";
+import { Trans, useTranslation } from "react-i18next";
 import "./SourceProvenancePanel.scss";
 
 /** Where a set of place data comes from, and its license and dates. */
@@ -45,16 +46,18 @@ export interface SourceProvenancePanelProps {
  * licenses, dates and coverage.
  */
 export function SourceProvenancePanel({
-  title = "Data sources and coverage",
+  title,
   description,
   sources,
   notice,
   noticeAfter = 0,
 }: SourceProvenancePanelProps) {
+  const { t } = useTranslation("ui");
   const noticeIndex = Math.max(0, Math.min(sources.length, noticeAfter));
+  const date = <span translate="no" />;
   return (
     <details className="transit-places-notices">
-      <summary>{title}</summary>
+      <summary>{title ?? t("places.dataSources")}</summary>
       {description}
       {noticeIndex === 0 && notice}
       {sources.map((source, index) => (
@@ -62,17 +65,40 @@ export function SourceProvenancePanel({
           <p>
             <strong>{source.label}</strong>
             <br />
-            <a href={source.sourceUrl} target="_blank" rel="noreferrer">
+            <a
+              href={source.sourceUrl}
+              target="_blank"
+              rel="noreferrer"
+              translate="no"
+            >
               {source.source}
             </a>
             {" · "}
-            <a href={source.licenseUrl} target="_blank" rel="noreferrer">
+            <a
+              href={source.licenseUrl}
+              target="_blank"
+              rel="noreferrer"
+              translate="no"
+            >
               {source.license}
             </a>
             <br />
-            Retrieved {source.retrievedDate}.
+            <Trans
+              t={t}
+              i18nKey="places.retrieved"
+              values={{ date: source.retrievedDate }}
+              components={{ date }}
+            />
             {source.updatedDate && (
-              <> Source data as of {source.updatedDate}.</>
+              <>
+                {" "}
+                <Trans
+                  t={t}
+                  i18nKey="places.sourceDataAsOf"
+                  values={{ date: source.updatedDate }}
+                  components={{ date }}
+                />
+              </>
             )}{" "}
             {source.coverage}
           </p>

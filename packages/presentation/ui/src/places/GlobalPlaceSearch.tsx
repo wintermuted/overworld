@@ -1,5 +1,6 @@
 import { Button } from "@wintermuted/ui-react";
 import React, { useEffect, useId, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import FontAwesome from "react-fontawesome";
 import "./GlobalPlaceSearch.scss";
 
@@ -67,12 +68,15 @@ export function GlobalPlaceSearch({
   loadStatus,
   children,
   moreAction,
-  title = "All places",
-  inputLabel = "Search all places",
-  searchLabel = "All places",
-  resultsLabel = "Global Places search results",
-  closeLabel = "Close Places search",
+  title,
+  inputLabel,
+  searchLabel,
+  resultsLabel,
+  closeLabel,
 }: GlobalPlaceSearchProps) {
+  const { t } = useTranslation("ui");
+  const heading = title ?? t("places.allPlaces");
+  const inputText = inputLabel ?? t("places.searchAllPlaces");
   const root = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const id = useId();
@@ -128,14 +132,14 @@ export function GlobalPlaceSearch({
     >
       <form
         role="search"
-        aria-label={searchLabel}
+        aria-label={searchLabel ?? t("places.allPlaces")}
         onSubmit={(event) => {
           event.preventDefault();
           onOpenChange(true);
         }}
       >
         <label htmlFor={`${id}-input`} className="wm-sr-only">
-          {inputLabel}
+          {inputText}
         </label>
         <FontAwesome
           name="search"
@@ -148,7 +152,7 @@ export function GlobalPlaceSearch({
           type="search"
           className="wm-input"
           autoComplete="off"
-          placeholder={inputLabel}
+          placeholder={inputText}
           value={query}
           aria-controls={open ? `${id}-results` : undefined}
           aria-describedby={`${id}-hint`}
@@ -167,15 +171,15 @@ export function GlobalPlaceSearch({
         <section
           id={`${id}-results`}
           className="transit-global-search-popover"
-          aria-label={resultsLabel}
+          aria-label={resultsLabel ?? t("places.searchResults")}
         >
           <div className="transit-global-search-heading">
-            <h2>{title}</h2>
+            <h2>{heading}</h2>
             {loadStatus}
             <Button
               size="sm"
               variant="ghost"
-              aria-label={closeLabel}
+              aria-label={closeLabel ?? t("places.closeSearch")}
               onClick={close}
             >
               <FontAwesome name="times" aria-hidden="true" />

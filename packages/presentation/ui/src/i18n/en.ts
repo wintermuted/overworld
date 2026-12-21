@@ -1,4 +1,5 @@
 import alerts from "./en/alerts";
+import common from "./en/common";
 import journeys from "./en/journeys";
 import places from "./en/places";
 import search from "./en/search";
@@ -14,6 +15,7 @@ import walking from "./en/walking";
  */
 const en = {
   alerts,
+  common,
   journeys,
   places,
   search,

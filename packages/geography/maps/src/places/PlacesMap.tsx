@@ -1,8 +1,21 @@
 import { Feature, FeatureCollection, Point } from "geojson";
-import { GeoJSONSource, Map as MapboxMap, MapLayerMouseEvent, Popup } from "mapbox-gl";
+import {
+  GeoJSONSource,
+  Map as MapboxMap,
+  MapLayerMouseEvent,
+  Popup,
+} from "mapbox-gl";
+import i18next from "i18next";
 import React, { useEffect, useRef } from "react";
-import { OSM_PLACE_CATEGORIES, InterestPlace, PLACE_CATEGORIES, PLACE_INFO, PlaceCategory } from "@overworld/places/catalog";
+import {
+  OSM_PLACE_CATEGORIES,
+  InterestPlace,
+  PLACE_CATEGORIES,
+  PLACE_INFO,
+  PlaceCategory,
+} from "@overworld/places/catalog";
 import { createPlaceIconImage } from "./placeIcons";
+import { untranslated } from "../i18n/untranslated";
 
 /** The properties of each place feature on the map. */
 type PlaceProperties = {
@@ -17,7 +30,10 @@ const sourceId = (category: PlaceCategory) => `nearby-places-${category}`;
  * Returns the ids of a category's Mapbox layers, in this order: clusters,
  * cluster counts, points, point icons and the selected-place ring.
  */
-const layerIds = (category: PlaceCategory) => ["clusters", "counts", "points", "icons", "selection"].map(suffix => `${sourceId(category)}-${suffix}`);
+const layerIds = (category: PlaceCategory) =>
+  ["clusters", "counts", "points", "icons", "selection"].map(
+    (suffix) => `${sourceId(category)}-${suffix}`,
+  );
 /**
  * Returns the places in one category as map features.
  *
@@ -25,14 +41,88 @@ const layerIds = (category: PlaceCategory) => ["clusters", "counts", "points", "
  * @param category - The category to keep.
  * @returns A point feature for each place in `category`, with its id and name.
  */
-export function placeFeatures(places: InterestPlace[], category: PlaceCategory): FeatureCollection<Point, PlaceProperties> {
+export function placeFeatures(
+  places: InterestPlace[],
+  category: PlaceCategory,
+): FeatureCollection<Point, PlaceProperties> {
   return {
     type: "FeatureCollection",
-    features: places.filter(place => place.category === category).map(place => ({
-      type: "Feature", geometry: { type: "Point", coordinates: place.coordinates },
-      properties: { id: place.id, name: place.name }
-    }))
+    features: places
+      .filter((place) => place.category === category)
+      .map((place) => ({
+        type: "Feature",
+        geometry: { type: "Point", coordinates: place.coordinates },
+        properties: { id: place.id, name: place.name },
+      })),
   };
+}
+
+/**
+ * Returns a caution to show under a place of this category in its preview,
+ * such as that a market's schedule may be outdated, in the app's language.
+ * Drinking fountains' caution comes after their amenity line, so it isn't
+ * returned here.
+ *
+ * @returns The caution, or `undefined` when the category has none.
+ */
+function placeCaution(category: PlaceCategory) {
+  const t = i18next.getFixedT(null, "maps");
+  switch (category) {
+    case "farmers-market":
+      return t("places.caution.farmersMarket");
+    case "community-garden":
+      return t("places.caution.communityGarden");
+    case "public-restroom":
+      return t("places.caution.publicRestroom");
+    case "heritage-tree":
+      return t("places.caution.heritageTree");
+    case "grocery-store":
+      return t("places.caution.groceryStore");
+    case "reuse-repair":
+      return t("places.caution.reuseRepair");
+    case "csa-pickup":
+      return t("places.caution.csaPickup");
+    case "bicycle-parking":
+      return t("places.caution.bicycleParking");
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * Returns the HTML attribution for a place category's source data, in the
+ * app's language, for Mapbox's attribution control.
+ */
+function placeAttribution(category: PlaceCategory) {
+  const t = i18next.getFixedT(null, "maps");
+  if (
+    ["park", "community-garden", "public-restroom", "heritage-tree"].includes(
+      category,
+    )
+  ) {
+    return untranslated("City of Portland, Bureau of Parks and Recreation");
+  }
+  if (
+    ["farmers-market", "grocery-store", "reuse-repair", "csa-pickup"].includes(
+      category,
+    )
+  ) {
+    return untranslated(
+      "City of Portland, Bureau of Planning and Sustainability",
+    );
+  }
+  if (category === "bicycle-parking")
+    return untranslated("City of Portland, Bureau of Transportation");
+  if (OSM_PLACE_CATEGORIES.includes(category)) {
+    return `<a href="https://www.openstreetmap.org/copyright">${t(
+      "places.attribution.openStreetMap",
+      { name: untranslated("OpenStreetMap"), license: untranslated("ODbL") },
+    )}</a>`;
+  }
+  return `<a href="https://rlisdiscovery.oregonmetro.gov/pages/open-database-license">${t(
+    "places.attribution.metro",
+    { name: untranslated("Metro RLIS") },
+  )}</a>`;
 }
 
 /** Props for {@link PlacesMap}. */
@@ -70,16 +160,45 @@ export interface PlacesMapProps {
  * Draws places of interest on a Mapbox map as clustered, colored icons, with
  * a preview popup on hover. Renders nothing itself.
  */
-export default function PlacesMap({ map, places, selectedId, onSelect, onCoincident, onBounds, onError,
-  createIconImage = createPlaceIconImage }: PlacesMapProps) {
-  const latest = useRef({ places, selectedId, onSelect, onCoincident, onBounds, onError, createIconImage });
-  latest.current = { places, selectedId, onSelect, onCoincident, onBounds, onError, createIconImage };
+export default function PlacesMap({
+  map,
+  places,
+  selectedId,
+  onSelect,
+  onCoincident,
+  onBounds,
+  onError,
+  createIconImage = createPlaceIconImage,
+}: PlacesMapProps) {
+  const latest = useRef({
+    places,
+    selectedId,
+    onSelect,
+    onCoincident,
+    onBounds,
+    onError,
+    createIconImage,
+  });
+  latest.current = {
+    places,
+    selectedId,
+    onSelect,
+    onCoincident,
+    onBounds,
+    onError,
+    createIconImage,
+  };
   const update = useRef<() => void>(undefined);
   useEffect(() => {
     if (!map) return;
     let active = true;
-    const popup = new Popup({ closeButton: false, closeOnClick: false, focusAfterOpen: false, offset: 18,
-      className: "transit-place-hover-popup" });
+    const popup = new Popup({
+      closeButton: false,
+      closeOnClick: false,
+      focusAfterOpen: false,
+      offset: 18,
+      className: "transit-place-hover-popup",
+    });
     let hoveredKey: string | undefined;
     function hidePreview() {
       hoveredKey = undefined;
@@ -88,20 +207,38 @@ export default function PlacesMap({ map, places, selectedId, onSelect, onCoincid
     }
     function reportBounds() {
       const bounds = map.getBounds();
-      if (bounds) latest.current.onBounds([bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()]);
+      if (bounds)
+        latest.current.onBounds([
+          bounds.getWest(),
+          bounds.getSouth(),
+          bounds.getEast(),
+          bounds.getNorth(),
+        ]);
     }
     function refresh() {
       hidePreview();
       for (const category of PLACE_CATEGORIES) {
-        const source = map.getSource(sourceId(category)) as GeoJSONSource | undefined;
+        const source = map.getSource(sourceId(category)) as
+          | GeoJSONSource
+          | undefined;
         const data = placeFeatures(latest.current.places, category);
         source?.setData(data);
         // Hide empty categories even while Mapbox retains previously rendered tiles.
         for (const id of layerIds(category)) {
-          if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", data.features.length ? "visible" : "none");
+          if (map.getLayer(id))
+            map.setLayoutProperty(
+              id,
+              "visibility",
+              data.features.length ? "visible" : "none",
+            );
         }
         const selection = layerIds(category)[4];
-        if (map.getLayer(selection)) map.setFilter(selection, ["==", ["get", "id"], latest.current.selectedId || ""]);
+        if (map.getLayer(selection))
+          map.setFilter(selection, [
+            "==",
+            ["get", "id"],
+            latest.current.selectedId || "",
+          ]);
       }
     }
     update.current = refresh;
@@ -111,46 +248,101 @@ export default function PlacesMap({ map, places, selectedId, onSelect, onCoincid
         for (const category of PLACE_CATEGORIES) {
           const source = sourceId(category);
           const image = `${source}-icon`;
-          const [clusters, counts, points, icons, selection] = layerIds(category);
-          if (!map.hasImage(image)) map.addImage(image, latest.current.createIconImage(category), { pixelRatio: 2 });
+          const [clusters, counts, points, icons, selection] =
+            layerIds(category);
+          if (!map.hasImage(image))
+            map.addImage(image, latest.current.createIconImage(category), {
+              pixelRatio: 2,
+            });
           if (map.getSource(source)) continue;
           const color = PLACE_INFO[category].color;
           map.addSource(source, {
-            type: "geojson", data: placeFeatures(latest.current.places, category),
-            cluster: true, clusterRadius: 45, clusterMaxZoom: 14,
-            attribution: ["park", "community-garden", "public-restroom", "heritage-tree"].includes(category) ? "City of Portland, Bureau of Parks and Recreation" :
-              ["farmers-market", "grocery-store", "reuse-repair", "csa-pickup"].includes(category) ? "City of Portland, Bureau of Planning and Sustainability" :
-              category === "bicycle-parking" ? "City of Portland, Bureau of Transportation" :
-              OSM_PLACE_CATEGORIES.includes(category) ? '<a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors (ODbL)</a>' :
-                '<a href="https://rlisdiscovery.oregonmetro.gov/pages/open-database-license">Metro RLIS data (license)</a>'
+            type: "geojson",
+            data: placeFeatures(latest.current.places, category),
+            cluster: true,
+            clusterRadius: 45,
+            clusterMaxZoom: 14,
+            attribution: placeAttribution(category),
           });
           map.addLayer({
-            id: clusters, type: "circle", source, filter: ["has", "point_count"],
-            paint: { "circle-color": color, "circle-radius": ["step", ["get", "point_count"], 23, 10, 27, 50, 32],
-              "circle-stroke-width": 2, "circle-stroke-color": "#ffffff", "circle-emissive-strength": 1 }
-          });
-          map.addLayer({
-            id: counts, type: "symbol", source, filter: ["has", "point_count"],
-            layout: {
-              "icon-image": image, "icon-size": 0.9, "icon-offset": [-12, 0], "icon-allow-overlap": true,
-              "text-field": ["get", "point_count_abbreviated"], "text-size": 13, "text-anchor": "left",
-              "text-offset": [0.35, 0], "text-allow-overlap": true, "icon-ignore-placement": true, "text-ignore-placement": true
+            id: clusters,
+            type: "circle",
+            source,
+            filter: ["has", "point_count"],
+            paint: {
+              "circle-color": color,
+              "circle-radius": [
+                "step",
+                ["get", "point_count"],
+                23,
+                10,
+                27,
+                50,
+                32,
+              ],
+              "circle-stroke-width": 2,
+              "circle-stroke-color": "#ffffff",
+              "circle-emissive-strength": 1,
             },
-            paint: { "text-color": "#ffffff", "text-emissive-strength": 1 }
           });
           map.addLayer({
-            id: points, type: "circle", source, filter: ["!", ["has", "point_count"]],
-            paint: { "circle-color": color, "circle-radius": 13, "circle-stroke-color": "#ffffff",
-              "circle-stroke-width": 2, "circle-emissive-strength": 1 }
+            id: counts,
+            type: "symbol",
+            source,
+            filter: ["has", "point_count"],
+            layout: {
+              "icon-image": image,
+              "icon-size": 0.9,
+              "icon-offset": [-12, 0],
+              "icon-allow-overlap": true,
+              "text-field": ["get", "point_count_abbreviated"],
+              "text-size": 13,
+              "text-anchor": "left",
+              "text-offset": [0.35, 0],
+              "text-allow-overlap": true,
+              "icon-ignore-placement": true,
+              "text-ignore-placement": true,
+            },
+            paint: { "text-color": "#ffffff", "text-emissive-strength": 1 },
           });
           map.addLayer({
-            id: icons, type: "symbol", source, filter: ["!", ["has", "point_count"]],
-            layout: { "icon-image": image, "icon-size": 1, "icon-allow-overlap": true, "icon-ignore-placement": true }
+            id: points,
+            type: "circle",
+            source,
+            filter: ["!", ["has", "point_count"]],
+            paint: {
+              "circle-color": color,
+              "circle-radius": 13,
+              "circle-stroke-color": "#ffffff",
+              "circle-stroke-width": 2,
+              "circle-emissive-strength": 1,
+            },
           });
           map.addLayer({
-            id: selection, type: "circle", source, filter: ["==", ["get", "id"], latest.current.selectedId || ""],
-            paint: { "circle-color": color, "circle-opacity": 0, "circle-radius": 18,
-              "circle-stroke-color": color, "circle-stroke-width": 3, "circle-emissive-strength": 1 }
+            id: icons,
+            type: "symbol",
+            source,
+            filter: ["!", ["has", "point_count"]],
+            layout: {
+              "icon-image": image,
+              "icon-size": 1,
+              "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
+            },
+          });
+          map.addLayer({
+            id: selection,
+            type: "circle",
+            source,
+            filter: ["==", ["get", "id"], latest.current.selectedId || ""],
+            paint: {
+              "circle-color": color,
+              "circle-opacity": 0,
+              "circle-radius": 18,
+              "circle-stroke-color": color,
+              "circle-stroke-width": 3,
+              "circle-emissive-strength": 1,
+            },
           });
         }
         latest.current.onError(false);
@@ -161,8 +353,10 @@ export default function PlacesMap({ map, places, selectedId, onSelect, onCoincid
     }
     async function click(event: MapLayerMouseEvent) {
       hidePreview();
-      const layers = PLACE_CATEGORIES.flatMap(category => [layerIds(category)[0], layerIds(category)[2]])
-        .filter(id => map.getLayer(id));
+      const layers = PLACE_CATEGORIES.flatMap((category) => [
+        layerIds(category)[0],
+        layerIds(category)[2],
+      ]).filter((id) => map.getLayer(id));
       const features = map.queryRenderedFeatures(event.point, { layers });
       if (!features.length) return;
       const feature = features[0];
@@ -170,20 +364,43 @@ export default function PlacesMap({ map, places, selectedId, onSelect, onCoincid
         if (feature.properties?.cluster && feature.geometry.type === "Point") {
           const source = map.getSource(feature.source) as GeoJSONSource;
           const zoom = await new Promise<number>((resolve, reject) =>
-            source.getClusterExpansionZoom(Number(feature.properties.cluster_id), (error, value) =>
-              error ? reject(error) : resolve(value)));
+            source.getClusterExpansionZoom(
+              Number(feature.properties.cluster_id),
+              (error, value) => (error ? reject(error) : resolve(value)),
+            ),
+          );
           if (!active) return;
           if (zoom > map.getZoom() && map.getZoom() < map.getMaxZoom()) {
-            map.easeTo({ center: [feature.geometry.coordinates[0], feature.geometry.coordinates[1]], zoom: Math.min(zoom, map.getMaxZoom()) });
+            map.easeTo({
+              center: [
+                feature.geometry.coordinates[0],
+                feature.geometry.coordinates[1],
+              ],
+              zoom: Math.min(zoom, map.getMaxZoom()),
+            });
           } else {
             const leaves = await new Promise<Feature[]>((resolve, reject) =>
-              source.getClusterLeaves(Number(feature.properties.cluster_id), Number(feature.properties.point_count), 0,
-                (error, value) => error ? reject(error) : resolve(value)));
-            if (active) latest.current.onCoincident(leaves.map(leaf => String(leaf.properties.id)));
+              source.getClusterLeaves(
+                Number(feature.properties.cluster_id),
+                Number(feature.properties.point_count),
+                0,
+                (error, value) => (error ? reject(error) : resolve(value)),
+              ),
+            );
+            if (active)
+              latest.current.onCoincident(
+                leaves.map((leaf) => String(leaf.properties.id)),
+              );
           }
           return;
         }
-        const ids = [...new Set(features.filter(item => !item.properties?.cluster).map(item => String(item.properties.id)))];
+        const ids = [
+          ...new Set(
+            features
+              .filter((item) => !item.properties?.cluster)
+              .map((item) => String(item.properties.id)),
+          ),
+        ];
         if (ids.length > 1) latest.current.onCoincident(ids);
         else latest.current.onSelect(ids[0]);
       } catch {
@@ -191,8 +408,13 @@ export default function PlacesMap({ map, places, selectedId, onSelect, onCoincid
       }
     }
     function movePointer(event: MapLayerMouseEvent) {
-      const layers = PLACE_CATEGORIES.flatMap(category => [layerIds(category)[0], layerIds(category)[2]]).filter(id => map.getLayer(id));
-      const features = layers.length ? map.queryRenderedFeatures(event.point, { layers }) : [];
+      const layers = PLACE_CATEGORIES.flatMap((category) => [
+        layerIds(category)[0],
+        layerIds(category)[2],
+      ]).filter((id) => map.getLayer(id));
+      const features = layers.length
+        ? map.queryRenderedFeatures(event.point, { layers })
+        : [];
       const feature = features[0];
       if (!feature || feature.geometry.type !== "Point") {
         hidePreview();
@@ -204,44 +426,56 @@ export default function PlacesMap({ map, places, selectedId, onSelect, onCoincid
       const content = document.createElement("div");
       const title = document.createElement("strong");
       const description = document.createElement("p");
+      const t = i18next.getFixedT(null, "maps");
       if (feature.properties.cluster) {
-        const category = PLACE_CATEGORIES.find(category => sourceId(category) === feature.source);
-        if (!category) { hidePreview(); return; }
-        title.textContent = `${feature.properties.point_count} ${PLACE_INFO[category].label.toLowerCase()}`;
-        description.textContent = "Click to explore these places.";
+        const category = PLACE_CATEGORIES.find(
+          (category) => sourceId(category) === feature.source,
+        );
+        if (!category) {
+          hidePreview();
+          return;
+        }
+        const language = i18next.resolvedLanguage;
+        title.textContent = t("places.cluster", {
+          count: Number(feature.properties.point_count),
+          category: PLACE_INFO[category].label.toLocaleLowerCase(language),
+          singular: PLACE_INFO[category].singular.toLocaleLowerCase(language),
+        });
+        description.textContent = t("places.clusterHint");
       } else {
-        const place = latest.current.places.find(place => place.id === feature.properties.id);
-        if (!place) { hidePreview(); return; }
+        const place = latest.current.places.find(
+          (place) => place.id === feature.properties.id,
+        );
+        if (!place) {
+          hidePreview();
+          return;
+        }
+        title.setAttribute("translate", "no");
         title.textContent = place.name;
         description.textContent = PLACE_INFO[place.category].singular;
-        if (place.address) description.append(document.createElement("br"), document.createTextNode(place.address));
-        if (place.category === "farmers-market") description.append(document.createElement("br"),
-          document.createTextNode("Schedules may be outdated; check before visiting."));
-        if (place.category === "community-garden") description.append(document.createElement("br"),
-          document.createTextNode("Plot access may require registration."));
-        if (place.category === "public-restroom") description.append(document.createElement("br"),
-          document.createTextNode("Availability is not live; closures or access restrictions may apply."));
-        if (place.category === "heritage-tree") description.append(document.createElement("br"),
-          document.createTextNode("May be on private land; view only from lawful public access."));
-        if (place.category === "grocery-store") description.append(document.createElement("br"),
-          document.createTextNode("Check the current location and opening hours."));
-        if (place.category === "reuse-repair") description.append(document.createElement("br"),
-          document.createTextNode("Confirm accepted items, appointments and access before visiting."));
-        if (place.category === "csa-pickup") description.append(document.createElement("br"),
-          document.createTextNode("Membership and arranged pickup may be required; not a public market."));
-        if (place.category === "bicycle-parking") description.append(document.createElement("br"),
-          document.createTextNode("Mapped rack, not live parking availability."));
-        if (place.amenityType) description.append(document.createElement("br"),
-          document.createTextNode(place.amenityStyle || place.amenityType));
-        if (place.category === "drinking-fountain") description.append(document.createElement("br"),
-          document.createTextNode("Water service and potability are not verified; some assets are dog bowls."));
+        const line = (text: string, data = false) => {
+          const span = document.createElement("span");
+          if (data) span.setAttribute("translate", "no");
+          span.textContent = text;
+          description.append(document.createElement("br"), span);
+        };
+        if (place.address) line(place.address, true);
+        const caution = placeCaution(place.category);
+        if (caution) line(caution);
+        if (place.amenityType) line(place.amenityStyle || place.amenityType);
+        if (place.category === "drinking-fountain")
+          line(t("places.caution.drinkingFountain"));
         const hint = document.createElement("p");
-        hint.textContent = "Click for details and trip planning.";
+        hint.textContent = t("places.placeHint");
         content.append(hint);
       }
       content.prepend(title, description);
-      const coordinates: [number, number] = [feature.geometry.coordinates[0], feature.geometry.coordinates[1]];
-      while (Math.abs(event.lngLat.lng - coordinates[0]) > 180) coordinates[0] += event.lngLat.lng > coordinates[0] ? 360 : -360;
+      const coordinates: [number, number] = [
+        feature.geometry.coordinates[0],
+        feature.geometry.coordinates[1],
+      ];
+      while (Math.abs(event.lngLat.lng - coordinates[0]) > 180)
+        coordinates[0] += event.lngLat.lng > coordinates[0] ? 360 : -360;
       popup.setLngLat(coordinates).setDOMContent(content).addTo(map);
       hoveredKey = key;
     }
@@ -263,16 +497,21 @@ export default function PlacesMap({ map, places, selectedId, onSelect, onCoincid
       map.getCanvas().removeEventListener("mouseleave", hidePreview);
       hidePreview();
       for (const category of PLACE_CATEGORIES) {
-        for (const id of layerIds(category).reverse()) if (map.getLayer(id)) map.removeLayer(id);
-        if (map.getSource(sourceId(category))) map.removeSource(sourceId(category));
+        for (const id of layerIds(category).reverse())
+          if (map.getLayer(id)) map.removeLayer(id);
+        if (map.getSource(sourceId(category)))
+          map.removeSource(sourceId(category));
         const image = `${sourceId(category)}-icon`;
         if (map.hasImage(image)) map.removeImage(image);
       }
     };
   }, [map]);
   useEffect(() => {
-    try { update.current?.(); }
-    catch { onError(true); }
+    try {
+      update.current?.();
+    } catch {
+      onError(true);
+    }
   }, [places, selectedId]);
   return null;
 }

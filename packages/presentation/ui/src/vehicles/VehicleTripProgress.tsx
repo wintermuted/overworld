@@ -1,8 +1,15 @@
 import { isVehicleTripStale, vehicleTripLegs } from "@overworld/trimet-client";
-import type { VehiclePosition, VehicleTripSnapshot, VehicleTripStop, VehicleTripProgressMode } from "@overworld/trimet-client";
+import type {
+  VehiclePosition,
+  VehicleTripSnapshot,
+  VehicleTripStop,
+  VehicleTripProgressMode,
+} from "@overworld/trimet-client";
 import React from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { Button } from "@wintermuted/ui-react";
 import { useTimeDisplay } from "../TimeDisplay";
+import type { UiTranslate } from "../timeUtils";
 import "./VehicleTripProgress.scss";
 
 /** The state of a request for a vehicle's trip progress. */
@@ -52,81 +59,301 @@ export interface VehicleTripProgressProps {
 }
 
 /**
+ * Returns the label for a leg, from whether its end stop is canceled, passed
+ * or next, and how the progress is known.
+ */
+function legLabel(
+  to: VehicleTripStop,
+  next: VehicleTripStop | undefined,
+  mode: VehicleTripProgressMode,
+  t: UiTranslate,
+) {
+  if (to.status === "canceled") return t("vehicles.leg.canceled");
+  if (to.passed) {
+    return mode === "live"
+      ? t("vehicles.leg.passed")
+      : mode === "last-known"
+        ? t("vehicles.leg.passedLastReport")
+        : t("vehicles.leg.scheduledPast");
+  }
+  if (to === next) {
+    return mode === "live"
+      ? t("vehicles.leg.current")
+      : mode === "last-known"
+        ? t("vehicles.leg.currentLastReport")
+        : t("vehicles.leg.nextScheduled");
+  }
+  return t("vehicles.leg.upcoming");
+}
+
+/** Returns the line naming the followed vehicle and its trip. */
+function vehicleLine(selection: VehiclePosition, t: UiTranslate) {
+  const values = { id: selection.id, trip: selection.tripId };
+  const components = {
+    id: <span translate="no" />,
+    trip: <span translate="no" />,
+  };
+  if (selection.type === "bus") {
+    return selection.tripId ? (
+      <Trans
+        t={t}
+        i18nKey="vehicles.busTrip"
+        values={values}
+        components={components}
+      />
+    ) : (
+      <Trans
+        t={t}
+        i18nKey="vehicles.busTripNotReported"
+        values={values}
+        components={components}
+      />
+    );
+  }
+  return selection.tripId ? (
+    <Trans
+      t={t}
+      i18nKey="vehicles.trainTrip"
+      values={values}
+      components={components}
+    />
+  ) : (
+    <Trans
+      t={t}
+      i18nKey="vehicles.trainTripNotReported"
+      values={values}
+      components={components}
+    />
+  );
+}
+
+/**
  * Shows the progress of a followed vehicle along its trip as stop-to-stop
  * legs, with map view controls and status messages.
  */
-export default function VehicleTripProgress({ selection, vehicle, tracking, ended, paused, result, view,
-  onViewChange, header, sectionRef, timeZone }: VehicleTripProgressProps) {
+export default function VehicleTripProgress({
+  selection,
+  vehicle,
+  tracking,
+  ended,
+  paused,
+  result,
+  view,
+  onViewChange,
+  header,
+  sectionRef,
+  timeZone,
+}: VehicleTripProgressProps) {
+  const { t } = useTranslation("ui");
   const { formatTime } = useTimeDisplay();
   const data = result.data;
   const trip = data?.trip;
   const stale = isVehicleTripStale(result.receivedAt, Date.now());
   const mode: VehicleTripProgressMode = trip?.progressAvailable
-    ? tracking && !result.error && !stale && !paused ? "live" : "last-known" : "scheduled";
+    ? tracking && !result.error && !stale && !paused
+      ? "live"
+      : "last-known"
+    : "scheduled";
   const legs = trip ? vehicleTripLegs(trip, mode) : [];
-  const next = trip?.stops.find(stop => !stop.passed && stop.status !== "canceled");
-  const firstUpcoming = next ? Math.max(0, legs.findIndex(leg => leg.to.sequence >= next.sequence)) : legs.length;
+  const next = trip?.stops.find(
+    (stop) => !stop.passed && stop.status !== "canceled",
+  );
+  const firstUpcoming = next
+    ? Math.max(
+        0,
+        legs.findIndex((leg) => leg.to.sequence >= next.sequence),
+      )
+    : legs.length;
   const earlier = legs.slice(0, firstUpcoming);
   const upcoming = legs.slice(firstUpcoming);
 
   function stopTime(stop: VehicleTripStop) {
     const time = stop.estimated ?? stop.scheduled;
-    return time ? <>
-      <time dateTime={new Date(time).toISOString()}>{formatTime(time, timeZone)}</time>
-      <small>{stop.estimated ? mode === "live" ? "Estimated" : "Last estimate" : "Scheduled"}</small>
-    </> : <small>Time not reported</small>;
+    return time ? (
+      <>
+        <time dateTime={new Date(time).toISOString()} translate="no">
+          {formatTime(time, timeZone)}
+        </time>
+        <small>
+          {stop.estimated
+            ? mode === "live"
+              ? t("time.status.estimated")
+              : t("vehicles.lastEstimate")
+            : t("time.status.scheduled")}
+        </small>
+      </>
+    ) : (
+      <small>{t("vehicles.timeNotReported")}</small>
+    );
+  }
+
+  function stopId(stop: VehicleTripStop) {
+    return (
+      <small>
+        <Trans
+          t={t}
+          i18nKey="vehicles.stopId"
+          values={{ id: stop.id }}
+          components={{ id: <span translate="no" /> }}
+        />
+      </small>
+    );
   }
 
   function legList(entries: typeof legs, start: number) {
-    return <ol className="transit-follow-legs" start={start}>
-      {entries.map(leg => <li key={`${leg.from.sequence}-${leg.to.sequence}`}
-        className={leg.current ? "transit-follow-leg-current" : undefined}
-        aria-current={leg.current ? "step" : undefined}>
-        <strong className="transit-follow-leg-status">{leg.status}</strong>
-        <div className="transit-follow-stop-pair">
-          <div><span>{leg.from.name}</span><small>Stop {leg.from.id}</small>{stopTime(leg.from)}</div>
-          <div><span>{leg.to.name}</span><small>Stop {leg.to.id}</small>{stopTime(leg.to)}</div>
-        </div>
-        {leg.to.status === "dropOffOnly" && <small>Drop-off only</small>}
-        {!["normal", "canceled", "dropOffOnly"].includes(leg.to.status) && <small>Stop status: {leg.to.status}</small>}
-      </li>)}
-    </ol>;
+    return (
+      <ol className="transit-follow-legs" start={start}>
+        {entries.map((leg) => (
+          <li
+            key={`${leg.from.sequence}-${leg.to.sequence}`}
+            className={leg.current ? "transit-follow-leg-current" : undefined}
+            aria-current={leg.current ? "step" : undefined}
+          >
+            <strong className="transit-follow-leg-status">
+              {legLabel(leg.to, next, mode, t)}
+            </strong>
+            <div className="transit-follow-stop-pair">
+              <div>
+                <span translate="no">{leg.from.name}</span>
+                {stopId(leg.from)}
+                {stopTime(leg.from)}
+              </div>
+              <div>
+                <span translate="no">{leg.to.name}</span>
+                {stopId(leg.to)}
+                {stopTime(leg.to)}
+              </div>
+            </div>
+            {leg.to.status === "dropOffOnly" && (
+              <small>{t("vehicles.dropOffOnly")}</small>
+            )}
+            {!["normal", "canceled", "dropOffOnly"].includes(leg.to.status) && (
+              <small>
+                <Trans
+                  t={t}
+                  i18nKey="vehicles.stopStatus"
+                  values={{ status: leg.to.status }}
+                  components={{ status: <span translate="no" /> }}
+                />
+              </small>
+            )}
+          </li>
+        ))}
+      </ol>
+    );
   }
 
-  return <section ref={sectionRef} className="transit-follow-trip" aria-label="Following vehicle trip">
-    {header}
-    <p>{selection.type === "bus" ? "Bus" : "Train"} {selection.id} · Trip {selection.tripId || "not reported"}</p>
-    <p>{trip?.destination ? `To ${trip.destination}` : selection.destination}</p>
-    <div role="group" aria-label="Following map view" className="transit-follow-view-controls">
-      <Button type="button" size="sm" variant={view === "north-up" ? "primary" : "secondary"}
-        aria-pressed={view === "north-up"} onClick={() => onViewChange("north-up")}>North-up</Button>
-      <Button type="button" size="sm" variant={view === "chase" ? "primary" : "secondary"}
-        aria-pressed={view === "chase"} onClick={() => onViewChange("chase")}>Chase view</Button>
-    </div>
-    {view === "chase" && <p className="transit-trip-note">
-      3D view follows reported headings, not continuous GPS.
-      {tracking && vehicle?.bearing === undefined && " Heading unavailable; holding the last orientation."}
-    </p>}
-    <p role="status">{ended ? "This vehicle is now serving another trip. Tracking this trip has ended." :
-      !tracking ? "Waiting for a fresh vehicle position. Map following is paused." :
-        mode === "scheduled" ? "Stop progress is schedule-based; live stop progress is unavailable." :
-          mode === "last-known" ? "Showing the last reported trip progress." :
-            next ? `Next stop: ${next.name}` : "All reported stops have been passed."}</p>
-    {result.loading && !data && tracking && <p role="status">Loading trip legs...</p>}
-    {result.error && <div role="alert">
-      <p>{result.error} Any displayed legs are from the last successful update.</p>
-      <Button type="button" size="sm" disabled={!tracking || ended} onClick={result.retry}>Retry trip progress</Button>
-    </div>}
-    {data && !trip && <p role="status">This trip is no longer reported for the selected vehicle block.</p>}
-    {data?.partial && <p role="status">Some stop names are unavailable; stop IDs are shown instead.</p>}
-    {result.receivedAt && <p className="transit-trip-note">
-      Trip progress updated {formatTime(result.receivedAt, timeZone, true)}
-    </p>}
-    {earlier.length > 0 && <details>
-      <summary>{earlier.length} earlier {earlier.length === 1 ? "leg" : "legs"}{mode === "scheduled" ? " (schedule-based)" : ""}</summary>
-      {legList(earlier, 1)}
-    </details>}
-    {legList(upcoming, earlier.length + 1)}
-    {trip && legs.length === 0 && <p>No public stop-to-stop legs are available for this trip.</p>}
-  </section>;
+  return (
+    <section
+      ref={sectionRef}
+      className="transit-follow-trip"
+      aria-label={t("vehicles.followingTrip")}
+    >
+      {header}
+      <p>{vehicleLine(selection, t)}</p>
+      <p>
+        {trip?.destination ? (
+          <Trans
+            t={t}
+            i18nKey="vehicles.destination"
+            values={{ destination: trip.destination }}
+            components={{ destination: <span translate="no" /> }}
+          />
+        ) : (
+          <span translate="no">{selection.destination}</span>
+        )}
+      </p>
+      <div
+        role="group"
+        aria-label={t("vehicles.mapView")}
+        className="transit-follow-view-controls"
+      >
+        <Button
+          type="button"
+          size="sm"
+          variant={view === "north-up" ? "primary" : "secondary"}
+          aria-pressed={view === "north-up"}
+          onClick={() => onViewChange("north-up")}
+        >
+          {t("vehicles.northUp")}
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant={view === "chase" ? "primary" : "secondary"}
+          aria-pressed={view === "chase"}
+          onClick={() => onViewChange("chase")}
+        >
+          {t("vehicles.chaseView")}
+        </Button>
+      </div>
+      {view === "chase" && (
+        <p className="transit-trip-note">
+          {tracking && vehicle?.bearing === undefined
+            ? t("vehicles.chaseNoteNoHeading")
+            : t("vehicles.chaseNote")}
+        </p>
+      )}
+      <p role="status">
+        {ended ? (
+          t("vehicles.status.ended")
+        ) : !tracking ? (
+          t("vehicles.status.waiting")
+        ) : mode === "scheduled" ? (
+          t("vehicles.status.scheduleBased")
+        ) : mode === "last-known" ? (
+          t("vehicles.status.lastKnown")
+        ) : next ? (
+          <Trans
+            t={t}
+            i18nKey="vehicles.status.nextStop"
+            values={{ stop: next.name }}
+            components={{ stop: <span translate="no" /> }}
+          />
+        ) : (
+          t("vehicles.status.allPassed")
+        )}
+      </p>
+      {result.loading && !data && tracking && (
+        <p role="status">{t("vehicles.loading")}</p>
+      )}
+      {result.error && (
+        <div role="alert">
+          <p>{t("vehicles.error", { error: result.error })}</p>
+          <Button
+            type="button"
+            size="sm"
+            disabled={!tracking || ended}
+            onClick={result.retry}
+          >
+            {t("vehicles.retry")}
+          </Button>
+        </div>
+      )}
+      {data && !trip && <p role="status">{t("vehicles.noTrip")}</p>}
+      {data?.partial && <p role="status">{t("vehicles.partial")}</p>}
+      {result.receivedAt && (
+        <p className="transit-trip-note">
+          <Trans
+            t={t}
+            i18nKey="vehicles.updated"
+            values={{ time: formatTime(result.receivedAt, timeZone, true) }}
+            components={{ time: <span translate="no" /> }}
+          />
+        </p>
+      )}
+      {earlier.length > 0 && (
+        <details>
+          <summary>
+            {mode === "scheduled"
+              ? t("vehicles.earlierLegsScheduled", { count: earlier.length })
+              : t("vehicles.earlierLegs", { count: earlier.length })}
+          </summary>
+          {legList(earlier, 1)}
+        </details>
+      )}
+      {legList(upcoming, earlier.length + 1)}
+      {trip && legs.length === 0 && <p>{t("vehicles.noLegs")}</p>}
+    </section>
+  );
 }

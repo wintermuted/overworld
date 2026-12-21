@@ -14,7 +14,15 @@ it.each([
         straightLine="300 ft"
       />,
     );
-    expect(screen.getByText(distance)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        (_, element) =>
+          element?.textContent === distance &&
+          !Array.from(element.children).some(
+            (child) => child.textContent === distance,
+          ),
+      ),
+    ).toBeInTheDocument();
     expect(screen.getByText("About 2 min")).toBeInTheDocument();
   },
 );

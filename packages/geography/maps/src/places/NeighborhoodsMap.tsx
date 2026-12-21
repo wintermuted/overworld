@@ -1,6 +1,7 @@
 import { ExpressionSpecification, Map as MapboxMap } from "mapbox-gl";
 import { useEffect, useRef } from "react";
 import { NeighborhoodSnapshot } from "@overworld/places/neighborhoods";
+import { untranslated } from "../i18n/untranslated";
 
 /** The id of the Mapbox source that holds the neighborhood boundaries. */
 export const NEIGHBORHOOD_SOURCE = "nearby-neighborhoods";
@@ -8,16 +9,39 @@ export const NEIGHBORHOOD_SOURCE = "nearby-neighborhoods";
  * The ids of the neighborhood layers, from bottom to top: the colored fill,
  * the boundary line and the name labels.
  */
-export const NEIGHBORHOOD_LAYERS = ["fill", "boundary", "labels"].map(suffix => `${NEIGHBORHOOD_SOURCE}-${suffix}`);
-const areaColor: ExpressionSpecification = ["match", ["%", ["get", "areaId"], 8],
-  0, "#56b4e9", 1, "#e69f00", 2, "#009e73", 3, "#cc79a7",
-  4, "#c6b543", 5, "#647fd2", 6, "#e17c55", "#55b6ae"];
+export const NEIGHBORHOOD_LAYERS = ["fill", "boundary", "labels"].map(
+  (suffix) => `${NEIGHBORHOOD_SOURCE}-${suffix}`,
+);
+const areaColor: ExpressionSpecification = [
+  "match",
+  ["%", ["get", "areaId"], 8],
+  0,
+  "#56b4e9",
+  1,
+  "#e69f00",
+  2,
+  "#009e73",
+  3,
+  "#cc79a7",
+  4,
+  "#c6b543",
+  5,
+  "#647fd2",
+  6,
+  "#e17c55",
+  "#55b6ae",
+];
 
 /**
  * Draws neighborhood boundaries and names on a Mapbox map, below the other
  * nearby overlays. Renders nothing itself.
  */
-export default function NeighborhoodsMap({ map, snapshot, polygonsShown, onError }: {
+export default function NeighborhoodsMap({
+  map,
+  snapshot,
+  polygonsShown,
+  onError,
+}: {
   /** The map to draw on. Nothing is drawn until it is set. */
   map?: MapboxMap;
   /** The neighborhoods to draw. */
@@ -37,42 +61,101 @@ export default function NeighborhoodsMap({ map, snapshot, polygonsShown, onError
     if (!map) return;
     function updatePolygons() {
       if (map.getLayer(NEIGHBORHOOD_LAYERS[0])) {
-        map.setLayoutProperty(NEIGHBORHOOD_LAYERS[0], "visibility", latestPolygons.current ? "visible" : "none");
+        map.setLayoutProperty(
+          NEIGHBORHOOD_LAYERS[0],
+          "visibility",
+          latestPolygons.current ? "visible" : "none",
+        );
       }
       if (map.getLayer(NEIGHBORHOOD_LAYERS[1])) {
-        map.setPaintProperty(NEIGHBORHOOD_LAYERS[1], "line-width", latestPolygons.current ? 2 : 1.5);
-        map.setPaintProperty(NEIGHBORHOOD_LAYERS[1], "line-color", latestPolygons.current ? areaColor : "#8294b0");
+        map.setPaintProperty(
+          NEIGHBORHOOD_LAYERS[1],
+          "line-width",
+          latestPolygons.current ? 2 : 1.5,
+        );
+        map.setPaintProperty(
+          NEIGHBORHOOD_LAYERS[1],
+          "line-color",
+          latestPolygons.current ? areaColor : "#8294b0",
+        );
       }
     }
     update.current = updatePolygons;
     function install() {
       try {
-        if (!map.getSource(NEIGHBORHOOD_SOURCE)) map.addSource(NEIGHBORHOOD_SOURCE, {
-          type: "geojson", data: snapshot,
-          attribution: "City of Portland, Bureau of Planning and Sustainability"
-        });
-        const before = map.getStyle()?.layers?.find(layer =>
-          layer.id.startsWith("nearby-context-") || layer.id.startsWith("nearby-lines-") ||
-          layer.id === "nearby-trip-corridor" || layer.id.startsWith("nearby-places-"))?.id;
-        if (!map.getLayer(NEIGHBORHOOD_LAYERS[0])) map.addLayer({
-          id: NEIGHBORHOOD_LAYERS[0], type: "fill", source: NEIGHBORHOOD_SOURCE,
-          layout: { visibility: latestPolygons.current ? "visible" : "none" },
-          paint: { "fill-color": areaColor, "fill-opacity": 0.28, "fill-emissive-strength": 1 }
-        }, before);
-        if (!map.getLayer(NEIGHBORHOOD_LAYERS[1])) map.addLayer({
-          id: NEIGHBORHOOD_LAYERS[1], type: "line", source: NEIGHBORHOOD_SOURCE,
-          paint: { "line-color": "#8294b0", "line-width": 1.5, "line-opacity": 0.8,
-            "line-dasharray": [3, 2], "line-emissive-strength": 1 }
-        }, before);
-        if (!map.getLayer(NEIGHBORHOOD_LAYERS[2])) map.addLayer({
-          id: NEIGHBORHOOD_LAYERS[2], type: "symbol", source: NEIGHBORHOOD_SOURCE, minzoom: 11,
-          layout: {
-            "text-field": ["get", "name"], "text-size": 12, "text-max-width": 11,
-            "text-padding": 12, "text-allow-overlap": false
-          },
-          paint: { "text-color": "#ffffff", "text-halo-color": "#30415d",
-            "text-halo-width": 1.5, "text-emissive-strength": 1 }
-        }, before);
+        if (!map.getSource(NEIGHBORHOOD_SOURCE))
+          map.addSource(NEIGHBORHOOD_SOURCE, {
+            type: "geojson",
+            data: snapshot,
+            attribution: untranslated(
+              "City of Portland, Bureau of Planning and Sustainability",
+            ),
+          });
+        const before = map
+          .getStyle()
+          ?.layers?.find(
+            (layer) =>
+              layer.id.startsWith("nearby-context-") ||
+              layer.id.startsWith("nearby-lines-") ||
+              layer.id === "nearby-trip-corridor" ||
+              layer.id.startsWith("nearby-places-"),
+          )?.id;
+        if (!map.getLayer(NEIGHBORHOOD_LAYERS[0]))
+          map.addLayer(
+            {
+              id: NEIGHBORHOOD_LAYERS[0],
+              type: "fill",
+              source: NEIGHBORHOOD_SOURCE,
+              layout: {
+                visibility: latestPolygons.current ? "visible" : "none",
+              },
+              paint: {
+                "fill-color": areaColor,
+                "fill-opacity": 0.28,
+                "fill-emissive-strength": 1,
+              },
+            },
+            before,
+          );
+        if (!map.getLayer(NEIGHBORHOOD_LAYERS[1]))
+          map.addLayer(
+            {
+              id: NEIGHBORHOOD_LAYERS[1],
+              type: "line",
+              source: NEIGHBORHOOD_SOURCE,
+              paint: {
+                "line-color": "#8294b0",
+                "line-width": 1.5,
+                "line-opacity": 0.8,
+                "line-dasharray": [3, 2],
+                "line-emissive-strength": 1,
+              },
+            },
+            before,
+          );
+        if (!map.getLayer(NEIGHBORHOOD_LAYERS[2]))
+          map.addLayer(
+            {
+              id: NEIGHBORHOOD_LAYERS[2],
+              type: "symbol",
+              source: NEIGHBORHOOD_SOURCE,
+              minzoom: 11,
+              layout: {
+                "text-field": ["get", "name"],
+                "text-size": 12,
+                "text-max-width": 11,
+                "text-padding": 12,
+                "text-allow-overlap": false,
+              },
+              paint: {
+                "text-color": "#ffffff",
+                "text-halo-color": "#30415d",
+                "text-halo-width": 1.5,
+                "text-emissive-strength": 1,
+              },
+            },
+            before,
+          );
         updatePolygons();
         onError(false);
       } catch {
@@ -84,13 +167,18 @@ export default function NeighborhoodsMap({ map, snapshot, polygonsShown, onError
     return () => {
       update.current = undefined;
       map.off("style.load", install);
-      for (const id of [...NEIGHBORHOOD_LAYERS].reverse()) if (map.getLayer(id)) map.removeLayer(id);
-      if (map.getSource(NEIGHBORHOOD_SOURCE)) map.removeSource(NEIGHBORHOOD_SOURCE);
+      for (const id of [...NEIGHBORHOOD_LAYERS].reverse())
+        if (map.getLayer(id)) map.removeLayer(id);
+      if (map.getSource(NEIGHBORHOOD_SOURCE))
+        map.removeSource(NEIGHBORHOOD_SOURCE);
     };
   }, [map, snapshot, onError]);
   useEffect(() => {
-    try { update.current?.(); }
-    catch { onError(true); }
+    try {
+      update.current?.();
+    } catch {
+      onError(true);
+    }
   }, [polygonsShown, onError]);
   return null;
 }
