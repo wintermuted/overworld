@@ -346,6 +346,16 @@ manually from your branch with **Publish to the live site** unchecked. It runs
 the production build and checks its asset paths and Pages files without changing
 the live site. Pushes to `main` or `master` still publish automatically.
 
+PR previews, preview cleanup and the production deploy all push to the
+`gh-pages` branch through `scripts/publish-gh-pages.mjs`. When another workflow
+pushed first, the script fetches the new tip, applies its change again and
+retries, so concurrent PRs each get a preview on their first run. A shared
+concurrency group wouldn't work: GitHub keeps one pending run per group and
+cancels the others. A preview replaces its `pr-<number>/` directory, cleanup
+removes it, and the production deploy copies over the root and keeps the
+previews. `npm run test:gh-pages` publishes five previews at once to a local
+repository.
+
 ## Route geometry export
 
 Route geometry is generated from `scripts/tm_routes.json` using `npm run trimet`
