@@ -60,10 +60,29 @@ Use Node.js 26, the major line in [`.nvmrc`](../.nvmrc), and npm. `.nvmrc` is
 the only Node pin, following the wintermuted
 [Node version policy](https://github.com/wintermuted/corpo/blob/main/docs/adr/0002-node-version-policy.md):
 every workflow reads it with `actions/setup-node`'s `node-version-file`, and
-`engines.node` in `package.json` starts at the same line (`>=26`). Don't add a
-Volta pin, a `.node-version` file or a hard-coded `node-version`. Node version
-managers such as nvm and fnm read `.nvmrc`; they are installed separately, not
-through the deprecated npm `nvm` package.
+`engines.node` in `package.json` starts at the same line (`>=26`), and so does
+the `@types/node` major. Don't add a Volta pin, a `.node-version` file or a
+hard-coded `node-version`. Node version managers such as nvm and fnm read
+`.nvmrc`; they are installed separately, not through the deprecated npm `nvm`
+package. Each year, move `.nvmrc`, `engines.node` and the `@types/node` major
+to the new line together. corpo's
+[Node 26 upgrade notes](https://github.com/wintermuted/corpo/blob/main/docs/engineering/build-engineering.md#node-26-upgrade-notes)
+cover what repositories hit on the move: install scripts, Web Storage in tests,
+`@types/node` and Playwright.
+
+[`.npmrc`](../.npmrc) sets `strict-allow-scripts=true`, so `npm ci` fails with
+`ESTRICTALLOWSCRIPTS` when a dependency has an install script that
+`allowScripts` in the root `package.json` doesn't approve or deny. The
+repository approves the build tools `esbuild`, `nx` and `@parcel/watcher`, and
+denies `fsevents`, which only installs on macOS and ships a prebuilt binary.
+Approve a build tool by name with
+`npm install-scripts approve --no-allow-scripts-pin <name>`, deny a script the
+build doesn't need with `npm install-scripts deny <name>`, and list what's left
+with `npm install-scripts ls`. `npm install-scripts` only sees installed
+packages, so the `fsevents` entry was added by hand: don't run
+`npm install-scripts prune` except on macOS, because elsewhere it drops that
+entry.
+
 Use npm for workspace dependencies and commit changes to `package-lock.json`.
 All package manifests and the lockfile use normal npm dependencies. If your
 registry cannot serve the locked Wintermuted UI packages and GitHub Release

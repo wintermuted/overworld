@@ -73,6 +73,12 @@
   "engines": {
     "node": ">=26"
   },
+  "allowScripts": {
+    "@parcel/watcher": true,
+    "esbuild": true,
+    "fsevents": false,
+    "nx": true
+  },
   "nx": {
     "implicitDependencies": [
       "@overworld/go-by-transit"
