@@ -19,7 +19,8 @@ const en = {
     menu: "Menu",
     close: "Close",
     closeMenu: "Close menu",
-    timeSettings: "Time display settings, current time {{time}}",
+    timeSettings:
+      "<hidden>Time display settings, current time </hidden><time>{{time}}</time>",
   },
   search: {
     hint: "Search every place category across Portland, regardless of map filters. Use Arrow Down or Tab to browse results. Escape closes search.",

@@ -50,7 +50,8 @@ The app uses [i18next](https://www.i18next.com/) with
    `packages/presentation/ui/src/i18n/en/`, and is read with
    `useTranslation("ui")`. Text that `@overworld/maps` writes into the map goes
    in `packages/geography/maps/src/i18n/en.ts` and is read from the `maps`
-   namespace when the element is built.
+   namespace when the element is built. Mapbox GL's own control text, such as
+   the map's "Map" label, comes from its `controls` group.
 2. Render it with `t("group.key")` from `useTranslation()`, or with `<Trans>`
    for a message with markup, such as `"straight-line<hidden> from your shared
 location</hidden>"` with `components={{ hidden: <span className="wm-sr-only" /> }}`.

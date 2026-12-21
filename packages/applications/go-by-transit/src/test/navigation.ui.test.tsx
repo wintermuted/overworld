@@ -94,8 +94,11 @@ describe("Wintermuted route navigation", () => {
     const summary = menu.querySelector("summary");
 
     expect(menu.open).toBe(false);
-    expect(summary.textContent.trim()).toMatch(/\d{1,2}:\d{2}/);
-    expect(summary.getAttribute("aria-label")).toContain("current time");
+    expect(summary.querySelector("time").textContent).toMatch(/\d{1,2}:\d{2}/);
+    expect(summary.querySelector("time").getAttribute("translate")).toBe("no");
+    expect(summary.querySelector(".wm-sr-only").textContent).toContain(
+      "current time",
+    );
     expect(menu.querySelectorAll("select")).toHaveLength(2);
     expect(
       menu.previousElementSibling.classList.contains(
@@ -118,10 +121,14 @@ describe("Wintermuted route navigation", () => {
 
   it("keeps global Places search in the header outside the collapsible navigation", () => {
     render("/", <MainNavigationMenu numberOfBookmarks={0} timeOfLastLoad="" />);
-    const input = container.querySelector<HTMLInputElement>('input[placeholder="Search all places"]');
+    const input = container.querySelector<HTMLInputElement>(
+      'input[placeholder="Search all places"]',
+    );
     expect(input.closest(".transit-app-header")).not.toBeNull();
     expect(input.closest(".transit-navigation-content")).toBeNull();
-    expect(input.closest('form[role="search"]').getAttribute("aria-label")).toBe("All places");
+    expect(
+      input.closest('form[role="search"]').getAttribute("aria-label"),
+    ).toBe("All places");
   });
 
   it("closes the navigation disclosure on selection and Escape", () => {
