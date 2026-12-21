@@ -2,6 +2,7 @@ import { Button } from "@wintermuted/ui-react";
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import FontAwesome from "react-fontawesome";
+import { Trans, useTranslation } from "react-i18next";
 import { getRouteById } from "../../../api/trimet/routeConfig";
 import { TrimetRoute } from "../../../api/trimet/interfaces/routes";
 import useStopHighlight from "../util/useStopHighlight";
@@ -32,6 +33,7 @@ export default function NearbyRouteInfo({
   onMapChanged?: (route: TrimetRoute, onError: () => void) => () => void;
   onStopHighlightChanged?: (stopId?: number) => void;
 }) {
+  const { t } = useTranslation();
   const [route, setRoute] = useState<TrimetRoute>();
   const [error, setError] = useState(false);
   const [mapError, setMapError] = useState(false);
@@ -39,7 +41,9 @@ export default function NearbyRouteInfo({
   const [mapRetry, setMapRetry] = useState(0);
   const closeButton = useRef<HTMLButtonElement>(null);
   const location = useLocation();
-  const { clearHighlight, focusStop, hoverStop } = useStopHighlight(onStopHighlightChanged);
+  const { clearHighlight, focusStop, hoverStop } = useStopHighlight(
+    onStopHighlightChanged,
+  );
 
   useEffect(() => {
     const sidebar = closeButton.current?.closest(".transit-nearby-results");
@@ -48,17 +52,25 @@ export default function NearbyRouteInfo({
     let active = true;
     setError(false);
     setRoute(undefined);
-    getRouteById(routeId).then((data) => {
-      const found = data?.route?.find((item) => item.route === routeId);
-      if (!found || !Array.isArray(found.dir) || !found.dir.length ||
-          !found.dir.every((direction) => Array.isArray(direction.stop))) {
-        throw new Error("Invalid route details");
-      }
-      if (active) setRoute(found);
-    }).catch(() => {
-      if (active) setError(true);
-    });
-    return () => { active = false; };
+    getRouteById(routeId)
+      .then((data) => {
+        const found = data?.route?.find((item) => item.route === routeId);
+        if (
+          !found ||
+          !Array.isArray(found.dir) ||
+          !found.dir.length ||
+          !found.dir.every((direction) => Array.isArray(direction.stop))
+        ) {
+          throw new Error("Invalid route details");
+        }
+        if (active) setRoute(found);
+      })
+      .catch(() => {
+        if (active) setError(true);
+      });
+    return () => {
+      active = false;
+    };
   }, [routeId, retry]);
 
   useEffect(() => {
@@ -70,7 +82,7 @@ export default function NearbyRouteInfo({
   return (
     <section
       className="transit-destination-panel transit-route-info"
-      aria-label={`Route ${routeId} details`}
+      aria-label={t("nearbyStops.routes.details", { id: routeId })}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           event.preventDefault();
@@ -80,26 +92,51 @@ export default function NearbyRouteInfo({
       }}
     >
       <div className="transit-destination-panel-header">
-        <h4>Route {routeId}{route?.desc ? `: ${route.desc}` : ""}</h4>
-        <Button ref={closeButton} variant="ghost" onClick={onClose}>Close</Button>
+        <h4>
+          {route?.desc ? (
+            <Trans
+              t={t}
+              i18nKey="nearbyStops.routeInfo.titleWithName"
+              values={{ id: routeId, name: route.desc }}
+              components={{ name: <span translate="no" /> }}
+            />
+          ) : (
+            t("nearbyStops.routeInfo.title", { id: routeId })
+          )}
+        </h4>
+        <Button ref={closeButton} variant="ghost" onClick={onClose}>
+          {t("nearbyStops.routeInfo.close")}
+        </Button>
       </div>
       {error ? (
         <div role="alert">
-          <p>Route details could not be loaded.</p>
-          <Button variant="secondary" onClick={() => setRetry((value) => value + 1)}>Retry</Button>
+          <p>{t("nearbyStops.routeInfo.loadFailed")}</p>
+          <Button
+            variant="secondary"
+            onClick={() => setRetry((value) => value + 1)}
+          >
+            {t("nearbyStops.routeInfo.retry")}
+          </Button>
         </div>
       ) : !route ? (
-        <p role="status">Loading route details...</p>
+        <p role="status">{t("nearbyStops.routeInfo.loading")}</p>
       ) : (
         <>
-          <Link to={`/lines/${routeId}`}>View full route details, schedules and alerts</Link>
+          <Link to={`/lines/${routeId}`}>
+            {t("nearbyStops.routeInfo.fullDetails")}
+          </Link>
           {mapError && (
             <div role="alert">
-              <p>Some route lines could not be loaded. Stop locations are still shown.</p>
-              <Button variant="secondary" onClick={() => {
-                clearHighlight();
-                setMapRetry((value) => value + 1);
-              }}>Retry map</Button>
+              <p>{t("nearbyStops.routeInfo.mapFailed")}</p>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  clearHighlight();
+                  setMapRetry((value) => value + 1);
+                }}
+              >
+                {t("nearbyStops.routeInfo.retryMap")}
+              </Button>
             </div>
           )}
           {route.dir.map((direction) => (
@@ -111,19 +148,26 @@ export default function NearbyRouteInfo({
                 if (!event.currentTarget.open) clearHighlight();
               }}
             >
-              <summary><FontAwesome name="caret-right" aria-hidden="true" />{direction.desc}</summary>
+              <summary>
+                <FontAwesome name="caret-right" aria-hidden="true" />
+                <span translate="no">{direction.desc}</span>
+              </summary>
               <ol className="transit-route-info-stops">
                 {direction.stop.map((stop) => (
                   <li key={`${stop.locid}-${stop.seq}`}>
                     <Link
-                      to={stopDetailUrl(stop.locid, `${location.pathname}${location.search}${location.hash}`)}
+                      to={stopDetailUrl(
+                        stop.locid,
+                        `${location.pathname}${location.search}${location.hash}`,
+                      )}
                       data-stop-id={stop.locid}
                       onMouseEnter={() => hoverStop(stop.locid)}
                       onMouseLeave={() => hoverStop()}
                       onFocus={() => focusStop(stop.locid)}
                       onBlur={() => focusStop()}
                     >
-                      <span>{stop.desc}</span><small>{stop.locid}</small>
+                      <span translate="no">{stop.desc}</span>
+                      <small>{stop.locid}</small>
                     </Link>
                   </li>
                 ))}

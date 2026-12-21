@@ -9,7 +9,7 @@ import NearbyStops from "../view/nearby/components/NearbyStops";
 vi.mock("../api/mapbox/walking");
 
 const stops: StopData = {
-  location: [101, 102].map(locid => ({
+  location: [101, 102].map((locid) => ({
     desc: `Example stop ${locid}`,
     dir: "E",
     lat: 0,
@@ -20,11 +20,11 @@ const stops: StopData = {
         desc: "Example route",
         dir: [{ desc: "To Example Destination", dir: 0 }],
         route: 56,
-        type: "bus"
-      }
-    ]
+        type: "bus",
+      },
+    ],
   })),
-  queryTime: ""
+  queryTime: "",
 };
 
 describe("Nearby Stops card headers and shared marker highlights", () => {
@@ -59,14 +59,14 @@ describe("Nearby Stops card headers and shared marker highlights", () => {
             walkingEnabled={walkingEnabled}
           />
           <button>Outside the stop cards</button>
-        </MemoryRouter>
-      )
+        </MemoryRouter>,
+      ),
     );
   }
 
   function hover(card: Element) {
     act(() =>
-      card.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }))
+      card.dispatchEvent(new MouseEvent("mouseover", { bubbles: true })),
     );
   }
 
@@ -80,7 +80,7 @@ describe("Nearby Stops card headers and shared marker highlights", () => {
     expect(header.querySelectorAll("a")).toHaveLength(1);
     expect(
       container.querySelector('[data-stop-id="101"]').querySelectorAll("a")
-        .length
+        .length,
     ).toBeGreaterThan(1);
   });
 
@@ -95,18 +95,18 @@ describe("Nearby Stops card headers and shared marker highlights", () => {
               ...stops.location[0].route[0],
               dir: [
                 { desc: "To East", dir: 0 },
-                { desc: "To West", dir: 1 }
-              ]
+                { desc: "To West", dir: 1 },
+              ],
             },
             {
               ...stops.location[0].route[0],
               route: 12,
-              dir: [{ desc: "To Downtown", dir: 1 }]
-            }
-          ]
+              dir: [{ desc: "To Downtown", dir: 1 }],
+            },
+          ],
         },
-        stops.location[1]
-      ]
+        stops.location[1],
+      ],
     };
     function Destination() {
       const location = useLocation();
@@ -137,30 +137,32 @@ describe("Nearby Stops card headers and shared marker highlights", () => {
             />
             <Route path="/nearby/directions" element={<Destination />} />
           </Routes>
-        </MemoryRouter>
-      )
+        </MemoryRouter>,
+      ),
     );
     const card = container.querySelector('[data-stop-id="101"]');
     const actions = card.querySelectorAll(".transit-nearby-stop-route-go");
-    expect(Array.from(actions).map(link => link.getAttribute("href"))).toEqual([
+    expect(
+      Array.from(actions).map((link) => link.getAttribute("href")),
+    ).toEqual([
       "/nearby/directions?route=56&direction=0&from=101",
       "/nearby/directions?route=56&direction=1&from=101",
-      "/nearby/directions?route=12&direction=1&from=101"
+      "/nearby/directions?route=12&direction=1&from=101",
     ]);
-    expect(actions[1].getAttribute("aria-label")).toBe(
-      "Go on route 56, To West, from Example stop 101 (101)"
+    expect(actions[1].textContent).toBe(
+      "Go on route 56, To West, from Example stop 101 (101)",
     );
     expect(
       container
         .querySelector('[data-stop-id="102"] .transit-nearby-stop-route-go')
-        .getAttribute("href")
+        .getAttribute("href"),
     ).toBe("/nearby/directions?route=56&direction=0&from=102");
     onStopHighlightChanged.mockClear();
     act(() => (actions[1] as HTMLElement).focus());
     expect(onStopHighlightChanged).toHaveBeenLastCalledWith(101);
     act(() => (actions[1] as HTMLElement).click());
     expect(container.querySelector("[data-destination]").textContent).toBe(
-      "/nearby/directions?route=56&direction=1&from=101"
+      "/nearby/directions?route=56&direction=1&from=101",
     );
   });
 
@@ -177,9 +179,9 @@ describe("Nearby Stops card headers and shared marker highlights", () => {
       second.dispatchEvent(
         new MouseEvent("mouseout", {
           bubbles: true,
-          relatedTarget: document.body
-        })
-      )
+          relatedTarget: document.body,
+        }),
+      ),
     );
     expect(onStopHighlightChanged).toHaveBeenLastCalledWith(101);
     onStopHighlightChanged.mockClear();
@@ -205,8 +207,8 @@ describe("Nearby Stops card headers and shared marker highlights", () => {
   });
 
   function cardIds() {
-    return Array.from(container.querySelectorAll("[data-stop-id]")).map(card =>
-      Number(card.getAttribute("data-stop-id"))
+    return Array.from(container.querySelectorAll("[data-stop-id]")).map(
+      (card) => Number(card.getAttribute("data-stop-id")),
     );
   }
 
@@ -216,16 +218,16 @@ describe("Nearby Stops card headers and shared marker highlights", () => {
       location: [340, 367, 103, 104, 105].map((locid, index) => ({
         ...stops.location[0],
         locid,
-        lng: (index + 1) / 1000
-      }))
+        lng: (index + 1) / 1000,
+      })),
     };
     vi.mocked(getWalkingEstimates).mockResolvedValue(
       new Map([
         [340, { status: "ready", meters: 800, seconds: 600 }],
         [367, { status: "ready", meters: 200, seconds: 180 }],
         [103, { status: "unreachable" }],
-        [104, { status: "uncertain" }]
-      ])
+        [104, { status: "uncertain" }],
+      ]),
     );
     render(data);
     expect(getWalkingEstimates).not.toHaveBeenCalled();
@@ -233,20 +235,20 @@ describe("Nearby Stops card headers and shared marker highlights", () => {
     expect(container.textContent).toContain("Calculating walking distances...");
     await act(async () => {});
     expect(cardIds()).toEqual([367, 340, 103, 104, 105]);
-    expect(data.location.map(stop => stop.locid)).toEqual([
-      340, 367, 103, 104, 105
+    expect(data.location.map((stop) => stop.locid)).toEqual([
+      340, 367, 103, 104, 105,
     ]);
     expect(
-      container.querySelector('[data-stop-id="367"]').textContent
+      container.querySelector('[data-stop-id="367"]').textContent,
     ).toContain("656 ft walk");
     expect(
-      container.querySelector('[data-stop-id="367"]').textContent
+      container.querySelector('[data-stop-id="367"]').textContent,
     ).toContain("About 3 min");
     expect(
-      container.querySelector('[data-stop-id="103"]').textContent
+      container.querySelector('[data-stop-id="103"]').textContent,
     ).toContain("No walking route found");
     expect(
-      container.querySelector('[data-stop-id="104"]').textContent
+      container.querySelector('[data-stop-id="104"]').textContent,
     ).toContain("Walking distance unavailable");
     const signal = vi.mocked(getWalkingEstimates).mock.calls[0][2];
     render(data);
@@ -258,32 +260,31 @@ describe("Nearby Stops card headers and shared marker highlights", () => {
   });
 
   it("reports routing failures and retries without silently substituting straight-line ranks", async () => {
-    vi
-      .mocked(getWalkingEstimates)
+    vi.mocked(getWalkingEstimates)
       .mockRejectedValueOnce(new Error("Mapbox routing access is unavailable."))
       .mockResolvedValueOnce(
         new Map([
           [101, { status: "ready", meters: 200, seconds: 180 }],
-          [102, { status: "ready", meters: 0, seconds: 0 }]
-        ])
+          [102, { status: "ready", meters: 0, seconds: 0 }],
+        ]),
       );
     render(stops, 1000, true);
     await act(async () => {});
     expect(container.querySelector('[role="alert"]').textContent).toContain(
-      "routing access is unavailable"
+      "routing access is unavailable",
     );
     expect(container.querySelector('[role="alert"]').textContent).toContain(
-      "not ranked by walking distance"
+      "not ranked by walking distance",
     );
     const retry = Array.from(container.querySelectorAll("button")).find(
-      button => button.textContent === "Retry walking estimates"
+      (button) => button.textContent === "Retry walking estimates",
     );
     await act(async () => retry.click());
     expect(container.querySelector('[role="alert"]')).toBeNull();
     expect(cardIds()).toEqual([102, 101]);
     expect(getWalkingEstimates).toHaveBeenCalledTimes(2);
     expect(
-      container.querySelector('[data-stop-id="102"]').textContent
+      container.querySelector('[data-stop-id="102"]').textContent,
     ).toContain("0 ft walk");
   });
 });

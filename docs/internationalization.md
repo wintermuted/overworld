@@ -70,7 +70,9 @@ location</hidden>"` with `components={{ hidden: <span className="wm-sr-only" /> 
    and map data, such as stop, route and agency names, place names, and
    anything a user typed. TriMet's service brands, MAX, WES and Streetcar, are
    agency names, so they're data too; generic words such as "Bus" and "All
-   lines" are catalog text.
+   lines" are catalog text. A detail header whose title is data, such as a
+   stop name, passes `idIsData` to `TopNavBar` or `titleIsData` to
+   `DetailHeader`; a title that mixes data and text passes a `<Trans>` element.
 7. Use CSS logical properties, such as `margin-inline-start`, and mirror
    directional icons when `dir` is `rtl`.
 8. APIs return error codes, and the UI turns each one into a catalog message.
@@ -185,7 +187,7 @@ Current exceptions:
 | Trip planner                                                  | `planner`                                                                                | [#1063](https://github.com/wintermuted/overworld/issues/1063) |
 | Bookmarks                                                     | `bookmarks`                                                                              | [#1064](https://github.com/wintermuted/overworld/issues/1064) |
 | Nearby places                                                 | `nearby`, `nearby/places`, `nearby/places/:placeId`                                      | [#1065](https://github.com/wintermuted/overworld/issues/1065) |
-| Nearby stops and routes                                       | `nearby/stops`, `nearby/routes`, `nearby/simple-routes` and their detail routes          | [#1066](https://github.com/wintermuted/overworld/issues/1066) |
+| Nearby stops and routes                                       | `nearby/stops`, `nearby/routes`, `nearby/simple-routes` and their detail routes          | Done                                                      |
 | Nearby directions                                             | `nearby/planner`, `nearby/directions`, `nearby/directions/arrivals`, `nearby/directions/trip` | [#1067](https://github.com/wintermuted/overworld/issues/1067) |
 | API error codes                                               | None                                                                                     | [#1068](https://github.com/wintermuted/overworld/issues/1068) |
 | Logical CSS and mirrored icons                                | None                                                                                     | [#1069](https://github.com/wintermuted/overworld/issues/1069) |

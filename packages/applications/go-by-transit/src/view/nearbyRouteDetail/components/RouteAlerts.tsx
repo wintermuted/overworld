@@ -1,6 +1,7 @@
 import { RefreshAction } from "@wintermuted/ui-react";
 import _ from "lodash";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { getAlertsForRoute } from "../../../api/trimet/alertScopes";
 import { Alert } from "../../../api/trimet/interfaces/alertsData";
 import "./NearbyRouteDetail.scss";
@@ -26,47 +27,53 @@ interface Props {
  * Shows the service alerts for a route, with a button to refresh them and
  * loading and error messages.
  */
-export default class RouteAlerts extends React.Component<Props> {
-  /** Shows the alerts, or a loading message before any are received. */
-  public render() {
-    const { id, alerts, loading, error, onRetry } = this.props;
-    const scopedAlerts = getAlertsForRoute(alerts || [], id);
+export default function RouteAlerts({
+  id,
+  alerts,
+  loading,
+  error,
+  onRetry,
+}: Props) {
+  const { t } = useTranslation();
+  const { t: tUi } = useTranslation("ui");
+  const scopedAlerts = getAlertsForRoute(alerts || [], id);
 
-    if (loading && !alerts) {
-      return <p role="status">Loading route alerts...</p>;
-    }
-
-    return (
-      <div className="route-alerts-wrapper">
-        <h3>Route {id} alerts</h3>
-        <RefreshAction
-          size="sm"
-          onRefresh={onRetry}
-          loading={loading}
-          error={error}
-          labels={{
-            idle: "Refresh",
-            loading: "Refreshing...",
-            retry: "Try again",
-          }}
-        />
-        {error && (
-          <p role="alert">
-            {alerts
-              ? "Could not refresh alerts. Showing the last received alerts."
-              : "Could not load alerts for this route. Try again."}
-          </p>
-        )}
-        {scopedAlerts.length ? (
-          <ul>
-            {_.map(scopedAlerts, (alert) => (
-              <li key={alert.id}>{alert.desc || alert.header_text}</li>
-            ))}
-          </ul>
-        ) : !loading && !error ? (
-          <p role="status">No active alerts for this route.</p>
-        ) : null}
-      </div>
-    );
+  if (loading && !alerts) {
+    return <p role="status">{t("nearbyStops.routeAlerts.loading")}</p>;
   }
+
+  return (
+    <div className="route-alerts-wrapper">
+      <h3>{t("nearbyStops.routeAlerts.title", { id })}</h3>
+      <RefreshAction
+        size="sm"
+        onRefresh={onRetry}
+        loading={loading}
+        error={error}
+        labels={{
+          idle: tUi("alerts.refresh.idle"),
+          loading: tUi("alerts.refresh.loading"),
+          retry: tUi("alerts.refresh.retry"),
+        }}
+      />
+      {error && (
+        <p role="alert">
+          {alerts
+            ? tUi("alerts.refreshFailed")
+            : t("nearbyStops.routeAlerts.loadFailed")}
+        </p>
+      )}
+      {scopedAlerts.length ? (
+        <ul>
+          {_.map(scopedAlerts, (alert) => (
+            <li key={alert.id} translate="no">
+              {alert.desc || alert.header_text}
+            </li>
+          ))}
+        </ul>
+      ) : !loading && !error ? (
+        <p role="status">{t("nearbyStops.routeAlerts.empty")}</p>
+      ) : null}
+    </div>
+  );
 }

@@ -8,6 +8,7 @@ import {
 import { MultiSelect } from "@wintermuted/ui-react/select";
 import { Dictionary } from "lodash";
 import React, { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Direction, TrimetRoute } from "../../../api/trimet/interfaces/types";
 import RouteIndicator from "../../../component/route/RouteIndicator";
@@ -148,6 +149,7 @@ export default function NearbyRoutes({
   routeCount,
   stopCount,
 }: NearbyRoutesProps) {
+  const { t } = useTranslation();
   const [selectedValues, setSelectedValues] = useState<string[]>([]);
   const isLoading = nearbyRoutes == null;
   const routeGroups = useMemo(
@@ -156,18 +158,27 @@ export default function NearbyRoutes({
   );
 
   const routeOptions: FilterOption[] = routeGroups.map((group) => ({
-    label: `Route ${group.routeId} — ${group.description}`,
+    label: t("nearbyStops.routes.option", {
+      id: group.routeId,
+      name: group.description,
+    }),
     value: `route:${group.routeId}`,
   }));
   const directionOptions: FilterOption[] = routeGroups.flatMap((group) =>
     group.directions.map((direction) => ({
-      label: `Route ${group.routeId} — ${direction.direction.desc}`,
+      label: t("nearbyStops.routes.option", {
+        id: group.routeId,
+        name: direction.direction.desc,
+      }),
       value: `direction:${direction.key}`,
     })),
   );
   const filterOptions = [
-    { label: "Routes", options: routeOptions },
-    { label: "Directions", options: directionOptions },
+    { label: t("nearbyStops.routes.routesGroup"), options: routeOptions },
+    {
+      label: t("nearbyStops.routes.directionsGroup"),
+      options: directionOptions,
+    },
   ];
   const availableValues = new Set(
     filterOptions.flatMap((group) =>
@@ -197,28 +208,30 @@ export default function NearbyRoutes({
           activeCount={activeValues.length}
           buttonLabel={
             activeValues.length > 0
-              ? `Filter (${activeValues.length})`
-              : "Filter"
+              ? t("nearbyStops.routes.filterActive", {
+                  active: activeValues.length,
+                })
+              : t("nearbyStops.routes.filter")
           }
           disabled={isLoading || routeGroups.length === 0}
-          label="Route filters"
+          label={t("nearbyStops.routes.filters")}
         >
           <label
             className="transit-route-filter-label"
             htmlFor="nearby-routes-filter"
           >
-            Filter by route or direction
+            {t("nearbyStops.routes.filterLabel")}
           </label>
           <MultiSelect<FilterOption>
             id="nearby-routes-filter"
-            aria-label="Filter by route or direction"
+            aria-label={t("nearbyStops.routes.filterLabel")}
             className="transit-route-filter"
             options={filterOptions}
             value={filterOptions
               .flatMap((group) => group.options)
               .filter((option) => activeValues.includes(option.value))}
             onChange={handleFilterChange}
-            placeholder="All nearby routes"
+            placeholder={t("nearbyStops.routes.filterPlaceholder")}
             isDisabled={isLoading || routeGroups.length === 0}
           />
           {activeValues.length > 0 && (
@@ -228,20 +241,20 @@ export default function NearbyRoutes({
               className="transit-route-filter-clear"
               onClick={handleClearFilters}
             >
-              Clear filters
+              {t("nearbyStops.routes.clearFilters")}
             </Button>
           )}
         </NearbyRouteControlPopover>
       </div>
       {isLoading ? (
-        <p role="status">Loading nearby routes…</p>
+        <p role="status">{t("nearbyStops.routes.loading")}</p>
       ) : routeGroups.length === 0 ? (
         <p role="status" className="transit-route-list-message">
-          No routes were found within this search area.
+          {t("nearbyStops.routes.empty")}
         </p>
       ) : filteredGroups.length === 0 ? (
         <p role="status" className="transit-route-list-message">
-          No nearby routes match these filters.
+          {t("nearbyStops.routes.noMatches")}
         </p>
       ) : (
         <div className="transit-route-groups">
@@ -250,7 +263,7 @@ export default function NearbyRoutes({
               <CardHeader as="h5" className="transit-route-card-header">
                 <Link to={`/lines/${group.routeId}`}>
                   <RouteIndicator routeId={group.routeId} linked={false} />
-                  <span>{group.description}</span>
+                  <span translate="no">{group.description}</span>
                 </Link>
               </CardHeader>
               <ListGroup>
@@ -261,9 +274,9 @@ export default function NearbyRoutes({
                       to={`/nearby/simple-routes/${routeId}?direction=${direction.dir}`}
                     >
                       <RouteIndicator routeId={routeId} linked={false} />
-                      <span>{direction.desc}</span>
+                      <span translate="no">{direction.desc}</span>
                       <span className="transit-route-direction-action">
-                        View arrivals
+                        {t("nearbyStops.routes.viewArrivals")}
                       </span>
                     </Link>
                   </ListItem>

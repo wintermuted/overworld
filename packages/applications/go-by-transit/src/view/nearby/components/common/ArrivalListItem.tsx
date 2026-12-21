@@ -1,4 +1,5 @@
 import React from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Arrival } from "../../../../api/trimet/interfaces/arrivals";
 import { useTimeDisplay } from "@overworld/ui";
@@ -18,6 +19,7 @@ interface ArrivalListItemParams {
  * the route's detail page for the arrival's stop and direction.
  */
 function ArrivalListItem({ id, arrival }: ArrivalListItemParams) {
+  const { t } = useTranslation("ui");
   const { formatTime } = useTimeDisplay();
   const estimatedArrivalTime = arrival.estimated;
   const scheduledArrivalTime = arrival.scheduled;
@@ -29,7 +31,11 @@ function ArrivalListItem({ id, arrival }: ArrivalListItemParams) {
         className="transit-arrival-link transit-stop-arrival-link"
         to={`/nearby/simple-routes/${arrival.route}?stop=${arrival.locid}&direction=${arrival.dir}`}
       >
-        <strong className="transit-stop-arrival-sign" title={arrival.shortSign}>
+        <strong
+          className="transit-stop-arrival-sign"
+          title={arrival.shortSign}
+          translate="no"
+        >
           {arrival.shortSign}
         </strong>
         <div className="transit-stop-arrival-times">
@@ -39,9 +45,23 @@ function ArrivalListItem({ id, arrival }: ArrivalListItemParams) {
           />
           <span className="transit-stop-arrival-clock-times">
             {estimatedArrivalTime ? (
-              <small>Estimated: {formatTime(estimatedArrivalTime)}</small>
+              <small>
+                <Trans
+                  t={t}
+                  i18nKey="transit.departures.estimated"
+                  values={{ time: formatTime(estimatedArrivalTime) }}
+                  components={{ time: <span translate="no" /> }}
+                />
+              </small>
             ) : null}
-            <small>Scheduled: {scheduledTime}</small>
+            <small>
+              <Trans
+                t={t}
+                i18nKey="transit.departures.scheduled"
+                values={{ time: scheduledTime }}
+                components={{ time: <span translate="no" /> }}
+              />
+            </small>
           </span>
         </div>
       </Link>

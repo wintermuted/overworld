@@ -1,13 +1,18 @@
 import { Button } from "@wintermuted/ui-react";
 import { Feature, LineString } from "geojson";
+import { useFormatters } from "@overworld/i18n";
 import React, { useEffect, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import {
   getWalkingRoute,
   WalkingRoute,
   WalkingStop,
 } from "../../../api/mapbox/walking";
-import { getNormalizedDistanceString } from "../util/turfUtils";
+import { getDistance } from "../util/turfUtils";
 import { WalkingDistance } from "./common/WalkingDistance";
+
+/** The number of meters in a mile. */
+const METERS_PER_MILE = 1609.344;
 
 /** Props for {@link WalkingAccess}. */
 interface Props {
@@ -35,7 +40,7 @@ interface Props {
  */
 type State =
   | { key: string; status: "loading" }
-  | { key: string; status: "error"; message: string }
+  | { key: string; status: "error"; message?: string }
   | { key: string; status: "ready"; route: WalkingRoute };
 
 /**
@@ -49,8 +54,10 @@ export default function WalkingAccess({
   stop,
   enabled,
   onRouteChanged,
-  title = "Walk to boarding stop",
+  title,
 }: Props) {
+  const { t } = useTranslation();
+  const { formatDistance } = useFormatters();
   const lng = currentLocation?.[0];
   const lat = currentLocation?.[1];
   const key = JSON.stringify([lng, lat, stop.locid, stop.lng, stop.lat]);
@@ -72,10 +79,7 @@ export default function WalkingAccess({
         if (!request.signal.aborted)
           setState({
             key,
-            message:
-              error instanceof Error
-                ? error.message
-                : "Could not load the walking route.",
+            message: error instanceof Error ? error.message : undefined,
             status: "error",
           });
       });
@@ -91,15 +95,18 @@ export default function WalkingAccess({
   }, [route, onRouteChanged]);
 
   const straightLine = [lng, lat, stop.lng, stop.lat].every(Number.isFinite)
-    ? getNormalizedDistanceString([lng, lat], [stop.lng, stop.lat])
-    : "Distance unavailable";
+    ? formatDistance(
+        getDistance([lng, lat], [stop.lng, stop.lat]) * METERS_PER_MILE,
+      )
+    : t("nearbyStops.walkingAccess.distanceUnavailable");
   function refreshWalkingRoute() {
     setRetry((value) => value + 1);
   }
   if (!enabled) return null;
+  const heading = title ?? t("nearbyStops.walkingAccess.title");
   return (
-    <section className="transit-walking-access" aria-label={title}>
-      <h4>{title}</h4>
+    <section className="transit-walking-access" aria-label={heading}>
+      <h4>{heading}</h4>
       <WalkingDistance
         enabled
         estimate={route}
@@ -107,20 +114,29 @@ export default function WalkingAccess({
         straightLine={straightLine}
       />
       {state.key === key && state.status === "error" && (
-        <p role="alert">Could not load walking directions. {state.message}</p>
-      )}
-      {route?.status === "uncertain" && (
-        <p role="status">
-          Mapbox could not match this location reliably to nearby walking paths.
+        <p role="alert">
+          {state.message ? (
+            <Trans
+              t={t}
+              i18nKey="nearbyStops.walkingAccess.failed"
+              values={{ error: state.message }}
+              components={{ error: <span translate="no" /> }}
+            />
+          ) : (
+            t("nearbyStops.walkingAccess.failedUnknown")
+          )}
         </p>
       )}
+      {route?.status === "uncertain" && (
+        <p role="status">{t("nearbyStops.walkingAccess.uncertain")}</p>
+      )}
       {route?.status === "ready" && (
-        <p>The dashed green line shows the estimated walking path.</p>
+        <p>{t("nearbyStops.walkingAccess.pathShown")}</p>
       )}
       <Button variant="link" onClick={refreshWalkingRoute}>
         {state.status === "error"
-          ? "Retry walking directions"
-          : "Refresh walking directions"}
+          ? t("nearbyStops.walkingAccess.retry")
+          : t("nearbyStops.walkingAccess.refresh")}
       </Button>
     </section>
   );

@@ -8,12 +8,14 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import FontAwesome from "react-fontawesome";
-import { useTranslation } from "react-i18next";
+import { useFormatters } from "@overworld/i18n";
+import type { TFunction } from "i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { PLANNER_BUS_COLOR } from "../../../api/trimet/plannerRouteColors";
 import { stopMode } from "../../../api/trimet/stopCatalog";
 import { TrimetRoute } from "../../../api/trimet/interfaces/types";
-import { getNormalizedDistanceString } from "../util/turfUtils";
+import { getDistance } from "../util/turfUtils";
 import { getTimeUntilArrival } from "../util/timeUtils";
 import { WalkingDistance } from "./common/WalkingDistance";
 import { getArrivalTime, getDisplayRoutes } from "./nearbyRouteArrivals";
@@ -25,6 +27,37 @@ const SERVICE_ICONS = {
   "Aerial tram": faCableCar,
 };
 
+/** The number of meters in a mile. */
+const METERS_PER_MILE = 1609.344;
+
+/**
+ * Returns the screen reader text that names a route's service, such as
+ * "Bus route".
+ *
+ * @param mode - The route's service, or `undefined` when it isn't known.
+ * @param isFx - Whether the route is a Frequent Express (FX) bus.
+ * @param t - Translates the text.
+ */
+function serviceLabel(
+  mode: ReturnType<typeof stopMode>,
+  isFx: boolean,
+  t: TFunction,
+) {
+  if (isFx) return t("nearbyStops.routeGroups.fxBus");
+  switch (mode) {
+    case "Bus":
+      return t("nearbyStops.routeGroups.busRoute");
+    case "Rail":
+      return t("nearbyStops.routeGroups.railRoute");
+    case "Streetcar":
+      return t("nearbyStops.routeGroups.streetcarRoute");
+    case "Aerial tram":
+      return t("nearbyStops.routeGroups.aerialTramRoute");
+    default:
+      return t("nearbyStops.routeGroups.route");
+  }
+}
+
 /**
  * Shows a route's number with its service icon, tinted with the planner's bus
  * color for regular (non-FX) buses.
@@ -33,6 +66,7 @@ function ExploreRouteBadge({ route }: { route: TrimetRoute }) {
   const mode = stopMode(route);
   const isFx = /^\s*FX\s*\d+\b/i.test(route.desc);
   const color = mode === "Bus" && !isFx ? PLANNER_BUS_COLOR : undefined;
+  const { t } = useTranslation();
 
   return (
     <Badge
@@ -49,9 +83,7 @@ function ExploreRouteBadge({ route }: { route: TrimetRoute }) {
       {mode && (
         <FontAwesomeIcon icon={SERVICE_ICONS[mode]} aria-hidden="true" />
       )}
-      <span className="wm-sr-only">
-        {isFx ? "FX bus" : mode ? `${mode} route` : "Route"}{" "}
-      </span>
+      <span className="wm-sr-only">{serviceLabel(mode, isFx, t)} </span>
       <strong>{route.route}</strong>
     </Badge>
   );
@@ -107,11 +139,13 @@ export default function SimpleRouteGroups({
   routeInfoSearch,
 }: Props) {
   const { t } = useTranslation("ui");
+  const { t: tApp } = useTranslation();
+  const { formatDistance } = useFormatters();
   return (
     <div
       className="transit-route-groups"
       role="group"
-      aria-label="Nearby route arrivals"
+      aria-label={tApp("nearbyStops.routeGroups.arrivals")}
     >
       {displayRoutes.map(({ route, routeName, directions }) => (
         <div key={route.route} className="transit-simple-route">
@@ -127,7 +161,9 @@ export default function SimpleRouteGroups({
             >
               <FontAwesome name="caret-right" aria-hidden="true" />
               <ExploreRouteBadge route={route} />
-              <span title={routeName}>{routeName}</span>
+              <span title={routeName} translate="no">
+                {routeName}
+              </span>
             </summary>
             {directions.map((direction) => (
               <details
@@ -139,19 +175,30 @@ export default function SimpleRouteGroups({
               >
                 <summary id={`nearby-direction-${direction.key}`}>
                   <FontAwesome name="caret-right" aria-hidden="true" />
-                  {direction.direction.desc}
+                  <span translate="no">{direction.direction.desc}</span>
                 </summary>
+                <span id={`nearby-stops-label-${direction.key}`} hidden>
+                  <Trans
+                    t={tApp}
+                    i18nKey="nearbyStops.routeGroups.stops"
+                    values={{
+                      route: route.route,
+                      direction: direction.direction.desc,
+                    }}
+                    components={{ name: <span translate="no" /> }}
+                  />
+                </span>
                 <ListGroup
-                  aria-label={`Route ${route.route}, ${direction.direction.desc} stops`}
+                  aria-labelledby={`nearby-stops-label-${direction.key}`}
                 >
                   {direction.stops.map(
                     ({ stop, arrivals, distanceMiles, walkingEstimate }) => {
                       const arrival = arrivals[0];
                       const arrivalTime = getArrivalTime(arrival);
                       const arrivalLabel = !arrival
-                        ? "No arrivals reported"
+                        ? tApp("nearbyStops.routeGroups.noArrivals")
                         : arrivalTime == null
-                          ? "Time unavailable"
+                          ? t("time.unavailable")
                           : getTimeUntilArrival(
                               arrival.estimated,
                               arrival.scheduled,
@@ -159,11 +206,15 @@ export default function SimpleRouteGroups({
                             );
                       const distanceLabel =
                         distanceMiles == null
-                          ? "Distance unavailable"
-                          : getNormalizedDistanceString(currentLocation, [
-                              stop.lng,
-                              stop.lat,
-                            ]);
+                          ? tApp(
+                              "nearbyStops.walkingAccess.distanceUnavailable",
+                            )
+                          : formatDistance(
+                              getDistance(currentLocation, [
+                                stop.lng,
+                                stop.lat,
+                              ]) * METERS_PER_MILE,
+                            );
 
                       return (
                         <ListItem
@@ -180,9 +231,11 @@ export default function SimpleRouteGroups({
                             to={`/nearby/simple-routes/${route.route}?stop=${stop.locid}&direction=${direction.direction.dir}`}
                           >
                             <span className="transit-simple-route-stop-name">
-                              {stop.desc}
+                              <span translate="no">{stop.desc}</span>
                               <small className="transit-simple-route-stop-id">
-                                Stop {stop.locid}
+                                {tApp("nearbyStops.routeGroups.stopId", {
+                                  id: stop.locid,
+                                })}
                               </small>
                             </span>
                             <span className="transit-simple-route-arrivals">
@@ -195,7 +248,13 @@ export default function SimpleRouteGroups({
                               />
                             </span>
                             <span className="transit-simple-route-action">
-                              View arrivals <span aria-hidden="true">›</span>
+                              <Trans
+                                t={tApp}
+                                i18nKey="nearbyStops.routeGroups.viewArrivals"
+                                components={{
+                                  arrow: <span aria-hidden="true" />,
+                                }}
+                              />
                             </span>
                           </Link>
                         </ListItem>
@@ -209,8 +268,10 @@ export default function SimpleRouteGroups({
           <Link
             className="transit-simple-route-details-link"
             to={{ search: routeInfoSearch(route.route) }}
-            aria-label={`View Route ${route.route} details`}
-            title={`Route ${route.route} details`}
+            aria-label={tApp("nearbyStops.routes.viewDetails", {
+              id: route.route,
+            })}
+            title={tApp("nearbyStops.routes.details", { id: route.route })}
             onClick={(event) => {
               infoButton.current = event.currentTarget;
               clearHighlight();
