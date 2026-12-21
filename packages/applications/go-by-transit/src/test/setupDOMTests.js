@@ -2,6 +2,8 @@ import "@testing-library/jest-dom/vitest";
 import { afterEach, vi } from "vitest";
 import { cleanup } from "@testing-library/react";
 import { TextDecoder, TextEncoder } from "util";
+// Components read their text from the English catalog, as in the app.
+import "../i18n/config";
 
 global.IS_REACT_ACT_ENVIRONMENT = true;
 global.TextDecoder = TextDecoder;

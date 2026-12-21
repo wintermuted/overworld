@@ -9,6 +9,16 @@
     "packageManager": "npm"
   },
   "targetDefaults": {
+    "lint": {
+      "inputs": [
+        "default",
+        "{workspaceRoot}/.oxlintrc.json",
+        "{workspaceRoot}/.oxlintrc.jsdoc.json",
+        "{workspaceRoot}/.oxlintrc.a11y.json",
+        "{workspaceRoot}/.oxlintrc.i18n.json",
+        "{workspaceRoot}/tools/jsdoc-scope-plugin.mjs"
+      ]
+    },
     "build": {
       "cache": false,
       "outputs": ["{projectRoot}/build"]

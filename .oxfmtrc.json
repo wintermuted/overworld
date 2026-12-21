@@ -1,4 +1,9 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "printWidth": 80
+  "printWidth": 80,
+  "ignorePatterns": [
+    "packages/util/i18n/src/pseudo-locale.ts",
+    "tools/i18n/catalog-check.ts",
+    "tools/i18n/pseudo-locale-page.ts"
+  ]
 }

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import FontAwesome from "react-fontawesome";
+import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
 import { TimeDisplaySettings, useTimeDisplay } from "@overworld/ui";
 
@@ -9,6 +10,7 @@ import { TimeDisplaySettings, useTimeDisplay } from "@overworld/ui";
  * outside it.
  */
 export default function TimeDisplayMenu() {
+  const { t } = useTranslation();
   const { formatTime } = useTimeDisplay();
   const { pathname } = useLocation();
   const [now, setNow] = useState(() => Date.now());
@@ -43,9 +45,7 @@ export default function TimeDisplayMenu() {
 
   return (
     <details className="transit-time-menu" ref={menuRef}>
-      <summary
-        aria-label={`Time display settings, current time ${currentTime}`}
-      >
+      <summary aria-label={t("nav.timeSettings", { time: currentTime })}>
         <FontAwesome name="clock-o" aria-hidden="true" />
         <time dateTime={new Date(now).toISOString()}>{currentTime}</time>
       </summary>

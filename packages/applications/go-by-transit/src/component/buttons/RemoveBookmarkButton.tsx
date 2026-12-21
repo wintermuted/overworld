@@ -1,6 +1,7 @@
 import { Button } from "@wintermuted/ui-react";
 import React from "react";
 import FontAwesome from "react-fontawesome";
+import { useTranslation } from "react-i18next";
 
 /** Props for {@link RemoveBookmarkButton}. */
 interface Props {
@@ -13,8 +14,9 @@ interface Props {
 /** Shows a button that removes a stop bookmark from a bookmark section. */
 export const RemoveBookmarkButton = ({
   stopId,
-  removeBookmarkFromSection
+  removeBookmarkFromSection,
 }: Props) => {
+  const { t } = useTranslation();
   const onClick = removeBookmarkFromSection
     ? removeBookmarkFromSection.bind(this, stopId)
     : undefined;
@@ -22,7 +24,7 @@ export const RemoveBookmarkButton = ({
   return (
     <Button
       onClick={onClick}
-      title="Remove bookmark from Bookmark Section"
+      title={t("buttons.removeFromSection")}
       className="close-button"
     >
       <FontAwesome name="times-circle" />
