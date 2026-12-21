@@ -10,6 +10,7 @@
     "./alerts": "./src/alerts.ts",
     "./vehicles": "./src/vehicles.ts",
     "./search": "./src/search.ts",
+    "./i18n": "./src/catalog.ts",
     "./disclosure": "./src/styles/_disclosure.scss"
   },
   "types": "./src/index.ts",
@@ -29,18 +30,24 @@
       ],
       "search": [
         "src/search.ts"
+      ],
+      "i18n": [
+        "src/catalog.ts"
       ]
     }
   },
   "dependencies": {
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
+    "@overworld/i18n": "0.0.0",
     "@overworld/trimet-client": "0.0.0",
     "lodash": "4.18.1",
     "react-fontawesome": "^1.7.1"
   },
   "peerDependencies": {
     "@wintermuted/ui-react": "^1.2.0",
+    "i18next": "^27.2.12",
     "react": "^18.3.1 || ^19.0.0",
+    "react-i18next": "^18.0.3",
     "react-select": "^5.10.2"
   },
   "nx": {

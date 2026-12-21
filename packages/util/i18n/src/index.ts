@@ -4,6 +4,14 @@ export { syncDocumentLanguage } from "./documentLanguage";
 export { syncDocumentTitle } from "./documentTitle";
 export { createFormatters, type Formatters } from "./formatters";
 export { useFormatters } from "./useFormatters";
+export {
+  METERS_PER_FOOT,
+  METERS_PER_MILE,
+  formatDistance,
+  measurementSystem,
+  type MeasurementSystem,
+} from "./distance";
+export { deviceTimeZone, needsTimeZoneLabel, timeZoneOffset } from "./timeZone";
 export type { Translation } from "./translation";
 export {
   PSEUDO_LOCALES,

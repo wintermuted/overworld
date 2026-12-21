@@ -1,8 +1,14 @@
 import React from "react";
 import { Badge, ListGroup, ListItem } from "@wintermuted/ui-react";
-import { faBus, faCableCar, faTrain, faTrainTram } from "@fortawesome/free-solid-svg-icons";
+import {
+  faBus,
+  faCableCar,
+  faTrain,
+  faTrainTram,
+} from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import FontAwesome from "react-fontawesome";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { PLANNER_BUS_COLOR } from "../../../api/trimet/plannerRouteColors";
 import { stopMode } from "../../../api/trimet/stopCatalog";
@@ -16,7 +22,7 @@ const SERVICE_ICONS = {
   Bus: faBus,
   Rail: faTrain,
   Streetcar: faTrainTram,
-  "Aerial tram": faCableCar
+  "Aerial tram": faCableCar,
 };
 
 /**
@@ -29,12 +35,23 @@ function ExploreRouteBadge({ route }: { route: TrimetRoute }) {
   const color = mode === "Bus" && !isFx ? PLANNER_BUS_COLOR : undefined;
 
   return (
-    <Badge className="transit-explore-route-badge" style={color ? {
-      borderColor: color,
-      backgroundColor: `color-mix(in srgb, ${color} 12%, var(--wm-color-surface-solid))`
-    } : undefined}>
-      {mode && <FontAwesomeIcon icon={SERVICE_ICONS[mode]} aria-hidden="true" />}
-      <span className="wm-sr-only">{isFx ? "FX bus" : mode ? `${mode} route` : "Route"} </span>
+    <Badge
+      className="transit-explore-route-badge"
+      style={
+        color
+          ? {
+              borderColor: color,
+              backgroundColor: `color-mix(in srgb, ${color} 12%, var(--wm-color-surface-solid))`,
+            }
+          : undefined
+      }
+    >
+      {mode && (
+        <FontAwesomeIcon icon={SERVICE_ICONS[mode]} aria-hidden="true" />
+      )}
+      <span className="wm-sr-only">
+        {isFx ? "FX bus" : mode ? `${mode} route` : "Route"}{" "}
+      </span>
       <strong>{route.route}</strong>
     </Badge>
   );
@@ -78,9 +95,18 @@ interface Props {
  * details.
  */
 export default function SimpleRouteGroups({
-  displayRoutes, currentLocation, walkingEnabled, walkingLoading,
-  focusStop, hoverStop, clearHighlight, handleDisclosureToggle, infoButton, routeInfoSearch
+  displayRoutes,
+  currentLocation,
+  walkingEnabled,
+  walkingLoading,
+  focusStop,
+  hoverStop,
+  clearHighlight,
+  handleDisclosureToggle,
+  infoButton,
+  routeInfoSearch,
 }: Props) {
+  const { t } = useTranslation("ui");
   return (
     <div
       className="transit-route-groups"
@@ -128,15 +154,16 @@ export default function SimpleRouteGroups({
                           ? "Time unavailable"
                           : getTimeUntilArrival(
                               arrival.estimated,
-                              arrival.scheduled
+                              arrival.scheduled,
+                              t,
                             );
                       const distanceLabel =
                         distanceMiles == null
                           ? "Distance unavailable"
-                          : getNormalizedDistanceString(
-                              currentLocation,
-                              [stop.lng, stop.lat]
-                            );
+                          : getNormalizedDistanceString(currentLocation, [
+                              stop.lng,
+                              stop.lat,
+                            ]);
 
                       return (
                         <ListItem
@@ -154,7 +181,9 @@ export default function SimpleRouteGroups({
                           >
                             <span className="transit-simple-route-stop-name">
                               {stop.desc}
-                              <small className="transit-simple-route-stop-id">Stop {stop.locid}</small>
+                              <small className="transit-simple-route-stop-id">
+                                Stop {stop.locid}
+                              </small>
                             </span>
                             <span className="transit-simple-route-arrivals">
                               <strong>{arrivalLabel}</strong>
@@ -166,13 +195,12 @@ export default function SimpleRouteGroups({
                               />
                             </span>
                             <span className="transit-simple-route-action">
-                              View arrivals{" "}
-                              <span aria-hidden="true">›</span>
+                              View arrivals <span aria-hidden="true">›</span>
                             </span>
                           </Link>
                         </ListItem>
                       );
-                    }
+                    },
                   )}
                 </ListGroup>
               </details>

@@ -1,3 +1,5 @@
+import { formatDistance } from "./distance";
+
 /** Formats numbers, dates, times, lists and relative times for one language. */
 export interface Formatters {
   /** The language code every formatter uses, such as `en` or `en-XA`. */
@@ -39,6 +41,13 @@ export interface Formatters {
    * @param options - Any `Intl.ListFormat` options. Defaults to a conjunction.
    */
   formatList(items: string[], options?: Intl.ListFormatOptions): string;
+  /**
+   * Formats a distance in the units the language's readers expect, such as
+   * "850 ft" or "250 m". See {@link formatDistance} for the rules.
+   *
+   * @param meters - The distance, in meters.
+   */
+  formatDistance(meters: number): string;
 }
 
 /**
@@ -102,5 +111,13 @@ export function createFormatters(language: string): Formatters {
         options,
         () => new Intl.ListFormat(language, options ?? { type: "conjunction" }),
       ).format(items),
+    formatDistance: (meters) =>
+      formatDistance(meters, language, (value, options) =>
+        cached(
+          numbers,
+          options,
+          () => new Intl.NumberFormat(language, options),
+        ).format(value),
+      ),
   };
 }

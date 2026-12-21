@@ -1,11 +1,12 @@
 import { ListItem } from "@wintermuted/ui-react";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Arrival } from "../../../../api/trimet/interfaces/arrivals";
 import {
   Direction,
   StopLocation,
-  TrimetRoute
+  TrimetRoute,
 } from "../../../../api/trimet/interfaces/types";
 import { getTimeUntilArrival } from "../../util/timeUtils";
 import "./SimpleArrivalListItem.scss";
@@ -31,8 +32,9 @@ function SimpleArrivalListItem({
   id,
   arrival,
   route,
-  stop
+  stop,
 }: ArrivalListItemParams) {
+  const { t } = useTranslation("ui");
   if (!arrival || !route || !stop) {
     return null;
   }
@@ -44,7 +46,8 @@ function SimpleArrivalListItem({
   const stopName = stop.desc;
   const timeUntilArrival = getTimeUntilArrival(
     estimatedArrivalTime,
-    scheduledArrivalTime
+    scheduledArrivalTime,
+    t,
   );
 
   return (

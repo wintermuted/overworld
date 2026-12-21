@@ -29,7 +29,12 @@ export type {
 } from "./WalkingDistance";
 export { BookmarkToggle } from "./BookmarkToggle";
 export type { BookmarkToggleProps } from "./BookmarkToggle";
-export { TimeDisplayProvider, useTimeDisplay } from "./TimeDisplay";
+export {
+  AGENCY_TIME_ZONE,
+  TimeDisplayProvider,
+  useTimeDisplay,
+  type TimeDisplayProviderProps,
+} from "./TimeDisplay";
 export { default as TimeDisplaySettings } from "./TimeDisplaySettings";
 export { default as EarlyIndicator } from "./arrivalIndicator/EarlyIndicator";
 export { default as LateIndicator } from "./arrivalIndicator/LateIndicator";
@@ -42,11 +47,10 @@ export { default as TimeToArrivalIndicator } from "./arrivalIndicator/TimeToArri
 export { timeDiff } from "./arrivalIndicator/util";
 export { default as TimeDiffBadge } from "./TimeDiffBadge";
 export {
-  getFormattedTime,
-  getFormattedLoadTime,
   getNormalizedTimeDifference,
   getTimeDifferenceInMinutes,
   getTimeUntilArrival,
+  type UiTranslate,
 } from "./timeUtils";
 export { DeparturePicker } from "./DeparturePicker";
 export type { DeparturePickerProps, DepartureOption } from "./DeparturePicker";
