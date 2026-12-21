@@ -160,14 +160,6 @@
       "rules": { "react/jsx-no-literals": "off" }
     },
     {
-      // Temporary: the shared UI and maps text isn't in the catalog yet. https://github.com/wintermuted/overworld/issues/1059
-      "files": [
-        "packages/presentation/ui/src/**",
-        "packages/geography/maps/src/**"
-      ],
-      "rules": { "react/jsx-no-literals": "off" }
-    },
-    {
       // Temporary: the home and search pages aren't converted yet. https://github.com/wintermuted/overworld/issues/1060
       "files": [
         "packages/applications/go-by-transit/src/view/home/**"

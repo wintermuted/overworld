@@ -3,8 +3,8 @@ export type TimeFormat = "12h" | "24h";
 /**
  * The time zone that times are shown in.
  *
- * - `default`: the time zone each view chooses, such as Pacific time for
- *   trip directions, or the device's time zone when the view has none.
+ * - `default`: the transit agency's time zone (Pacific time), labelled with
+ *   its zone when the device's clock differs.
  * - `local`: the device's time zone.
  * - `utc`: UTC.
  */
@@ -33,10 +33,18 @@ function readStoredValue(key: string): Record<string, unknown> {
   }
 }
 
+/**
+ * Returns the clock format saved in local storage, or `undefined` if none is,
+ * so the language's usual clock can be used.
+ */
+export function readStoredTimeFormat(): TimeFormat | undefined {
+  const format = readStoredValue(TIME_FORMAT_KEY).format;
+  return format === "12h" || format === "24h" ? format : undefined;
+}
+
 /** Returns the clock format saved in local storage, or `"12h"` if none is. */
 export function fetchStoredTimeFormat(): TimeFormat {
-  const format = readStoredValue(TIME_FORMAT_KEY).format;
-  return format === "24h" ? "24h" : "12h";
+  return readStoredTimeFormat() ?? "12h";
 }
 
 /**
