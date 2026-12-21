@@ -1,5 +1,6 @@
 import React from "react";
 import { createPortal } from "react-dom";
+import { Trans, useTranslation } from "react-i18next";
 import {
   JourneyDirections,
   ItineraryDetails,
@@ -47,15 +48,27 @@ export default function TripPlannerResults({
     setHoveredLeg,
     setFocusedLeg,
   } = state;
+  const { t } = useTranslation();
   return (
     <>
       {itineraries.length > 0 && (
-        <section className="transit-planner-results" aria-label="Trip options">
+        <section
+          className="transit-planner-results"
+          aria-label={t("planner.results.label")}
+        >
           {editingStops && plannedSearch && (
             <p className="transit-planner-select-hint">
-              Showing results for{" "}
-              {endpointLabel(plannedSearch.from, response?.from)} to{" "}
-              {endpointLabel(plannedSearch.to, response?.to)}.
+              <Trans
+                i18nKey="planner.results.showingFor"
+                components={{
+                  from: <span translate="no" />,
+                  to: <span translate="no" />,
+                }}
+                values={{
+                  from: endpointLabel(plannedSearch.from, response?.from),
+                  to: endpointLabel(plannedSearch.to, response?.to),
+                }}
+              />
             </p>
           )}
           {renderMapStatus?.(
@@ -133,12 +146,13 @@ export function TripPlannerJourney({
     setJourneyItinerary,
     openJourney,
   } = state;
+  const { t } = useTranslation();
   return (
     <>
       {inJourney && journeyItinerary && (
         <section
           className="transit-planner transit-planner--sidebar"
-          aria-label="Journey directions"
+          aria-label={t("planner.results.journey")}
         >
           <JourneyDirections
             itinerary={journeyItinerary}
@@ -156,7 +170,9 @@ export function TripPlannerJourney({
               inJourney ? () => setJourneyItinerary(undefined) : openJourney
             }
           >
-            {inJourney ? "Back to planning" : "Get directions"}
+            {inJourney
+              ? t("planner.results.backToPlanning")
+              : t("planner.results.getDirections")}
           </Button>,
           directionsFooter,
         )}
