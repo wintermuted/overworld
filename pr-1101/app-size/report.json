@@ -1,0 +1,21 @@
+{
+  "rawBytes": 2664074,
+  "gzipBytes": 732058,
+  "files": [
+    {
+      "file": "assets/index-BMADDVIf.js",
+      "rawBytes": 2494074,
+      "gzipBytes": 702212
+    },
+    {
+      "file": "assets/index-Dan-zoye.css",
+      "rawBytes": 166726,
+      "gzipBytes": 28601
+    },
+    {
+      "file": "index.html",
+      "rawBytes": 3274,
+      "gzipBytes": 1245
+    }
+  ]
+}
