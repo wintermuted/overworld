@@ -26,6 +26,25 @@ test.beforeEach(async ({ page, baseURL }) => {
   await stubNetwork(page, new URL(baseURL).origin);
 });
 
+// Icons that point along the reading direction mirror in right-to-left languages
+// (packages/presentation/ui/src/styles/directional-icons.css); the page check
+// can't see icons, so check one here.
+for (const [locale, transform] of [
+  ["en-XA", "none"],
+  ["en-Arab", "matrix(-1, 0, 0, 1, 0, 0)"],
+] as const) {
+  test(`the back caret ${locale === "en-Arab" ? "mirrors" : "doesn't mirror"} in ${locale}`, async ({
+    page,
+  }) => {
+    await page.goto(`nearby/stops/8334?lng=${locale}`);
+    await ready(page);
+    await expect(page.locator(".fa-caret-left").first()).toHaveCSS(
+      "transform",
+      transform,
+    );
+  });
+}
+
 for (const { name, route } of PAGES) {
   for (const locale of LOCALES) {
     test(`${name} (${route}) works in ${locale}`, async ({ page }) => {
