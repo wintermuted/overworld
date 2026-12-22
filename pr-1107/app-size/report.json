@@ -1,0 +1,21 @@
+{
+  "rawBytes": 2664348,
+  "gzipBytes": 732033,
+  "files": [
+    {
+      "file": "assets/index-B_xW-zyx.css",
+      "rawBytes": 166726,
+      "gzipBytes": 28601
+    },
+    {
+      "file": "assets/index-viAGU_Hd.js",
+      "rawBytes": 2493650,
+      "gzipBytes": 702077
+    },
+    {
+      "file": "index.html",
+      "rawBytes": 3972,
+      "gzipBytes": 1355
+    }
+  ]
+}
