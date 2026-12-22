@@ -114,11 +114,7 @@ export default class BookmarkSectionComponent extends Component<Props, State> {
           <div className="bookmark-stop-wrapper">
             <div className="bookmark-flex-container">
               <div className="bookmark-stop-flex-item">
-                <StopContainer
-                  showArrivals={false}
-                  locationId={locationId}
-                  onRouteIndicatorClick={undefined}
-                />
+                <StopContainer showArrivals={false} locationId={locationId} />
               </div>
               {this.state.editMode && (
                 <div className="bookmark-remove-flex-item">

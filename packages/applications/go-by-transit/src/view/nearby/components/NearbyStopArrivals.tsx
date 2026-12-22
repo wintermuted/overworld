@@ -1,12 +1,10 @@
-import { Select, Table } from "@wintermuted/ui-react";
-import { map, sortBy } from "lodash";
+import { Select } from "@wintermuted/ui-react";
+import { sortBy } from "lodash";
 import React, { useId, useState } from "react";
 import FontAwesome from "react-fontawesome";
-import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import { Arrival, ArrivalData } from "../../../api/trimet/interfaces/arrivals";
-import { useTimeDisplay } from "@overworld/ui";
 import ArrivalListItem from "./common/ArrivalListItem";
 import "./NearbyRoutes.scss";
 
@@ -19,21 +17,22 @@ interface StopArrivalsParams {
 }
 
 /**
- * Returns the arrivals sorted by scheduled time, earliest first. Despite the
- * name, estimated times are not used.
+ * Returns the arrivals in the order they're expected, earliest first: by
+ * estimated time, or by scheduled time for arrivals without an estimate.
  */
 function sortArrivalsByEstimated(arrivals: Arrival[]): Arrival[] {
-  return sortBy(arrivals, (arrival) => arrival.scheduled);
+  return sortBy(arrivals, (arrival) => arrival.estimated || arrival.scheduled);
 }
 
-/** Props for {@link ArrivalsTable} and {@link ArrivalList}. */
+/** Props for {@link ArrivalList}. */
 interface ArrivalsTableParams {
   /** The arrivals at the stop. */
   data: ArrivalData;
 }
 
 /**
- * Shows a stop's departures in scheduled order, optionally grouped by route.
+ * Shows a stop's departures in the order they're expected, using real-time
+ * estimates when TriMet has them, optionally grouped by route.
  * Only departures on `selectedRoutes` are shown, or all departures when it is
  * empty or left out.
  */
@@ -123,62 +122,6 @@ export function ArrivalList({
         </p>
       )}
     </details>
-  );
-}
-
-/**
- * Returns a table row for each arrival, in scheduled order, with its route
- * sign and its estimated and scheduled times.
- *
- * @param data - The arrivals to show.
- * @param formatTime - Formats a time in milliseconds since the epoch.
- * @param t - Translates the text shown when an arrival has no estimate.
- */
-function getArrivalRows(
-  data: ArrivalData,
-  formatTime: (timestamp: number) => string,
-  t: TFunction,
-) {
-  const sortedArrivals = sortArrivalsByEstimated(data.arrival);
-  return map(sortedArrivals, (arrival: Arrival) => {
-    const estimatedTime = arrival.estimated ? (
-      <span translate="no">{formatTime(arrival.estimated)}</span>
-    ) : (
-      t("nearbyStops.stopArrivals.noEstimate")
-    );
-    const scheduledTime = formatTime(arrival.scheduled);
-
-    return (
-      <tr key={arrival.id}>
-        <td>
-          <small translate="no">{arrival.shortSign}</small>
-        </td>
-        <td>
-          <small>{estimatedTime}</small>
-        </td>
-        <td>
-          <small translate="no">{scheduledTime}</small>
-        </td>
-      </tr>
-    );
-  });
-}
-
-/** Shows a stop's arrivals in a table of estimated and scheduled times. */
-function ArrivalsTable({ data }: ArrivalsTableParams) {
-  const { formatTime } = useTimeDisplay();
-  const { t } = useTranslation();
-  return (
-    <Table responsive={true}>
-      <thead>
-        <tr>
-          <th>{t("nearbyStops.stopArrivals.routeHeader")}</th>
-          <th>{t("nearbyStops.stopArrivals.estimatedHeader")}</th>
-          <th>{t("nearbyStops.stopArrivals.scheduledHeader")}</th>
-        </tr>
-      </thead>
-      <tbody>{getArrivalRows(data, formatTime, t)}</tbody>
-    </Table>
   );
 }
 

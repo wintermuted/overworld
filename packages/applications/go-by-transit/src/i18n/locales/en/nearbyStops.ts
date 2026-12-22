@@ -139,10 +139,6 @@ const nearbyStops = {
     route: "Route {{route}}",
     noSelectedDepartures: "No departures for the selected routes.",
     noDepartures: "No departures available.",
-    noEstimate: "No estimation",
-    routeHeader: "Route",
-    estimatedHeader: "Est. Arrival",
-    scheduledHeader: "Scheduled",
   },
   vehicles: {
     label: "Vehicle",

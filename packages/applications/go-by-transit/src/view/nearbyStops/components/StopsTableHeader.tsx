@@ -1,6 +1,6 @@
 import cx from "classnames";
 import React from "react";
-import { TrimetRoute } from "../../../api/trimet/interfaces/types";
+
 import { StopLocationWithDistance } from "../../../state/arrivals/formatStopLocations";
 import StopBookmarkControlContainer from "../containers/StopBookmarkControlContainer";
 import ReloadIntervalCoordinator from "./ReloadIntervalCoordinator";
@@ -24,8 +24,6 @@ interface Props {
   loading: boolean;
   /** Whether the stop's arrivals are shown. Hides the reload button if not. */
   showArrivals: boolean;
-  /** Called when the user clicks a route, with that route. */
-  onRouteIndicatorClick?: (route: TrimetRoute) => void;
   /** The stop's ID, used for its bookmark. */
   locationId: number;
 }
@@ -42,7 +40,6 @@ export default function StopsTableHeader(props: Props) {
     refresh,
     nextRefreshAt,
     now,
-    onRouteIndicatorClick,
     locationId,
   } = props;
 
@@ -56,7 +53,7 @@ export default function StopsTableHeader(props: Props) {
 
   return (
     <div className={classNames}>
-      <StopInfo stopLocation={stopLocation} onClick={onRouteIndicatorClick} />
+      <StopInfo stopLocation={stopLocation} />
       <div className="stop-control-section">
         <StopBookmarkControlContainer
           locationId={locationId}

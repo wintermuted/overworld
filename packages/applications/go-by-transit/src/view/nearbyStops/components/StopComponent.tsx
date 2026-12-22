@@ -2,7 +2,7 @@ import { Button } from "@wintermuted/ui-react";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import type { Arrival } from "../../../api/trimet/interfaces/arrivals";
-import type { TrimetRoute } from "../../../api/trimet/interfaces/types";
+
 import type { StopLocationWithDistance } from "../../../state/arrivals/formatStopLocations";
 import ArrivalsComponent from "../../arrivals/components/ArrivalsComponent";
 import "../../nearby/components/NearbyViewComponent.scss";
@@ -31,8 +31,6 @@ interface Props {
   now: number;
   /** Whether to show the stop's arrivals and the reload button. */
   showArrivals: boolean;
-  /** Called when the user clicks a route, with that route. */
-  onRouteIndicatorClick?: (route: TrimetRoute) => void;
 }
 
 /**

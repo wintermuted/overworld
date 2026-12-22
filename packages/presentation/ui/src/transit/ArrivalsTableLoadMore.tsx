@@ -8,8 +8,6 @@ import ArrivalsTable from "./ArrivalsTable";
 
 /** Props for {@link ArrivalsTableLoadMore}. */
 export interface ArrivalsTableLoadMoreProps {
-  /** Whether arrivals are loading. Passed to {@link ArrivalsTable}. */
-  loading: boolean;
   /** The arrivals to show, in any order. */
   arrivals: Arrival[];
   /** The current time, in milliseconds since the epoch. */
@@ -51,7 +49,6 @@ export default class ArrivalsTableLoadMore extends React.Component<
   public render() {
     const {
       arrivals,
-      loading = true,
       now,
       renderRouteIndicator,
       formatDistance,
@@ -64,7 +61,6 @@ export default class ArrivalsTableLoadMore extends React.Component<
       <div className="arrivals-wrapper">
         <ArrivalsTable
           arrivals={arrivals}
-          loading={loading}
           now={now}
           renderRouteIndicator={renderRouteIndicator}
           formatDistance={formatDistance}
