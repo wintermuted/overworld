@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, shrink-to-fit=no"
+    />
+    <meta name="theme-color" content="#000000" />
+    <meta
+      name="description"
+      content="Find somewhere to go in Portland, compare transit trips and check upcoming departures on one map."
+    />
+    <meta name="apple-mobile-web-app-title" content="Go By Transit" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Go By Transit" />
+    <meta
+      property="og:title"
+      content="Go By Transit | Explore Portland by bus and MAX"
+    />
+    <meta
+      property="og:description"
+      content="Find somewhere to go in Portland, compare transit trips and check upcoming departures on one map."
+    />
+    <meta
+      property="og:url"
+      content="https://wintermuted.github.io/overworld/"
+    />
+    <meta
+      property="og:image"
+      content="https://wintermuted.github.io/overworld/link-preview.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Go By Transit: Explore Portland by bus and MAX, beside a map with an orange transit route between two stops."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Go By Transit | Explore Portland by bus and MAX"
+    />
+    <meta
+      name="twitter:description"
+      content="Find somewhere to go in Portland, compare transit trips and check upcoming departures on one map."
+    />
+    <meta
+      name="twitter:image"
+      content="https://wintermuted.github.io/overworld/link-preview.png"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="Go By Transit: Explore Portland by bus and MAX, beside a map with an orange transit route between two stops."
+    />
+    <!-- Must match getThemeScript() from @wintermuted/ui-react byte for byte. -->
+    <!-- oxfmt-ignore -->
+    <script data-theme-bootstrap>(function(){var p="system";try{var s=localStorage.getItem("wintermuted:theme");if(s==="light"||s==="dark")p=s;}catch(e){console.warn("Wintermuted theme preference could not be read.",e);}var t=p==="system"?(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;})();</script>
+    <link rel="manifest" href="/overworld/pr-1122/manifest.json" />
+    <link rel="icon" href="/overworld/pr-1122/overworld-icon.svg" type="image/svg+xml" />
+    <link
+      rel="alternate icon"
+      href="/overworld/pr-1122/favicon.ico"
+      sizes="16x16 32x32 48x48"
+      type="image/x-icon"
+    />
+    <link rel="apple-touch-icon" href="/overworld/pr-1122/apple-touch-icon.png" sizes="180x180" />
+    <link
+      href="https://api.mapbox.com/mapbox-gl-js/v2.8.2/mapbox-gl.css"
+      rel="stylesheet"
+    />
+    <title>Go By Transit | Explore Portland by bus and MAX</title>
+    <script>
+      // Restore the route encoded by the GitHub Pages 404 redirect.
+      (function (location) {
+        if (location.search.startsWith("?/")) {
+          var route = location.search
+            .slice(1)
+            .split("&")
+            .map(function (part) {
+              return part.replace(/~and~/g, "&");
+            })
+            .join("?");
+          history.replaceState(
+            null,
+            "",
+            location.pathname.slice(0, -1) + route + location.hash,
+          );
+        }
+      })(window.location);
+    </script>
+    <script type="module" crossorigin src="/overworld/pr-1122/assets/index-DFiW9Fse.js"></script>
+    <link rel="stylesheet" crossorigin href="/overworld/pr-1122/assets/index-LpqOORvC.css">
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+  </body>
+</html>
