@@ -9,20 +9,24 @@ import RouteIndicator from "../../../component/route/RouteIndicator";
 interface Props {
   /** The IDs of the routes that serve the stop, in the order to show them. */
   routes: number[];
-  /** The TriMet location ID of the stop. Currently unused. */
+  /** The TriMet location ID of the stop, which the tab links point under. */
   locationId: number;
 }
 
-/** Shows tabs for filtering a stop's arrivals to all routes or one route. */
-function StopLocationArrivalsTableNav({ routes }: Props) {
+/**
+ * Shows tabs for filtering a stop's arrivals to all routes or one route,
+ * without leaving the stop's page.
+ */
+function StopLocationArrivalsTableNav({ routes, locationId }: Props) {
   const { t } = useTranslation();
+  const stopPath = `/stop/${locationId}`;
   return (
     <Nav
       className="wm-tab-bar transit-service-nav"
       aria-label={t("stops.stop.routesNav")}
     >
       <span>
-        <NavLink to="/" className="wm-tab-btn">
+        <NavLink to={stopPath} end className="wm-tab-btn">
           <FontAwesome name="route" className="route" />
           {t("stops.stop.allRoutes")}
         </NavLink>
@@ -30,7 +34,7 @@ function StopLocationArrivalsTableNav({ routes }: Props) {
       {routes.map((route) => {
         return (
           <span key={route}>
-            <NavLink to={`/route/${route}`} className="wm-tab-btn">
+            <NavLink to={`${stopPath}/route/${route}`} className="wm-tab-btn">
               <RouteIndicator routeId={route} linked={false} />
             </NavLink>
           </span>

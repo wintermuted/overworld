@@ -10,18 +10,18 @@ interface Props {
 }
 
 /**
- * Shows a stop's arrivals, for all routes or, under `/route/:routeId`, for
- * one route.
+ * Shows a stop's arrivals, for all routes or, under `route/:routeId` below
+ * the stop page's URL, for one route.
  */
 function StopLocationArrivals({ arrivalData }: Props) {
   return (
     <Routes>
       <Route
-        path="/"
+        index
         element={<StopLocationArrivalsTable arrivalData={arrivalData} />}
       />
       <Route
-        path="/route/:routeId"
+        path="route/:routeId"
         element={<StopLocationArrivalsTable arrivalData={arrivalData} />}
       />
     </Routes>
