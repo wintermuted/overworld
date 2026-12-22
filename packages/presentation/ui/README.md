@@ -230,7 +230,13 @@ The `@overworld/ui/select` entry exports `MultiSelect`, `MultiSelectProps` and
 "No options" and "Loading..." notices, remove-button labels and screen reader
 announcements from the `ui` catalog's `select` group. Props passed in replace
 them. It also draws group headings and notices in the muted text color, so they
-meet 4.5:1 contrast in every theme; `styles` passed in apply on top.
+meet 4.5:1 contrast in every theme; `styles` passed in apply on top. A menu that
+shows only its "No options" or loading notice isn't given react-select's
+`listbox` role, which needs options inside it; the notice stays in the element
+the input's `aria-controls` names. A custom `components.MenuList` gets the same
+treatment, as long as it renders react-select's `MenuList` or spreads its
+`innerProps`. This mirrors wintermuted/wintermuted-ui#198 until overworld uses a
+release with it.
 `selectAriaLiveMessages(t, formatList)` returns just the announcements.
 Use it for every searchable select; lint stops imports of the wintermuted-ui
 one.
