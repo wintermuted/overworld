@@ -1,6 +1,6 @@
 import { Dictionary } from "lodash";
 import { Map } from "mapbox-gl";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { processRoutes } from "@overworld/trimet-client";
 import getCurrentPosition from "../../../api/geolocation/getCurrentPosition";
 import {
@@ -18,12 +18,43 @@ import { SERVICE_AREA_CENTER, SERVICE_AREA_ZOOM } from "./nearbyViewSettings";
  * - `device`: the user's current location.
  * - `area`: the map center.
  * - `pin`: a pin the user dropped.
+ * - `place`: a stop or place the user chose by name.
  */
-export type NearbySearchMode = "none" | "device" | "area" | "pin";
+export type NearbySearchMode = "none" | "device" | "area" | "pin" | "place";
+
+/** A named point the user chose to search around. */
+export interface NearbySearchPoint {
+  /** The stop's or place's name, from the data. */
+  name: string;
+  /** The point, as `[longitude, latitude]`. */
+  coordinates: readonly [number, number];
+}
+
+/**
+ * Returns the name of the stop closest to a point, or `undefined` when there
+ * are no stops or no point.
+ */
+export function nearestStopName(
+  stops: StopData | undefined,
+  point: Location | undefined,
+): string | undefined {
+  if (!stops?.location.length || !point) return undefined;
+  const { longitude, latitude } = point.coords;
+  // Degrees of longitude are shorter away from the equator.
+  const scale = Math.cos((latitude * Math.PI) / 180);
+  let nearest: { name: string; distance: number } | undefined;
+  for (const stop of stops.location) {
+    const distance =
+      ((stop.lng - longitude) * scale) ** 2 + (stop.lat - latitude) ** 2;
+    if (!nearest || distance < nearest.distance)
+      nearest = { name: stop.desc, distance };
+  }
+  return nearest?.name;
+}
 
 /**
  * Tracks where the nearby search is centered: the user's device location,
- * the map center or a dropped pin.
+ * the map center, a dropped pin or a stop or place the user chose by name.
  *
  * Looks up the device location once on mount, and flies the map to it when
  * `canCenterOnDevice` is true.
@@ -37,11 +68,14 @@ export type NearbySearchMode = "none" | "device" | "area" | "pin";
  * - `userLocation`: the search point, or `undefined` before one is known.
  * - `setUserLocation`: moves the search point, such as when a pin is dragged.
  * - `searchMode`: what the search point is.
+ * - `searchPointName`: the name of the chosen stop or place in `place` mode.
  * - `locationError`: whether the last device location lookup failed.
  * - `isLocating`: whether a device location lookup is running.
  * - `locate`: looks up the device location again and flies the map to it.
  *   Pass `true` to reuse the lookup started on mount without moving the map.
  * - `searchMapCenter`: searches around the map center as an area or a pin.
+ * - `searchAround`: searches around a named stop or place and flies the map
+ *   to it.
  */
 export function useNearbyLocation(
   mapRef: { current: Map | null },
@@ -52,6 +86,7 @@ export function useNearbyLocation(
   canCenterOnDeviceRef.current = canCenterOnDevice;
   const [userLocation, setUserLocation] = useState<Location>(undefined);
   const [searchMode, setSearchMode] = useState<NearbySearchMode>("none");
+  const [searchPointName, setSearchPointName] = useState<string>();
   const [locationError, setLocationError] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
   const locationRequestRef = useRef(0);
@@ -111,14 +146,31 @@ export function useNearbyLocation(
     });
   }
 
+  function searchAround({ name, coordinates }: NearbySearchPoint) {
+    const [longitude, latitude] = coordinates;
+    locationRequestRef.current += 1;
+    setIsLocating(false);
+    setLocationError(false);
+    setSearchMode("place");
+    setSearchPointName(name);
+    setUserLocation({ coords: { longitude, latitude } });
+    mapRef.current?.flyTo({
+      center: [longitude, latitude],
+      zoom: nearbyZoomRef.current,
+      essential: true,
+    });
+  }
+
   return {
     userLocation,
     setUserLocation,
     searchMode,
+    searchPointName: searchMode === "place" ? searchPointName : undefined,
     locationError,
     isLocating,
     locate,
     searchMapCenter,
+    searchAround,
   };
 }
 
@@ -137,6 +189,8 @@ export function useNearbyLocation(
  * - `nearbyStops`: the nearby stops, or `undefined` until loaded.
  * - `nearbyRoutes`: the nearby routes grouped by route, or `undefined` until
  *   loaded.
+ * - `nearestStop`: the name of the loaded stop closest to `userLocation`, or
+ *   `undefined` until stops load.
  * - `nearbyDataError`: whether the last lookup failed.
  * - `isNearbyDataLoading`: whether a lookup is running.
  * - `retry`: runs the lookup again.
@@ -219,9 +273,15 @@ export function useNearbyStopsData(
     fromHome,
   ]);
 
+  const nearestStop = useMemo(
+    () => nearestStopName(nearbyStops, userLocation),
+    [nearbyStops, userLocation],
+  );
+
   return {
     nearbyStops,
     nearbyRoutes,
+    nearestStop,
     nearbyDataError,
     isNearbyDataLoading,
     retry: () => setRetryCount((value) => value + 1),

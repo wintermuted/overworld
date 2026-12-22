@@ -64,6 +64,7 @@ import {
   NearbyPlacesLayers,
   NearbyPlacesSidebar,
 } from "./NearbyPlacesDiscovery";
+import NearbyAreaSearch from "./NearbyAreaSearch";
 
 export {
   NearbyTripPlannerComponent,
@@ -112,14 +113,17 @@ export default function NearbyViewComponent() {
     userLocation,
     setUserLocation,
     searchMode,
+    searchPointName,
     locationError,
     isLocating,
     locate,
     searchMapCenter,
+    searchAround,
   } = useNearbyLocation(mapRef, nearbyZoomRef, canCenterOnDevice);
   const {
     nearbyStops,
     nearbyRoutes,
+    nearestStop,
     nearbyDataError,
     isNearbyDataLoading,
     retry: handleNearbyDataRetry,
@@ -399,6 +403,13 @@ export default function NearbyViewComponent() {
             )}
             {!isPlanner && (!following || isRouteInfo) && (
               <div hidden={Boolean(following)}>
+                {!isLanding && !isStopDetail && (
+                  <NearbyAreaSearch
+                    onChoose={searchAround}
+                    placesMode={isPlaces}
+                    location={userLocation}
+                  />
+                )}
                 {isLanding ? (
                   <NearbyLauncher />
                 ) : isPlaces ? (
@@ -454,6 +465,7 @@ export default function NearbyViewComponent() {
             locationError={locationError}
             isMapLoading={!isMapLoaded}
             searchMode={searchMode}
+            searchAreaName={searchPointName ?? nearestStop}
             placesMode={isPlaces}
             placesScope={placesScope}
             vehiclesEnabled={vehiclesEnabled}
