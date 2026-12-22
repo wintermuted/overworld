@@ -20,7 +20,7 @@ import { DirectionsSelection } from "../util/mapbox/directionsSelection";
 import WalkingAccess from "./WalkingAccess";
 import { Feature, LineString } from "geojson";
 import { DeparturesCard } from "./common/DeparturesCard";
-import { InfoCard } from "./common/InfoCard";
+
 import RouteStopInfo from "./common/RouteStopInfo";
 import { StopsOnRoute } from "./common/StopsOnRoute";
 import { TopNavBar } from "./common/TopNavBar";
@@ -487,8 +487,6 @@ export default function NearbySimpleRouteArrivals({
               selectedArrival={selectedArrival}
               repeatedStopIds={repeatedStopIds}
             />
-            <br />
-            <InfoCard id={id} />
           </>
         )}
       </div>

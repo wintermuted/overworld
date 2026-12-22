@@ -1,19 +1,22 @@
-.collapsible-pane {
-  header {
-    background-color: var(--wm-color-surface-muted);
-    margin-top: 20px;
-    h2 {
-      margin: 0;
-      margin-inline-start: 5px;
-      line-height: 36px;
-    }
-  }
+.collapsible-pane-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
 
-  article {
-    background-color: var(--wm-color-surface);
-    > div {
-      padding: 10px;
-      width: 100%;
-    }
+  &:focus-visible {
+    outline: 2px solid var(--wm-color-accent);
+    outline-offset: 2px;
   }
+}
+
+.collapsible-pane-icon {
+  inline-size: 1em;
 }

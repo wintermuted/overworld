@@ -152,8 +152,12 @@ export default function LinesViewComponent(props: Props) {
       <br />
       <div className="transit-columns">
         <div className="transit-column transit-column-3">
-          <ScheduleCard routeSchedule={routeSchedule} route={route} />
-          <br />
+          {routeSchedule?.frequentService && (
+            <>
+              <ScheduleCard routeSchedule={routeSchedule} />
+              <br />
+            </>
+          )}
           <MapCard />
           <br />
           <RouteAlerts

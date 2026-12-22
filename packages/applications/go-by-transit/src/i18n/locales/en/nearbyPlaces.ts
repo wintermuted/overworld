@@ -377,11 +377,6 @@ const nearbyPlaces = {
   help: {
     about: "About {{name}}",
   },
-  infoCard: {
-    schedule: "<name>{{name}}</name> schedule:",
-    hours: "5:00 to 23:30",
-    alsoServes: "Stop also serves:",
-  },
 };
 
 export default nearbyPlaces;

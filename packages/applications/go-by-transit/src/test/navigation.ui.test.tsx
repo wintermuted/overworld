@@ -230,10 +230,24 @@ describe("Wintermuted route navigation", () => {
       Array.from(container.querySelectorAll("a")).map((link) =>
         link.getAttribute("href"),
       ),
-    ).toEqual(["/lines", "/lines/max"]);
+    ).toEqual(["/lines", "/lines/bus"]);
     expect(container.querySelector('[aria-current="page"]').textContent).toBe(
       "54",
     );
     expect(container.querySelector('[role="tab"]')).toBeNull();
+  });
+
+  it.each([
+    ["/lines/54", ["Lines", "Bus"], ["/lines", "/lines/bus"]],
+    ["/lines/90", ["Lines", "Max"], ["/lines", "/lines/max"]],
+    ["/lines/193", ["Lines", "Streetcar"], ["/lines", "/lines/streetcar"]],
+    ["/lines/203", ["Lines", "WES"], ["/lines", "/lines/wes"]],
+    ["/lines/208", ["Lines"], ["/lines"]],
+  ])("names the service of %s in its breadcrumb", (path, names, hrefs) => {
+    render(path, <ServiceNavigation />);
+    const links = Array.from(container.querySelectorAll("a"));
+
+    expect(links.map((link) => link.textContent)).toEqual(names);
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(hrefs);
   });
 });

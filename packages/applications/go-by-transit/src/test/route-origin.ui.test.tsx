@@ -29,10 +29,6 @@ vi.mock("../view/nearby/components/common/StopsOnRoute", () => ({
     </p>
   ),
 }));
-vi.mock("../view/nearby/components/common/InfoCard", () => ({
-  InfoCard: () => null,
-}));
-
 const stops = [
   { locid: 101, seq: 1, desc: "First", dir: "E", tp: true, lat: 1, lng: 1 },
   { locid: 102, seq: 2, desc: "Middle", dir: "E", tp: true, lat: 2, lng: 2 },
@@ -210,6 +206,8 @@ describe("route origin selection", () => {
       "?stop=102&direction=1&extra=keep",
     );
     expect(map).toHaveBeenCalledTimes(2);
+    expect(container.textContent).not.toContain("Stop also serves");
+    expect(container.textContent).not.toContain("5:00 to 23:30");
   });
 
   it("removes the walking overlay while route details are open and restores it without refetching", async () => {
