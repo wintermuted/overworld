@@ -244,7 +244,7 @@ const nearbyPlaces = {
     stopsError: "Stops could not be loaded.",
     retryStops: "Retry stops",
     chosenStops: "Nearby is searching around <name>{{name}}</name>.",
-    chosenPlaces: "The map now shows the area around <name>{{name}}</name>.",
+    chosenPlaces: "Moved the map to the area around <name>{{name}}</name>.",
   },
   discovery: {
     label: "Discovery tools",
