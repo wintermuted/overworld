@@ -124,6 +124,15 @@ function NearbyMapV2({
     };
   }, []);
 
+  // Mapbox names its canvas "Map". Point screen-reader users to the list
+  // that has the same content.
+  const mapLabel = placesMode
+    ? t("nearbyPlaces.map.placesLabel")
+    : t("nearbyPlaces.map.transitLabel");
+  useEffect(() => {
+    mapRef.current?.getCanvas?.()?.setAttribute("aria-label", mapLabel);
+  }, [mapRef, mapLabel]);
+
   const vehicleProblem =
     vehicleMapError ||
     vehicleFeed.status === "error" ||

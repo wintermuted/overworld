@@ -188,6 +188,10 @@ const nearbyPlaces = {
     retry: "Retry",
   },
   map: {
+    transitLabel:
+      "Map. The same stops and routes are in the Nearby transit list, and vehicles are in the Vehicle picker.",
+    placesLabel:
+      "Map. The same places are in the Nearby places list, and vehicles are in the Vehicle picker.",
     loading: "Loading map…",
     placesIn: "Places in {{area}}",
     droppedPin: "Dropped pin",

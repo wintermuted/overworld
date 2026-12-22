@@ -122,7 +122,28 @@ The page checks also don't cover:
   of the gradient, the lowest ratio is 4.81:1, for the nearby tiles' time in
   the dark theme. The checks don't catch a regression here, so recheck
   contrast by hand when you change those colors.
-- **Map content.** The map is a canvas. Stops, vehicles and routes drawn on it
-  are also listed in the Nearby panels, which is the keyboard and screen-reader
-  alternative. Mapbox's own controls come from a third party and are only
-  checked as far as axe reaches them.
+- **Map content.** The map is a canvas, so assistive technology can't read
+  what's drawn on it. The Nearby lists are the keyboard and screen-reader
+  alternative, and the map's accessible name says so: Mapbox's "Map" label is
+  replaced with one that names the Nearby transit or Nearby places list (see
+  `NearbyMapV2`). This is what the map shows and where the same information
+  and actions are without it:
+
+  | On the map                                                                                                                 | Without the map                                                                                                                                                                     |
+  | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Nearby stops. Hover shows the stop ID and routes; click opens the stop.                                                    | The stops list: each stop's name, ID badge and route directions, linked to the stop. Focusing a stop highlights it on the map.                                                      |
+  | A route's line and stops. Hover shows the stop name, ID and route; click opens the stop.                                   | The route's stop list, with each stop's name and ID linked to the stop.                                                                                                             |
+  | Directions: the boarding and destination stops, and candidate destinations with "Set as destination".                      | The directions panel and its destination picker, which lists, searches and selects the same stops.                                                                                  |
+  | Vehicles. Hover shows the route, direction, trip, destination sign and report time; click adds "Follow trip".              | The Vehicle picker under the map. "Vehicle details" opens the same details with "Follow trip" and moves focus into them.                                                            |
+  | Trip planner paths and stops.                                                                                              | The itinerary list. The stops on the map are buttons that open their actions.                                                                                                       |
+  | Places and clusters. Hover shows the name, category, address and notes; click selects a place or lists overlapping places. | The places list (name, and address or category) with its count. Each place links to its details, which have the address, notes and actions. Overlapping places are listed as links. |
+  | Current location, search radius, map center and dropped pin.                                                               | The location status beside the map and the radius, search, pin and location buttons.                                                                                                |
+
+  Two gaps are left. The Places map layers (context overlays such as sidewalks
+  and crossings, trails, the bike network and neighborhoods) are only drawn on
+  the map ([#1112](https://github.com/wintermuted/overworld/issues/1112)). And
+  choosing a search area other than the device's location means moving the
+  map, whose center isn't announced
+  ([#1113](https://github.com/wintermuted/overworld/issues/1113)). Mapbox's own
+  controls come from a third party and are only checked as far as axe reaches
+  them.
