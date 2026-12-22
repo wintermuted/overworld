@@ -85,6 +85,20 @@ describe("Nearby Stops card headers and shared marker highlights", () => {
     ).toBeGreaterThan(1);
   });
 
+  it("lists a stop that has no route list alongside the stops that do", () => {
+    const unserved = { ...stops.location[1] };
+    delete unserved.route;
+    render({ ...stops, location: [stops.location[0], unserved] });
+    const card = container.querySelector('[data-stop-id="102"]');
+    expect(card.textContent).toContain("Example stop 102");
+    expect(card.querySelector("ul")).toBeNull();
+    expect(
+      container.querySelectorAll(
+        '[data-stop-id="101"] .transit-nearby-stop-route-go',
+      ),
+    ).toHaveLength(1);
+  });
+
   it("opens destination selection for the exact route, direction and boarding stop", () => {
     const data = {
       ...stops,

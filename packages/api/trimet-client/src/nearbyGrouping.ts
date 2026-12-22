@@ -17,10 +17,11 @@ export type StopLocationsDictionary = Record<number, StopLocation>;
  * Groups the routes that serve a set of stops by route number.
  *
  * Each route appears once for each distinct first direction, however many of the stops it serves.
+ * Stops without a `route` list add no routes.
  */
 export function processRoutes(stopData: StopData): RoutesById {
   const routes = stopData.location.map((location: StopLocation) => {
-    return location.route.map((route: TrimetRoute) => route);
+    return (location.route ?? []).map((route: TrimetRoute) => route);
   });
   const mappedKeys = mapKeys(
     flatten(routes),
