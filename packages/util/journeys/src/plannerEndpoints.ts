@@ -40,16 +40,6 @@ export function endpointLabel(
   return resolved?.description || endpoint.value;
 }
 
-/** Returns the message to show when both ends of a trip are the same. */
-export function sameEndpointMessage(
-  from: PlannerEndpoint,
-  to: PlannerEndpoint,
-) {
-  return from.kind === "stop" && to.kind === "stop"
-    ? "Choose two different stops to plan a trip."
-    : "Choose two different locations to plan a trip.";
-}
-
 /**
  * Returns the URL query parameters that describe an endpoint.
  *

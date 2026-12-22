@@ -21,6 +21,9 @@
       "search": [
         "src/search.ts"
       ],
+      "select": [
+        "src/select.ts"
+      ],
       "i18n": [
         "src/catalog.ts"
       ]
@@ -33,6 +36,7 @@
     "./alerts": "./src/alerts.ts",
     "./vehicles": "./src/vehicles.ts",
     "./search": "./src/search.ts",
+    "./select": "./src/select.ts",
     "./i18n": "./src/catalog.ts",
     "./disclosure": "./src/styles/_disclosure.scss",
     "./directional-icons.css": "./src/styles/directional-icons.css"

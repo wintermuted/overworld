@@ -135,6 +135,14 @@ function englishCategoryName(
     : PLACE_INFO[category].singular;
 }
 
+/**
+ * Returns the title of a cluster of places, such as "3 places", from the
+ * `maps` catalog. It doesn't name the category.
+ */
+function genericClusterTitle(_category: PlaceCategory, count: number): string {
+  return i18next.getFixedT(null, "maps")("places.cluster", { count });
+}
+
 /** Props for {@link PlacesMap}. */
 export interface PlacesMapProps {
   /** The map to draw on. Nothing is drawn until it is set. */
@@ -173,6 +181,14 @@ export interface PlacesMapProps {
     category: PlaceCategory,
     form: "plural" | "singular",
   ) => string;
+  /**
+   * Returns the title of the preview popup for a cluster of `count` places in
+   * a category, such as "3 parks", in the current language. Give each category
+   * its own catalog message, so translators choose the noun's form for the
+   * count. Defaults to the `maps` catalog's "3 places", which doesn't name the
+   * category.
+   */
+  clusterTitle?: (category: PlaceCategory, count: number) => string;
 }
 
 /**
@@ -189,6 +205,7 @@ export default function PlacesMap({
   onError,
   createIconImage = createPlaceIconImage,
   categoryName = englishCategoryName,
+  clusterTitle = genericClusterTitle,
 }: PlacesMapProps) {
   const latest = useRef({
     places,
@@ -199,6 +216,7 @@ export default function PlacesMap({
     onError,
     createIconImage,
     categoryName,
+    clusterTitle,
   });
   latest.current = {
     places,
@@ -209,6 +227,7 @@ export default function PlacesMap({
     onError,
     createIconImage,
     categoryName,
+    clusterTitle,
   };
   const update = useRef<() => void>(undefined);
   useEffect(() => {
@@ -457,16 +476,10 @@ export default function PlacesMap({
           hidePreview();
           return;
         }
-        const language = i18next.resolvedLanguage;
-        title.textContent = t("places.cluster", {
-          count: Number(feature.properties.point_count),
-          category: latest.current
-            .categoryName(category, "plural")
-            .toLocaleLowerCase(language),
-          singular: latest.current
-            .categoryName(category, "singular")
-            .toLocaleLowerCase(language),
-        });
+        title.textContent = latest.current.clusterTitle(
+          category,
+          Number(feature.properties.point_count),
+        );
         description.textContent = t("places.clusterHint");
       } else {
         const place = latest.current.places.find(

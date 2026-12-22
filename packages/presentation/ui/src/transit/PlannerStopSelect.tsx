@@ -5,10 +5,6 @@ import {
   faTrainTram,
 } from "@fortawesome/free-solid-svg-icons";
 import { Badge } from "@wintermuted/ui-react";
-import {
-  MultiSelect,
-  type MultiSelectProps,
-} from "@wintermuted/ui-react/select";
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useFormatters } from "@overworld/i18n";
@@ -17,6 +13,7 @@ import {
   type StopCatalogStop,
   type StopMode,
 } from "@overworld/trimet-client";
+import { MultiSelect } from "../select/MultiSelect";
 import type { UiTranslate } from "../timeUtils";
 import "./PlannerStopSelect.scss";
 
@@ -80,95 +77,6 @@ function StopModes({ modes }: { modes: StopMode[] }) {
       })}
     </span>
   );
-}
-
-/**
- * Returns the screen reader announcements for the stop picker, replacing
- * react-select's built-in English ones.
- */
-function ariaLiveMessages(
-  t: UiTranslate,
-  formatList: (items: string[]) => string,
-): MultiSelectProps<StopCatalogStop, false>["ariaLiveMessages"] {
-  return {
-    guidance: ({ context, isInitialFocus, tabSelectsValue }) => {
-      switch (context) {
-        case "menu":
-          return tabSelectsValue
-            ? t("transit.stopSelect.aria.guidanceMenuTab")
-            : t("transit.stopSelect.aria.guidanceMenu");
-        case "input":
-          return isInitialFocus
-            ? t("transit.stopSelect.aria.guidanceInput")
-            : "";
-        case "value":
-          return t("transit.stopSelect.aria.guidanceValue");
-        default:
-          return "";
-      }
-    },
-    onChange: ({ action, label = "", labels, isDisabled }) => {
-      switch (action) {
-        case "deselect-option":
-        case "pop-value":
-        case "remove-value":
-          return t("transit.stopSelect.aria.deselected", { label });
-        case "clear":
-          return t("transit.stopSelect.aria.cleared");
-        case "initial-input-focus":
-          return t("transit.stopSelect.aria.selectedInitially", {
-            count: labels.length,
-            labels: formatList(labels),
-          });
-        case "select-option":
-          return isDisabled
-            ? t("transit.stopSelect.aria.disabled", { label })
-            : t("transit.stopSelect.aria.selected", { label });
-        default:
-          return "";
-      }
-    },
-    onFocus: ({
-      context,
-      focused,
-      options,
-      label = "",
-      selectValue,
-      isDisabled,
-      isSelected,
-      isAppleDevice,
-    }) => {
-      if (context === "value" && selectValue) {
-        return t("transit.stopSelect.aria.focusedValue", {
-          label,
-          index: selectValue.indexOf(focused) + 1,
-          total: selectValue.length,
-        });
-      }
-      if (context === "menu" && isAppleDevice) {
-        const position = {
-          label,
-          index: options.indexOf(focused) + 1,
-          total: options.length,
-        };
-        if (isSelected && isDisabled)
-          return t("transit.stopSelect.aria.focusedSelectedDisabled", position);
-        if (isSelected)
-          return t("transit.stopSelect.aria.focusedSelected", position);
-        if (isDisabled)
-          return t("transit.stopSelect.aria.focusedDisabled", position);
-        return t("transit.stopSelect.aria.focused", position);
-      }
-      return "";
-    },
-    onFilter: ({ inputValue, resultsMessage }) =>
-      inputValue
-        ? t("transit.stopSelect.aria.filtered", {
-            results: resultsMessage,
-            term: inputValue,
-          })
-        : t("transit.stopSelect.aria.unfiltered", { results: resultsMessage }),
-  };
 }
 
 /**
@@ -329,13 +237,6 @@ export default function PlannerStopSelect({
       savedLabels,
     };
   }, [stops, quadrants, query, savedStops, commonPlacesById, t]);
-  const liveMessages = useMemo(
-    () =>
-      ariaLiveMessages(t, (items) =>
-        formatList(items, { type: "unit", style: "short" }),
-      ),
-    [t, formatList],
-  );
   function stopLabel(stop: StopCatalogStop) {
     const saved = savedLabels.get(stop.locid);
     const name = commonPlacesById.get(stop.locid)?.label ?? stop.desc;
@@ -410,11 +311,6 @@ export default function PlannerStopSelect({
       filterOption={null}
       placeholder={t("transit.stopSelect.placeholder")}
       noOptionsMessage={() => t("transit.stopSelect.noMatches")}
-      loadingMessage={() => t("transit.stopSelect.loading")}
-      screenReaderStatus={({ count }) =>
-        t("transit.stopSelect.results", { count })
-      }
-      ariaLiveMessages={liveMessages}
       menuPortalTarget={document.body}
       menuPosition="fixed"
       menuPlacement="auto"

@@ -29,14 +29,14 @@ function notifyShortcutChange() {
 }
 
 /**
- * The Home and Work shortcut slots, with their labels and whether each points
- * to a stop or a route bookmark.
+ * The Home and Work shortcut slots, and whether each points to a stop or a
+ * route bookmark. Apps name each slot from their catalog by its key.
  */
 export const SHORTCUTS = [
-  { key: "home_location", label: "Home stop", kind: "stop" },
-  { key: "work_location", label: "Work stop", kind: "stop" },
-  { key: "home_commute", label: "Home commute", kind: "route" },
-  { key: "work_commute", label: "Work commute", kind: "route" },
+  { key: "home_location", kind: "stop" },
+  { key: "work_location", kind: "stop" },
+  { key: "home_commute", kind: "route" },
+  { key: "work_commute", kind: "route" },
 ] as const;
 
 /** The key of a shortcut slot in {@link SHORTCUTS}. */

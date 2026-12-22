@@ -15,6 +15,7 @@ import {
 } from "../../test/tripPlanner/TripPlannerView.fixtures";
 
 import * as placesApi from "@overworld/places/catalog";
+import i18next from "i18next";
 
 vi.mock("../../api/trimet/stopCatalog", async () => {
   const actual = await vi.importActual<
@@ -285,5 +286,27 @@ describe("TripPlannerView: named places and recent trips", () => {
     ).not.toBeNull();
     expect(localStorage.getItem("overworld:recent-journeys")).toBeNull();
     expect(geoLocateCurrentPosition).not.toHaveBeenCalled();
+  });
+
+  it("announces the recent trips menu from the catalog, not in react-select's English", async () => {
+    await render("/planner?from=8356&to=7777");
+    act(() => root.unmount());
+    root = createRoot(container);
+    await act(() => i18next.changeLanguage("en-XA"));
+    try {
+      await render("/nearby/planner", true);
+      const recent =
+        container.querySelector<HTMLInputElement>("#planner-recent");
+      act(() => recent.focus());
+      act(() => fireEvent.keyDown(recent, { key: "ArrowDown" }));
+      const announced = Array.from(
+        container.querySelectorAll("#aria-results, #aria-guidance"),
+        (node) => node.textContent,
+      ).join(" ");
+      expect(announced).not.toBe("");
+      expect(announced).not.toMatch(/[A-Za-z]/);
+    } finally {
+      await act(() => i18next.changeLanguage("en"));
+    }
   });
 });

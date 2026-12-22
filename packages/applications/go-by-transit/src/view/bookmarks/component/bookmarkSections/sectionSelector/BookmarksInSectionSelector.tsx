@@ -1,4 +1,4 @@
-import { MultiSelect } from "@wintermuted/ui-react/select";
+import { MultiSelect } from "@overworld/ui/select";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { StopLocation } from "../../../../../api/trimet/interfaces/types";

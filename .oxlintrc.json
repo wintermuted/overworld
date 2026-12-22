@@ -136,6 +136,18 @@
         "react/no-unsafe": "off",
         "react/react-in-jsx-scope": "off",
         "react/require-render-return": "error",
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@wintermuted/ui-react/select",
+                "importNames": ["MultiSelect"],
+                "message": "Use MultiSelect from @overworld/ui/select, which takes react-select's text from the catalog."
+              }
+            ]
+          }
+        ],
         "curly": "off",
         "unicorn/empty-brace-spaces": "off",
         "unicorn/no-nested-ternary": "off",
@@ -156,6 +168,11 @@
         "node": true,
         "vitest": true
       }
+    },
+    {
+      // The catalog-backed select wraps @wintermuted/ui-react's MultiSelect.
+      "files": ["packages/presentation/ui/src/select/MultiSelect.tsx"],
+      "rules": { "no-restricted-imports": "off" }
     },
     {
       // Test fixtures render literal English, as the tests that use them do.
