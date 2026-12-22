@@ -1,6 +1,6 @@
 {
-  "rawBytes": 2663863,
-  "gzipBytes": 731971,
+  "rawBytes": 2664561,
+  "gzipBytes": 732082,
   "files": [
     {
       "file": "assets/index-C7dp8_ey.js",
@@ -14,8 +14,8 @@
     },
     {
       "file": "index.html",
-      "rawBytes": 3226,
-      "gzipBytes": 1236
+      "rawBytes": 3924,
+      "gzipBytes": 1347
     }
   ]
 }
