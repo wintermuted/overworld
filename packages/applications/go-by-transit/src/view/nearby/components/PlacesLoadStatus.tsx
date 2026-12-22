@@ -54,7 +54,8 @@ export function placeSourceIssues(
 /**
  * Shows load errors with retry buttons, warnings and a loading indicator for
  * a places source or map layer named `label`. Pass `label`, issue messages and
- * warnings already translated.
+ * warnings already translated. `label` goes into the retry and loading names
+ * as it is, so give it the case it has in the catalog.
  */
 export default function PlacesLoadStatus({
   label,
@@ -67,8 +68,7 @@ export default function PlacesLoadStatus({
   loading?: boolean;
   warnings?: string[];
 }) {
-  const { t, i18n } = useTranslation();
-  const name = label.toLocaleLowerCase(i18n.language);
+  const { t } = useTranslation();
   return (
     <LoadStatus
       issues={issues}
@@ -76,8 +76,8 @@ export default function PlacesLoadStatus({
       loading={loading}
       className={`transit-places-load-status${issues.length ? "" : " transit-places-load-status--warning"}`}
       labels={{
-        retry: t("nearbyPlaces.loadStatus.retry", { name }),
-        loading: t("nearbyPlaces.loadStatus.loading", { name }),
+        retry: t("nearbyPlaces.loadStatus.retry", { name: label }),
+        loading: t("nearbyPlaces.loadStatus.loading", { name: label }),
       }}
       renderHelp={({ message, tone }) => (
         <PlacesHelp

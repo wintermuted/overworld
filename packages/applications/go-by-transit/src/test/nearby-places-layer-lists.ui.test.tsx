@@ -212,7 +212,7 @@ describe("Places map layer lists", () => {
     );
 
     const help = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="About street trees"]',
+      'button[aria-label="About Street trees"]',
     );
     act(() => help.focus());
     expect(document.querySelector('[role="tooltip"]').textContent).toContain(

@@ -191,7 +191,7 @@ describe("Places line overlays", () => {
     );
     expect(
       container.querySelector(
-        '[role="status"][aria-label="Loading park trails..."]',
+        '[role="status"][aria-label="Loading Park trails..."]',
       ),
     ).not.toBeNull();
     expect(container.textContent).toContain(
@@ -199,7 +199,7 @@ describe("Places line overlays", () => {
     );
     expect(container.querySelector("#place-line-overlay-help")).toBeNull();
     const help = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="About recommended bike routes"]',
+      'button[aria-label="About Recommended bike routes"]',
     );
     expect(help.closest("label")).toBeNull();
     act(() => help.focus());
@@ -228,7 +228,7 @@ describe("Places line overlays", () => {
     act(() =>
       container
         .querySelector<HTMLButtonElement>(
-          'button[aria-label="Retry bicycle network"]',
+          'button[aria-label="Retry Bicycle network"]',
         )
         .click(),
     );

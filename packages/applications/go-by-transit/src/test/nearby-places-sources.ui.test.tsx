@@ -208,7 +208,7 @@ describe("Places category data and source recovery", () => {
     );
     const section = container.querySelector<HTMLDetailsElement>("details");
     const summaryRetry = section.querySelector<HTMLButtonElement>(
-      'summary button[aria-label="Retry place categories"]',
+      'summary button[aria-label="Retry Place categories"]',
     );
     await act(async () => summaryRetry.click());
     expect(retry).toHaveBeenLastCalledWith("cafe");
@@ -221,7 +221,7 @@ describe("Places category data and source recovery", () => {
       ...container.querySelectorAll(".transit-places-category-group"),
     ].find((el) => el.querySelector("legend").textContent === "Food & markets");
     const groupRetry = group.querySelector<HTMLButtonElement>(
-      'button[aria-label="Retry food & markets"]',
+      'button[aria-label="Retry Food & markets"]',
     );
     await act(async () => groupRetry.click());
     expect(
@@ -245,7 +245,7 @@ describe("Places category data and source recovery", () => {
     expect(error.closest("label")).toBeNull();
     await act(async () =>
       row
-        .querySelector<HTMLButtonElement>('button[aria-label="Retry cafés"]')
+        .querySelector<HTMLButtonElement>('button[aria-label="Retry Cafés"]')
         .click(),
     );
     expect(retry).toHaveBeenCalledTimes(3);
@@ -305,12 +305,12 @@ describe("Places category data and source recovery", () => {
       ),
     );
     const markerRetry = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="Retry place categories"]',
+      'button[aria-label="Retry Place categories"]',
     );
     await act(async () => markerRetry.click());
     expect(retryMap).toHaveBeenCalledTimes(1);
     const layerRetry = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="Retry map layers"]',
+      'button[aria-label="Retry Map layers"]',
     );
     await act(async () => layerRetry.click());
     expect(retry).toHaveBeenCalledWith("park-trails");

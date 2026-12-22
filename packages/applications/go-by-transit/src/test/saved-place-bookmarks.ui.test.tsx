@@ -141,7 +141,7 @@ describe("saved places on Bookmarks", () => {
     act(() =>
       container
         .querySelector<HTMLButtonElement>(
-          'button[aria-label="Retry saved places"]',
+          'button[aria-label="Retry Saved places"]',
         )
         .click(),
     );
@@ -177,7 +177,7 @@ describe("saved places on Bookmarks", () => {
     act(() =>
       container
         .querySelector<HTMLButtonElement>(
-          'button[aria-label="Retry saved places"]',
+          'button[aria-label="Retry Saved places"]',
         )
         .click(),
     );

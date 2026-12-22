@@ -398,7 +398,7 @@ describe("Global navbar Places search", () => {
     act(() =>
       container
         .querySelector<HTMLButtonElement>(
-          'button[aria-label="Retry all places"]',
+          'button[aria-label="Retry All places"]',
         )
         .click(),
     );

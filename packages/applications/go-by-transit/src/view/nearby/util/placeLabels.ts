@@ -280,6 +280,35 @@ export function contextOverlayName(
 }
 
 /**
+ * Returns the warning shown when a context overlay layer is on but the map is
+ * zoomed out too far to draw it, such as "Zoom in to level 14 or closer to see
+ * street trees." Each layer has its own message, so the name can take the form
+ * the sentence needs.
+ *
+ * @param t - The app's translate function.
+ * @param category - The context overlay layer.
+ * @param zoom - The lowest zoom level that shows the layer, already formatted.
+ */
+export function contextOverlayZoomWarning(
+  t: TFunction,
+  category: ContextCategory,
+  zoom: string,
+): string {
+  switch (category) {
+    case "street-trees":
+      return t("nearbyPlaces.layers.zoomWarning.streetTrees", { zoom });
+    case "sidewalks":
+      return t("nearbyPlaces.layers.zoomWarning.sidewalks", { zoom });
+    case "crossings":
+      return t("nearbyPlaces.layers.zoomWarning.crossings", { zoom });
+    case "crossing-deficiencies":
+      return t("nearbyPlaces.layers.zoomWarning.crossingDeficiencies", {
+        zoom,
+      });
+  }
+}
+
+/**
  * Returns the name of a places discovery preset shown to the user, such as
  * "Park day", or "Default places" for the default preset.
  *

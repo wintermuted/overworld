@@ -81,7 +81,10 @@ The app uses [i18next](https://www.i18next.com/) with
    lowercase a name to fit it into a sentence, which isn't right in every
    language. Give the sentence its own message instead: map cluster titles,
    such as "3 parks", use `placeClusterTitle(t, category, count)`, which has a
-   plural message for each category.
+   plural message for each category, and zoom warnings use
+   `contextOverlayZoomWarning(t, category, zoom)`. Short names built from a
+   label, such as "Retry {{name}}" or "About {{name}}", take the label as it
+   is in the catalog.
 7. Use CSS logical properties, such as `margin-inline-start`, and mirror
    directional icons when `dir` is `rtl`. See
    [Right-to-left layouts](#right-to-left-layouts).
