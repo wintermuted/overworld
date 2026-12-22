@@ -276,7 +276,6 @@ export default function NearbyViewComponent() {
     mapRef.current = setNearbyStops(
       mapRef.current,
       stopLocations,
-      Object.keys(nearbyRouteIds),
       handleStopMarkerClick,
     );
   }

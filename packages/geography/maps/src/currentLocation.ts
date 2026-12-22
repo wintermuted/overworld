@@ -26,7 +26,6 @@ export function drawCircle(
   radiusSize: number,
 ): Map {
   const radiusCircle = circle([lng, lat], radiusSize, {
-    properties: { foo: "bar" },
     steps: 26,
     units: "feet",
   });
