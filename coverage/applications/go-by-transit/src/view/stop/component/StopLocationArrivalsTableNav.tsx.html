@@ -34,9 +34,9 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>0/3</span>
+                <span class='fraction'>4/4</span>
             </div>
         
             
@@ -48,16 +48,16 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/2</span>
+                <span class='fraction'>2/2</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>0/3</span>
+                <span class='fraction'>4/4</span>
             </div>
         
             
@@ -72,7 +72,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line high'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -117,7 +117,11 @@
 <a name='L41'></a><a href='#L41'>41</a>
 <a name='L42'></a><a href='#L42'>42</a>
 <a name='L43'></a><a href='#L43'>43</a>
-<a name='L44'></a><a href='#L44'>44</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -134,8 +138,12 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -147,7 +155,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -171,28 +179,32 @@ import RouteIndicator from "../../../component/route/RouteIndicator";
 interface Props {
   /** The IDs of the routes that serve the stop, in the order to show them. */
   routes: number[];
-  /** The TriMet location ID of the stop. Currently unused. */
+  /** The TriMet location ID of the stop, which the tab links point under. */
   locationId: number;
 }
 &nbsp;
-/** Shows tabs for filtering a stop's arrivals to all routes or one route. */
-function <span class="fstat-no" title="function not covered" >StopLocationArrivalsTableNav({</span> routes }: Props) {
-  const { t } = <span class="cstat-no" title="statement not covered" >useTranslation()</span>;
-<span class="cstat-no" title="statement not covered" >  return (</span>
+/**
+ * Shows tabs for filtering a stop's arrivals to all routes or one route,
+ * without leaving the stop's page.
+ */
+function StopLocationArrivalsTableNav({ routes, locationId }: Props) {
+  const { t } = useTranslation();
+  const stopPath = `/stop/${locationId}`;
+  return (
     &lt;Nav
       className="wm-tab-bar transit-service-nav"
       aria-label={t("stops.stop.routesNav")}
     &gt;
       &lt;span&gt;
-        &lt;NavLink to="/" className="wm-tab-btn"&gt;
+        &lt;NavLink to={stopPath} end className="wm-tab-btn"&gt;
           &lt;FontAwesome name="route" className="route" /&gt;
           {t("stops.stop.allRoutes")}
         &lt;/NavLink&gt;
       &lt;/span&gt;
-      {routes.<span class="fstat-no" title="function not covered" >map((r</span>oute) =&gt; {
-<span class="cstat-no" title="statement not covered" >        return (</span>
+      {routes.map((route) =&gt; {
+        return (
           &lt;span key={route}&gt;
-            &lt;NavLink to={`/route/${route}`} className="wm-tab-btn"&gt;
+            &lt;NavLink to={`${stopPath}/route/${route}`} className="wm-tab-btn"&gt;
               &lt;RouteIndicator routeId={route} linked={false} /&gt;
             &lt;/NavLink&gt;
           &lt;/span&gt;
@@ -210,7 +222,7 @@ export default StopLocationArrivalsTableNav;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-22T03:53:26.674Z
+                at 2026-12-22T03:57:20.760Z
             </div>
         <script src="../../../../../../prettify.js"></script>
         <script>

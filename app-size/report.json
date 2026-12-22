@@ -1,16 +1,16 @@
 {
-  "rawBytes": 2664395,
-  "gzipBytes": 732000,
+  "rawBytes": 2663361,
+  "gzipBytes": 731674,
   "files": [
     {
-      "file": "assets/index-D97GErxe.css",
-      "rawBytes": 166678,
-      "gzipBytes": 28591
+      "file": "assets/index-C3grAvzR.css",
+      "rawBytes": 166706,
+      "gzipBytes": 28567
     },
     {
-      "file": "assets/index-Lh1MIfpz.js",
-      "rawBytes": 2493793,
-      "gzipBytes": 702061
+      "file": "assets/index-DEMnbs8Q.js",
+      "rawBytes": 2492731,
+      "gzipBytes": 701759
     },
     {
       "file": "index.html",
