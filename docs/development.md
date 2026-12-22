@@ -37,7 +37,7 @@ browser title (`Go By Transit | Explore Portland by bus and MAX`), meta
 description, Open Graph and Twitter card tags, and the Apple home-screen title;
 `public/manifest.json` uses Go By Transit for install and home-screen names.
 `og:url` is always `https://wintermuted.github.io/overworld/`, including on
-`pr-<number>` previews. The page has no link-preview image yet. Overworld remains
+`pr-<number>` previews, and so is the link-preview image's URL. Overworld remains
 the repository, platform, and URL name.
 
 To refresh the mark, retrieve the approved upstream SVG at a pinned commit and
@@ -53,6 +53,41 @@ own assets. Deployment still requires merging the consumer PR and a successful
 Pages workflow. Existing browser/home-screen caches may need a refresh or
 reinstallation; these icon assets do not add offline support or guarantee an
 install prompt.
+
+## Link-preview image
+
+Shared links show `public/link-preview.png`, a 1200×630 PNG served at
+`https://wintermuted.github.io/overworld/link-preview.png`. `index.html` names
+it in `og:image` and `twitter:image` with an absolute URL, gives its size in
+`og:image:width` and `og:image:height`, describes it in `og:image:alt` and
+`twitter:image:alt`, and sets `twitter:card` to `summary_large_image`.
+
+The source is
+[`packages/applications/go-by-transit/assets/link-preview.svg`](../packages/applications/go-by-transit/assets/link-preview.svg).
+It shows the name and preview title from corpo's
+[messaging kit](https://github.com/wintermuted/corpo/blob/main/docs/product/messaging.md)
+beside the Overworld mark's map, in the mark's colors. The text uses the
+Wintermuted UI sans stack (`--wm-font-sans`) and is cream (`#F4F1E8`, 8.2:1)
+and park green (`#B8D5A0`, 5.8:1) on the mark's green (`#254E46`), large enough
+to read in a 240 px wide thumbnail. Icon Builder only exports square images
+([wintermuted/corpo#226](https://github.com/wintermuted/corpo/issues/226)), so
+the image is made here.
+
+After editing the SVG, regenerate the PNG and commit both:
+
+```sh
+npm run link-preview:render
+```
+
+The script renders the SVG at its own `width` and `height` with Playwright's
+Chromium at 1× and prints the fonts it used. The text isn't outlined, so the
+face follows the fonts installed where it runs, as it does in the app: the
+committed image used Segoe UI Bold and Semibold. `page-metadata.test.ts` checks
+the tags and that the PNG and SVG are 1200×630, and the Pages workflow fails
+if the built site is missing the file the tags name. Previews point at the
+production image, like `og:url`. Link-preview services cache images by URL, so
+after changing it, refresh the root URL in
+[LinkedIn's Post Inspector](https://www.linkedin.com/post-inspector/).
 
 ## Setup and local development
 

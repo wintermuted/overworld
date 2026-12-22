@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Go By Transit</title>
+  <desc id="desc">Go By Transit: Explore Portland by bus and MAX. Beside the text, the Overworld map mark shows an orange transit route between two stops, a river and parks.</desc>
+  <!-- Colors are the Overworld mark's (public/overworld-icon.svg); type follows the Wintermuted UI sans stack and heading letter spacing. -->
+  <rect width="1200" height="630" fill="#254E46"/>
+  <g font-family="Inter, Sohne, Söhne, system-ui, -apple-system, 'Segoe UI', helvetica, arial, sans-serif">
+    <text x="72" y="202" fill="#F4F1E8" font-size="112" font-weight="700" letter-spacing="-3.4">
+      <tspan x="72">Go By</tspan>
+      <tspan x="72" dy="118">Transit</tspan>
+    </text>
+    <text x="72" y="452" fill="#B8D5A0" font-size="52" font-weight="500" letter-spacing="-0.5">
+      <tspan x="72">Explore Portland</tspan>
+      <tspan x="72" dy="64">by bus and MAX</tspan>
+    </text>
+  </g>
+  <g fill="none" stroke-linecap="round">
+    <path d="M84 370H384" stroke="#E87932" stroke-width="10"/>
+  </g>
+  <g fill="#FFFFFF" stroke="#254E46" stroke-width="5">
+    <circle cx="84" cy="370" r="10"/>
+    <circle cx="384" cy="370" r="10"/>
+  </g>
+  <!-- The Overworld map, scaled 4.5x from the mark's 104-unit inner map. -->
+  <g transform="translate(606 27) scale(4.5)">
+    <defs>
+      <clipPath id="map"><rect x="12" y="12" width="104" height="104" rx="20"/></clipPath>
+    </defs>
+    <rect x="12" y="12" width="104" height="104" rx="20" fill="#F4F1E8"/>
+    <g clip-path="url(#map)">
+      <path d="M80 12H116V40C103 48 90 43 84 34Z" fill="#B8D5A0"/>
+      <path d="M12 92C25 84 39 92 44 104L48 116H12Z" fill="#B8D5A0"/>
+      <path d="M55 12H74C64 32 84 41 80 61S57 91 69 116H50C38 91 60 77 62 60S44 33 55 12Z" fill="#79BCE0"/>
+      <path d="M12 36H42M88 88H116" fill="none" stroke="#FFFFFF" stroke-width="6"/>
+      <path d="M32 84V70Q32 60 42 60H86Q96 60 96 50V44" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M32 84V70Q32 60 42 60H86Q96 60 96 50V44" fill="none" stroke="#E87932" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      <g fill="#FFFFFF" stroke="#254E46" stroke-width="5">
+        <circle cx="32" cy="84" r="8"/>
+        <circle cx="96" cy="44" r="8"/>
+      </g>
+    </g>
+  </g>
+</svg>
