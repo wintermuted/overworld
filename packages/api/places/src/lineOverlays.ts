@@ -1,5 +1,6 @@
 import { FeatureCollection, LineString, MultiLineString } from "geojson";
 import { useEffect, useState } from "react";
+import { geometryInBounds, type MapBounds } from "./mapArea";
 import { PlaceSnapshot, safePlaceUrl, validPlacePoint } from "./places";
 
 /** The display settings for each line overlay category: its label, data file and map color. */
@@ -156,6 +157,34 @@ export function parseLineOverlaySnapshot(
     coverage: value.coverage,
     features: value.features as LineOverlaySnapshot["features"],
   };
+}
+
+/** A named line of a line overlay in a map area. */
+export interface LineInArea {
+  /** The line's name from the data, such as a street or trail name. */
+  name: string;
+  /**
+   * Whether these are `caution` segments, which the map draws as red dashes.
+   * A name with both kinds of segment in the area is listed once for each.
+   */
+  caution: boolean;
+}
+/**
+ * Returns the named lines of a line overlay that cross a map area, once for
+ * each name and kind, in data order.
+ */
+export function linesInArea(
+  snapshot: LineOverlaySnapshot,
+  bounds: MapBounds,
+): LineInArea[] {
+  const lines = new Map<string, LineInArea>();
+  for (const { properties, geometry } of snapshot.features) {
+    const caution = properties.kind === "caution";
+    const key = `${caution}:${properties.name}`;
+    if (!lines.has(key) && geometryInBounds(geometry, bounds))
+      lines.set(key, { name: properties.name, caution });
+  }
+  return [...lines.values()];
 }
 
 /** The loaded data of each line overlay, shared between components. */

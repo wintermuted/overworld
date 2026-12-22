@@ -30,6 +30,7 @@ import { LineOverlayControls } from "@overworld/places/lineOverlays";
 import {
   CONTEXT_CATEGORIES,
   ContextControls,
+  type MapBounds,
 } from "@overworld/places/contextOverlays";
 import { SavedPlaceControls } from "@overworld/places/savedPlaces";
 import LoadStatus, { LoadIssue, placeSourceIssues } from "./PlacesLoadStatus";
@@ -69,6 +70,11 @@ interface Props {
   onRetryMap?: () => void;
   /** Whether the map area is known, so places can be listed. */
   mapReady: boolean;
+  /**
+   * The visible map area, for the lists of map layer features in it. When
+   * left out, the layers aren't listed.
+   */
+  mapBounds?: MapBounds;
   /** The line overlay layers, such as bike routes. */
   lineOverlays?: LineOverlayControls;
   /** The context overlay layers. */
@@ -114,6 +120,7 @@ export default function NearbyPlaces({
   mapError,
   onRetryMap,
   mapReady,
+  mapBounds,
   neighborhoods,
   lineOverlays,
   contextOverlays,
@@ -197,6 +204,7 @@ export default function NearbyPlaces({
     neighborhoods,
     lineOverlays,
     contextOverlays,
+    bounds: mapBounds,
     t,
     formatters,
   });

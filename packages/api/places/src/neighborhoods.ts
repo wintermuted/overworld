@@ -1,5 +1,6 @@
 import { FeatureCollection, MultiPolygon, Polygon } from "geojson";
 import { useEffect, useState } from "react";
+import { geometryInBounds, type MapBounds } from "./mapArea";
 import { PlaceSnapshot, safePlaceUrl, validPlacePoint } from "./places";
 
 /**
@@ -115,6 +116,23 @@ export function parseNeighborhoodSnapshot(
     coverage: value.coverage,
     features: value.features as NeighborhoodSnapshot["features"],
   };
+}
+
+/**
+ * Returns the names of the neighborhoods whose boundaries overlap a map area,
+ * each once, in data order.
+ */
+export function neighborhoodNamesInArea(
+  snapshot: NeighborhoodSnapshot,
+  bounds: MapBounds,
+): string[] {
+  return [
+    ...new Set(
+      snapshot.features
+        .filter((feature) => geometryInBounds(feature.geometry, bounds))
+        .map((feature) => feature.properties.name),
+    ),
+  ];
 }
 
 /** The loaded neighborhoods data, shared between components. */

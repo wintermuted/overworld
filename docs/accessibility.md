@@ -55,7 +55,7 @@ covers:
 - the trip planner's stop suggestions and recent trips,
 - the Nearby route filters, sorting, route groups, route details, stop
   departures, destination picker, route arrival panels, Places panels, Places
-  help and place sources,
+  help, place sources and map layer lists,
 - the vehicle details panel and a followed vehicle's trip,
 - the bus lines panes,
 - a bookmark section in edit mode, with its stop picker open.
@@ -67,8 +67,10 @@ stubs in `setup`, as the vehicle and alert states do. Run only the states with
 A state may list a violation that's filed and can't be fixed yet in `known`,
 with the rule, the element's selector and the issue. The check allows that rule
 on that element only, and records it as an `axe-known` annotation. Remove the
-entry when the issue is fixed. The only one is the empty select menu in
-bookmark editing, [#1115](https://github.com/wintermuted/overworld/issues/1115).
+entry when the issue is fixed. There are two: the empty select menu in
+bookmark editing, [#1115](https://github.com/wintermuted/overworld/issues/1115),
+and the Mapbox logo crowded by long map attributions when Places map layers are
+on, [#1118](https://github.com/wintermuted/overworld/issues/1118).
 
 There are no other rule or element exclusions. The map canvases are checked
 like the rest of the page.
@@ -116,6 +118,10 @@ The page checks also don't cover:
   loading, react-select puts the message inside an empty listbox, which axe
   reports as `aria-required-children`. The fix belongs upstream. See
   [#1115](https://github.com/wintermuted/overworld/issues/1115).
+- **Mapbox logo beside long attributions.** Each Places map layer adds its
+  source to the map's attribution. With several layers on, the attribution
+  wraps into the Mapbox logo, and axe reports the logo as `target-size`. See
+  [#1118](https://github.com/wintermuted/overworld/issues/1118).
 - **Contrast over the page gradient.** axe reports text over the body's
   background gradient as "incomplete" rather than passing it. This covers the
   header, navigation, footer and nearby tiles. Measured against the worst point
@@ -129,21 +135,25 @@ The page checks also don't cover:
   `NearbyMapV2`). This is what the map shows and where the same information
   and actions are without it:
 
-  | On the map                                                                                                                 | Without the map                                                                                                                                                                     |
-  | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | Nearby stops. Hover shows the stop ID and routes; click opens the stop.                                                    | The stops list: each stop's name, ID badge and route directions, linked to the stop. Focusing a stop highlights it on the map.                                                      |
-  | A route's line and stops. Hover shows the stop name, ID and route; click opens the stop.                                   | The route's stop list, with each stop's name and ID linked to the stop.                                                                                                             |
-  | Directions: the boarding and destination stops, and candidate destinations with "Set as destination".                      | The directions panel and its destination picker, which lists, searches and selects the same stops.                                                                                  |
-  | Vehicles. Hover shows the route, direction, trip, destination sign and report time; click adds "Follow trip".              | The Vehicle picker under the map. "Vehicle details" opens the same details with "Follow trip" and moves focus into them.                                                            |
-  | Trip planner paths and stops.                                                                                              | The itinerary list. The stops on the map are buttons that open their actions.                                                                                                       |
-  | Places and clusters. Hover shows the name, category, address and notes; click selects a place or lists overlapping places. | The places list (name, and address or category) with its count. Each place links to its details, which have the address, notes and actions. Overlapping places are listed as links. |
-  | Current location, search radius, map center and dropped pin.                                                               | The location status beside the map and the radius, search, pin and location buttons.                                                                                                |
+  | On the map                                                                                                                  | Without the map                                                                                                                                                                     |
+  | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Nearby stops. Hover shows the stop ID and routes; click opens the stop.                                                     | The stops list: each stop's name, ID badge and route directions, linked to the stop. Focusing a stop highlights it on the map.                                                      |
+  | A route's line and stops. Hover shows the stop name, ID and route; click opens the stop.                                    | The route's stop list, with each stop's name and ID linked to the stop.                                                                                                             |
+  | Directions: the boarding and destination stops, and candidate destinations with "Set as destination".                       | The directions panel and its destination picker, which lists, searches and selects the same stops.                                                                                  |
+  | Vehicles. Hover shows the route, direction, trip, destination sign and report time; click adds "Follow trip".               | The Vehicle picker under the map. "Vehicle details" opens the same details with "Follow trip" and moves focus into them.                                                            |
+  | Trip planner paths and stops.                                                                                               | The itinerary list. The stops on the map are buttons that open their actions.                                                                                                       |
+  | Places and clusters. Hover shows the name, category, address and notes; click selects a place or lists overlapping places.  | The places list (name, and address or category) with its count. Each place links to its details, which have the address, notes and actions. Overlapping places are listed as links. |
+  | Current location, search radius, map center and dropped pin.                                                                | The location status beside the map and the radius, search, pin and location buttons.                                                                                                |
+  | Places map layers: neighborhoods, trails, bike lines and crossing deficiencies. Hover shows a crossing deficiency's detail. | Under each shown layer in Map layers, "… in this map area" lists its neighborhoods, trails, routes (noting difficult connections) or crossing deficiencies with their detail.       |
 
-  Two gaps are left. The Places map layers (context overlays such as sidewalks
-  and crossings, trails, the bike network and neighborhoods) are only drawn on
-  the map ([#1112](https://github.com/wintermuted/overworld/issues/1112)). And
-  choosing a search area other than the device's location means moving the
-  map, whose center isn't announced
+  Three Places map layers are visual context only, and their help text in Map
+  layers says so. Every sidewalk and every PedPDX crossing has the same
+  generic name, so a list would only repeat it, and an area at the zoom where
+  street trees show holds thousands of them. Their hover popups have nothing a
+  list could usefully add.
+
+  One gap is left: choosing a search area other than the device's location
+  means moving the map, whose center isn't announced
   ([#1113](https://github.com/wintermuted/overworld/issues/1113)). Mapbox's own
   controls come from a third party and are only checked as far as axe reaches
   them.

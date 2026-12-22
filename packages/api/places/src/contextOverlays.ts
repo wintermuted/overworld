@@ -1,6 +1,9 @@
 import { FeatureCollection, Point, Polygon, MultiPolygon } from "geojson";
 import { useEffect, useRef, useState } from "react";
+import { geometryInBounds, type MapBounds } from "./mapArea";
 import { PlaceSnapshot, safePlaceUrl, validPlacePoint } from "./places";
+
+export type { MapBounds } from "./mapArea";
 
 /**
  * The display settings for each context overlay category: its label, map color and the lowest
@@ -29,8 +32,6 @@ export const DEFAULT_CONTEXT_OVERLAYS: Record<ContextCategory, boolean> = {
   crossings: false,
   "crossing-deficiencies": false,
 };
-/** A map area as `[west, south, east, north]`, in degrees of longitude and latitude. */
-export type MapBounds = [number, number, number, number];
 /** One tile of a context overlay, stored as its own JSON file. */
 interface ContextTile {
   /** The tile's file name under `/data/places/`, such as `sidewalks-3-4-0123456789ab.json`. */
@@ -260,6 +261,19 @@ export const contextTileIntersects = (tile: ContextTile, bounds: MapBounds) =>
   tile.bounds[2] >= bounds[0] &&
   tile.bounds[1] <= bounds[3] &&
   tile.bounds[3] >= bounds[1];
+/**
+ * Returns the features of a context overlay that are inside a map area. A
+ * loaded snapshot also has features from the parts of its tiles outside the
+ * area, which this leaves out.
+ */
+export function contextFeaturesInArea(
+  snapshot: ContextSnapshot,
+  bounds: MapBounds,
+): ContextFeatures["features"] {
+  return snapshot.features.filter((feature) =>
+    geometryInBounds(feature.geometry, bounds),
+  );
+}
 /** The loaded index of each context overlay. */
 const indexes = new Map<ContextCategory, ContextIndex>();
 /** The most recently used context tiles, by file name. Holds at most 32 tiles. */
