@@ -33,7 +33,11 @@ The optional React `@overworld/maps/places` entry exports `PlacesMap`,
 `NeighborhoodsMap`, `ContextOverlayMap`, and `LineOverlayMap`, plus place icon
 helpers. They consume published `places` snapshots and preserve attribution,
 layer ordering, clustering, hover previews, and style-reload/unmount cleanup.
-`PlacesMap` accepts an optional `createIconImage` provider. Selection,
+`PlacesMap` accepts an optional `createIconImage` provider, and optional
+`categoryName` and `clusterTitle` functions for the hover previews' category
+names and cluster titles, such as "3 parks", in the app's language. Without
+`clusterTitle`, a cluster is titled with the `maps` catalog's "3 places".
+Selection,
 coincident-place choices, viewport bounds, and rendering errors are callbacks;
 snapshot loading, filters, and navigation remain app-owned. The main maps
 entry does not load React.

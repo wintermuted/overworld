@@ -83,6 +83,12 @@ describe("injected alert presentation", () => {
       screen.getByRole("button", { name: "Route 15" }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Closed stops" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Affected routes" }),
+    ).toBeInTheDocument();
   });
 
   it("renders supplied scoped alerts and route indicators while distinguishing empty receipt from initial failure", () => {

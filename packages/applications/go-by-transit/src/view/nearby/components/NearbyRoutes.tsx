@@ -5,7 +5,7 @@ import {
   ListGroup,
   ListItem,
 } from "@wintermuted/ui-react";
-import { MultiSelect } from "@wintermuted/ui-react/select";
+import { MultiSelect } from "@overworld/ui/select";
 import { Dictionary } from "lodash";
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

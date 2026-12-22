@@ -214,6 +214,23 @@ describe("Nearby places clustered markers", () => {
     expect(
       popup.setDOMContent.mock.calls.slice(-1)[0][0].textContent,
     ).toContain("2 parks");
+    fakeMap.queryRenderedFeatures.mockReturnValueOnce([
+      {
+        source: "nearby-places-csa-pickup",
+        geometry: { type: "Point", coordinates: pod.coordinates },
+        properties: { cluster: true, cluster_id: 3, point_count: 3 },
+      },
+    ]);
+    act(() =>
+      listeners.get("mousemove")({
+        point: { x: 2, y: 2 },
+        lngLat: { lng: -122.67 },
+      }),
+    );
+    expect(
+      popup.setDOMContent.mock.calls.slice(-1)[0][0].querySelector("strong")
+        .textContent,
+    ).toBe("3 CSA pickups");
     await act(async () => listeners.get("click")({ point: { x: 1, y: 1 } }));
     expect(fakeMap.easeTo).toHaveBeenCalledWith({
       center: park.coordinates,

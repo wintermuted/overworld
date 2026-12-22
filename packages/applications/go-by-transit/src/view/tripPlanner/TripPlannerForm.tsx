@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { PlannerDisclosure } from "@overworld/ui/journeys";
 import { endpointLabel } from "@overworld/journeys";
 import { Button, FieldGroup } from "@wintermuted/ui-react";
-import { MultiSelect } from "@wintermuted/ui-react/select";
+import { MultiSelect } from "@overworld/ui/select";
 import FontAwesome from "react-fontawesome";
 import type { RecentJourney } from "../../api/localstorage/recentJourneys";
 import { EndpointMarker } from "./DirectionsStopPair";

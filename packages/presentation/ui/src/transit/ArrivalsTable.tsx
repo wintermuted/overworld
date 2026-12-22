@@ -41,9 +41,9 @@ export default class ArrivalsTable extends React.Component<ArrivalsTableProps> {
     }
 
     return (
-      <Table responsive={true}>
-        <Translation ns="ui">
-          {(t) => (
+      <Translation ns="ui">
+        {(t) => (
+          <Table responsive={true} aria-label={t("transit.arrivals.label")}>
             <thead>
               <tr>
                 <th>
@@ -58,17 +58,17 @@ export default class ArrivalsTable extends React.Component<ArrivalsTableProps> {
                 <th>{t("transit.arrivals.distance")}</th>
               </tr>
             </thead>
-          )}
-        </Translation>
-        <ArrivalRows
-          arrivals={arrivals}
-          renderRouteIndicator={renderRouteIndicator}
-          formatDistance={formatDistance}
-          stopLocation={stopLocation}
-          now={now}
-          showAllArrivals={showMore}
-        />
-      </Table>
+            <ArrivalRows
+              arrivals={arrivals}
+              renderRouteIndicator={renderRouteIndicator}
+              formatDistance={formatDistance}
+              stopLocation={stopLocation}
+              now={now}
+              showAllArrivals={showMore}
+            />
+          </Table>
+        )}
+      </Translation>
     );
   }
 }

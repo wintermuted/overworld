@@ -77,12 +77,25 @@ The app uses [i18next](https://www.i18next.com/) with
    `DetailHeader`; a title that mixes data and text passes a `<Trans>` element.
    Place category names, such as "Parks", are catalog text: use
    `placeCategoryName(t, category)` from `view/nearby/util/placeLabels.ts`. The
-   English labels in `@overworld/places` are only used for search.
+   English labels in `@overworld/places` are only used for search. Don't
+   lowercase a name to fit it into a sentence, which isn't right in every
+   language. Give the sentence its own message instead: map cluster titles,
+   such as "3 parks", use `placeClusterTitle(t, category, count)`, which has a
+   plural message for each category.
 7. Use CSS logical properties, such as `margin-inline-start`, and mirror
    directional icons when `dir` is `rtl`. See
    [Right-to-left layouts](#right-to-left-layouts).
 8. APIs return error codes, and the UI turns each one into a catalog message.
    See [Error codes](#error-codes).
+9. Use `MultiSelect` from `@overworld/ui/select` for searchable selects. It
+   takes react-select's placeholder, "No options" and "Loading..." notices,
+   remove buttons and screen reader announcements from the `ui` catalog's
+   `select` group; pass your own to replace them. Lint stops imports of
+   `@wintermuted/ui-react/select`'s `MultiSelect`, which uses react-select's
+   English.
+10. Give every responsive `Table` an `aria-label` from the catalog. Without
+    one, `@wintermuted/ui-react` names its scroll region "Scrollable table" in
+    English, and the test setup fails any test that renders it.
 
 ## Times and distances
 
@@ -281,7 +294,8 @@ Current exceptions:
   ([wintermuted/wintermuted-ui#166](https://github.com/wintermuted/wintermuted-ui/issues/166)).
   A `closeLabel` prop is coming in a later wintermuted-ui release. A
   responsive `Table` labels its scroll region "Scrollable table" unless it's
-  given an `aria-label`, so views pass their own.
+  given an `aria-label`, so views pass their own, and the test setup
+  (`src/test/setupDOMTests.js`) fails any test that renders one without.
 
 Before a public release, work through the manual checklist in the standard on
 the pages the release changes, in both pseudo-locales.

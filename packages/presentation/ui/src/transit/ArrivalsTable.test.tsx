@@ -49,6 +49,7 @@ it("sorts and limits arrivals, expands and collapses, and uses injected presenta
       container.querySelectorAll(".short-sign"),
       (node) => node.textContent,
     );
+  expect(screen.getByRole("region", { name: "Arrivals" })).toBeInTheDocument();
   expect(signs()).toEqual([
     "Arrival 1",
     "Arrival 2",

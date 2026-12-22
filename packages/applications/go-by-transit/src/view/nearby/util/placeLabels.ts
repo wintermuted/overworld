@@ -158,6 +158,84 @@ export function placeCategorySingular(
 }
 
 /**
+ * Returns the title of a cluster of places in one category on the map, such
+ * as "3 parks". Each category has its own message, so the noun can take the
+ * form the count needs.
+ *
+ * @param t - The app's translate function.
+ * @param category - The category of the places in the cluster.
+ * @param count - How many places the cluster holds.
+ */
+export function placeClusterTitle(
+  t: TFunction,
+  category: PlaceCategory,
+  count: number,
+): string {
+  switch (category) {
+    case "park":
+      return t("nearbyPlaces.clusters.park", { count });
+    case "food-cart-pod":
+      return t("nearbyPlaces.clusters.foodCartPod", { count });
+    case "community-center":
+      return t("nearbyPlaces.clusters.communityCenter", { count });
+    case "library":
+      return t("nearbyPlaces.clusters.library", { count });
+    case "community-garden":
+      return t("nearbyPlaces.clusters.communityGarden", { count });
+    case "farmers-market":
+      return t("nearbyPlaces.clusters.farmersMarket", { count });
+    case "public-restroom":
+      return t("nearbyPlaces.clusters.publicRestroom", { count });
+    case "heritage-tree":
+      return t("nearbyPlaces.clusters.heritageTree", { count });
+    case "grocery-store":
+      return t("nearbyPlaces.clusters.groceryStore", { count });
+    case "reuse-repair":
+      return t("nearbyPlaces.clusters.reuseRepair", { count });
+    case "csa-pickup":
+      return t("nearbyPlaces.clusters.csaPickup", { count });
+    case "bicycle-parking":
+      return t("nearbyPlaces.clusters.bicycleParking", { count });
+    case "drinking-fountain":
+      return t("nearbyPlaces.clusters.drinkingFountain", { count });
+    case "picnic-seating":
+      return t("nearbyPlaces.clusters.picnicSeating", { count });
+    case "park-artwork":
+      return t("nearbyPlaces.clusters.parkArtwork", { count });
+    case "museum":
+      return t("nearbyPlaces.clusters.museum", { count });
+    case "art-gallery":
+      return t("nearbyPlaces.clusters.artGallery", { count });
+    case "theatre":
+      return t("nearbyPlaces.clusters.theatre", { count });
+    case "arts-centre":
+      return t("nearbyPlaces.clusters.artsCentre", { count });
+    case "viewpoint":
+      return t("nearbyPlaces.clusters.viewpoint", { count });
+    case "playground":
+      return t("nearbyPlaces.clusters.playground", { count });
+    case "splash-pad":
+      return t("nearbyPlaces.clusters.splashPad", { count });
+    case "historic-site":
+      return t("nearbyPlaces.clusters.historicSite", { count });
+    case "public-art":
+      return t("nearbyPlaces.clusters.publicArt", { count });
+    case "sports-court":
+      return t("nearbyPlaces.clusters.sportsCourt", { count });
+    case "skatepark":
+      return t("nearbyPlaces.clusters.skatepark", { count });
+    case "public-garden":
+      return t("nearbyPlaces.clusters.publicGarden", { count });
+    case "nature-reserve":
+      return t("nearbyPlaces.clusters.natureReserve", { count });
+    case "cafe":
+      return t("nearbyPlaces.clusters.cafe", { count });
+    case "bakery":
+      return t("nearbyPlaces.clusters.bakery", { count });
+  }
+}
+
+/**
  * Returns the name of a line overlay layer shown to the user, such as
  * "Park trails".
  *

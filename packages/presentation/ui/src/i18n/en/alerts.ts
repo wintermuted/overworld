@@ -29,6 +29,8 @@ const alerts = {
   stopLocation: "<desc>{{desc}}</desc> - <dir>{{dir}}</dir>",
   moreInfo: "More Info",
   table: {
+    closedStops: "Closed stops",
+    affectedRoutes: "Affected routes",
     stopId: "Stop ID",
     routeId: "Route ID",
     description: "Desc",

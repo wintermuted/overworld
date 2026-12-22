@@ -64,8 +64,8 @@ const en = {
     clickHint: "Click the vehicle for trip actions.",
   },
   places: {
-    cluster_one: "{{count}} {{singular}}",
-    cluster_other: "{{count}} {{category}}",
+    cluster_one: "{{count, number}} place",
+    cluster_other: "{{count, number}} places",
     clusterHint: "Click to explore these places.",
     placeHint: "Click for details and trip planning.",
     caution: {

@@ -3,6 +3,7 @@ import common from "./en/common";
 import journeys from "./en/journeys";
 import places from "./en/places";
 import search from "./en/search";
+import select from "./en/select";
 import settings from "./en/settings";
 import time from "./en/time";
 import transit from "./en/transit";
@@ -19,6 +20,7 @@ const en = {
   journeys,
   places,
   search,
+  select,
   settings,
   time,
   transit,

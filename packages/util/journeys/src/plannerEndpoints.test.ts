@@ -3,7 +3,6 @@ import {
   endpointParams,
   locationEndpoint,
   sameEndpoint,
-  sameEndpointMessage,
 } from ".";
 import type { PlannerEndpoint } from ".";
 import type { InterestPlace } from "@overworld/places/catalog";
@@ -114,12 +113,6 @@ describe("planner endpoint modeling", () => {
     const address: PlannerEndpoint = { kind: "place", value: "Library" };
     expect(sameEndpoint(address, { kind: "place", value: "library" })).toBe(
       true,
-    );
-    expect(sameEndpointMessage(stop, stop)).toBe(
-      "Choose two different stops to plan a trip.",
-    );
-    expect(sameEndpointMessage(address, address)).toBe(
-      "Choose two different locations to plan a trip.",
     );
   });
 });

@@ -224,4 +224,13 @@ states, accessible field associations, and responsive search styles.
 Catalog fetching/caching and all navigation URLs remain in the app; the
 homepage adapter uses the shared catalog hook with its configured provider.
 
+The `@overworld/ui/select` entry exports `MultiSelect`, `MultiSelectProps` and
+`selectAriaLiveMessages`. `MultiSelect` takes the same props as
+`@wintermuted/ui-react/select`'s and fills in react-select's placeholder,
+"No options" and "Loading..." notices, remove-button labels and screen reader
+announcements from the `ui` catalog's `select` group. Props passed in replace
+them. `selectAriaLiveMessages(t, formatList)` returns just the announcements.
+Use it for every searchable select; lint stops imports of the wintermuted-ui
+one.
+
 From the repository root: `npx nx run @overworld/ui:test:package`.

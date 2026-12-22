@@ -26,7 +26,7 @@ function getStopClosureTable(
   t: UiTranslate,
 ) {
   return (
-    <Table responsive={true}>
+    <Table responsive={true} aria-label={t("alerts.table.closedStops")}>
       <thead>
         <tr>
           <th>{t("alerts.table.stopId")}</th>
@@ -56,7 +56,7 @@ function getRouteAlertTable(
   t: UiTranslate,
 ) {
   return (
-    <Table responsive={true}>
+    <Table responsive={true} aria-label={t("alerts.table.affectedRoutes")}>
       <thead>
         <tr>
           <th>{t("alerts.table.routeId")}</th>
