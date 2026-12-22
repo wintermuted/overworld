@@ -107,6 +107,16 @@
   text-decoration: underline;
 }
 
+/*
+ * Keep the attribution, however long it wraps, at least 24px from Mapbox's
+ * logo (WCAG 2.5.8): the logo's 10px margin and 88px width, plus 24px.
+ * Mapbox puts its logo in the bottom-left corner whatever the text direction,
+ * so this uses the physical side too.
+ */
+.mapboxgl-ctrl-bottom-right {
+  left: calc(10px + 88px + 24px);
+}
+
 .main-view .transit-container {
   padding-inline: 0;
 }

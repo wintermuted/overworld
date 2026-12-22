@@ -432,13 +432,6 @@ export const STATES: AppState[] = [
         ).toBeVisible();
       }
     },
-    known: [
-      {
-        rule: "target-size",
-        target: /\.mapboxgl-ctrl-logo/,
-        issue: "https://github.com/wintermuted/overworld/issues/1118",
-      },
-    ],
   },
   {
     name: "Vehicle details",

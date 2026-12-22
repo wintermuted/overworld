@@ -67,10 +67,8 @@ stubs in `setup`, as the vehicle and alert states do. Run only the states with
 A state may list a violation that's filed and can't be fixed yet in `known`,
 with the rule, the element's selector and the issue. The check allows that rule
 on that element only, and records it as an `axe-known` annotation. Remove the
-entry when the issue is fixed. There are two: the empty select menu in
-bookmark editing, [#1115](https://github.com/wintermuted/overworld/issues/1115),
-and the Mapbox logo crowded by long map attributions when Places map layers are
-on, [#1118](https://github.com/wintermuted/overworld/issues/1118).
+entry when the issue is fixed. There is one: the empty select menu in
+bookmark editing, [#1115](https://github.com/wintermuted/overworld/issues/1115).
 
 There are no other rule or element exclusions. The map canvases are checked
 like the rest of the page.
@@ -118,10 +116,6 @@ The page checks also don't cover:
   loading, react-select puts the message inside an empty listbox, which axe
   reports as `aria-required-children`. The fix belongs upstream. See
   [#1115](https://github.com/wintermuted/overworld/issues/1115).
-- **Mapbox logo beside long attributions.** Each Places map layer adds its
-  source to the map's attribution. With several layers on, the attribution
-  wraps into the Mapbox logo, and axe reports the logo as `target-size`. See
-  [#1118](https://github.com/wintermuted/overworld/issues/1118).
 - **Contrast over the page gradient.** axe reports text over the body's
   background gradient as "incomplete" rather than passing it. This covers the
   header, navigation, footer and nearby tiles. Measured against the worst point
