@@ -122,6 +122,32 @@ describe("route bookmark controls", () => {
     expect(container.querySelector("a").textContent).toBe("Route 9: Powell");
   });
 
+  it("shows the empty-state prompt outside a list when a group is empty", () => {
+    act(() =>
+      root.render(
+        <MemoryRouter>
+          <BookmarkSectionComponent
+            name="Commute"
+            id={2}
+            bookmarksInSection={[]}
+            routesInSection={[]}
+            removeBookmarkSection={vi.fn()}
+            allBookmarks={[]}
+            removeBookmarkFromSection={vi.fn()}
+            removeRouteFromSection={vi.fn()}
+            updateBookmarkSectionName={vi.fn()}
+          />
+        </MemoryRouter>,
+      ),
+    );
+
+    const prompt = container.querySelector(".bookmark-section-add-more");
+    expect(prompt.textContent).toBe(
+      "Add stops or routes using the edit controls.",
+    );
+    expect(prompt.closest("ul")).toBeNull();
+  });
+
   it("passes numeric section IDs from saved section dictionaries", () => {
     act(() =>
       root.render(

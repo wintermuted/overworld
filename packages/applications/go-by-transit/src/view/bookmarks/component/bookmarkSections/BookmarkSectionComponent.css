@@ -24,6 +24,7 @@ ul.bookmark-section-bookmarks {
 }
 
 .bookmark-section-add-more {
+  margin-block-start: 10px;
   text-align: center;
   color: var(--wm-color-text-muted);
   font-size: 14px;

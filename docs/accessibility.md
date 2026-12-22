@@ -40,8 +40,38 @@ visible, waits for CSS transitions to finish, and then runs axe. axe's
 "incomplete" results (checks it couldn't decide) don't fail the test, but are
 recorded as `axe-incomplete` annotations in the report.
 
-There are no rule or element exclusions. The map canvases are checked like the
-rest of the page.
+### Interactive states
+
+Each route is checked as it first loads. The states that show only after the
+user opens something are listed in
+`packages/applications/go-by-transit/e2e/states.ts`, and each is checked in
+the same three projects. A state loads its route, opens or closes the control,
+waits until the content shows, and then runs the same axe check. The list
+covers:
+
+- the header menu on a phone, the time display menu, Places search results,
+  the feature flags dialog, the map preview and alert details on Home,
+- the stop catalog's notes,
+- the trip planner's stop suggestions and recent trips,
+- the Nearby route filters, sorting, route groups, route details, stop
+  departures, destination picker, route arrival panels, Places panels, Places
+  help and place sources,
+- the vehicle details panel and a followed vehicle's trip,
+- the bus lines panes,
+- a bookmark section in edit mode, with its stop picker open.
+
+**Add new menus, dialogs and expandable panels to it.** A state can add network
+stubs in `setup`, as the vehicle and alert states do. Run only the states with
+`npx playwright test -g "opened"`.
+
+A state may list a violation that's filed and can't be fixed yet in `known`,
+with the rule, the element's selector and the issue. The check allows that rule
+on that element only, and records it as an `axe-known` annotation. Remove the
+entry when the issue is fixed. The only one is the empty select menu in
+bookmark editing, [#1115](https://github.com/wintermuted/overworld/issues/1115).
+
+There are no other rule or element exclusions. The map canvases are checked
+like the rest of the page.
 
 ## Run the checks locally
 
@@ -70,18 +100,22 @@ accessible. Before a public release, still check by hand:
 - 200% zoom and 320 px reflow,
 - reduced motion,
 - contrast in every theme, including states axe doesn't reach, such as hover,
-  focus, open menus and error messages.
+  focus and error messages.
 
 The page checks also don't cover:
 
-- states that need interaction: open menus and dialogs, search results,
-  selected map features, or trip-planner results,
+- states the network stubs can't reach: trip-planner results and itineraries,
+  selected map features and their popups, and failed requests,
 - live TriMet and Mapbox data. Tiles, map labels and real alerts aren't loaded,
   so text drawn on the map canvas isn't checked,
 - other browsers than Chromium.
 
 ## Known gaps
 
+- **Empty select menus.** When a select's menu has no options, or is still
+  loading, react-select puts the message inside an empty listbox, which axe
+  reports as `aria-required-children`. The fix belongs upstream. See
+  [#1115](https://github.com/wintermuted/overworld/issues/1115).
 - **Contrast over the page gradient.** axe reports text over the body's
   background gradient as "incomplete" rather than passing it. This covers the
   header, navigation, footer and nearby tiles. Measured against the worst point
