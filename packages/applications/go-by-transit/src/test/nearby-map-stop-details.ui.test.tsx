@@ -261,7 +261,6 @@ describe("Nearby direct stop routes, remounts and map clicks", () => {
     expect(setNearbyStops).toHaveBeenCalledWith(
       map,
       { 101: stops.location[0] },
-      ["56"],
       expect.any(Function),
     );
     expect(showMarker).toHaveBeenCalledWith(
