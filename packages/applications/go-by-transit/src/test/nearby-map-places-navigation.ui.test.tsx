@@ -440,4 +440,37 @@ describe("Nearby Places header navigation and direct links", () => {
         .getAttribute("href"),
     ).toBe("/nearby/places");
   });
+
+  it("names the map after the list that has the same content", async () => {
+    fixture.discoveryCatalog([fixture.discoveryPark]);
+    const canvas = map.getCanvas();
+    canvas.removeAttribute("aria-label");
+    await render("/nearby");
+    finishMapLoading();
+    expect(canvas.getAttribute("aria-label")).toBe(
+      "Map. The same stops and routes are in the Nearby transit list, and vehicles are in the Vehicle picker.",
+    );
+    expect(
+      fixture.container
+        .querySelector('.transit-nearby-results[role="region"]')
+        .getAttribute("aria-label"),
+    ).toBe("Nearby transit");
+
+    await act(async () =>
+      fixture.container
+        .querySelector<HTMLAnchorElement>(
+          '.transit-nearby-tile[href="/nearby/places"]',
+        )
+        .click(),
+    );
+    expect(map.getCanvas()).toBe(canvas);
+    expect(canvas.getAttribute("aria-label")).toBe(
+      "Map. The same places are in the Nearby places list, and vehicles are in the Vehicle picker.",
+    );
+    expect(
+      fixture.container
+        .querySelector('.transit-nearby-results[role="region"]')
+        .getAttribute("aria-label"),
+    ).toBe("Nearby places");
+  });
 });
