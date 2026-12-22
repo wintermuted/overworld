@@ -23,6 +23,7 @@ it("shows borderless stop departures in the route disclosure style and preserves
     dir: 0,
     shortSign: "Early",
     scheduled: 1000,
+    estimated: 1000,
   };
   const later = {
     ...arrival1,
@@ -32,6 +33,7 @@ it("shows borderless stop departures in the route disclosure style and preserves
     dir: 1,
     shortSign: "Late",
     scheduled: 2000,
+    estimated: 2000,
   };
   const render = (arrivals: Arrival[]) =>
     act(async () =>
@@ -101,6 +103,7 @@ it("filters stop departures by the selected routes and shows an empty state", as
     route: 54,
     shortSign: "First 54",
     scheduled: 1000,
+    estimated: 1000,
   };
   const second = {
     ...arrival1,
@@ -108,6 +111,7 @@ it("filters stop departures by the selected routes and shows an empty state", as
     route: 54,
     shortSign: "Second 54",
     scheduled: 3000,
+    estimated: 3000,
   };
   const other = {
     ...arrival1,
@@ -115,6 +119,7 @@ it("filters stop departures by the selected routes and shows an empty state", as
     route: 8,
     shortSign: "Route 8",
     scheduled: 2000,
+    estimated: 2000,
   };
   const render = (arrivals: Arrival[], selectedRoutes: number[] = []) =>
     act(async () =>
@@ -181,6 +186,7 @@ it("groups filtered departures by route without changing chronological order wit
     route: 54,
     shortSign: "Early 54",
     scheduled: 1000,
+    estimated: 1000,
   };
   const second = {
     ...arrival1,
@@ -188,6 +194,7 @@ it("groups filtered departures by route without changing chronological order wit
     route: 54,
     shortSign: "Late 54",
     scheduled: 3000,
+    estimated: 3000,
   };
   const other = {
     ...arrival1,
@@ -195,6 +202,7 @@ it("groups filtered departures by route without changing chronological order wit
     route: 8,
     shortSign: "Route 8",
     scheduled: 2000,
+    estimated: 2000,
   };
   const render = (selectedRoutes: number[] = []) =>
     act(async () =>
@@ -265,6 +273,59 @@ it("groups filtered departures by route without changing chronological order wit
     expect(
       container.querySelectorAll(".transit-stop-departures-list li"),
     ).toHaveLength(1);
+  } finally {
+    act(() => root.unmount());
+    container.remove();
+  }
+});
+
+it("orders stop departures by their estimated times, falling back to the schedule", async () => {
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  const running = (id: string, scheduled: number, estimated: number) => ({
+    ...arrival1,
+    id,
+    route: 54,
+    shortSign: id,
+    scheduled,
+    estimated,
+  });
+  const late = running("Late 54", 1000, 5000);
+  const early = running("Early 54", 2000, 3000);
+  const scheduledOnly = running("Scheduled 54", 4000, 0);
+  try {
+    await act(async () =>
+      root.render(
+        <MemoryRouter initialEntries={["/nearby/stops/123"]}>
+          <Routes>
+            <Route
+              path="/nearby/stops/:id"
+              element={
+                <ArrivalList
+                  data={{
+                    arrival: [late, scheduledOnly, early],
+                    detour: [],
+                    location: [],
+                    queryTime: "",
+                  }}
+                  selectedRoutes={[]}
+                />
+              }
+            />
+          </Routes>
+        </MemoryRouter>,
+      ),
+    );
+    expect(
+      Array.from(container.querySelectorAll("li a")).map(
+        (link) => link.textContent,
+      ),
+    ).toEqual([
+      expect.stringContaining("Early 54"),
+      expect.stringContaining("Scheduled 54"),
+      expect.stringContaining("Late 54"),
+    ]);
   } finally {
     act(() => root.unmount());
     container.remove();

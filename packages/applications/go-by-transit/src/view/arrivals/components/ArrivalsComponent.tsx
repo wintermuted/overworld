@@ -1,10 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Arrival } from "../../../api/trimet/interfaces/arrivals";
-import {
-  StopLocation,
-  TrimetRoute,
-} from "../../../api/trimet/interfaces/types";
+import { StopLocation } from "../../../api/trimet/interfaces/types";
 import "../Arrivals.css";
 import ArrivalsTableLoadMore from "./ArrivalsTableLoadMore";
 
@@ -12,8 +9,7 @@ import ArrivalsTableLoadMore from "./ArrivalsTableLoadMore";
 interface Props {
   /** Whether arrivals are being fetched. */
   loading: boolean;
-  /** The TriMet stop ID the arrivals are for. Not used when rendering. */
-  locationId: number;
+
   /** The arrivals to show. `undefined` until they have loaded. */
   arrivals?: Arrival[];
   /**
@@ -27,10 +23,6 @@ interface Props {
   now: number;
   /** The stop the arrivals are for. */
   stopLocation?: StopLocation;
-  /**
-   * Called when the user clicks a route indicator, with that arrival's route.
-   */
-  onRouteIndicatorClick?: (route: TrimetRoute) => void;
 }
 
 /** Shows that a stop's arrivals are loading. */
@@ -54,10 +46,9 @@ export default class ArrivalsComponent extends React.Component<Props> {
   public render() {
     const {
       arrivals,
-      loading = true,
+      loading,
       showArrivals = true,
       now,
-      onRouteIndicatorClick,
       stopLocation,
     } = this.props;
 
@@ -71,9 +62,7 @@ export default class ArrivalsComponent extends React.Component<Props> {
         {showArrivals && arrivals && arrivals.length > 0 && (
           <ArrivalsTableLoadMore
             arrivals={arrivals}
-            loading={loading}
             now={now}
-            onRouteIndicatorClick={onRouteIndicatorClick}
             stopLocation={stopLocation}
           />
         )}

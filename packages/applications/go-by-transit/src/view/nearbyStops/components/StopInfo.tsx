@@ -2,7 +2,7 @@ import { Card, CardBody, CardHeader } from "@wintermuted/ui-react";
 import { useFormatters } from "@overworld/i18n";
 import React from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { TrimetRoute } from "../../../api/trimet/interfaces/types";
+
 import StopLocationIndicator from "../../../component/stop/StopLocationIndicator";
 import { StopLocationWithDistance } from "../../../state/arrivals/formatStopLocations";
 import "./StopInfo.css";
@@ -12,15 +12,13 @@ import StopRouteListing from "./StopRouteListing";
 interface Props {
   /** The stop to show. When unset, nothing is shown. */
   stopLocation: StopLocationWithDistance;
-  /** Called when the user clicks a route, with that route. */
-  onClick: (route: TrimetRoute) => void;
 }
 
 /**
  * Shows a card with a stop's name, direction, distance and the
  * routes that serve it.
  */
-export default function StopInfo({ stopLocation, onClick }: Props) {
+export default function StopInfo({ stopLocation }: Props) {
   const { t } = useTranslation();
   const { formatDistance } = useFormatters();
   if (!stopLocation) {
@@ -52,7 +50,7 @@ export default function StopInfo({ stopLocation, onClick }: Props) {
         </h3>
       </CardHeader>
       <CardBody>
-        <StopRouteListing routes={stopLocation.route} onClick={onClick} />
+        <StopRouteListing routes={stopLocation.route} />
       </CardBody>
     </Card>
   );

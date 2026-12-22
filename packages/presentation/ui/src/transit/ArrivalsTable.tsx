@@ -10,8 +10,7 @@ import "./Arrivals.css";
 export interface ArrivalsTableProps {
   /** The arrivals to show, in any order. The table isn't shown when unset. */
   arrivals: Arrival[];
-  /** Whether arrivals are loading. Not currently used. */
-  loading: boolean;
+
   /** The current time, in milliseconds since the epoch. */
   now: number;
   /** Renders the route badge for a route number and its details. */

@@ -29,7 +29,6 @@ export default class StopLocationView extends React.Component<Props> {
         routeId={arrival.route}
         shortSign={arrival.shortSign}
         now={Date.now()}
-        onRouteIndicatorClick={undefined}
       />
     );
   }

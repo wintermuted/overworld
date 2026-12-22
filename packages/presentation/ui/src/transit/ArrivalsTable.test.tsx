@@ -35,7 +35,6 @@ it("sorts and limits arrivals, expands and collapses, and uses injected presenta
     <TimeDisplayProvider deviceTimeZone="UTC">
       <ArrivalsTableLoadMore
         arrivals={arrivals}
-        loading={false}
         now={now}
         stopLocation={stop}
         renderRouteIndicator={(id, route) => (

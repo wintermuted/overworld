@@ -17,15 +17,15 @@ function getSimpleRouteList(routes: TrimetRoute[]) {
 
 /**
  * Returns a list item for each route with its indicator, description and
- * first direction. `onClick` is not used.
+ * first direction.
  */
-function getDetailedRouteList(routes: TrimetRoute[], onClick) {
+function getDetailedRouteList(routes: TrimetRoute[]) {
   return map(routes, (route: TrimetRoute) => {
     const description = split(route.desc, "-")[1];
 
     return (
-      <li className="route-detail-list-item">
-        <RouteIndicator key={route.route} routeId={route.route} route={route} />
+      <li key={route.route} className="route-detail-list-item">
+        <RouteIndicator routeId={route.route} route={route} />
         <span className="route-description">
           <Trans
             i18nKey="nearbyStops.stop.routeDescription"
@@ -46,8 +46,6 @@ function getDetailedRouteList(routes: TrimetRoute[], onClick) {
 interface Props {
   /** The routes that serve the stop. */
   routes: TrimetRoute[];
-  /** Called when the user clicks a route. Currently never called. */
-  onClick: (route: TrimetRoute) => void;
 }
 
 /** The state of {@link StopRouteListing}. */
@@ -81,7 +79,7 @@ export default class StopRouteListing extends Component<Props, State> {
 
   /** Shows the compact or detailed route list. */
   public render() {
-    const { routes, onClick } = this.props;
+    const { routes } = this.props;
     const { expanded } = this.state;
 
     return (
@@ -93,7 +91,7 @@ export default class StopRouteListing extends Component<Props, State> {
                 {t("nearbyStops.stop.details")}
               </Button>
               <ul className="route-detail-list">
-                {getDetailedRouteList(routes, onClick)}
+                {getDetailedRouteList(routes)}
               </ul>
             </div>
           ) : (
