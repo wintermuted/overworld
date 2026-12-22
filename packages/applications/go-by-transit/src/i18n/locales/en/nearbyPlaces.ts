@@ -423,7 +423,13 @@ const nearbyPlaces = {
     cautionLine: "Difficult, higher-traffic or unclassified connection",
     pointCount_one: "{{count, number}} point on the map",
     pointCount_other: "{{count, number}} points on the map",
-    zoomWarning: "Zoom in to level {{zoom}} or closer to see {{name}}.",
+    zoomWarning: {
+      streetTrees: "Zoom in to level {{zoom}} or closer to see street trees.",
+      sidewalks: "Zoom in to level {{zoom}} or closer to see sidewalks.",
+      crossings: "Zoom in to level {{zoom}} or closer to see PedPDX crossings.",
+      crossingDeficiencies:
+        "Zoom in to level {{zoom}} or closer to see crossing deficiencies.",
+    },
     contextCoverage_one:
       "<number>{{total}}</number> mapped feature; only tiles intersecting this map area load at the required zoom. <data>{{coverage}}</data>",
     contextCoverage_other:

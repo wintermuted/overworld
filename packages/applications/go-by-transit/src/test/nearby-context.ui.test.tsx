@@ -167,9 +167,9 @@ describe("Viewport-loaded walking and street-tree context", () => {
                 "crossing-deficiencies": true,
               },
               sources: {
-                "street-trees": { ...source, zoomRequired: true },
+                "street-trees": { ...source, loading: true },
                 sidewalks: { ...source, error: true },
-                crossings: { ...source, loading: true },
+                crossings: { ...source, zoomRequired: true },
                 "crossing-deficiencies": source,
               },
               mapErrors: DEFAULT_CONTEXT_OVERLAYS,
@@ -180,9 +180,9 @@ describe("Viewport-loaded walking and street-tree context", () => {
         </MemoryRouter>,
       ),
     );
-    expect(container.textContent).toContain("Zoom in to level 14");
+    expect(container.textContent).toContain("Zoom in to level 13");
     const warning = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="Street trees warning"]',
+      'button[aria-label="PedPDX crossings warning"]',
     );
     expect(
       warning
@@ -193,18 +193,24 @@ describe("Viewport-loaded walking and street-tree context", () => {
       container.querySelector(".transit-places-map-layers > p"),
     ).toBeNull();
     act(() => warning.focus());
+    // Layer names keep the case they have in the catalog.
     expect(document.querySelector('[role="tooltip"]').textContent).toBe(
-      "Zoom in to level 14 or closer to see street trees.",
+      "Zoom in to level 13 or closer to see PedPDX crossings.",
     );
     expect(
       container.querySelector(
-        '[role="status"][aria-label="Loading pedpdx crossings..."]',
+        '[role="status"][aria-label="Loading Street trees..."]',
+      ),
+    ).not.toBeNull();
+    expect(
+      container.querySelector(
+        'button[aria-label="About Portland neighborhoods"]',
       ),
     ).not.toBeNull();
     act(() =>
       container
         .querySelector<HTMLButtonElement>(
-          'button[aria-label="About crossing deficiencies"]',
+          'button[aria-label="About Crossing deficiencies"]',
         )
         .focus(),
     );
@@ -220,7 +226,7 @@ describe("Viewport-loaded walking and street-tree context", () => {
     act(() =>
       container
         .querySelector<HTMLButtonElement>(
-          'button[aria-label="Retry sidewalks"]',
+          'button[aria-label="Retry Sidewalks"]',
         )
         .click(),
     );

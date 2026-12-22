@@ -29,6 +29,7 @@ import {
 } from "@overworld/places/contextOverlays";
 import {
   contextOverlayName,
+  contextOverlayZoomWarning,
   lineOverlayName,
   placeCategoryName,
 } from "../util/placeLabels";
@@ -179,7 +180,7 @@ export function getPlaceLayerPresentation({
   t: TFunction;
   formatters: Formatters;
 }) {
-  const { formatDate, formatNumber, language } = formatters;
+  const { formatDate, formatNumber } = formatters;
   const neighborhoodsLabel = t("nearbyPlaces.layers.neighborhoods");
   const neighborhoodIssues: LoadIssue[] =
     neighborhoods?.shown && (neighborhoods.error || neighborhoods.mapError)
@@ -253,10 +254,11 @@ export function getPlaceLayerPresentation({
     contextOverlays?.shown[category] &&
     contextOverlays.sources[category].zoomRequired
       ? [
-          t("nearbyPlaces.layers.zoomWarning", {
-            zoom: formatNumber(CONTEXT_OVERLAY_INFO[category].minZoom),
-            name: contextOverlayName(t, category).toLocaleLowerCase(language),
-          }),
+          contextOverlayZoomWarning(
+            t,
+            category,
+            formatNumber(CONTEXT_OVERLAY_INFO[category].minZoom),
+          ),
         ]
       : [];
 
@@ -270,7 +272,7 @@ export function getPlaceLayerPresentation({
           icon: <FontAwesome name="map-o" aria-hidden="true" />,
           help: (
             <PlacesHelp
-              label={neighborhoodsLabel.toLocaleLowerCase(language)}
+              label={neighborhoodsLabel}
               text={t("nearbyPlaces.layers.neighborhoodsHelp")}
             />
           ),
@@ -319,9 +321,7 @@ export function getPlaceLayerPresentation({
               },
               help: (
                 <PlacesHelp
-                  label={lineOverlayName(t, category).toLocaleLowerCase(
-                    language,
-                  )}
+                  label={lineOverlayName(t, category)}
                   text={lineOverlayHelp(t, category)}
                 />
               ),
@@ -363,9 +363,7 @@ export function getPlaceLayerPresentation({
               },
               help: (
                 <PlacesHelp
-                  label={contextOverlayName(t, category).toLocaleLowerCase(
-                    language,
-                  )}
+                  label={contextOverlayName(t, category)}
                   text={contextLayerHelp(t, category)}
                 />
               ),

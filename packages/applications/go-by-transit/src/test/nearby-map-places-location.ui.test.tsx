@@ -249,7 +249,7 @@ describe("Nearby Places map lifecycle and location recovery", () => {
         height: 48,
         data: new Uint8Array(48 * 48 * 4),
       });
-      await act(async () => button("Retry place categories").click());
+      await act(async () => button("Retry Place categories").click());
       expect(fixture.container.textContent).not.toContain(
         "Place markers could not be drawn",
       );
@@ -334,7 +334,7 @@ describe("Nearby Places map lifecycle and location recovery", () => {
     expect(new URLSearchParams(plannerLink().search).has("fromCoord")).toBe(
       false,
     );
-    await act(async () => button("Retry current location").click());
+    await act(async () => button("Retry Current location").click());
     expect(
       fixture.container.querySelector('[aria-label="Current location error"]'),
     ).toBeNull();
@@ -365,7 +365,7 @@ describe("Nearby Places map lifecycle and location recovery", () => {
     expect(document.querySelector('[role="tooltip"]')?.textContent).toBe(
       message,
     );
-    await act(async () => button("Retry current location").click());
+    await act(async () => button("Retry Current location").click());
     expect(
       fixture.container.querySelector('[aria-label="Current location error"]'),
     ).toBeNull();

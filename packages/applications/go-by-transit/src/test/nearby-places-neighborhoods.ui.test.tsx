@@ -143,7 +143,7 @@ describe("Places neighborhood layers", () => {
     act(() =>
       container
         .querySelector<HTMLButtonElement>(
-          'button[aria-label="Retry neighborhoods"]',
+          'button[aria-label="Retry Neighborhoods"]',
         )
         .click(),
     );

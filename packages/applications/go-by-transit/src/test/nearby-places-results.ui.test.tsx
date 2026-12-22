@@ -299,7 +299,7 @@ describe("Places metadata, results, details and clustered markers", () => {
     act(() =>
       container
         .querySelector<HTMLButtonElement>(
-          'button[aria-label="Retry food-cart pods"]',
+          'button[aria-label="Retry Food-cart pods"]',
         )
         .click(),
     );
