@@ -106,12 +106,7 @@ export function useNearbyMapLayers({
       stopLocations &&
       nearbyRouteIds
     ) {
-      setNearbyStops(
-        mapRef.current,
-        stopLocations,
-        Object.keys(nearbyRouteIds),
-        handleStopMarkerClick,
-      );
+      setNearbyStops(mapRef.current, stopLocations, handleStopMarkerClick);
     }
   }, [
     isMapLoaded,

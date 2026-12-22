@@ -304,7 +304,7 @@ describe("Nearby map markers, directions and walking overlays", () => {
       const previousTheme = document.documentElement.dataset.theme;
       document.documentElement.dataset.theme = theme;
       try {
-        setNearbyStops(map, {}, ["54"], vi.fn());
+        setNearbyStops(map, {}, vi.fn());
         updateStopMarkerColor(map, "368", "#ff0000");
         setCurrentLocationMarker(map, 0, 0, 1000);
         expect(map.addLayer).toHaveBeenCalledWith(

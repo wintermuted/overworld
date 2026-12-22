@@ -153,6 +153,7 @@ describe("map lifecycle primitives", () => {
     ) {
       throw new Error("Expected a search-radius polygon");
     }
+    expect(radiusSource.data.properties).toEqual({});
     const edge = radiusSource.data.geometry.coordinates[0][0];
     expect(distance([-122.6, 45.5], edge, { units: "feet" })).toBeCloseTo(
       1000,

@@ -3,6 +3,7 @@ import { act } from "react";
 import { Map as MapboxMap, Popup } from "mapbox-gl";
 import {
   highlightNearbyStop,
+  removeCurrentLocationMarkers,
   removeStopLocationLayers,
   setNearbyStops,
 } from "../view/nearby/util/mapbox/stopLocationMarker.util";
@@ -155,6 +156,18 @@ describe("Nearby map route information and stop tooltips", () => {
     expect(map.off).toHaveBeenCalledWith("click", "route-info-stops", click);
     expect(map.getCanvas().style.cursor).toBe("");
   });
+  it("draws and removes nearby stops and the location markers without logging", () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    try {
+      setNearbyStops(map, { 101: { lat: 0, lng: 0, locid: 101 } }, vi.fn());
+      removeStopLocationLayers(map);
+      removeCurrentLocationMarkers(map);
+      expect(log).not.toHaveBeenCalled();
+    } finally {
+      log.mockRestore();
+    }
+  });
+
   it("shares one tooltip between sidebar and map hover, restores focused stops and cleans up old listeners", () => {
     const stops = {
       101: {
@@ -163,7 +176,11 @@ describe("Nearby map route information and stop tooltips", () => {
         lat: 0,
         lng: 0,
         locid: 101,
-        route: [],
+        route: [
+          { desc: "54-Beaverton-Hillsdale Hwy", route: 54, type: "B", dir: [] },
+          { desc: "54-Beaverton-Hillsdale Hwy", route: 54, type: "B", dir: [] },
+          { desc: "56-Scholls Ferry Rd", route: 56, type: "B", dir: [] },
+        ],
       },
       102: {
         desc: "Example Next",
@@ -174,11 +191,11 @@ describe("Nearby map route information and stop tooltips", () => {
         route: [],
       },
     };
-    setNearbyStops(map, stops, ["54", "12"], vi.fn());
+    setNearbyStops(map, stops, vi.fn());
     const popup = vi.mocked(Popup).mock.results[0].value;
     highlightNearbyStop(map, 101);
     expect(popup.setLngLat).toHaveBeenLastCalledWith([0, 0]);
-    expect(popupLines(popup)).toEqual(["Stop ID: 101", "Routes: 54, 12"]);
+    expect(popupLines(popup)).toEqual(["Stop ID: 101", "Routes: 54, 56"]);
     expect(popup.addTo).toHaveBeenLastCalledWith(map);
     const enter = map.on.mock.calls.find(
       ([event]) => event === "mouseenter",
@@ -188,7 +205,7 @@ describe("Nearby map route information and stop tooltips", () => {
     )[2];
     enter({ features: [{ properties: { locid: 102 } }], lngLat: { lng: 1 } });
     expect(popup.setLngLat).toHaveBeenLastCalledWith([1, 1]);
-    expect(popupLines(popup)).toEqual(["Stop ID: 102", "Routes: 54, 12"]);
+    expect(popupLines(popup)).toEqual(["Stop ID: 102"]);
     leave();
     expect(popup.setLngLat).toHaveBeenLastCalledWith([0, 0]);
     highlightNearbyStop(map);
@@ -215,7 +232,7 @@ describe("Nearby map route information and stop tooltips", () => {
     popup.addTo.mockClear();
     highlightNearbyStop(map, 101);
     expect(popup.addTo).not.toHaveBeenCalled();
-    setNearbyStops(map, stops, ["54", "12"], vi.fn());
+    setNearbyStops(map, stops, vi.fn());
     highlightNearbyStop(map, 102);
     expect(vi.mocked(Popup).mock.results[1].value.addTo).toHaveBeenCalledWith(
       map,

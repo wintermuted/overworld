@@ -13,11 +13,19 @@ import {
 } from "./consts";
 import { stopPopupContent } from "./i18n/stopPopup";
 
-/** The stops to draw on the nearby map, keyed by TriMet stop id. */
+/**
+ * The stops to draw on the nearby map, keyed by TriMet stop id. Each stop's
+ * popup lists the routes in its `route`, when TriMet sent them.
+ */
 export type NearbyStopLocations = Record<
   number,
-  Pick<StopLocation, "lat" | "lng" | "locid">
+  Pick<StopLocation, "lat" | "lng" | "locid" | "route">
 >;
+
+/** Returns the numbers of the routes that serve a stop, each once, in TriMet's order. */
+function stopRouteNumbers(stop: NearbyStopLocations[number]) {
+  return [...new Set((stop.route ?? []).map(({ route }) => route))];
+}
 
 const stopHoverControls = new WeakMap<
   Map,
@@ -104,7 +112,6 @@ export function removeStopLocationLayers(mapBoxMap: Map) {
   stopHoverControls.get(mapBoxMap)?.dispose();
   stopHoverControls.delete(mapBoxMap);
   let map = mapBoxMap;
-  console.log("removing stop location layers");
   if (mapBoxMap.getLayer(STOP_LOCATION_LAYER)) {
     map = mapBoxMap.removeLayer(STOP_LOCATION_LAYER);
   }
@@ -121,7 +128,6 @@ export function removeStopLocationLayers(mapBoxMap: Map) {
  * for parts that aren't on the map.
  */
 export function removeCurrentLocationMarkers(mapBoxMap: Map) {
-  console.log("removing current location markers");
   if (mapBoxMap.getLayer(CURRENT_LOCATION_CIRCLE_LAYER)) {
     mapBoxMap.removeLayer(CURRENT_LOCATION_CIRCLE_LAYER);
   }
@@ -140,15 +146,14 @@ export function removeCurrentLocationMarkers(mapBoxMap: Map) {
 }
 
 /**
- * Draws the stops near the user on a map, with a popup on hover.
+ * Draws the stops near the user on a map, with a popup on hover that lists
+ * the routes serving that stop.
  *
  * Clicking a stop flies the camera to it at zoom 16. Call
  * {@link removeStopLocationLayers} before calling this again on the same map.
  *
  * @param mapBoxMap - The map to draw on. It must have finished loading.
  * @param stopLocations - The stops to draw.
- * @param routeIds - The routes that serve the stops, listed in every stop's
- *   popup.
  * @param handleStopMarkerClick - Called when the user clicks a stop, with its
  *   map feature. The stop id is in `properties.locid`.
  * @returns The same map, for chaining.
@@ -156,13 +161,8 @@ export function removeCurrentLocationMarkers(mapBoxMap: Map) {
 export function setNearbyStops(
   mapBoxMap: Map,
   stopLocations: NearbyStopLocations,
-  routeIds: string[],
   handleStopMarkerClick: (data: MapboxGeoJSONFeature) => void,
 ) {
-  const isLoaded = mapBoxMap?.loaded();
-  console.log("is map loaded", isLoaded);
-  console.log("setting nearby stops", stopLocations, routeIds);
-
   const features: Array<Feature<Point>> = Object.values(stopLocations).map(
     (stopLocation) => {
       return {
@@ -172,7 +172,6 @@ export function setNearbyStops(
         },
         properties: {
           locid: stopLocation.locid,
-          routeids: routeIds.join(","), // Ensure routeids are included
         },
         type: "Feature",
       };
@@ -241,12 +240,15 @@ export function setNearbyStops(
     }
 
     const t = i18next.getFixedT(null, "maps");
+    const routes = stopRouteNumbers(stop);
     popup
       .setLngLat(coordinates)
       .setDOMContent(
         stopPopupContent(undefined, [
           t("stops.stopId", { id: stop.locid }),
-          t("stops.routes", { routes: routeIds.join(", ") }),
+          ...(routes.length
+            ? [t("stops.routes", { routes: routes.join(", ") })]
+            : []),
         ]),
       )
       .addTo(mapBoxMap);
