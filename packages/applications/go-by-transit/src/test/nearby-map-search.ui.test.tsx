@@ -329,7 +329,6 @@ describe("Nearby route search and location changes", () => {
     expect(setNearbyStops).toHaveBeenLastCalledWith(
       map,
       { 101: stops.location[0] },
-      ["56"],
       expect.any(Function),
     );
   });
@@ -411,7 +410,6 @@ describe("Nearby route search and location changes", () => {
       expect(setNearbyStops).toHaveBeenCalledWith(
         map,
         { 101: stops.location[0] },
-        ["56"],
         expect.any(Function),
       );
       expect(fixture.container.textContent).toContain("Sidebar ready");
