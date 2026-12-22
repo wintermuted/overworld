@@ -30,7 +30,10 @@ import StopLocationViewContainer from "../view/stop/container/StopLocationViewCo
 import StopCatalogView from "../view/stops/StopCatalogView";
 import { ConnectedTripPlannerView } from "../view/tripPlanner/TripPlannerView";
 
-/** Shows the stop page for the stop ID in the URL. */
+/**
+ * Shows the stop page for the stop ID in the URL, including its route tabs
+ * under `route/:routeId`.
+ */
 function StopLocationViewRouter() {
   const { id } = useParams();
 
@@ -77,7 +80,7 @@ export default function RootAppRoutes() {
             <Route path="routes/:id" element={<NearbyRouteDetails />} />
           </Route>
           <Route path="/homepage-backup" element={<Home />} />
-          <Route path="stop/:id" element={<StopLocationViewRouter />} />
+          <Route path="stop/:id/*" element={<StopLocationViewRouter />} />
           <Route path="lines" element={<LinesViewComponent />}>
             <Route path="all" element={<AllLines />} />
             <Route path={`max`} element={<MaxLines />} />
