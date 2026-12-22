@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <!DOCTYPE coverage SYSTEM "http://cobertura.sourceforge.net/xml/coverage-04.dtd">
-<coverage lines-valid="6679" lines-covered="6129" line-rate="0.9176000000000001" branches-valid="6222" branches-covered="5338" branch-rate="0.8579000000000001" timestamp="1797968888130" complexity="0" version="0.1">
+<coverage lines-valid="6679" lines-covered="6143" line-rate="0.9197" branches-valid="6228" branches-covered="5346" branch-rate="0.8583" timestamp="1797973100321" complexity="0" version="0.1">
   <sources>
     <source>/home/runner/work/overworld/overworld</source>
   </sources>
@@ -1430,7 +1430,7 @@
         </class>
       </classes>
     </package>
-    <package name="api.trimet-client.src" line-rate="0.9545" branch-rate="0.8682">
+    <package name="api.trimet-client.src" line-rate="0.9545" branch-rate="0.8687">
       <classes>
         <class name="alertScopes.ts" filename="packages/api/trimet-client/src/alertScopes.ts" line-rate="1" branch-rate="1">
           <methods>
@@ -1527,75 +1527,75 @@
         </class>
         <class name="nearbyGrouping.ts" filename="packages/api/trimet-client/src/nearbyGrouping.ts" line-rate="1" branch-rate="1">
           <methods>
-            <method name="processRoutes" hits="37" signature="()V">
+            <method name="processRoutes" hits="38" signature="()V">
               <lines>
-                <line number="21" hits="37"/>
+                <line number="22" hits="38"/>
               </lines>
             </method>
-            <method name="(anonymous_1)" hits="36" signature="()V">
+            <method name="(anonymous_1)" hits="39" signature="()V">
               <lines>
-                <line number="22" hits="36"/>
+                <line number="23" hits="39"/>
               </lines>
             </method>
-            <method name="(anonymous_2)" hits="36" signature="()V">
+            <method name="(anonymous_2)" hits="39" signature="()V">
               <lines>
-                <line number="23" hits="36"/>
+                <line number="24" hits="39"/>
               </lines>
             </method>
-            <method name="(anonymous_3)" hits="36" signature="()V">
+            <method name="(anonymous_3)" hits="39" signature="()V">
               <lines>
-                <line number="26" hits="36"/>
+                <line number="27" hits="39"/>
               </lines>
             </method>
-            <method name="(anonymous_4)" hits="35" signature="()V">
+            <method name="(anonymous_4)" hits="38" signature="()V">
               <lines>
-                <line number="30" hits="35"/>
+                <line number="31" hits="38"/>
               </lines>
             </method>
             <method name="getNearbyRouteIds" hits="37" signature="()V">
               <lines>
-                <line number="38" hits="37"/>
+                <line number="39" hits="37"/>
               </lines>
             </method>
             <method name="(anonymous_6)" hits="35" signature="()V">
               <lines>
-                <line number="41" hits="35"/>
+                <line number="42" hits="35"/>
               </lines>
             </method>
             <method name="(anonymous_7)" hits="35" signature="()V">
               <lines>
-                <line number="42" hits="35"/>
+                <line number="43" hits="35"/>
               </lines>
             </method>
             <method name="(anonymous_8)" hits="35" signature="()V">
               <lines>
-                <line number="43" hits="35"/>
+                <line number="44" hits="35"/>
               </lines>
             </method>
             <method name="getStopLocations" hits="82" signature="()V">
               <lines>
-                <line number="55" hits="82"/>
+                <line number="56" hits="82"/>
               </lines>
             </method>
             <method name="(anonymous_10)" hits="83" signature="()V">
               <lines>
-                <line number="58" hits="83"/>
+                <line number="59" hits="83"/>
               </lines>
             </method>
           </methods>
           <lines>
-            <line number="22" hits="37" branch="false"/>
-            <line number="23" hits="36" branch="false"/>
-            <line number="25" hits="37" branch="false"/>
-            <line number="27" hits="36" branch="false"/>
-            <line number="30" hits="37" branch="false"/>
-            <line number="41" hits="37" branch="false"/>
-            <line number="42" hits="35" branch="false"/>
+            <line number="23" hits="38" branch="false"/>
+            <line number="24" hits="39" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="26" hits="38" branch="false"/>
+            <line number="28" hits="39" branch="false"/>
+            <line number="31" hits="38" branch="false"/>
+            <line number="42" hits="37" branch="false"/>
             <line number="43" hits="35" branch="false"/>
             <line number="44" hits="35" branch="false"/>
-            <line number="48" hits="35" branch="false"/>
-            <line number="58" hits="82" branch="false"/>
-            <line number="59" hits="83" branch="false"/>
+            <line number="45" hits="35" branch="false"/>
+            <line number="49" hits="35" branch="false"/>
+            <line number="59" hits="82" branch="false"/>
+            <line number="60" hits="83" branch="false"/>
           </lines>
         </class>
         <class name="options.ts" filename="packages/api/trimet-client/src/options.ts" line-rate="0" branch-rate="0">
@@ -1735,7 +1735,7 @@
             </method>
           </methods>
           <lines>
-            <line number="7" hits="58" branch="false"/>
+            <line number="7" hits="60" branch="false"/>
             <line number="53" hits="3" branch="true" condition-coverage="50% (1/2)"/>
             <line number="67" hits="106" branch="true" condition-coverage="100% (4/4)"/>
             <line number="68" hits="13" branch="true" condition-coverage="50% (1/2)"/>
@@ -2426,7 +2426,7 @@
             </method>
           </methods>
           <lines>
-            <line number="3" hits="61" branch="false"/>
+            <line number="3" hits="63" branch="false"/>
             <line number="17" hits="434" branch="true" condition-coverage="100% (2/2)"/>
             <line number="32" hits="44" branch="true" condition-coverage="100% (2/2)"/>
           </lines>
@@ -2661,19 +2661,19 @@
             </method>
           </methods>
           <lines>
-            <line number="3" hits="58" branch="false"/>
-            <line number="5" hits="58" branch="false"/>
-            <line number="15" hits="58" branch="false"/>
-            <line number="25" hits="58" branch="false"/>
-            <line number="35" hits="58" branch="false"/>
-            <line number="45" hits="58" branch="false"/>
-            <line number="55" hits="58" branch="false"/>
-            <line number="65" hits="58" branch="false"/>
-            <line number="75" hits="58" branch="false"/>
-            <line number="85" hits="58" branch="false"/>
-            <line number="95" hits="58" branch="false"/>
-            <line number="105" hits="58" branch="false"/>
-            <line number="115" hits="58" branch="false"/>
+            <line number="3" hits="60" branch="false"/>
+            <line number="5" hits="60" branch="false"/>
+            <line number="15" hits="60" branch="false"/>
+            <line number="25" hits="60" branch="false"/>
+            <line number="35" hits="60" branch="false"/>
+            <line number="45" hits="60" branch="false"/>
+            <line number="55" hits="60" branch="false"/>
+            <line number="65" hits="60" branch="false"/>
+            <line number="75" hits="60" branch="false"/>
+            <line number="85" hits="60" branch="false"/>
+            <line number="95" hits="60" branch="false"/>
+            <line number="105" hits="60" branch="false"/>
+            <line number="115" hits="60" branch="false"/>
             <line number="127" hits="1" branch="false"/>
             <line number="144" hits="1" branch="false"/>
           </lines>
@@ -2682,10 +2682,10 @@
           <methods>
           </methods>
           <lines>
-            <line number="4" hits="60" branch="false"/>
-            <line number="26" hits="60" branch="false"/>
-            <line number="50" hits="60" branch="false"/>
-            <line number="74" hits="60" branch="false"/>
+            <line number="4" hits="62" branch="false"/>
+            <line number="26" hits="62" branch="false"/>
+            <line number="50" hits="62" branch="false"/>
+            <line number="74" hits="62" branch="false"/>
           </lines>
         </class>
         <class name="index.ts" filename="packages/api/trimet-client/src/fixture/index.ts" line-rate="1" branch-rate="1">
@@ -2720,7 +2720,7 @@
           <methods>
           </methods>
           <lines>
-            <line number="4" hits="60" branch="false"/>
+            <line number="4" hits="62" branch="false"/>
           </lines>
         </class>
         <class name="vehicles.ts" filename="packages/api/trimet-client/src/fixture/vehicles.ts" line-rate="0" branch-rate="0">
@@ -2950,19 +2950,19 @@
           <methods>
           </methods>
           <lines>
-            <line number="2" hits="48" branch="false"/>
-            <line number="4" hits="48" branch="false"/>
-            <line number="6" hits="48" branch="false"/>
-            <line number="9" hits="48" branch="false"/>
-            <line number="11" hits="48" branch="false"/>
-            <line number="13" hits="48" branch="false"/>
-            <line number="15" hits="48" branch="false"/>
-            <line number="17" hits="48" branch="false"/>
-            <line number="19" hits="48" branch="false"/>
-            <line number="21" hits="48" branch="false"/>
-            <line number="23" hits="48" branch="false"/>
-            <line number="25" hits="48" branch="false"/>
-            <line number="28" hits="48" branch="false"/>
+            <line number="2" hits="49" branch="false"/>
+            <line number="4" hits="49" branch="false"/>
+            <line number="6" hits="49" branch="false"/>
+            <line number="9" hits="49" branch="false"/>
+            <line number="11" hits="49" branch="false"/>
+            <line number="13" hits="49" branch="false"/>
+            <line number="15" hits="49" branch="false"/>
+            <line number="17" hits="49" branch="false"/>
+            <line number="19" hits="49" branch="false"/>
+            <line number="21" hits="49" branch="false"/>
+            <line number="23" hits="49" branch="false"/>
+            <line number="25" hits="49" branch="false"/>
+            <line number="28" hits="49" branch="false"/>
           </lines>
         </class>
         <class name="plannerRouteColors.ts" filename="packages/applications/go-by-transit/src/api/trimet/plannerRouteColors.ts" line-rate="1" branch-rate="1">
@@ -3472,17 +3472,17 @@
         </class>
         <class name="RouteIndicator.tsx" filename="packages/applications/go-by-transit/src/component/route/RouteIndicator.tsx" line-rate="1" branch-rate="1">
           <methods>
-            <method name="RouteIndicator" hits="121" signature="()V">
+            <method name="RouteIndicator" hits="124" signature="()V">
               <lines>
-                <line number="23" hits="121"/>
+                <line number="23" hits="124"/>
               </lines>
             </method>
           </methods>
           <lines>
-            <line number="29" hits="121" branch="false"/>
-            <line number="35" hits="121" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="29" hits="124" branch="false"/>
+            <line number="35" hits="124" branch="true" condition-coverage="100% (2/2)"/>
             <line number="36" hits="21" branch="false"/>
-            <line number="38" hits="100" branch="false"/>
+            <line number="38" hits="103" branch="false"/>
           </lines>
         </class>
         <class name="RouteListItem.tsx" filename="packages/applications/go-by-transit/src/component/route/RouteListItem.tsx" line-rate="0.23800000000000002" branch-rate="0.07139999999999999">
@@ -4965,7 +4965,7 @@
         </class>
       </classes>
     </package>
-    <package name="applications.go-by-transit.src.view.home" line-rate="0.6633" branch-rate="0.6274000000000001">
+    <package name="applications.go-by-transit.src.view.home" line-rate="0.8019" branch-rate="0.6792">
       <classes>
         <class name="AllAlertsCard.tsx" filename="packages/applications/go-by-transit/src/view/home/AllAlertsCard.tsx" line-rate="0.6666" branch-rate="1">
           <methods>
@@ -4991,74 +4991,74 @@
             <line number="24" hits="0" branch="false"/>
           </lines>
         </class>
-        <class name="BookmarksCard.tsx" filename="packages/applications/go-by-transit/src/view/home/BookmarksCard.tsx" line-rate="0" branch-rate="0">
+        <class name="BookmarksCard.tsx" filename="packages/applications/go-by-transit/src/view/home/BookmarksCard.tsx" line-rate="1" branch-rate="1">
           <methods>
-            <method name="BookmarkItemRoutes" hits="0" signature="()V">
+            <method name="BookmarkItemRoutes" hits="1" signature="()V">
               <lines>
-                <line number="44" hits="0"/>
+                <line number="44" hits="1"/>
               </lines>
             </method>
-            <method name="(anonymous_1)" hits="0" signature="()V">
+            <method name="(anonymous_1)" hits="2" signature="()V">
               <lines>
-                <line number="51" hits="0"/>
+                <line number="51" hits="2"/>
               </lines>
             </method>
-            <method name="(anonymous_2)" hits="0" signature="()V">
+            <method name="(anonymous_2)" hits="1" signature="()V">
               <lines>
-                <line number="54" hits="0"/>
+                <line number="54" hits="1"/>
               </lines>
             </method>
-            <method name="BookmarkItem" hits="0" signature="()V">
+            <method name="BookmarkItem" hits="2" signature="()V">
               <lines>
-                <line number="68" hits="0"/>
+                <line number="68" hits="2"/>
               </lines>
             </method>
-            <method name="Bookmark" hits="0" signature="()V">
+            <method name="Bookmark" hits="2" signature="()V">
               <lines>
-                <line number="96" hits="0"/>
+                <line number="96" hits="2"/>
               </lines>
             </method>
-            <method name="(anonymous_5)" hits="0" signature="()V">
+            <method name="(anonymous_5)" hits="1" signature="()V">
               <lines>
-                <line number="99" hits="0"/>
+                <line number="99" hits="1"/>
               </lines>
             </method>
-            <method name="(anonymous_6)" hits="0" signature="()V">
+            <method name="(anonymous_6)" hits="1" signature="()V">
               <lines>
-                <line number="106" hits="0"/>
+                <line number="106" hits="1"/>
               </lines>
             </method>
-            <method name="getBookmarkedStops" hits="0" signature="()V">
+            <method name="getBookmarkedStops" hits="1" signature="()V">
               <lines>
-                <line number="120" hits="0"/>
+                <line number="120" hits="1"/>
               </lines>
             </method>
-            <method name="(anonymous_8)" hits="0" signature="()V">
+            <method name="(anonymous_8)" hits="1" signature="()V">
               <lines>
-                <line number="121" hits="0"/>
+                <line number="121" hits="1"/>
               </lines>
             </method>
-            <method name="BookmarksCard" hits="0" signature="()V">
+            <method name="BookmarksCard" hits="1" signature="()V">
               <lines>
-                <line number="136" hits="0"/>
+                <line number="136" hits="1"/>
               </lines>
             </method>
           </methods>
           <lines>
-            <line number="49" hits="0" branch="false"/>
-            <line number="52" hits="0" branch="false"/>
-            <line number="55" hits="0" branch="false"/>
-            <line number="69" hits="0" branch="false"/>
-            <line number="97" hits="0" branch="false"/>
-            <line number="99" hits="0" branch="false"/>
-            <line number="100" hits="0" branch="false"/>
-            <line number="106" hits="0" branch="false"/>
-            <line number="107" hits="0" branch="false"/>
-            <line number="111" hits="0" branch="false"/>
-            <line number="121" hits="0" branch="false"/>
-            <line number="122" hits="0" branch="false"/>
-            <line number="137" hits="0" branch="false"/>
-            <line number="138" hits="0" branch="false"/>
+            <line number="49" hits="1" branch="false"/>
+            <line number="52" hits="2" branch="false"/>
+            <line number="55" hits="1" branch="false"/>
+            <line number="69" hits="2" branch="false"/>
+            <line number="97" hits="2" branch="false"/>
+            <line number="99" hits="2" branch="false"/>
+            <line number="100" hits="1" branch="false"/>
+            <line number="106" hits="1" branch="false"/>
+            <line number="107" hits="1" branch="false"/>
+            <line number="111" hits="2" branch="false"/>
+            <line number="121" hits="1" branch="false"/>
+            <line number="122" hits="1" branch="false"/>
+            <line number="137" hits="1" branch="false"/>
+            <line number="138" hits="1" branch="false"/>
           </lines>
         </class>
         <class name="Home.tsx" filename="packages/applications/go-by-transit/src/view/home/Home.tsx" line-rate="0.6153" branch-rate="0.5">
@@ -6204,7 +6204,7 @@
         </class>
       </classes>
     </package>
-    <package name="applications.go-by-transit.src.view.nearby.components" line-rate="0.9279000000000001" branch-rate="0.8793000000000001">
+    <package name="applications.go-by-transit.src.view.nearby.components" line-rate="0.9279000000000001" branch-rate="0.8795000000000001">
       <classes>
         <class name="FollowedVehicleTrip.tsx" filename="packages/applications/go-by-transit/src/view/nearby/components/FollowedVehicleTrip.tsx" line-rate="1" branch-rate="0.7777">
           <methods>
@@ -8558,9 +8558,9 @@
                 <line number="286" hits="11"/>
               </lines>
             </method>
-            <method name="(anonymous_20)" hits="11" signature="()V">
+            <method name="(anonymous_20)" hits="10" signature="()V">
               <lines>
-                <line number="290" hits="11"/>
+                <line number="290" hits="10"/>
               </lines>
             </method>
             <method name="routeInfoSearch" hits="52" signature="()V">
@@ -8761,26 +8761,26 @@
             <line number="15" hits="224" branch="false"/>
           </lines>
         </class>
-        <class name="NearbyStops.tsx" filename="packages/applications/go-by-transit/src/view/nearby/components/NearbyStops.tsx" line-rate="0.9629000000000001" branch-rate="0.9062">
+        <class name="NearbyStops.tsx" filename="packages/applications/go-by-transit/src/view/nearby/components/NearbyStops.tsx" line-rate="0.9629000000000001" branch-rate="0.9117000000000001">
           <methods>
-            <method name="getRouteDirections" hits="66" signature="()V">
+            <method name="getRouteDirections" hits="68" signature="()V">
               <lines>
-                <line number="37" hits="66"/>
+                <line number="37" hits="68"/>
               </lines>
             </method>
-            <method name="(anonymous_1)" hits="68" signature="()V">
+            <method name="(anonymous_1)" hits="70" signature="()V">
               <lines>
-                <line number="42" hits="68"/>
+                <line number="42" hits="70"/>
               </lines>
             </method>
-            <method name="NearbyStops" hits="23" signature="()V">
+            <method name="NearbyStops" hits="25" signature="()V">
               <lines>
-                <line number="105" hits="23"/>
+                <line number="105" hits="25"/>
               </lines>
             </method>
-            <method name="(anonymous_3)" hits="15" signature="()V">
+            <method name="(anonymous_3)" hits="16" signature="()V">
               <lines>
-                <line number="126" hits="15"/>
+                <line number="126" hits="16"/>
               </lines>
             </method>
             <method name="(anonymous_4)" hits="7" signature="()V">
@@ -8788,9 +8788,9 @@
                 <line number="136" hits="7"/>
               </lines>
             </method>
-            <method name="(anonymous_5)" hits="64" signature="()V">
+            <method name="(anonymous_5)" hits="68" signature="()V">
               <lines>
-                <line number="175" hits="64"/>
+                <line number="175" hits="68"/>
               </lines>
             </method>
             <method name="(anonymous_6)" hits="4" signature="()V">
@@ -8813,40 +8813,40 @@
                 <line number="182" hits="2"/>
               </lines>
             </method>
-            <method name="(anonymous_10)" hits="66" signature="()V">
+            <method name="(anonymous_10)" hits="68" signature="()V">
               <lines>
-                <line number="205" hits="66"/>
+                <line number="206" hits="68"/>
               </lines>
             </method>
           </methods>
           <lines>
             <line number="31" hits="13" branch="false"/>
-            <line number="42" hits="66" branch="false"/>
-            <line number="43" hits="68" branch="false"/>
-            <line number="115" hits="23" branch="false"/>
-            <line number="116" hits="23" branch="false"/>
-            <line number="117" hits="23" branch="false"/>
-            <line number="120" hits="23" branch="false"/>
-            <line number="126" hits="23" branch="false"/>
-            <line number="127" hits="15" branch="false"/>
-            <line number="130" hits="23" branch="true" condition-coverage="50% (1/2)"/>
+            <line number="42" hits="68" branch="false"/>
+            <line number="43" hits="70" branch="false"/>
+            <line number="115" hits="25" branch="false"/>
+            <line number="116" hits="25" branch="false"/>
+            <line number="117" hits="25" branch="false"/>
+            <line number="120" hits="25" branch="false"/>
+            <line number="126" hits="25" branch="false"/>
+            <line number="127" hits="16" branch="false"/>
+            <line number="130" hits="25" branch="true" condition-coverage="50% (1/2)"/>
             <line number="131" hits="0" branch="false"/>
-            <line number="134" hits="23" branch="false"/>
-            <line number="135" hits="23" branch="true" condition-coverage="100% (4/4)"/>
+            <line number="134" hits="25" branch="false"/>
+            <line number="135" hits="25" branch="true" condition-coverage="100% (4/4)"/>
             <line number="136" hits="2" branch="false"/>
             <line number="137" hits="7" branch="false"/>
             <line number="138" hits="7" branch="false"/>
             <line number="140" hits="7" branch="true" condition-coverage="100% (2/2)"/>
             <line number="142" hits="7" branch="true" condition-coverage="100% (2/2)"/>
             <line number="143" hits="7" branch="true" condition-coverage="100% (2/2)"/>
-            <line number="147" hits="23" branch="false"/>
-            <line number="176" hits="64" branch="false"/>
+            <line number="147" hits="25" branch="false"/>
+            <line number="176" hits="68" branch="false"/>
             <line number="179" hits="4" branch="false"/>
             <line number="180" hits="1" branch="false"/>
             <line number="181" hits="3" branch="false"/>
             <line number="183" hits="2" branch="true" condition-coverage="100% (2/2)"/>
             <line number="187" hits="1" branch="false"/>
-            <line number="206" hits="66" branch="false"/>
+            <line number="207" hits="68" branch="false"/>
           </lines>
         </class>
         <class name="NearbyStopsDetail.tsx" filename="packages/applications/go-by-transit/src/view/nearby/components/NearbyStopsDetail.tsx" line-rate="0.9767" branch-rate="0.9309999999999999">
@@ -10913,23 +10913,23 @@
         </class>
         <class name="NearbySubNav.tsx" filename="packages/applications/go-by-transit/src/view/nearby/components/common/NearbySubNav.tsx" line-rate="1" branch-rate="1">
           <methods>
-            <method name="NearbySubNav" hits="133" signature="()V">
+            <method name="NearbySubNav" hits="135" signature="()V">
               <lines>
-                <line number="17" hits="133"/>
+                <line number="17" hits="135"/>
               </lines>
             </method>
-            <method name="(anonymous_1)" hits="268" signature="()V">
+            <method name="(anonymous_1)" hits="272" signature="()V">
               <lines>
-                <line number="20" hits="268"/>
+                <line number="20" hits="272"/>
               </lines>
             </method>
           </methods>
           <lines>
-            <line number="18" hits="133" branch="false"/>
-            <line number="19" hits="133" branch="false"/>
-            <line number="20" hits="133" branch="false"/>
-            <line number="21" hits="268" branch="true" condition-coverage="100% (2/2)"/>
-            <line number="23" hits="133" branch="false"/>
+            <line number="18" hits="135" branch="false"/>
+            <line number="19" hits="135" branch="false"/>
+            <line number="20" hits="135" branch="false"/>
+            <line number="21" hits="272" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="23" hits="135" branch="false"/>
           </lines>
         </class>
         <class name="RouteStopInfo.tsx" filename="packages/applications/go-by-transit/src/view/nearby/components/common/RouteStopInfo.tsx" line-rate="1" branch-rate="1">
@@ -11300,15 +11300,15 @@
         </class>
         <class name="WalkingDistance.tsx" filename="packages/applications/go-by-transit/src/view/nearby/components/common/WalkingDistance.tsx" line-rate="1" branch-rate="1">
           <methods>
-            <method name="WalkingDistance" hits="249" signature="()V">
+            <method name="WalkingDistance" hits="253" signature="()V">
               <lines>
-                <line number="15" hits="249"/>
+                <line number="15" hits="253"/>
               </lines>
             </method>
           </methods>
           <lines>
-            <line number="26" hits="249" branch="false"/>
-            <line number="27" hits="249" branch="false"/>
+            <line number="26" hits="253" branch="false"/>
+            <line number="27" hits="253" branch="false"/>
           </lines>
         </class>
       </classes>
@@ -11579,31 +11579,31 @@
         </class>
         <class name="turfUtils.ts" filename="packages/applications/go-by-transit/src/view/nearby/util/turfUtils.ts" line-rate="1" branch-rate="1">
           <methods>
-            <method name="getDistance" hits="469" signature="()V">
+            <method name="getDistance" hits="473" signature="()V">
               <lines>
-                <line number="9" hits="469"/>
+                <line number="9" hits="473"/>
               </lines>
             </method>
           </methods>
           <lines>
-            <line number="13" hits="469" branch="false"/>
+            <line number="13" hits="473" branch="false"/>
           </lines>
         </class>
         <class name="useStopHighlight.ts" filename="packages/applications/go-by-transit/src/view/nearby/util/useStopHighlight.ts" line-rate="1" branch-rate="1">
           <methods>
-            <method name="useStopHighlight" hits="271" signature="()V">
+            <method name="useStopHighlight" hits="273" signature="()V">
               <lines>
-                <line number="12" hits="271"/>
+                <line number="12" hits="273"/>
               </lines>
             </method>
-            <method name="(anonymous_1)" hits="171" signature="()V">
+            <method name="(anonymous_1)" hits="173" signature="()V">
               <lines>
-                <line number="15" hits="171"/>
+                <line number="15" hits="173"/>
               </lines>
             </method>
-            <method name="(anonymous_2)" hits="72" signature="()V">
+            <method name="(anonymous_2)" hits="73" signature="()V">
               <lines>
-                <line number="21" hits="72"/>
+                <line number="21" hits="73"/>
               </lines>
             </method>
             <method name="hoverStop" hits="20" signature="()V">
@@ -11618,18 +11618,18 @@
             </method>
           </methods>
           <lines>
-            <line number="13" hits="271" branch="false"/>
-            <line number="14" hits="271" branch="false"/>
-            <line number="15" hits="271" branch="false"/>
-            <line number="16" hits="171" branch="false"/>
-            <line number="17" hits="171" branch="false"/>
-            <line number="18" hits="171" branch="false"/>
-            <line number="21" hits="271" branch="false"/>
+            <line number="13" hits="273" branch="false"/>
+            <line number="14" hits="273" branch="false"/>
+            <line number="15" hits="273" branch="false"/>
+            <line number="16" hits="173" branch="false"/>
+            <line number="17" hits="173" branch="false"/>
+            <line number="18" hits="173" branch="false"/>
+            <line number="21" hits="273" branch="false"/>
             <line number="24" hits="20" branch="false"/>
             <line number="25" hits="20" branch="true" condition-coverage="100% (2/2)"/>
             <line number="29" hits="9" branch="false"/>
             <line number="30" hits="9" branch="true" condition-coverage="100% (2/2)"/>
-            <line number="33" hits="271" branch="false"/>
+            <line number="33" hits="273" branch="false"/>
           </lines>
         </class>
         <class name="useVehiclePositions.ts" filename="packages/applications/go-by-transit/src/view/nearby/util/useVehiclePositions.ts" line-rate="1" branch-rate="0.75">
@@ -11713,14 +11713,14 @@
         </class>
         <class name="useWalkingEstimates.ts" filename="packages/applications/go-by-transit/src/view/nearby/util/useWalkingEstimates.ts" line-rate="1" branch-rate="1">
           <methods>
-            <method name="useWalkingEstimates" hits="131" signature="()V">
+            <method name="useWalkingEstimates" hits="133" signature="()V">
               <lines>
-                <line number="15" hits="131"/>
+                <line number="15" hits="133"/>
               </lines>
             </method>
           </methods>
           <lines>
-            <line number="20" hits="131" branch="false"/>
+            <line number="20" hits="133" branch="false"/>
           </lines>
         </class>
       </classes>
@@ -13269,7 +13269,7 @@
           <methods>
           </methods>
           <lines>
-            <line number="4" hits="135" branch="false"/>
+            <line number="4" hits="136" branch="false"/>
           </lines>
         </class>
         <class name="consts.ts" filename="packages/geography/maps/src/consts.ts" line-rate="1" branch-rate="1">
@@ -14793,7 +14793,7 @@
           <methods>
           </methods>
           <lines>
-            <line number="6" hits="135" branch="false"/>
+            <line number="6" hits="136" branch="false"/>
           </lines>
         </class>
         <class name="mapboxLocale.ts" filename="packages/geography/maps/src/i18n/mapboxLocale.ts" line-rate="1" branch-rate="1">
@@ -16227,7 +16227,7 @@
             </method>
           </methods>
           <lines>
-            <line number="17" hits="79" branch="false"/>
+            <line number="17" hits="80" branch="false"/>
             <line number="42" hits="824" branch="true" condition-coverage="100% (2/2)"/>
             <line number="43" hits="786" branch="true" condition-coverage="75% (3/4)"/>
             <line number="44" hits="785" branch="false"/>
@@ -16246,7 +16246,7 @@
             <line number="120" hits="259" branch="true" condition-coverage="100% (2/2)"/>
             <line number="144" hits="16" branch="true" condition-coverage="100% (2/2)"/>
             <line number="145" hits="12" branch="true" condition-coverage="100% (2/2)"/>
-            <line number="195" hits="79" branch="false"/>
+            <line number="195" hits="80" branch="false"/>
             <line number="218" hits="1183" branch="false"/>
             <line number="219" hits="1183" branch="true" condition-coverage="33.33333333333333% (1/3)"/>
             <line number="220" hits="1183" branch="false"/>
@@ -16268,7 +16268,7 @@
             <line number="293" hits="2" branch="false"/>
             <line number="298" hits="8" branch="false"/>
             <line number="304" hits="8" branch="false"/>
-            <line number="312" hits="79" branch="false"/>
+            <line number="312" hits="80" branch="false"/>
             <line number="320" hits="1175" branch="false"/>
             <line number="321" hits="1175" branch="false"/>
             <line number="331" hits="1175" branch="true" condition-coverage="100% (2/2)"/>
@@ -16306,18 +16306,18 @@
         </class>
         <class name="WalkingDistance.tsx" filename="packages/presentation/ui/src/WalkingDistance.tsx" line-rate="1" branch-rate="1">
           <methods>
-            <method name="WalkingDistance" hits="258" signature="()V">
+            <method name="WalkingDistance" hits="262" signature="()V">
               <lines>
-                <line number="40" hits="258"/>
+                <line number="40" hits="262"/>
               </lines>
             </method>
           </methods>
           <lines>
-            <line number="47" hits="258" branch="false"/>
-            <line number="48" hits="258" branch="false"/>
-            <line number="49" hits="258" branch="true" condition-coverage="100% (4/4)"/>
+            <line number="47" hits="262" branch="false"/>
+            <line number="48" hits="262" branch="false"/>
+            <line number="49" hits="262" branch="true" condition-coverage="100% (4/4)"/>
             <line number="50" hits="27" branch="false"/>
-            <line number="70" hits="231" branch="false"/>
+            <line number="70" hits="235" branch="false"/>
           </lines>
         </class>
         <class name="alerts.ts" filename="packages/presentation/ui/src/alerts.ts" line-rate="0" branch-rate="0">
@@ -16330,7 +16330,7 @@
           <methods>
           </methods>
           <lines>
-            <line number="4" hits="135" branch="false"/>
+            <line number="4" hits="136" branch="false"/>
           </lines>
         </class>
         <class name="index.ts" filename="packages/presentation/ui/src/index.ts" line-rate="0" branch-rate="0">
@@ -16391,8 +16391,8 @@
             </method>
           </methods>
           <lines>
-            <line number="14" hits="80" branch="false"/>
-            <line number="16" hits="80" branch="false"/>
+            <line number="14" hits="81" branch="false"/>
+            <line number="16" hits="81" branch="false"/>
             <line number="25" hits="16" branch="false"/>
             <line number="26" hits="16" branch="false"/>
             <line number="27" hits="16" branch="true" condition-coverage="100% (2/2)"/>
@@ -16772,7 +16772,7 @@
           <methods>
           </methods>
           <lines>
-            <line number="17" hits="135" branch="false"/>
+            <line number="17" hits="136" branch="false"/>
           </lines>
         </class>
       </classes>
@@ -16783,77 +16783,77 @@
           <methods>
           </methods>
           <lines>
-            <line number="2" hits="135" branch="false"/>
+            <line number="2" hits="136" branch="false"/>
           </lines>
         </class>
         <class name="common.ts" filename="packages/presentation/ui/src/i18n/en/common.ts" line-rate="1" branch-rate="1">
           <methods>
           </methods>
           <lines>
-            <line number="2" hits="135" branch="false"/>
+            <line number="2" hits="136" branch="false"/>
           </lines>
         </class>
         <class name="journeys.ts" filename="packages/presentation/ui/src/i18n/en/journeys.ts" line-rate="1" branch-rate="1">
           <methods>
           </methods>
           <lines>
-            <line number="2" hits="135" branch="false"/>
+            <line number="2" hits="136" branch="false"/>
           </lines>
         </class>
         <class name="places.ts" filename="packages/presentation/ui/src/i18n/en/places.ts" line-rate="1" branch-rate="1">
           <methods>
           </methods>
           <lines>
-            <line number="2" hits="135" branch="false"/>
+            <line number="2" hits="136" branch="false"/>
           </lines>
         </class>
         <class name="search.ts" filename="packages/presentation/ui/src/i18n/en/search.ts" line-rate="1" branch-rate="1">
           <methods>
           </methods>
           <lines>
-            <line number="2" hits="135" branch="false"/>
+            <line number="2" hits="136" branch="false"/>
           </lines>
         </class>
         <class name="select.ts" filename="packages/presentation/ui/src/i18n/en/select.ts" line-rate="1" branch-rate="1">
           <methods>
           </methods>
           <lines>
-            <line number="5" hits="135" branch="false"/>
+            <line number="5" hits="136" branch="false"/>
           </lines>
         </class>
         <class name="settings.ts" filename="packages/presentation/ui/src/i18n/en/settings.ts" line-rate="1" branch-rate="1">
           <methods>
           </methods>
           <lines>
-            <line number="2" hits="135" branch="false"/>
+            <line number="2" hits="136" branch="false"/>
           </lines>
         </class>
         <class name="time.ts" filename="packages/presentation/ui/src/i18n/en/time.ts" line-rate="1" branch-rate="1">
           <methods>
           </methods>
           <lines>
-            <line number="2" hits="135" branch="false"/>
+            <line number="2" hits="136" branch="false"/>
           </lines>
         </class>
         <class name="transit.ts" filename="packages/presentation/ui/src/i18n/en/transit.ts" line-rate="1" branch-rate="1">
           <methods>
           </methods>
           <lines>
-            <line number="2" hits="135" branch="false"/>
+            <line number="2" hits="136" branch="false"/>
           </lines>
         </class>
         <class name="vehicles.ts" filename="packages/presentation/ui/src/i18n/en/vehicles.ts" line-rate="1" branch-rate="1">
           <methods>
           </methods>
           <lines>
-            <line number="2" hits="135" branch="false"/>
+            <line number="2" hits="136" branch="false"/>
           </lines>
         </class>
         <class name="walking.ts" filename="packages/presentation/ui/src/i18n/en/walking.ts" line-rate="1" branch-rate="1">
           <methods>
           </methods>
           <lines>
-            <line number="2" hits="135" branch="false"/>
+            <line number="2" hits="136" branch="false"/>
           </lines>
         </class>
       </classes>
@@ -17552,7 +17552,7 @@
             <line number="102" hits="32" branch="false"/>
             <line number="105" hits="26" branch="true" condition-coverage="100% (2/2)"/>
             <line number="116" hits="27" branch="false"/>
-            <line number="124" hits="39" branch="false"/>
+            <line number="124" hits="40" branch="false"/>
             <line number="139" hits="13" branch="false"/>
             <line number="140" hits="13" branch="false"/>
             <line number="167" hits="600" branch="false"/>
@@ -17919,11 +17919,11 @@
             </method>
           </methods>
           <lines>
-            <line number="28" hits="33" branch="false"/>
-            <line number="29" hits="33" branch="false"/>
-            <line number="30" hits="33" branch="false"/>
-            <line number="31" hits="33" branch="false"/>
-            <line number="32" hits="33" branch="false"/>
+            <line number="28" hits="34" branch="false"/>
+            <line number="29" hits="34" branch="false"/>
+            <line number="30" hits="34" branch="false"/>
+            <line number="31" hits="34" branch="false"/>
+            <line number="32" hits="34" branch="false"/>
             <line number="41" hits="19" branch="true" condition-coverage="75% (3/4)"/>
             <line number="43" hits="11" branch="false"/>
             <line number="45" hits="4" branch="false"/>
@@ -17935,7 +17935,7 @@
             <line number="62" hits="13" branch="false"/>
             <line number="63" hits="13" branch="false"/>
             <line number="71" hits="13" branch="false"/>
-            <line number="95" hits="33" branch="false"/>
+            <line number="95" hits="34" branch="false"/>
             <line number="99" hits="253" branch="false"/>
             <line number="107" hits="232" branch="false"/>
             <line number="109" hits="234" branch="false"/>
@@ -18010,18 +18010,18 @@
         </class>
         <class name="RouteIndicator.tsx" filename="packages/presentation/ui/src/transit/RouteIndicator.tsx" line-rate="1" branch-rate="1">
           <methods>
-            <method name="RouteIndicator" hits="124" signature="()V">
+            <method name="RouteIndicator" hits="127" signature="()V">
               <lines>
-                <line number="22" hits="124"/>
+                <line number="22" hits="127"/>
               </lines>
             </method>
           </methods>
           <lines>
-            <line number="27" hits="124" branch="false"/>
-            <line number="28" hits="124" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="27" hits="127" branch="false"/>
+            <line number="28" hits="127" branch="true" condition-coverage="100% (2/2)"/>
             <line number="29" hits="8" branch="false"/>
-            <line number="38" hits="116" branch="true" condition-coverage="100% (4/4)"/>
-            <line number="39" hits="115" branch="false"/>
+            <line number="38" hits="119" branch="true" condition-coverage="100% (4/4)"/>
+            <line number="39" hits="118" branch="false"/>
           </lines>
         </class>
         <class name="StopLocationIndicator.tsx" filename="packages/presentation/ui/src/transit/StopLocationIndicator.tsx" line-rate="1" branch-rate="1">
@@ -18668,14 +18668,14 @@
       <classes>
         <class name="distance.ts" filename="packages/util/i18n/src/distance.ts" line-rate="1" branch-rate="0.9229999999999999">
           <methods>
-            <method name="measurementSystem" hits="412" signature="()V">
+            <method name="measurementSystem" hits="416" signature="()V">
               <lines>
-                <line number="24" hits="412"/>
+                <line number="24" hits="416"/>
               </lines>
             </method>
-            <method name="formatDistance" hits="405" signature="()V">
+            <method name="formatDistance" hits="409" signature="()V">
               <lines>
-                <line number="47" hits="405"/>
+                <line number="47" hits="409"/>
               </lines>
             </method>
             <method name="(anonymous_2)" hits="7" signature="()V">
@@ -18685,32 +18685,32 @@
             </method>
           </methods>
           <lines>
-            <line number="10" hits="135" branch="false"/>
-            <line number="13" hits="135" branch="false"/>
-            <line number="15" hits="135" branch="false"/>
-            <line number="26" hits="412" branch="false"/>
-            <line number="27" hits="412" branch="false"/>
+            <line number="10" hits="136" branch="false"/>
+            <line number="13" hits="136" branch="false"/>
+            <line number="15" hits="136" branch="false"/>
+            <line number="26" hits="416" branch="false"/>
+            <line number="27" hits="416" branch="false"/>
             <line number="29" hits="1" branch="false"/>
-            <line number="31" hits="412" branch="true" condition-coverage="100% (4/4)"/>
+            <line number="31" hits="416" branch="true" condition-coverage="100% (4/4)"/>
             <line number="53" hits="7" branch="false"/>
-            <line number="55" hits="405" branch="true" condition-coverage="50% (1/2)"/>
-            <line number="56" hits="405" branch="false"/>
-            <line number="57" hits="405" branch="true" condition-coverage="100% (2/2)"/>
-            <line number="58" hits="400" branch="false"/>
-            <line number="59" hits="400" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="55" hits="409" branch="true" condition-coverage="50% (1/2)"/>
+            <line number="56" hits="409" branch="false"/>
+            <line number="57" hits="409" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="58" hits="404" branch="false"/>
+            <line number="59" hits="404" branch="true" condition-coverage="100% (2/2)"/>
             <line number="68" hits="5" branch="true" condition-coverage="100% (2/2)"/>
           </lines>
         </class>
         <class name="documentLanguage.ts" filename="packages/util/i18n/src/documentLanguage.ts" line-rate="1" branch-rate="0.6666">
           <methods>
-            <method name="syncDocumentLanguage" hits="136" signature="()V">
+            <method name="syncDocumentLanguage" hits="137" signature="()V">
               <lines>
-                <line number="15" hits="136"/>
+                <line number="15" hits="137"/>
               </lines>
             </method>
-            <method name="(anonymous_1)" hits="150" signature="()V">
+            <method name="(anonymous_1)" hits="151" signature="()V">
               <lines>
-                <line number="19" hits="150"/>
+                <line number="19" hits="151"/>
               </lines>
             </method>
             <method name="(anonymous_2)" hits="1" signature="()V">
@@ -18720,25 +18720,25 @@
             </method>
           </methods>
           <lines>
-            <line number="19" hits="136" branch="false"/>
-            <line number="20" hits="150" branch="true" condition-coverage="50% (1/2)"/>
-            <line number="21" hits="150" branch="false"/>
-            <line number="22" hits="150" branch="false"/>
-            <line number="24" hits="136" branch="false"/>
-            <line number="25" hits="136" branch="false"/>
-            <line number="26" hits="136" branch="false"/>
+            <line number="19" hits="137" branch="false"/>
+            <line number="20" hits="151" branch="true" condition-coverage="50% (1/2)"/>
+            <line number="21" hits="151" branch="false"/>
+            <line number="22" hits="151" branch="false"/>
+            <line number="24" hits="137" branch="false"/>
+            <line number="25" hits="137" branch="false"/>
+            <line number="26" hits="137" branch="false"/>
           </lines>
         </class>
         <class name="documentTitle.ts" filename="packages/util/i18n/src/documentTitle.ts" line-rate="1" branch-rate="1">
           <methods>
-            <method name="syncDocumentTitle" hits="135" signature="()V">
+            <method name="syncDocumentTitle" hits="136" signature="()V">
               <lines>
-                <line number="21" hits="135"/>
+                <line number="21" hits="136"/>
               </lines>
             </method>
-            <method name="(anonymous_1)" hits="147" signature="()V">
+            <method name="(anonymous_1)" hits="148" signature="()V">
               <lines>
-                <line number="26" hits="147"/>
+                <line number="26" hits="148"/>
               </lines>
             </method>
             <method name="(anonymous_2)" hits="0" signature="()V">
@@ -18748,33 +18748,33 @@
             </method>
           </methods>
           <lines>
-            <line number="26" hits="135" branch="false"/>
-            <line number="27" hits="147" branch="false"/>
-            <line number="29" hits="135" branch="false"/>
-            <line number="30" hits="135" branch="false"/>
-            <line number="31" hits="135" branch="false"/>
+            <line number="26" hits="136" branch="false"/>
+            <line number="27" hits="148" branch="false"/>
+            <line number="29" hits="136" branch="false"/>
+            <line number="30" hits="136" branch="false"/>
+            <line number="31" hits="136" branch="false"/>
           </lines>
         </class>
         <class name="formatters.ts" filename="packages/util/i18n/src/formatters.ts" line-rate="0.909" branch-rate="0.6">
           <methods>
-            <method name="cached" hits="3247" signature="()V">
+            <method name="cached" hits="3255" signature="()V">
               <lines>
-                <line number="60" hits="3247"/>
+                <line number="60" hits="3255"/>
               </lines>
             </method>
-            <method name="createFormatters" hits="820" signature="()V">
+            <method name="createFormatters" hits="824" signature="()V">
               <lines>
-                <line number="81" hits="820"/>
+                <line number="81" hits="824"/>
               </lines>
             </method>
-            <method name="(anonymous_2)" hits="2467" signature="()V">
+            <method name="(anonymous_2)" hits="2471" signature="()V">
               <lines>
-                <line number="88" hits="2467"/>
+                <line number="88" hits="2471"/>
               </lines>
             </method>
-            <method name="(anonymous_3)" hits="146" signature="()V">
+            <method name="(anonymous_3)" hits="147" signature="()V">
               <lines>
-                <line number="91" hits="146"/>
+                <line number="91" hits="147"/>
               </lines>
             </method>
             <method name="(anonymous_4)" hits="347" signature="()V">
@@ -18807,45 +18807,45 @@
                 <line number="111" hits="27"/>
               </lines>
             </method>
-            <method name="(anonymous_10)" hits="398" signature="()V">
+            <method name="(anonymous_10)" hits="402" signature="()V">
               <lines>
-                <line number="114" hits="398"/>
+                <line number="114" hits="402"/>
               </lines>
             </method>
-            <method name="(anonymous_11)" hits="398" signature="()V">
+            <method name="(anonymous_11)" hits="402" signature="()V">
               <lines>
-                <line number="115" hits="398"/>
+                <line number="115" hits="402"/>
               </lines>
             </method>
-            <method name="(anonymous_12)" hits="105" signature="()V">
+            <method name="(anonymous_12)" hits="106" signature="()V">
               <lines>
-                <line number="118" hits="105"/>
+                <line number="118" hits="106"/>
               </lines>
             </method>
           </methods>
           <lines>
-            <line number="65" hits="3247" branch="true" condition-coverage="100% (2/2)"/>
-            <line number="66" hits="3247" branch="false"/>
-            <line number="67" hits="3247" branch="true" condition-coverage="100% (2/2)"/>
-            <line number="68" hits="327" branch="false"/>
-            <line number="69" hits="327" branch="false"/>
-            <line number="70" hits="327" branch="false"/>
-            <line number="82" hits="820" branch="false"/>
-            <line number="83" hits="820" branch="false"/>
-            <line number="84" hits="820" branch="false"/>
-            <line number="85" hits="820" branch="false"/>
-            <line number="86" hits="820" branch="false"/>
-            <line number="89" hits="2467" branch="false"/>
-            <line number="92" hits="146" branch="false"/>
+            <line number="65" hits="3255" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="66" hits="3255" branch="false"/>
+            <line number="67" hits="3255" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="68" hits="329" branch="false"/>
+            <line number="69" hits="329" branch="false"/>
+            <line number="70" hits="329" branch="false"/>
+            <line number="82" hits="824" branch="false"/>
+            <line number="83" hits="824" branch="false"/>
+            <line number="84" hits="824" branch="false"/>
+            <line number="85" hits="824" branch="false"/>
+            <line number="86" hits="824" branch="false"/>
+            <line number="89" hits="2471" branch="false"/>
+            <line number="92" hits="147" branch="false"/>
             <line number="95" hits="347" branch="false"/>
             <line number="99" hits="49" branch="true" condition-coverage="50% (1/2)"/>
             <line number="102" hits="0" branch="false"/>
             <line number="106" hits="0" branch="true" condition-coverage="0% (0/2)"/>
             <line number="109" hits="35" branch="false"/>
             <line number="112" hits="27" branch="true" condition-coverage="50% (1/2)"/>
-            <line number="115" hits="398" branch="false"/>
-            <line number="116" hits="398" branch="false"/>
-            <line number="119" hits="105" branch="false"/>
+            <line number="115" hits="402" branch="false"/>
+            <line number="116" hits="402" branch="false"/>
+            <line number="119" hits="106" branch="false"/>
           </lines>
         </class>
         <class name="index.ts" filename="packages/util/i18n/src/index.ts" line-rate="0" branch-rate="0">
@@ -18863,7 +18863,7 @@
             </method>
           </methods>
           <lines>
-            <line number="4" hits="135" branch="false"/>
+            <line number="4" hits="136" branch="false"/>
             <line number="19" hits="1" branch="false"/>
             <line number="20" hits="1" branch="false"/>
             <line number="24" hits="1" branch="false"/>
@@ -18871,135 +18871,135 @@
         </class>
         <class name="pseudo-locale.ts" filename="packages/util/i18n/src/pseudo-locale.ts" line-rate="1" branch-rate="0.8571">
           <methods>
-            <method name="(anonymous_0)" hits="362749" signature="()V">
+            <method name="(anonymous_0)" hits="365436" signature="()V">
               <lines>
-                <line number="55" hits="362749"/>
+                <line number="55" hits="365436"/>
               </lines>
             </method>
-            <method name="(anonymous_1)" hits="7583510" signature="()V">
+            <method name="(anonymous_1)" hits="7639684" signature="()V">
               <lines>
-                <line number="55" hits="7583510"/>
+                <line number="55" hits="7639684"/>
               </lines>
             </method>
-            <method name="fill" hits="159437" signature="()V">
+            <method name="fill" hits="160618" signature="()V">
               <lines>
-                <line number="58" hits="159437"/>
+                <line number="58" hits="160618"/>
               </lines>
             </method>
-            <method name="split" hits="318874" signature="()V">
+            <method name="split" hits="321236" signature="()V">
               <lines>
-                <line number="64" hits="318874"/>
+                <line number="64" hits="321236"/>
               </lines>
             </method>
-            <method name="pseudoLocalize" hits="318874" signature="()V">
+            <method name="pseudoLocalize" hits="321236" signature="()V">
               <lines>
-                <line number="92" hits="318874"/>
+                <line number="92" hits="321236"/>
               </lines>
             </method>
-            <method name="(anonymous_5)" hits="275672" signature="()V">
+            <method name="(anonymous_5)" hits="277714" signature="()V">
               <lines>
-                <line number="97" hits="275672"/>
+                <line number="97" hits="277714"/>
               </lines>
             </method>
-            <method name="(anonymous_6)" hits="275672" signature="()V">
+            <method name="(anonymous_6)" hits="277714" signature="()V">
               <lines>
-                <line number="101" hits="275672"/>
+                <line number="101" hits="277714"/>
               </lines>
             </method>
-            <method name="(anonymous_7)" hits="275672" signature="()V">
+            <method name="(anonymous_7)" hits="277714" signature="()V">
               <lines>
-                <line number="104" hits="275672"/>
+                <line number="104" hits="277714"/>
               </lines>
             </method>
-            <method name="pseudoLocalizeCatalog" hits="814" signature="()V">
+            <method name="pseudoLocalizeCatalog" hits="820" signature="()V">
               <lines>
-                <line number="116" hits="814"/>
+                <line number="116" hits="820"/>
               </lines>
             </method>
-            <method name="(anonymous_9)" hits="39424" signature="()V">
+            <method name="(anonymous_9)" hits="39716" signature="()V">
               <lines>
-                <line number="121" hits="39424"/>
+                <line number="121" hits="39716"/>
               </lines>
             </method>
-            <method name="(anonymous_10)" hits="357484" signature="()V">
+            <method name="(anonymous_10)" hits="360132" signature="()V">
               <lines>
-                <line number="123" hits="357484"/>
+                <line number="123" hits="360132"/>
               </lines>
             </method>
-            <method name="addPseudoLocales" hits="137" signature="()V">
+            <method name="addPseudoLocales" hits="138" signature="()V">
               <lines>
-                <line number="143" hits="137"/>
+                <line number="143" hits="138"/>
               </lines>
             </method>
-            <method name="(anonymous_12)" hits="274" signature="()V">
+            <method name="(anonymous_12)" hits="276" signature="()V">
               <lines>
-                <line number="150" hits="274"/>
+                <line number="150" hits="276"/>
               </lines>
             </method>
-            <method name="(anonymous_13)" hits="814" signature="()V">
+            <method name="(anonymous_13)" hits="820" signature="()V">
               <lines>
-                <line number="152" hits="814"/>
+                <line number="152" hits="820"/>
               </lines>
             </method>
           </methods>
           <lines>
-            <line number="5" hits="135" branch="false"/>
-            <line number="34" hits="135" branch="false"/>
-            <line number="42" hits="135" branch="false"/>
-            <line number="43" hits="135" branch="false"/>
-            <line number="44" hits="135" branch="false"/>
-            <line number="45" hits="135" branch="false"/>
-            <line number="52" hits="135" branch="false"/>
-            <line number="55" hits="7583510" branch="true" condition-coverage="50% (1/2)"/>
-            <line number="59" hits="159437" branch="false"/>
-            <line number="60" hits="159437" branch="true" condition-coverage="100% (2/2)"/>
-            <line number="65" hits="318874" branch="false"/>
-            <line number="66" hits="318874" branch="false"/>
-            <line number="67" hits="318874" branch="false"/>
-            <line number="68" hits="187920" branch="true" condition-coverage="50% (1/2)"/>
-            <line number="69" hits="187920" branch="true" condition-coverage="100% (2/2)"/>
-            <line number="70" hits="187920" branch="false"/>
-            <line number="71" hits="187920" branch="false"/>
-            <line number="73" hits="318874" branch="true" condition-coverage="100% (2/2)"/>
-            <line number="74" hits="318874" branch="false"/>
-            <line number="93" hits="318874" branch="true" condition-coverage="50% (1/2)"/>
-            <line number="94" hits="318874" branch="false"/>
-            <line number="95" hits="318874" branch="true" condition-coverage="100% (2/2)"/>
-            <line number="96" hits="159437" branch="false"/>
-            <line number="97" hits="275672" branch="true" condition-coverage="100% (4/4)"/>
-            <line number="99" hits="159437" branch="false"/>
-            <line number="101" hits="275672" branch="true" condition-coverage="100% (2/2)"/>
-            <line number="102" hits="159437" branch="false"/>
-            <line number="103" hits="159437" branch="true" condition-coverage="100% (2/2)"/>
-            <line number="104" hits="318874" branch="true" condition-coverage="100% (2/2)"/>
-            <line number="105" hits="318874" branch="false"/>
-            <line number="121" hits="814" branch="false"/>
-            <line number="122" hits="39424" branch="false"/>
-            <line number="124" hits="357484" branch="true" condition-coverage="100% (2/2)"/>
-            <line number="125" hits="357484" branch="true" condition-coverage="100% (2/2)"/>
-            <line number="126" hits="318874" branch="true" condition-coverage="50% (1/2)"/>
-            <line number="129" hits="814" branch="false"/>
-            <line number="148" hits="137" branch="false"/>
-            <line number="149" hits="137" branch="true" condition-coverage="50% (1/2)"/>
-            <line number="150" hits="137" branch="false"/>
-            <line number="151" hits="274" branch="false"/>
-            <line number="152" hits="814" branch="false"/>
-            <line number="157" hits="137" branch="false"/>
+            <line number="5" hits="136" branch="false"/>
+            <line number="34" hits="136" branch="false"/>
+            <line number="42" hits="136" branch="false"/>
+            <line number="43" hits="136" branch="false"/>
+            <line number="44" hits="136" branch="false"/>
+            <line number="45" hits="136" branch="false"/>
+            <line number="52" hits="136" branch="false"/>
+            <line number="55" hits="7639684" branch="true" condition-coverage="50% (1/2)"/>
+            <line number="59" hits="160618" branch="false"/>
+            <line number="60" hits="160618" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="65" hits="321236" branch="false"/>
+            <line number="66" hits="321236" branch="false"/>
+            <line number="67" hits="321236" branch="false"/>
+            <line number="68" hits="189312" branch="true" condition-coverage="50% (1/2)"/>
+            <line number="69" hits="189312" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="70" hits="189312" branch="false"/>
+            <line number="71" hits="189312" branch="false"/>
+            <line number="73" hits="321236" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="74" hits="321236" branch="false"/>
+            <line number="93" hits="321236" branch="true" condition-coverage="50% (1/2)"/>
+            <line number="94" hits="321236" branch="false"/>
+            <line number="95" hits="321236" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="96" hits="160618" branch="false"/>
+            <line number="97" hits="277714" branch="true" condition-coverage="100% (4/4)"/>
+            <line number="99" hits="160618" branch="false"/>
+            <line number="101" hits="277714" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="102" hits="160618" branch="false"/>
+            <line number="103" hits="160618" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="104" hits="321236" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="105" hits="321236" branch="false"/>
+            <line number="121" hits="820" branch="false"/>
+            <line number="122" hits="39716" branch="false"/>
+            <line number="124" hits="360132" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="125" hits="360132" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="126" hits="321236" branch="true" condition-coverage="50% (1/2)"/>
+            <line number="129" hits="820" branch="false"/>
+            <line number="148" hits="138" branch="false"/>
+            <line number="149" hits="138" branch="true" condition-coverage="50% (1/2)"/>
+            <line number="150" hits="138" branch="false"/>
+            <line number="151" hits="276" branch="false"/>
+            <line number="152" hits="820" branch="false"/>
+            <line number="157" hits="138" branch="false"/>
           </lines>
         </class>
         <class name="setupI18n.ts" filename="packages/util/i18n/src/setupI18n.ts" line-rate="1" branch-rate="1">
           <methods>
-            <method name="setupI18n" hits="144" signature="()V">
+            <method name="setupI18n" hits="145" signature="()V">
               <lines>
-                <line number="35" hits="144"/>
+                <line number="35" hits="145"/>
               </lines>
             </method>
           </methods>
           <lines>
-            <line number="7" hits="135" branch="false"/>
-            <line number="36" hits="144" branch="true" condition-coverage="100% (1/1)"/>
-            <line number="37" hits="144" branch="false"/>
-            <line number="56" hits="144" branch="false"/>
+            <line number="7" hits="136" branch="false"/>
+            <line number="36" hits="145" branch="true" condition-coverage="100% (1/1)"/>
+            <line number="37" hits="145" branch="false"/>
+            <line number="56" hits="145" branch="false"/>
           </lines>
         </class>
         <class name="timeZone.ts" filename="packages/util/i18n/src/timeZone.ts" line-rate="1" branch-rate="0.6666">
@@ -19044,21 +19044,21 @@
         </class>
         <class name="useFormatters.ts" filename="packages/util/i18n/src/useFormatters.ts" line-rate="1" branch-rate="0.5">
           <methods>
-            <method name="useFormatters" hits="3045" signature="()V">
+            <method name="useFormatters" hits="3053" signature="()V">
               <lines>
-                <line number="11" hits="3045"/>
+                <line number="11" hits="3053"/>
               </lines>
             </method>
-            <method name="(anonymous_1)" hits="819" signature="()V">
+            <method name="(anonymous_1)" hits="823" signature="()V">
               <lines>
-                <line number="14" hits="819"/>
+                <line number="14" hits="823"/>
               </lines>
             </method>
           </methods>
           <lines>
-            <line number="12" hits="3045" branch="false"/>
-            <line number="13" hits="3045" branch="true" condition-coverage="50% (1/2)"/>
-            <line number="14" hits="3045" branch="false"/>
+            <line number="12" hits="3053" branch="false"/>
+            <line number="13" hits="3053" branch="true" condition-coverage="50% (1/2)"/>
+            <line number="14" hits="3053" branch="false"/>
           </lines>
         </class>
       </classes>
@@ -19547,19 +19547,19 @@
         </class>
         <class name="useWalkingEstimates.ts" filename="packages/util/routing/src/useWalkingEstimates.ts" line-rate="1" branch-rate="0.9444">
           <methods>
-            <method name="useWalkingEstimates" hits="152" signature="()V">
+            <method name="useWalkingEstimates" hits="154" signature="()V">
               <lines>
-                <line number="56" hits="152"/>
+                <line number="56" hits="154"/>
               </lines>
             </method>
-            <method name="(anonymous_1)" hits="243" signature="()V">
+            <method name="(anonymous_1)" hits="247" signature="()V">
               <lines>
-                <line number="64" hits="243"/>
+                <line number="64" hits="247"/>
               </lines>
             </method>
-            <method name="(anonymous_2)" hits="50" signature="()V">
+            <method name="(anonymous_2)" hits="51" signature="()V">
               <lines>
-                <line number="73" hits="50"/>
+                <line number="73" hits="51"/>
               </lines>
             </method>
             <method name="(anonymous_3)" hits="8" signature="()V">
@@ -19589,14 +19589,14 @@
             </method>
           </methods>
           <lines>
-            <line number="62" hits="152" branch="false"/>
-            <line number="64" hits="243" branch="false"/>
-            <line number="66" hits="152" branch="false"/>
-            <line number="71" hits="152" branch="false"/>
-            <line number="73" hits="152" branch="false"/>
-            <line number="74" hits="50" branch="true" condition-coverage="100% (2/2)"/>
-            <line number="75" hits="37" branch="false"/>
-            <line number="76" hits="37" branch="false"/>
+            <line number="62" hits="154" branch="false"/>
+            <line number="64" hits="247" branch="false"/>
+            <line number="66" hits="154" branch="false"/>
+            <line number="71" hits="154" branch="false"/>
+            <line number="73" hits="154" branch="false"/>
+            <line number="74" hits="51" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="75" hits="38" branch="false"/>
+            <line number="76" hits="38" branch="false"/>
             <line number="81" hits="13" branch="false"/>
             <line number="82" hits="13" branch="false"/>
             <line number="83" hits="13" branch="false"/>
@@ -19612,8 +19612,8 @@
             <line number="107" hits="3" branch="true" condition-coverage="50% (1/2)"/>
             <line number="108" hits="3" branch="false"/>
             <line number="115" hits="11" branch="false"/>
-            <line number="119" hits="152" branch="true" condition-coverage="100% (4/4)"/>
-            <line number="126" hits="152" branch="false"/>
+            <line number="119" hits="154" branch="true" condition-coverage="100% (4/4)"/>
+            <line number="126" hits="154" branch="false"/>
           </lines>
         </class>
         <class name="vehiclePoint.ts" filename="packages/util/routing/src/vehiclePoint.ts" line-rate="1" branch-rate="1">
