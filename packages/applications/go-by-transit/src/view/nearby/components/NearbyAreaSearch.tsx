@@ -64,21 +64,28 @@ interface NearbyAreaSearchProps {
    * places are listed by how well they match.
    */
   location?: Location;
+  /**
+   * The name of the stop or place Nearby is searching around, or `undefined`
+   * when the search is around the device's location, the map center or a
+   * dropped pin.
+   */
+  chosen?: string;
 }
 
 /**
  * Lets the user choose where Nearby searches by typing the name or ID of a
  * stop, or the name or address of a place, instead of moving the map. Stops
- * and places load the first time the search is opened.
+ * and places load the first time the search is opened. A status line names
+ * the chosen stop or place until the search moves somewhere else.
  */
 export default function NearbyAreaSearch({
   onChoose,
   placesMode = false,
   location,
+  chosen,
 }: NearbyAreaSearchProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const [chosen, setChosen] = useState<string>();
   const summary = useRef<HTMLElement>(null);
   return (
     <div className="transit-nearby-area-search">
@@ -92,7 +99,6 @@ export default function NearbyAreaSearch({
             location={location}
             onChoose={(point) => {
               onChoose(point);
-              setChosen(point.name);
               setOpen(false);
               summary.current?.focus();
             }}

@@ -408,6 +408,7 @@ export default function NearbyViewComponent() {
                     onChoose={searchAround}
                     placesMode={isPlaces}
                     location={userLocation}
+                    chosen={searchPointName}
                   />
                 )}
                 {isLanding ? (

@@ -138,6 +138,11 @@ describe("Nearby search around a stop or place", () => {
     });
   }
 
+  function chosenStatus() {
+    return fixture.container.querySelector(".transit-nearby-area-search-chosen")
+      .textContent;
+  }
+
   function locationStatus() {
     return fixture.container.querySelector(".transit-map-location-status")
       .textContent;
@@ -185,10 +190,9 @@ describe("Nearby search around a stop or place", () => {
       expect.objectContaining({ center: [-122.62, 45.51] }),
     );
     expect(locationStatus()).toBe("Near SE Hawthorne & 39th");
-    expect(
-      fixture.container.querySelector(".transit-nearby-area-search-chosen")
-        .textContent,
-    ).toBe("Nearby is searching around SE Hawthorne & 39th.");
+    expect(chosenStatus()).toBe(
+      "Nearby is searching around SE Hawthorne & 39th.",
+    );
     expect(summary.closest("details").open).toBe(false);
     expect(document.activeElement).toBe(summary);
 
@@ -200,9 +204,11 @@ describe("Nearby search around a stop or place", () => {
       1000,
     );
     expect(locationStatus()).toBe("Near Example Park");
+    expect(chosenStatus()).toBe("Nearby is searching around Example Park.");
 
     await act(async () => button("Search this area").click());
     expect(locationStatus()).toBe("Map center near Example stop");
+    expect(chosenStatus()).toBe("");
   });
 
   it("names the stop nearest the map center and the dropped pin", async () => {
