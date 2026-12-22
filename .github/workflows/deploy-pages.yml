@@ -91,8 +91,15 @@ jobs:
             assert(path.startsWith(base), `Wrong production base path: ${path}`);
             assert(fs.statSync(`build/${path.slice(base.length)}`).isFile(), `Missing artifact for ${path}`);
           }
-          for (const file of ['404.html', '.nojekyll', 'manifest.json', 'favicon.ico', 'data/places/cafes.json']) {
+          for (const file of ['404.html', '.nojekyll', 'manifest.json', 'favicon.ico', 'link-preview.png', 'data/places/cafes.json']) {
             assert(fs.statSync(`build/${file}`).isFile(), `Missing Pages file: ${file}`);
+          }
+          for (const [attribute, key] of [['property', 'og:image'], ['name', 'twitter:image']]) {
+            const image = html.match(new RegExp(`<meta\\s+${attribute}="${key}"\\s+content="([^"]+)"`))?.[1];
+            assert(image, `Missing ${key}`);
+            const { pathname } = new URL(image);
+            assert(pathname.startsWith(base), `${key} is outside ${base}: ${image}`);
+            assert(fs.statSync(`build/${pathname.slice(base.length)}`).isFile(), `Missing artifact for ${key}: ${image}`);
           }
           console.log(`Verified production artifact for ${base}`);
           NODE

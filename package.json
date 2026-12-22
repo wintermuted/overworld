@@ -13,6 +13,7 @@
     "lockfile:check": "node scripts/lockfile-registry.mjs --check",
     "test:bootstrap-ui": "node --test scripts/bootstrap-ui.test.mjs",
     "places:refresh": "node scripts/refresh-places.mjs",
+    "link-preview:render": "node scripts/render-link-preview.mjs",
     "test:places-data": "node --test scripts/refresh-places.test.mjs",
     "watch": "vite",
     "storybook": "npm run storybook --workspace @overworld/storybook --",

@@ -38,8 +38,8 @@ The app uses [i18next](https://www.i18next.com/) with
   future language picker. A `?lng=` link therefore doesn't stick.
 - **The document.** `<html lang>` and `dir` follow `i18n.resolvedLanguage`, now
   and whenever the language changes. The page title comes from
-  `app.documentTitle`. `index.html` keeps the English title and descriptions
-  for link previews and crawlers.
+  `app.documentTitle`. `index.html` keeps the English title, descriptions and
+  link-preview image, whose text is English, for link previews and crawlers.
 - **Typed keys.** `i18next.d.ts` types `t()` against the English catalog, so
   TypeScript rejects a key that isn't in it.
 - **Tests.** Vitest loads the app's i18n config before every test, in English,
