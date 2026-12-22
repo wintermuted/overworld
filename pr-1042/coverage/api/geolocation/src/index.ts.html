@@ -55,9 +55,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">100% </span>
+                <span class="strong">94.44% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>16/16</span>
+                <span class='fraction'>17/18</span>
             </div>
         
             
@@ -137,10 +137,23 @@
 <a name='L61'></a><a href='#L61'>61</a>
 <a name='L62'></a><a href='#L62'>62</a>
 <a name='L63'></a><a href='#L63'>63</a>
-<a name='L64'></a><a href='#L64'>64</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-yes">22x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">162x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -149,9 +162,11 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-yes">22x</span>
 <span class="cline-any cline-yes">24x</span>
 <span class="cline-any cline-yes">24x</span>
+<span class="cline-any cline-yes">24x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -175,6 +190,10 @@
 <span class="cline-any cline-yes">60x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -192,11 +211,18 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">10x</span>
 <span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -214,7 +240,9 @@ const getSharedDeviceLocation = () =&gt; sharedDeviceLocation;
  */
 const subscribeToDeviceLocation = (listener: () =&gt; void) =&gt; {
   locationListeners.add(listener);
-  return () =&gt; { locationListeners.delete(listener); };
+  return () =&gt; {
+    locationListeners.delete(listener);
+  };
 };
 /**
  * Stores the device location shared by every {@link useSharedDeviceLocation} caller and notifies
@@ -224,7 +252,7 @@ const subscribeToDeviceLocation = (listener: () =&gt; void) =&gt; {
  */
 function updateSharedDeviceLocation(coordinates?: readonly [number, number]) {
   sharedDeviceLocation = coordinates;
-  locationListeners.forEach(listener =&gt; listener());
+  locationListeners.forEach((listener) =&gt; listener());
 }
 &nbsp;
 /**
@@ -235,7 +263,11 @@ function updateSharedDeviceLocation(coordinates?: readonly [number, number]) {
  * successful lookup, after the user denies permission, and during server rendering.
  */
 export function useSharedDeviceLocation() {
-  return useSyncExternalStore(subscribeToDeviceLocation, <span class="fstat-no" title="function not covered" >getSharedDeviceLocation, () =&gt; <span class="cstat-no" title="statement not covered" >u</span>ndefined)</span>;
+  return useSyncExternalStore(
+    subscribeToDeviceLocation,
+<span class="fstat-no" title="function not covered" >    getSharedDeviceLocation,</span>
+    () =&gt; <span class="cstat-no" title="statement not covered" >undefined,</span>
+  );
 }
 &nbsp;
 /**
@@ -254,13 +286,20 @@ export function geoLocateCurrentPosition(): Promise&lt;GeolocationPosition&gt; {
   }
 &nbsp;
   return new Promise((resolve, reject) =&gt; {
-    navigator.geolocation.getCurrentPosition(location =&gt; {
-      updateSharedDeviceLocation([location.coords.longitude, location.coords.latitude]);
-      resolve(location);
-    }, error =&gt; {
-      if (error.code === 1) updateSharedDeviceLocation();
-      reject(error);
-    }, { timeout: 15000 });
+    navigator.geolocation.getCurrentPosition(
+      (location) =&gt; {
+        updateSharedDeviceLocation([
+          location.coords.longitude,
+          location.coords.latitude,
+        ]);
+        resolve(location);
+      },
+      (error) =&gt; {
+        if (error.code === 1) updateSharedDeviceLocation();
+        reject(error);
+      },
+      { timeout: 15000 },
+    );
   });
 }
 &nbsp;</pre></td></tr></table></pre>
@@ -270,7 +309,7 @@ export function geoLocateCurrentPosition(): Promise&lt;GeolocationPosition&gt; {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T02:38:56.921Z
+                at 2026-12-22T05:56:26.556Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

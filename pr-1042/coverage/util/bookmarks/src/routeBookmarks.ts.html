@@ -219,11 +219,25 @@
 <a name='L143'></a><a href='#L143'>143</a>
 <a name='L144'></a><a href='#L144'>144</a>
 <a name='L145'></a><a href='#L145'>145</a>
-<a name='L146'></a><a href='#L146'>146</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L146'></a><a href='#L146'>146</a>
+<a name='L147'></a><a href='#L147'>147</a>
+<a name='L148'></a><a href='#L148'>148</a>
+<a name='L149'></a><a href='#L149'>149</a>
+<a name='L150'></a><a href='#L150'>150</a>
+<a name='L151'></a><a href='#L151'>151</a>
+<a name='L152'></a><a href='#L152'>152</a>
+<a name='L153'></a><a href='#L153'>153</a>
+<a name='L154'></a><a href='#L154'>154</a>
+<a name='L155'></a><a href='#L155'>155</a>
+<a name='L156'></a><a href='#L156'>156</a>
+<a name='L157'></a><a href='#L157'>157</a>
+<a name='L158'></a><a href='#L158'>158</a>
+<a name='L159'></a><a href='#L159'>159</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">20x</span>
-<span class="cline-any cline-yes">20x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">23x</span>
+<span class="cline-any cline-yes">23x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -270,9 +284,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">82x</span>
-<span class="cline-any cline-yes">82x</span>
-<span class="cline-any cline-yes">55x</span>
+<span class="cline-any cline-yes">83x</span>
+<span class="cline-any cline-yes">83x</span>
+<span class="cline-any cline-yes">56x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -292,11 +306,17 @@
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">23x</span>
 <span class="cline-any cline-yes">23x</span>
 <span class="cline-any cline-yes">23x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">22x</span>
 <span class="cline-any cline-yes">22x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -319,7 +339,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">65x</span>
+<span class="cline-any cline-yes">66x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -333,6 +353,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">11x</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">11x</span>
@@ -356,6 +379,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">6x</span>
@@ -365,6 +391,7 @@
 <span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { removeShortcutsForBookmark } from "./bookmarkShortcuts";
+import { BookmarkError } from "./errors";
 &nbsp;
 /** The local storage key for the saved route bookmarks. */
 export const ROUTE_BOOKMARKS = "ROUTE_BOOKMARKS_V1";
@@ -411,8 +438,8 @@ function isRouteBookmark(value: any, routeId: string): value is RouteBookmark {
  * Returns the route bookmarks saved in local storage, or an empty object if
  * there are none.
  *
- * @throws `Error` if the stored value is malformed, has an unsupported
- *   version or contains an invalid bookmark.
+ * @throws `BookmarkError` (`corrupt`) if the stored value is malformed, has an
+ *   unsupported version or contains an invalid bookmark.
  */
 function readStoredRouteBookmarks(): RouteBookmarks {
   const contents = localStorage.getItem(ROUTE_BOOKMARKS);
@@ -424,7 +451,7 @@ function readStoredRouteBookmarks(): RouteBookmarks {
   try {
     stored = JSON.parse(contents);
   } catch {
-    throw new Error("Stored route bookmarks are malformed.");
+    throw new BookmarkError("Stored route bookmarks are malformed.", "corrupt");
   }
 &nbsp;
   <span class="missing-if-branch" title="if path not taken" >I</span>if (
@@ -434,13 +461,19 @@ function readStoredRouteBookmarks(): RouteBookmarks {
     typeof stored.routes !== "object" ||
     Array.isArray(stored.routes)
   ) {
-<span class="cstat-no" title="statement not covered" >    throw new Error("Stored route bookmarks have an unsupported format.");</span>
+<span class="cstat-no" title="statement not covered" >    throw new BookmarkError(</span>
+      "Stored route bookmarks have an unsupported format.",
+      "corrupt",
+    );
   }
 &nbsp;
   return Object.keys(stored.routes).reduce((routes, routeId) =&gt; {
     const bookmark = stored.routes[routeId];
     if (!isRouteBookmark(bookmark, routeId)) {
-      throw new Error("Stored route bookmarks contain malformed records.");
+      throw new BookmarkError(
+        "Stored route bookmarks contain malformed records.",
+        "corrupt",
+      );
     }
     routes[routeId] = bookmark;
     return routes;
@@ -451,7 +484,7 @@ function readStoredRouteBookmarks(): RouteBookmarks {
 function writeRouteBookmarks(routes: RouteBookmarks) {
   const stored: StoredRouteBookmarks = {
     routes,
-    version: ROUTE_BOOKMARKS_VERSION
+    version: ROUTE_BOOKMARKS_VERSION,
   };
   localStorage.setItem(ROUTE_BOOKMARKS, JSON.stringify(stored));
 }
@@ -460,8 +493,8 @@ function writeRouteBookmarks(routes: RouteBookmarks) {
  * Returns the route bookmarks saved in local storage, or an empty object if
  * there are none.
  *
- * @throws `Error` if the stored value is malformed, has an unsupported
- *   version or contains an invalid bookmark.
+ * @throws `BookmarkError` (`corrupt`) if the stored value is malformed, has an
+ *   unsupported version or contains an invalid bookmark.
  */
 export function fetchStoredRouteBookmarks(): RouteBookmarks {
   return readStoredRouteBookmarks();
@@ -472,19 +505,22 @@ export function fetchStoredRouteBookmarks(): RouteBookmarks {
  * A `desc` or `type` that isn't a string is saved as `""`.
  *
  * @returns All the route bookmarks, including the new one.
- * @throws `Error` if `route.route` is not a positive integer.
- * @throws `Error` if the saved route bookmarks can't be read.
+ * @throws `BookmarkError` (`invalidInput`) if `route.route` is not a positive integer.
+ * @throws `BookmarkError` if the saved route bookmarks can't be read.
  */
 export function storeRouteBookmark(route: RouteBookmark): RouteBookmarks {
   <span class="missing-if-branch" title="if path not taken" >I</span>if (!route || !Number.isInteger(route.route) || route.route &lt;= 0) {
-<span class="cstat-no" title="statement not covered" >    throw new Error("A valid route is required to create a bookmark.");</span>
+<span class="cstat-no" title="statement not covered" >    throw new BookmarkError(</span>
+      "A valid route is required to create a bookmark.",
+      "invalidInput",
+    );
   }
 &nbsp;
   const routes = readStoredRouteBookmarks();
   routes[route.route] = {
     desc: typeof route.desc === "string" ? route.desc : <span class="branch-1 cbranch-no" title="branch not covered" >"",</span>
     route: route.route,
-    type: typeof route.type === "string" ? route.type : <span class="branch-1 cbranch-no" title="branch not covered" >""</span>
+    type: typeof route.type === "string" ? route.type : <span class="branch-1 cbranch-no" title="branch not covered" >"",</span>
   };
   writeRouteBookmarks(routes);
   return routes;
@@ -495,12 +531,15 @@ export function storeRouteBookmark(route: RouteBookmark): RouteBookmarks {
  * shortcut that points to it.
  *
  * @returns The remaining route bookmarks.
- * @throws `Error` if `routeId` is not a positive integer.
- * @throws `Error` if the saved route bookmarks can't be read.
+ * @throws `BookmarkError` (`invalidInput`) if `routeId` is not a positive integer.
+ * @throws `BookmarkError` if the saved route bookmarks can't be read.
  */
 export function removeStoredRouteBookmark(routeId: number): RouteBookmarks {
   <span class="missing-if-branch" title="if path not taken" >I</span>if (!Number.isInteger(routeId) || routeId &lt;= 0) {
-<span class="cstat-no" title="statement not covered" >    throw new Error("A valid route ID is required to remove a bookmark.");</span>
+<span class="cstat-no" title="statement not covered" >    throw new BookmarkError(</span>
+      "A valid route ID is required to remove a bookmark.",
+      "invalidInput",
+    );
   }
 &nbsp;
   const routes = readStoredRouteBookmarks();
@@ -516,7 +555,7 @@ export function removeStoredRouteBookmark(routeId: number): RouteBookmarks {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T02:38:56.921Z
+                at 2026-12-22T05:56:26.556Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

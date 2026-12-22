@@ -36,28 +36,28 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>4/4</span>
-            </div>
-        
-            
-            <div class='fl pad1y space-right2'>
-                <span class="strong">100% </span>
-                <span class="quiet">Branches</span>
                 <span class='fraction'>5/5</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>8/8</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>4/4</span>
+                <span class='fraction'>3/3</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>4/4</span>
+                <span class='fraction'>5/5</span>
             </div>
         
             
@@ -169,7 +169,13 @@
 <a name='L93'></a><a href='#L93'>93</a>
 <a name='L94'></a><a href='#L94'>94</a>
 <a name='L95'></a><a href='#L95'>95</a>
-<a name='L96'></a><a href='#L96'>96</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -222,9 +228,12 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">12x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">13x</span>
+<span class="cline-any cline-yes">13x</span>
 <span class="cline-any cline-yes">13x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -251,6 +260,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -266,6 +278,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { Button, Card, CardBody, CardHeader } from "@wintermuted/ui-react";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { PlaceResultRow, type PlaceResultLinkProps } from "./PlaceResultRow";
 import "./SavedPlacesList.scss";
 &nbsp;
@@ -316,15 +329,17 @@ export function SavedPlacesList({
   onRemove,
   status,
   emptyContent,
-  title = "Saved places",
-  removeLabel = (place) =&gt; `Remove ${place.name} from saved places`,
-  removeText = "Remove",
+  title,
+  removeLabel,
+  removeText,
 }: SavedPlacesListProps) {
+  const { t } = useTranslation("ui");
+  const heading = title ?? t("places.savedPlaces");
   return (
     &lt;Card&gt;
       &lt;CardHeader&gt;
         &lt;div className="bookmark-places-heading"&gt;
-          &lt;span&gt;{title}&lt;/span&gt;
+          &lt;span&gt;{heading}&lt;/span&gt;
           {status}
         &lt;/div&gt;
       &lt;/CardHeader&gt;
@@ -332,7 +347,7 @@ export function SavedPlacesList({
         {!places.length ? (
           emptyContent
         ) : (
-          &lt;ul className="bookmark-places-list" aria-label={title}&gt;
+          &lt;ul className="bookmark-places-list" aria-label={heading}&gt;
             {places.map((place) =&gt; (
               &lt;PlaceResultRow
                 key={place.id}
@@ -345,10 +360,13 @@ export function SavedPlacesList({
                   &lt;Button
                     size="sm"
                     variant="ghost"
-                    aria-label={removeLabel(place)}
+                    aria-label={
+                      removeLabel?.(place) ??
+                      t("places.removeSaved", { name: place.name })
+                    }
                     onClick={() =&gt; onRemove(place.id)}
                   &gt;
-                    {removeText}
+                    {removeText ?? t("places.remove")}
                   &lt;/Button&gt;
                 }
               /&gt;
@@ -366,7 +384,7 @@ export function SavedPlacesList({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T02:38:56.921Z
+                at 2026-12-22T05:56:26.556Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

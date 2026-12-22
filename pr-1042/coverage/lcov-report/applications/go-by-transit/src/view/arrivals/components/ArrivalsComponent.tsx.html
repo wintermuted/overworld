@@ -36,28 +36,28 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>2/2</span>
+                <span class='fraction'>6/6</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>15/15</span>
+                <span class='fraction'>14/14</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>1/1</span>
+                <span class='fraction'>3/3</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>2/2</span>
+                <span class='fraction'>6/6</span>
             </div>
         
             
@@ -146,9 +146,7 @@
 <a name='L70'></a><a href='#L70'>70</a>
 <a name='L71'></a><a href='#L71'>71</a>
 <a name='L72'></a><a href='#L72'>72</a>
-<a name='L73'></a><a href='#L73'>73</a>
-<a name='L74'></a><a href='#L74'>74</a>
-<a name='L75'></a><a href='#L75'>75</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L73'></a><a href='#L73'>73</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -177,10 +175,14 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -199,12 +201,6 @@
 <span class="cline-any cline-yes">10x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">10x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -223,11 +219,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import React from "react";
+import { useTranslation } from "react-i18next";
 import { Arrival } from "../../../api/trimet/interfaces/arrivals";
-import {
-  StopLocation,
-  TrimetRoute,
-} from "../../../api/trimet/interfaces/types";
+import { StopLocation } from "../../../api/trimet/interfaces/types";
 import "../Arrivals.css";
 import ArrivalsTableLoadMore from "./ArrivalsTableLoadMore";
 &nbsp;
@@ -235,25 +229,32 @@ import ArrivalsTableLoadMore from "./ArrivalsTableLoadMore";
 interface Props {
   /** Whether arrivals are being fetched. */
   loading: boolean;
-  /** The TriMet stop ID the arrivals are for. Not used when rendering. */
-  locationId: number;
+&nbsp;
   /** The arrivals to show. `undefined` until they have loaded. */
   arrivals?: Arrival[];
   /**
-   * The error from fetching arrivals. When set, the "No arrivals available."
+   * Whether fetching arrivals failed. When set, the "No arrivals available."
    * message is hidden.
    */
-  error?: string;
+  loadFailed?: boolean;
   /** Whether to show the arrivals and their status messages. */
   showArrivals: boolean;
   /** The current time, in milliseconds since the epoch. */
   now: number;
   /** The stop the arrivals are for. */
   stopLocation?: StopLocation;
-  /**
-   * Called when the user clicks a route indicator, with that arrival's route.
-   */
-  onRouteIndicatorClick?: (route: TrimetRoute) =&gt; void;
+}
+&nbsp;
+/** Shows that a stop's arrivals are loading. */
+function LoadingArrivals() {
+  const { t } = useTranslation();
+  return &lt;p role="status"&gt;{t("stops.arrivals.loading")}&lt;/p&gt;;
+}
+&nbsp;
+/** Shows that a stop has no upcoming arrivals. */
+function NoArrivals() {
+  const { t } = useTranslation();
+  return &lt;p className="no-arrivals"&gt;{t("stops.arrivals.none")}&lt;/p&gt;;
 }
 &nbsp;
 /**
@@ -265,30 +266,23 @@ export default class ArrivalsComponent extends React.Component&lt;Props&gt; {
   public render() {
     const {
       arrivals,
-      loading = true,
+      loading,
       showArrivals = true,
       now,
-      onRouteIndicatorClick,
       stopLocation,
     } = this.props;
 &nbsp;
     return (
       &lt;div className="arrivals-wrapper"&gt;
-        {loading &amp;&amp; showArrivals &amp;&amp; !arrivals &amp;&amp; (
-          &lt;p role="status"&gt;Loading arrivals...&lt;/p&gt;
-        )}
+        {loading &amp;&amp; showArrivals &amp;&amp; !arrivals &amp;&amp; &lt;LoadingArrivals /&gt;}
         {!loading &amp;&amp;
-          !this.props.error &amp;&amp;
+          !this.props.loadFailed &amp;&amp;
           showArrivals &amp;&amp;
-          arrivals?.length === 0 &amp;&amp; (
-            &lt;p className="no-arrivals"&gt;No arrivals available.&lt;/p&gt;
-          )}
+          arrivals?.length === 0 &amp;&amp; &lt;NoArrivals /&gt;}
         {showArrivals &amp;&amp; arrivals &amp;&amp; arrivals.length &gt; 0 &amp;&amp; (
           &lt;ArrivalsTableLoadMore
             arrivals={arrivals}
-            loading={loading}
             now={now}
-            onRouteIndicatorClick={onRouteIndicatorClick}
             stopLocation={stopLocation}
           /&gt;
         )}
@@ -303,7 +297,7 @@ export default class ArrivalsComponent extends React.Component&lt;Props&gt; {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T02:38:56.989Z
+                at 2026-12-22T05:56:26.626Z
             </div>
         <script src="../../../../../../prettify.js"></script>
         <script>

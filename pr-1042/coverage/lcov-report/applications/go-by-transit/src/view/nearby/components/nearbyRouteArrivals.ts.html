@@ -356,7 +356,21 @@
 <a name='L280'></a><a href='#L280'>280</a>
 <a name='L281'></a><a href='#L281'>281</a>
 <a name='L282'></a><a href='#L282'>282</a>
-<a name='L283'></a><a href='#L283'>283</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L283'></a><a href='#L283'>283</a>
+<a name='L284'></a><a href='#L284'>284</a>
+<a name='L285'></a><a href='#L285'>285</a>
+<a name='L286'></a><a href='#L286'>286</a>
+<a name='L287'></a><a href='#L287'>287</a>
+<a name='L288'></a><a href='#L288'>288</a>
+<a name='L289'></a><a href='#L289'>289</a>
+<a name='L290'></a><a href='#L290'>290</a>
+<a name='L291'></a><a href='#L291'>291</a>
+<a name='L292'></a><a href='#L292'>292</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -389,6 +403,8 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">173x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -522,6 +538,8 @@
 <span class="cline-any cline-yes">10x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">50x</span>
 <span class="cline-any cline-yes">50x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -641,7 +659,12 @@
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { each, filter, groupBy } from "lodash";
 import { WalkingEstimate } from "../../../api/mapbox/walking";
 import { Arrival, ArrivalData } from "../../../api/trimet/interfaces/arrivals";
-import { Direction, StopData, StopLocation, TrimetRoute } from "../../../api/trimet/interfaces/types";
+import {
+  Direction,
+  StopData,
+  StopLocation,
+  TrimetRoute,
+} from "../../../api/trimet/interfaces/types";
 import { getDistance } from "../util/turfUtils";
 &nbsp;
 /** A nearby stop served by a route direction, with its upcoming arrivals. */
@@ -671,8 +694,10 @@ export interface RouteStop {
  */
 function stopDistance(stop: RouteStop, walking: boolean) {
   return walking
-    ? stop.walkingEstimate?.status === "ready" ? stop.walkingEstimate.meters : Infinity
-    : stop.distanceMiles ?? <span class="branch-1 cbranch-no" title="branch not covered" >Infinity;</span>
+    ? stop.walkingEstimate?.status === "ready"
+      ? stop.walkingEstimate.meters
+      : Infinity
+    : (stop.distanceMiles ?? <span class="branch-1 cbranch-no" title="branch not covered" >Infinity);</span>
 }
 &nbsp;
 /**
@@ -720,7 +745,7 @@ function hasCurrentLocation(currentLocation: number[]): boolean {
   return Boolean(
     currentLocation?.length &gt;= 2 &amp;&amp;
     Number.isFinite(currentLocation[0]) &amp;&amp;
-    Number.isFinite(currentLocation[1])
+    Number.isFinite(currentLocation[1]),
   );
 }
 &nbsp;
@@ -740,7 +765,7 @@ export function getRouteArrivals(
   arrivalData: ArrivalData,
   nearbyStops: StopData,
   currentLocation: number[],
-  walkingEstimates?: ReadonlyMap&lt;number, WalkingEstimate&gt;
+  walkingEstimates?: ReadonlyMap&lt;number, WalkingEstimate&gt;,
 ): RouteStructure[] {
   const arrivalsByLocation = groupBy(arrivalData?.arrival || <span class="branch-1 cbranch-no" title="branch not covered" >[], "</span>locid");
   const routeDirections = new Map&lt;
@@ -774,10 +799,10 @@ export function getRouteArrivals(
         const stopArrivals = filter(
           arrivalsByLocation[stop.locid],
           (arrival: Arrival) =&gt;
-            arrival.route === route.route &amp;&amp; arrival.dir === direction.dir
+            arrival.route === route.route &amp;&amp; arrival.dir === direction.dir,
         ).<span class="fstat-no" title="function not covered" >sort(</span>
           (a, <span class="cstat-no" title="statement not covered" >b) =&gt;</span>
-            (getArrivalTime(a) ?? Infinity) - (getArrivalTime(b) ?? Infinity)
+            (getArrivalTime(a) ?? Infinity) - (getArrivalTime(b) ?? Infinity),
         );
         const stopHasCoordinates =
           Number.isFinite(stop.lng) &amp;&amp; Number.isFinite(stop.lat);
@@ -801,8 +826,10 @@ export function getRouteArrivals(
     route: routeDirection.route,
     stops: Array.from(routeDirection.stops.values()).sort((a, b) =&gt; {
       if (walkingEstimates) {
-        return stopDistance(a, true) - stopDistance(b, true) ||
-          Number(a.stop.locid) - Number(b.stop.locid);
+        return (
+          stopDistance(a, true) - stopDistance(b, true) ||
+          Number(a.stop.locid) - Number(b.stop.locid)
+        );
       }
       <span class="missing-if-branch" title="else path not taken" >E</span>if (a.distanceMiles != null &amp;&amp; b.distanceMiles != null) {
         return (
@@ -816,7 +843,7 @@ export function getRouteArrivals(
     (a, b) =&gt;
       a.route.route - b.route.route ||
       a.direction.desc.localeCompare(b.direction.desc) ||
-<span class="branch-2 cbranch-no" title="branch not covered" >      a.direction.dir - b.direction.dir</span>
+<span class="branch-2 cbranch-no" title="branch not covered" >      a.direction.dir - b.direction.dir,</span>
   );
 }
 &nbsp;
@@ -831,7 +858,7 @@ export function getRouteArrivals(
  */
 export function filterRouteStructures(
   routes: RouteStructure[],
-  selectedValues: string[]
+  selectedValues: string[],
 ): RouteStructure[] {
   if (selectedValues.length === 0) {
     return routes;
@@ -840,18 +867,18 @@ export function filterRouteStructures(
   const selectedRoutes = new Set(
     selectedValues
       .filter((value) =&gt; value.startsWith("route:"))
-      .map((value) =&gt; value.slice("route:".length))
+      .map((value) =&gt; value.slice("route:".length)),
   );
   const selectedDirections = new Set(
     selectedValues
       .filter((value) =&gt; value.startsWith("direction:"))
-      .map((value) =&gt; value.slice("direction:".length))
+      .map((value) =&gt; value.slice("direction:".length)),
   );
 &nbsp;
   return routes.filter(
     (route) =&gt;
       selectedRoutes.has(String(route.route.route)) ||
-      selectedDirections.has(route.key)
+      selectedDirections.has(route.key),
   );
 }
 /**
@@ -879,7 +906,7 @@ export type RouteSort = "arrival" | "distance" | "route";
 export function getDisplayRoutes(
   filteredRoutes: RouteStructure[],
   sortBy: RouteSort,
-  walkingEnabled: boolean
+  walkingEnabled: boolean,
 ) {
   const groupedRoutes = new Map&lt;number, RouteStructure[]&gt;();
   filteredRoutes.forEach((route) =&gt; {
@@ -892,15 +919,15 @@ export function getDisplayRoutes(
       directions,
       distance: Math.min(
         ...directions.flatMap((direction) =&gt;
-          direction.stops.map((stop) =&gt; stopDistance(stop, walkingEnabled))
-        )
+          direction.stops.map((stop) =&gt; stopDistance(stop, walkingEnabled)),
+        ),
       ),
       nextArrival: Math.min(
         ...directions.flatMap((direction) =&gt;
           direction.stops.map(
-            (stop) =&gt; getArrivalTime(stop.arrivals[0]) ?? Infinity
-          )
-        )
+            (stop) =&gt; getArrivalTime(stop.arrivals[0]) ?? Infinity,
+          ),
+        ),
       ),
       route: directions[0].route,
       routeName: getRouteName(directions[0].route),
@@ -927,7 +954,7 @@ export function getDisplayRoutes(
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T02:38:56.989Z
+                at 2026-12-22T05:56:26.626Z
             </div>
         <script src="../../../../../../prettify.js"></script>
         <script>
