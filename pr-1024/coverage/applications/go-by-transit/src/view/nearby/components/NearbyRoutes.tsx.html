@@ -34,9 +34,9 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">89.58% </span>
+                <span class="strong">89.79% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>43/48</span>
+                <span class='fraction'>44/49</span>
             </div>
         
             
@@ -55,9 +55,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">90.69% </span>
+                <span class="strong">90.9% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>39/43</span>
+                <span class='fraction'>40/44</span>
             </div>
         
             
@@ -352,7 +352,21 @@
 <a name='L276'></a><a href='#L276'>276</a>
 <a name='L277'></a><a href='#L277'>277</a>
 <a name='L278'></a><a href='#L278'>278</a>
-<a name='L279'></a><a href='#L279'>279</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L279'></a><a href='#L279'>279</a>
+<a name='L280'></a><a href='#L280'>280</a>
+<a name='L281'></a><a href='#L281'>281</a>
+<a name='L282'></a><a href='#L282'>282</a>
+<a name='L283'></a><a href='#L283'>283</a>
+<a name='L284'></a><a href='#L284'>284</a>
+<a name='L285'></a><a href='#L285'>285</a>
+<a name='L286'></a><a href='#L286'>286</a>
+<a name='L287'></a><a href='#L287'>287</a>
+<a name='L288'></a><a href='#L288'>288</a>
+<a name='L289'></a><a href='#L289'>289</a>
+<a name='L290'></a><a href='#L290'>290</a>
+<a name='L291'></a><a href='#L291'>291</a>
+<a name='L292'></a><a href='#L292'>292</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -506,10 +520,14 @@
 <span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -519,7 +537,13 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -542,6 +566,8 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -640,6 +666,7 @@
 import { MultiSelect } from "@wintermuted/ui-react/select";
 import { Dictionary } from "lodash";
 import React, { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Direction, TrimetRoute } from "../../../api/trimet/interfaces/types";
 import RouteIndicator from "../../../component/route/RouteIndicator";
@@ -780,6 +807,7 @@ export default function NearbyRoutes({
   routeCount,
   stopCount,
 }: NearbyRoutesProps) {
+  const { t } = useTranslation();
   const [selectedValues, setSelectedValues] = useState&lt;string[]&gt;([]);
   const isLoading = nearbyRoutes == null;
   const routeGroups = useMemo(
@@ -788,18 +816,27 @@ export default function NearbyRoutes({
   );
 &nbsp;
   const routeOptions: FilterOption[] = routeGroups.map((group) =&gt; ({
-    label: `Route ${group.routeId} — ${group.description}`,
+    label: t("nearbyStops.routes.option", {
+      id: group.routeId,
+      name: group.description,
+    }),
     value: `route:${group.routeId}`,
   }));
   const directionOptions: FilterOption[] = routeGroups.flatMap((group) =&gt;
     group.directions.map((direction) =&gt; ({
-      label: `Route ${group.routeId} — ${direction.direction.desc}`,
+      label: t("nearbyStops.routes.option", {
+        id: group.routeId,
+        name: direction.direction.desc,
+      }),
       value: `direction:${direction.key}`,
     })),
   );
   const filterOptions = [
-    { label: "Routes", options: routeOptions },
-    { label: "Directions", options: directionOptions },
+    { label: t("nearbyStops.routes.routesGroup"), options: routeOptions },
+    {
+      label: t("nearbyStops.routes.directionsGroup"),
+      options: directionOptions,
+    },
   ];
   const availableValues = new Set(
     filterOptions.flatMap((group) =&gt;
@@ -829,28 +866,30 @@ export default function NearbyRoutes({
           activeCount={activeValues.length}
           buttonLabel={
             activeValues.length &gt; 0
-              ? <span class="branch-0 cbranch-no" title="branch not covered" >`Filter (${activeValues.length})`</span>
-              : "Filter"
+              ? <span class="branch-0 cbranch-no" title="branch not covered" >t("nearbyStops.routes.filterActive", {</span>
+                  active: activeValues.length,
+                })
+              : t("nearbyStops.routes.filter")
           }
           disabled={isLoading || routeGroups.length === 0}
-          label="Route filters"
+          label={t("nearbyStops.routes.filters")}
         &gt;
           &lt;label
             className="transit-route-filter-label"
             htmlFor="nearby-routes-filter"
           &gt;
-            Filter by route or direction
+            {t("nearbyStops.routes.filterLabel")}
           &lt;/label&gt;
           &lt;MultiSelect&lt;FilterOption&gt;
             id="nearby-routes-filter"
-            aria-label="Filter by route or direction"
+            aria-label={t("nearbyStops.routes.filterLabel")}
             className="transit-route-filter"
             options={filterOptions}
             value={filterOptions
               .flatMap((group) =&gt; group.options)
               .filter((option) =&gt; activeValues.includes(option.value))}
             onChange={handleFilterChange}
-            placeholder="All nearby routes"
+            placeholder={t("nearbyStops.routes.filterPlaceholder")}
             isDisabled={isLoading || routeGroups.length === 0}
           /&gt;
           {activeValues.length &gt; 0 &amp;&amp; (
@@ -860,20 +899,20 @@ export default function NearbyRoutes({
               className="transit-route-filter-clear"
               onClick={handleClearFilters}
             &gt;
-              Clear filters
+              {t("nearbyStops.routes.clearFilters")}
             &lt;/Button&gt;
           )}
         &lt;/NearbyRouteControlPopover&gt;
       &lt;/div&gt;
       {isLoading ? (
-<span class="branch-0 cbranch-no" title="branch not covered" >        &lt;p role="status"&gt;Loading nearby routes…&lt;/p&gt;</span>
+<span class="branch-0 cbranch-no" title="branch not covered" >        &lt;p role="status"&gt;{t("nearbyStops.routes.loading")}&lt;/p&gt;</span>
       ) : routeGroups.length === 0 ? (
         &lt;p role="status" className="transit-route-list-message"&gt;
-          No routes were found within this search area.
+          {t("nearbyStops.routes.empty")}
         &lt;/p&gt;
       ) : filteredGroups.length === 0 ? (
 <span class="branch-0 cbranch-no" title="branch not covered" >        &lt;p role="status" className="transit-route-list-message"&gt;</span>
-          No nearby routes match these filters.
+          {t("nearbyStops.routes.noMatches")}
         &lt;/p&gt;
       ) : (
         &lt;div className="transit-route-groups"&gt;
@@ -882,7 +921,7 @@ export default function NearbyRoutes({
               &lt;CardHeader as="h5" className="transit-route-card-header"&gt;
                 &lt;Link to={`/lines/${group.routeId}`}&gt;
                   &lt;RouteIndicator routeId={group.routeId} linked={false} /&gt;
-                  &lt;span&gt;{group.description}&lt;/span&gt;
+                  &lt;span translate="no"&gt;{group.description}&lt;/span&gt;
                 &lt;/Link&gt;
               &lt;/CardHeader&gt;
               &lt;ListGroup&gt;
@@ -893,9 +932,9 @@ export default function NearbyRoutes({
                       to={`/nearby/simple-routes/${routeId}?direction=${direction.dir}`}
                     &gt;
                       &lt;RouteIndicator routeId={routeId} linked={false} /&gt;
-                      &lt;span&gt;{direction.desc}&lt;/span&gt;
+                      &lt;span translate="no"&gt;{direction.desc}&lt;/span&gt;
                       &lt;span className="transit-route-direction-action"&gt;
-                        View arrivals
+                        {t("nearbyStops.routes.viewArrivals")}
                       &lt;/span&gt;
                     &lt;/Link&gt;
                   &lt;/ListItem&gt;
@@ -915,7 +954,7 @@ export default function NearbyRoutes({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T02:34:26.845Z
+                at 2026-12-22T06:09:01.721Z
             </div>
         <script src="../../../../../../prettify.js"></script>
         <script>

@@ -36,7 +36,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>7/7</span>
+                <span class='fraction'>9/9</span>
             </div>
         
             
@@ -57,7 +57,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>7/7</span>
+                <span class='fraction'>9/9</span>
             </div>
         
             
@@ -142,7 +142,14 @@
 <a name='L66'></a><a href='#L66'>66</a>
 <a name='L67'></a><a href='#L67'>67</a>
 <a name='L68'></a><a href='#L68'>68</a>
-<a name='L69'></a><a href='#L69'>69</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -158,6 +165,10 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -187,6 +198,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -213,6 +225,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { Button } from "@wintermuted/ui-react";
 import React from "react";
 import FontAwesome from "react-fontawesome";
+import { useTranslation } from "react-i18next";
 import { Direction, TrimetRoute } from "../../api/trimet/interfaces/types";
 &nbsp;
 /** Props for {@link ModalContent}. */
@@ -223,13 +236,14 @@ interface Props {
   closeModal: () =&gt; void;
 }
 &nbsp;
-/** Returns the header, with a title and a close button. */
-function getHeader(closeModal: () =&gt; void) {
+/** Shows the header, with a title and a close button. */
+function Header({ closeModal }: { closeModal: () =&gt; void }) {
+  const { t } = useTranslation();
   return (
     &lt;header className="info-header"&gt;
-      &lt;h4&gt;Route Info&lt;/h4&gt;
+      &lt;h4&gt;{t("routeInfo.title")}&lt;/h4&gt;
       &lt;div className="close-button-container"&gt;
-        &lt;Button onClick={closeModal} name="Close" title="Close"&gt;
+        &lt;Button onClick={closeModal} name="Close" title={t("routeInfo.close")}&gt;
           &lt;FontAwesome name="times" /&gt;
         &lt;/Button&gt;
       &lt;/div&gt;
@@ -237,12 +251,15 @@ function getHeader(closeModal: () =&gt; void) {
   );
 }
 &nbsp;
-/** Returns a list for each route direction, showing its name and ID. */
+/**
+ * Returns a list for each route direction, showing its name and ID, which are
+ * TriMet data and aren't translated.
+ */
 function getRouteDirections(routeDirections: Direction[]) {
   return routeDirections.map((route: Direction) =&gt; {
     return (
       &lt;ul key={route.dir}&gt;
-        &lt;li&gt;
+        &lt;li translate="no"&gt;
           {route.desc} | {route.dir}
         &lt;/li&gt;
       &lt;/ul&gt;
@@ -251,19 +268,20 @@ function getRouteDirections(routeDirections: Direction[]) {
 }
 &nbsp;
 /**
- * Returns a section with a route's name, type and directions, or `null` when
+ * Shows a section with a route's name, type and directions, or nothing when
  * there is no route.
  */
-function getSection(route: TrimetRoute) {
+function Section({ route }: { route: TrimetRoute }) {
+  const { t } = useTranslation();
   if (!route) {
     return null;
   }
 &nbsp;
   return (
     &lt;section&gt;
-      &lt;h5&gt;{route.desc}&lt;/h5&gt;
-      &lt;p&gt;Type: {route.type}&lt;/p&gt;
-      &lt;h4&gt;Directions:&lt;/h4&gt;
+      &lt;h5 translate="no"&gt;{route.desc}&lt;/h5&gt;
+      &lt;p&gt;{t("routeInfo.type", { type: route.type })}&lt;/p&gt;
+      &lt;h4&gt;{t("routeInfo.directions")}&lt;/h4&gt;
       {getRouteDirections(route.dir)}
     &lt;/section&gt;
   );
@@ -273,8 +291,8 @@ function getSection(route: TrimetRoute) {
 export default function ModalContent({ route, closeModal }: Props) {
   return (
     &lt;div className="modal-content"&gt;
-      {getHeader(closeModal)}
-      {getSection(route)}
+      &lt;Header closeModal={closeModal} /&gt;
+      &lt;Section route={route} /&gt;
     &lt;/div&gt;
   );
 }
@@ -285,7 +303,7 @@ export default function ModalContent({ route, closeModal }: Props) {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T02:34:26.845Z
+                at 2026-12-22T06:09:01.721Z
             </div>
         <script src="../../../../../prettify.js"></script>
         <script>
