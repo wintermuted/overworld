@@ -441,6 +441,20 @@ export const STATES: AppState[] = [
     ],
   },
   {
+    name: "Nearby search around a stop or place",
+    route: "nearby/simple-routes",
+    async open(page) {
+      const search = page.locator(".transit-nearby-area-search > details");
+      await toggle(search, true);
+      await search
+        .getByRole("searchbox", { name: "Stop or place" })
+        .fill("pioneer square");
+      await expect(
+        search.getByRole("list", { name: "Stops" }).getByRole("button"),
+      ).toHaveCount(2);
+    },
+  },
+  {
     name: "Vehicle details",
     route: "nearby/simple-routes",
     setup: stubVehicle,

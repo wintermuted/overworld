@@ -46,8 +46,15 @@ interface Props {
    * - `device`: the user's current location.
    * - `area`: the map center.
    * - `pin`: a pin the user dropped.
+   * - `place`: a stop or place the user chose by name.
    */
-  searchMode: "none" | "device" | "area" | "pin";
+  searchMode: "none" | "device" | "area" | "pin" | "place";
+  /**
+   * The name that says where the search is: the chosen stop or place in
+   * `place` mode, or the stop nearest the map center or pin. Without it, the
+   * status only says "Map center" or "Dropped pin".
+   */
+  searchAreaName?: string;
   /** Whether live vehicle positions are shown on the map. */
   vehiclesEnabled: boolean;
   /** Called when the user turns vehicle positions on or off. */
@@ -101,6 +108,7 @@ function NearbyMapV2({
   locationError = false,
   isMapLoading,
   searchMode,
+  searchAreaName,
   vehiclesEnabled,
   onVehiclesToggle,
   vehicleFeed,
@@ -151,6 +159,14 @@ function NearbyMapV2({
       ? vehicleFeedMessageText(t, vehicleFeed.messageCode)
       : vehicleStatus[vehicleFeed.status];
   const locationLabel = t("nearbyPlaces.map.currentLocation");
+  const namedSearchKey =
+    searchMode === "place"
+      ? "nearbyPlaces.map.nearPlace"
+      : searchMode === "area"
+        ? "nearbyPlaces.map.mapCenterNear"
+        : searchMode === "pin"
+          ? "nearbyPlaces.map.droppedPinNear"
+          : undefined;
 
   return (
     <div className="transit-nearby-map">
@@ -164,7 +180,7 @@ function NearbyMapV2({
         <span className="transit-map-location-status" role="status">
           <FontAwesome
             name={
-              searchMode === "pin"
+              searchMode === "pin" || searchMode === "place"
                 ? "map-marker"
                 : searchMode === "device"
                   ? "location-arrow"
@@ -172,17 +188,28 @@ function NearbyMapV2({
             }
             aria-hidden="true"
           />
-          {placesMode
-            ? t("nearbyPlaces.map.placesIn", {
-                area: placesScopeName(t, placesScope),
-              })
-            : searchMode === "pin"
-              ? t("nearbyPlaces.map.droppedPin")
-              : searchMode === "area"
-                ? t("nearbyPlaces.map.mapCenter")
-                : searchMode === "device"
-                  ? t("nearbyPlaces.map.nearMe")
-                  : t("nearbyPlaces.map.chooseArea")}
+          {placesMode ? (
+            t("nearbyPlaces.map.placesIn", {
+              area: placesScopeName(t, placesScope),
+            })
+          ) : namedSearchKey && searchAreaName ? (
+            <span>
+              <Trans
+                t={t}
+                i18nKey={namedSearchKey}
+                values={{ name: searchAreaName }}
+                components={{ name: <span translate="no" /> }}
+              />
+            </span>
+          ) : searchMode === "pin" ? (
+            t("nearbyPlaces.map.droppedPin")
+          ) : searchMode === "area" ? (
+            t("nearbyPlaces.map.mapCenter")
+          ) : searchMode === "device" ? (
+            t("nearbyPlaces.map.nearMe")
+          ) : (
+            t("nearbyPlaces.map.chooseArea")
+          )}
         </span>
         <div className="transit-nearby-map-actions">
           <Button

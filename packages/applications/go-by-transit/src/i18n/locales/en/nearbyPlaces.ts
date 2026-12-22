@@ -182,7 +182,7 @@ const nearbyPlaces = {
     placesHelp:
       "Explore Portland places and practical stops. Filter by category or move the map to explore another area.",
     locationError:
-      "Location unavailable. Check your browser permissions and try again, or search the map.",
+      "Location unavailable. Check your browser permissions and try again, search the map, or search around a stop or place.",
     retryLocation: "Try my location again",
     stopsError: "Nearby stops could not be loaded.",
     retry: "Retry",
@@ -196,6 +196,9 @@ const nearbyPlaces = {
     placesIn: "Places in {{area}}",
     droppedPin: "Dropped pin",
     mapCenter: "Map center",
+    droppedPinNear: "Dropped pin near <name>{{name}}</name>",
+    mapCenterNear: "Map center near <name>{{name}}</name>",
+    nearPlace: "Near <name>{{name}}</name>",
     nearMe: "Near me",
     chooseArea: "Choose area",
     vehicles: "Vehicles",
@@ -221,6 +224,27 @@ const nearbyPlaces = {
   },
   radius: {
     label: "Search radius",
+  },
+  areaSearch: {
+    summary: "Search around a stop or place",
+    label: "Stop or place",
+    hint: "Type a stop's name or ID, or a place's name or address, then choose one. Nearby searches around it.",
+    prompt: "Type to find stops and places.",
+    loading: "Loading stops and places…",
+    none: "No stops or places match.",
+    matches_one: "{{count, number}} match.",
+    matches_other: "{{count, number}} matches.",
+    matchesSome_one:
+      "{{count, number}} match. The first {{shown, number}} are listed; type more to narrow them.",
+    matchesSome_other:
+      "{{count, number}} matches. The first {{shown, number}} are listed; type more to narrow them.",
+    stops: "Stops",
+    places: "Places",
+    stopId: "Stop {{id}}",
+    stopsError: "Stops could not be loaded.",
+    retryStops: "Retry stops",
+    chosenStops: "Nearby is searching around <name>{{name}}</name>.",
+    chosenPlaces: "The map now shows the area around <name>{{name}}</name>.",
   },
   discovery: {
     label: "Discovery tools",
