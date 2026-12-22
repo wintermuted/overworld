@@ -1,11 +1,6 @@
 import { vi } from "vitest";
 import { act } from "react";
-import {
-  MemoryRouter,
-  Route,
-  Routes,
-  useOutletContext,
-} from "react-router";
+import { MemoryRouter, Route, Routes, useOutletContext } from "react-router";
 import getCurrentPosition from "../api/geolocation/getCurrentPosition";
 import { getNearbyStops } from "../api/trimet/stops";
 import { StopData } from "../api/trimet/interfaces/types";

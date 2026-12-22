@@ -1,12 +1,7 @@
 import { vi } from "vitest";
 import { act } from "react";
 import { fireEvent } from "@testing-library/react";
-import {
-  MemoryRouter,
-  Route,
-  Routes,
-  useOutletContext,
-} from "react-router";
+import { MemoryRouter, Route, Routes, useOutletContext } from "react-router";
 import getCurrentPosition from "../api/geolocation/getCurrentPosition";
 import { FeatureFlagsProvider } from "../component/feature-flags/FeatureFlags";
 import NearbyViewComponent, {
