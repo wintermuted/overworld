@@ -7,6 +7,13 @@ import {
   TrimetRoute,
 } from "../../../api/trimet/interfaces/routes";
 import { getAllRoutes } from "../../../api/trimet/routeConfig";
+import {
+  BLUE_LINE_NUMBER,
+  GREEN_LINE_NUMBER,
+  ORANGE_LINE_NUMBER,
+  RED_LINE_NUMBER,
+  YELLOW_LINE_NUMBER,
+} from "../../../api/trimet/constants";
 import RouteListItem from "../../../component/route/RouteListItem";
 import {
   createRoutesDictionary,
@@ -24,6 +31,42 @@ const STREET_CAR_THREE = 195;
 enum ROUTE_TYPE {
   BUS = "B",
   RAIL = "R",
+}
+
+/** The services that have a lines page, by their path under `/lines`. */
+export type LineService = "max" | "streetcar" | "wes" | "bus";
+
+/**
+ * Returns the service a route belongs to, from its route number.
+ *
+ * @returns The service, or `undefined` for the aerial tram, which has no
+ * lines page.
+ */
+export function getLineService(routeId: number): LineService | undefined {
+  if (
+    includes(
+      [
+        RED_LINE_NUMBER,
+        BLUE_LINE_NUMBER,
+        GREEN_LINE_NUMBER,
+        YELLOW_LINE_NUMBER,
+        ORANGE_LINE_NUMBER,
+      ],
+      routeId,
+    )
+  ) {
+    return "max";
+  }
+  if (includes([STREET_CAR_ONE, STREET_CAR_TWO, STREET_CAR_THREE], routeId)) {
+    return "streetcar";
+  }
+  if (routeId === WES) {
+    return "wes";
+  }
+  if (routeId === AREIAL_TRAM) {
+    return undefined;
+  }
+  return "bus";
 }
 
 /** Returns the bus routes in a set of routes. */

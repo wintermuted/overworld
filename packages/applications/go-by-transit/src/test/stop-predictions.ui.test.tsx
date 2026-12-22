@@ -14,10 +14,6 @@ import { StopsOnRoute } from "../view/nearby/components/common/StopsOnRoute";
 vi.mock("../api/trimet/arrivals");
 vi.mock("../api/trimet/routeConfig");
 vi.mock("../api/trimet/stops");
-vi.mock("../view/nearby/components/common/InfoCard", () => ({
-  InfoCard: () => null,
-}));
-
 const now = Date.parse("2026-11-15T06:00:00Z");
 const minute = 60000;
 const stop = (locid: number, seq = locid): RouteDirectionStop => ({

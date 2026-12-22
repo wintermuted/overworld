@@ -4,10 +4,11 @@ import FontAwesome from "react-fontawesome";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { SERVICE_BRANDS } from "../serviceBrands";
+import { getLineService, LineService } from "./AllLines";
 
 /**
- * Shows tabs for each kind of transit service, or a breadcrumb trail when the
- * URL is for a single route, such as `/lines/90`.
+ * Shows tabs for each kind of transit service, or a breadcrumb trail through
+ * the route's service when the URL is for a single route, such as `/lines/90`.
  */
 function ServiceNavigation() {
   const { t } = useTranslation();
@@ -19,6 +20,13 @@ function ServiceNavigation() {
     `wm-tab-btn${isActive ? " wm-tab-btn-active" : ""}`;
 
   if (isRoute) {
+    const service = getLineService(value);
+    const serviceNames: Record<LineService, React.ReactNode> = {
+      max: <span translate="no">{SERVICE_BRANDS.max}</span>,
+      streetcar: <span translate="no">{SERVICE_BRANDS.streetcar}</span>,
+      wes: <span translate="no">{SERVICE_BRANDS.wes}</span>,
+      bus: t("lines.serviceNav.bus"),
+    };
     return (
       <div className="transit-container">
         <nav
@@ -27,10 +35,12 @@ function ServiceNavigation() {
         >
           <Link to="/lines">{t("lines.breadcrumb.lines")}</Link>
           <span aria-hidden="true">/</span>
-          <Link to="/lines/max" translate="no">
-            {SERVICE_BRANDS.max}
-          </Link>
-          <span aria-hidden="true">/</span>
+          {service && (
+            <>
+              <Link to={`/lines/${service}`}>{serviceNames[service]}</Link>
+              <span aria-hidden="true">/</span>
+            </>
+          )}
           <span aria-current="page" translate="no">
             {routeId}
           </span>

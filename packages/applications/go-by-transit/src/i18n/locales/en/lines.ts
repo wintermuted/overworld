@@ -25,10 +25,6 @@ const lines = {
   },
   scheduleCard: {
     title: "Schedule",
-    hours:
-      "<strong>Hours of Operation:</strong> <time>{{start}}</time> - <time>{{end}}</time>",
-    connections: "Connections:",
-    areasServed: "Areas served:",
   },
   mapCard: {
     title: "Map",
