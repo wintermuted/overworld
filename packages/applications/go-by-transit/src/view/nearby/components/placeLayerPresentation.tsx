@@ -25,12 +25,19 @@ import {
   CONTEXT_OVERLAY_INFO,
   type ContextCategory,
   type ContextControls,
+  type MapBounds,
 } from "@overworld/places/contextOverlays";
 import {
   contextOverlayName,
   lineOverlayName,
   placeCategoryName,
 } from "../util/placeLabels";
+import MapLayerAreaList from "./MapLayerAreaList";
+import {
+  contextItems,
+  lineItems,
+  neighborhoodItems,
+} from "./mapLayerAreaItems";
 import PlacesHelp from "./PlacesHelp";
 import LoadStatus, { type LoadIssue } from "./PlacesLoadStatus";
 
@@ -142,7 +149,9 @@ function provenanceRecord(
  *
  * Leave out `neighborhoods` to get no layer toggles; leave out `lineOverlays`
  * or `contextOverlays` to skip those layers. Pass `t` and `formatters` from
- * the calling component so the text follows the user's language.
+ * the calling component so the text follows the user's language. Pass
+ * `bounds`, the visible map area, to list the features of the neighborhood,
+ * line and crossing deficiency layers in it under their toggles.
  *
  * @returns
  * - `layerIssues`: load or draw failures for shown layers.
@@ -158,6 +167,7 @@ export function getPlaceLayerPresentation({
   neighborhoods,
   lineOverlays,
   contextOverlays,
+  bounds,
   t,
   formatters,
 }: {
@@ -165,6 +175,7 @@ export function getPlaceLayerPresentation({
   neighborhoods?: NeighborhoodControls;
   lineOverlays?: LineOverlayControls;
   contextOverlays?: ContextControls;
+  bounds?: MapBounds;
   t: TFunction;
   formatters: Formatters;
 }) {
@@ -271,18 +282,26 @@ export function getPlaceLayerPresentation({
             />
           ),
           children: (
-            <label className="transit-places-category transit-places-polygon-toggle">
-              <input
-                type="checkbox"
-                checked={neighborhoods.polygonsShown}
-                onChange={(event) =>
-                  neighborhoods.onPolygonsShown(event.target.checked)
-                }
+            <>
+              <label className="transit-places-category transit-places-polygon-toggle">
+                <input
+                  type="checkbox"
+                  checked={neighborhoods.polygonsShown}
+                  onChange={(event) =>
+                    neighborhoods.onPolygonsShown(event.target.checked)
+                  }
+                />
+                <span className="transit-places-layer-label">
+                  {t("nearbyPlaces.layers.polygons")}
+                </span>
+              </label>
+              <MapLayerAreaList
+                label={neighborhoodsLabel}
+                data={neighborhoods.snapshot}
+                bounds={bounds}
+                list={neighborhoodItems}
               />
-              <span className="transit-places-layer-label">
-                {t("nearbyPlaces.layers.polygons")}
-              </span>
-            </label>
+            </>
           ),
         },
         ...(lineOverlays
@@ -316,6 +335,14 @@ export function getPlaceLayerPresentation({
                     lineOverlays.shown[category] &&
                     lineOverlays.sources[category].loading
                   }
+                />
+              ),
+              children: (
+                <MapLayerAreaList
+                  label={lineOverlayName(t, category)}
+                  data={lineOverlays.sources[category].snapshot}
+                  bounds={bounds}
+                  list={lineItems}
                 />
               ),
             }))
@@ -353,6 +380,14 @@ export function getPlaceLayerPresentation({
                     contextOverlays.sources[category].loading
                   }
                   warnings={contextWarnings(category)}
+                />
+              ),
+              children: category === "crossing-deficiencies" && (
+                <MapLayerAreaList
+                  label={contextOverlayName(t, category)}
+                  data={contextOverlays.sources[category].snapshot}
+                  bounds={bounds}
+                  list={contextItems}
                 />
               ),
             }))

@@ -410,14 +410,19 @@ const nearbyPlaces = {
     },
     contextHelp: {
       streetTrees:
-        "Inventory context, not routing destinations. Hover for source details. Street trees do not establish shade or public access.",
+        "Visual context only, not listed: the map shows where street trees are, and hovering one shows its species. Street trees do not establish shade or public access.",
       sidewalks:
-        "Inventory context, not routing destinations. Hover for source details. Sidewalk gaps do not prove absence.",
+        "Visual context only, not listed: the map shows where sidewalks are mapped. Sidewalk gaps do not prove absence.",
       crossings:
-        "Inventory context, not routing destinations. Hover for source details. Crossing points do not guarantee safety or accessibility.",
+        "Visual context only, not listed: the map shows where crossings are mapped. Crossing points do not guarantee safety or accessibility.",
       crossingDeficiencies:
-        "Inventory context, not routing destinations. Hover for source details. Orange points mark planning deficiencies, not live closures.",
+        "Inventory context, not routing destinations. Orange points mark planning deficiencies, not live closures. The ones in the map area are listed under this layer.",
     },
+    inArea: "{{name}} in this map area",
+    noneInArea: "None in this map area.",
+    cautionLine: "Difficult, higher-traffic or unclassified connection",
+    pointCount_one: "{{count, number}} point on the map",
+    pointCount_other: "{{count, number}} points on the map",
     zoomWarning: "Zoom in to level {{zoom}} or closer to see {{name}}.",
     contextCoverage_one:
       "<number>{{total}}</number> mapped feature; only tiles intersecting this map area load at the required zoom. <data>{{coverage}}</data>",

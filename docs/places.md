@@ -302,4 +302,17 @@ with route lines and selectable POIs above. Street trees and sidewalks require
 zoom 14 or closer; mapped crossings require zoom 13. Deficiencies can show at
 any zoom. The UI explains when to zoom in.
 
+## Map layers without the map
+
+Neighborhoods, the three line layers and crossing deficiencies each have a
+collapsed **… in this map area** list under their checkbox while shown. It
+lists the neighborhoods, the named trails or routes, or the crossing
+deficiencies and their detail, that are inside the map's current area, and it
+follows the map as it moves. Recommended bike routes mark their difficult
+connections. Crossing deficiencies at the same intersection are listed once
+with their count, and a detail they all share is shown once above the list.
+These lists are the keyboard and screen-reader alternative to the
+drawn layers; see [accessibility](accessibility.md#known-gaps). Street trees,
+sidewalks and PedPDX crossings aren't listed, and their help text says so.
+
 For source attribution, licenses, snapshot dates, spatial tiles, and refresh procedures, see [place-data maintenance](place-data.md).

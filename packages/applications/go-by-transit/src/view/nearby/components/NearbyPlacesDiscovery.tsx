@@ -233,6 +233,7 @@ export function NearbyPlacesSidebar({
           mapError={placeMapError}
           onRetryMap={() => setPlaceMapRevision((value) => value + 1)}
           mapReady={Boolean(placeBounds)}
+          mapBounds={placeBounds}
         />
       )}
     </>

@@ -410,6 +410,37 @@ export const STATES: AppState[] = [
     },
   },
   {
+    name: "Nearby map layer lists",
+    route: "nearby/places",
+    async open(page) {
+      const section = page
+        .locator("details.transit-places-section")
+        .filter({ has: page.locator("summary", { hasText: "Map layers" }) });
+      if ((await section.getAttribute("open")) === null)
+        await toggle(section, true);
+      // Small layers, so loading them doesn't hold up the check. The lists
+      // show once each layer's data has loaded.
+      for (const name of ["Portland neighborhoods", "Crossing deficiencies"])
+        await section.getByRole("checkbox", { name }).check();
+      const lists = section.locator("details.transit-places-layer-area");
+      await expect(lists).toHaveCount(2, { timeout: 20_000 });
+      for (const list of await lists.all()) {
+        await toggle(list, true);
+        // An area without crossing deficiencies says so instead of listing.
+        await expect(
+          list.locator(":scope > ul > li, :scope > p").first(),
+        ).toBeVisible();
+      }
+    },
+    known: [
+      {
+        rule: "target-size",
+        target: /\.mapboxgl-ctrl-logo/,
+        issue: "https://github.com/wintermuted/overworld/issues/1118",
+      },
+    ],
+  },
+  {
     name: "Vehicle details",
     route: "nearby/simple-routes",
     setup: stubVehicle,
