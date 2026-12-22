@@ -201,11 +201,13 @@ export default function NearbyStops({
                 </span>
               </Link>
             </CardHeader>
-            <ListGroup>
-              {stopLocation.route.map((r) =>
-                getRouteDirections(r, stopLocation, t),
-              )}
-            </ListGroup>
+            {stopLocation.route?.length ? (
+              <ListGroup>
+                {stopLocation.route.map((r) =>
+                  getRouteDirections(r, stopLocation, t),
+                )}
+              </ListGroup>
+            ) : null}
             <CardFooter style={{ color: "var(--wm-color-text-muted)" }}>
               <WalkingDistance
                 enabled={walkingEnabled}

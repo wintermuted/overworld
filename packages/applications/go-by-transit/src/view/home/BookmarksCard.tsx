@@ -51,7 +51,7 @@ function BookmarkItemRoutes({
       {stopLocations.map((stopLocation: StopLocation) => {
         return (
           <div key={stopLocation.id}>
-            {stopLocation.route.map((route: TrimetRoute) => {
+            {(stopLocation.route ?? []).map((route: TrimetRoute) => {
               return <RouteIndicator key={route.route} routeId={route.route} />;
             })}
           </div>
