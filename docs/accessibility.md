@@ -52,13 +52,15 @@ covers:
 - the header menu on a phone, the time display menu, Places search results,
   the feature flags dialog, the map preview and alert details on Home,
 - the stop catalog's notes,
-- the trip planner's stop suggestions and recent trips,
+- the trip planner's stop suggestions, a stop search with no matches, and
+  recent trips,
 - the Nearby route filters, sorting, route groups, route details, stop
   departures, destination picker, route arrival panels, Places panels, Places
   help, place sources, map layer lists and the search around a stop or place,
 - the vehicle details panel and a followed vehicle's trip,
 - the bus lines panes,
-- a bookmark section in edit mode, with its stop picker open.
+- a bookmark section in edit mode, with its stop picker open and showing
+  "No options".
 
 **Add new menus, dialogs and expandable panels to it.** A state can add network
 stubs in `setup`, as the vehicle and alert states do. Run only the states with
@@ -67,8 +69,7 @@ stubs in `setup`, as the vehicle and alert states do. Run only the states with
 A state may list a violation that's filed and can't be fixed yet in `known`,
 with the rule, the element's selector and the issue. The check allows that rule
 on that element only, and records it as an `axe-known` annotation. Remove the
-entry when the issue is fixed. There is one: the empty select menu in
-bookmark editing, [#1115](https://github.com/wintermuted/overworld/issues/1115).
+entry when the issue is fixed. There are none at the moment.
 
 There are no other rule or element exclusions. The map canvases are checked
 like the rest of the page.
@@ -106,16 +107,15 @@ The page checks also don't cover:
 
 - states the network stubs can't reach: trip-planner results and itineraries,
   selected map features and their popups, and failed requests,
+- a select menu that's still loading. No page shows one: the trip planner's
+  stop picker is disabled until its stops load. The `MultiSelect` unit tests
+  check that its menu isn't an empty list box,
 - live TriMet and Mapbox data. Tiles, map labels and real alerts aren't loaded,
   so text drawn on the map canvas isn't checked,
 - other browsers than Chromium.
 
 ## Known gaps
 
-- **Empty select menus.** When a select's menu has no options, or is still
-  loading, react-select puts the message inside an empty listbox, which axe
-  reports as `aria-required-children`. The fix belongs upstream. See
-  [#1115](https://github.com/wintermuted/overworld/issues/1115).
 - **Contrast over the page gradient.** axe reports text over the body's
   background gradient as "incomplete" rather than passing it. This covers the
   header, navigation, footer and nearby tiles. Measured against the worst point

@@ -290,6 +290,22 @@ export const STATES: AppState[] = [
     },
   },
   {
+    name: "Trip planner stop search with no matches",
+    route: "planner",
+    async open(page) {
+      const input = page.getByRole("combobox").first();
+      await input.fill("Qqqqq");
+      await expect(input).toHaveAttribute("aria-expanded", "true");
+      const menu = page.locator(
+        `[id="${await input.getAttribute("aria-controls")}"]`,
+      );
+      await expect(menu).toHaveText(
+        "No matches. Try a stop ID, stop name, route name, or common place.",
+      );
+      await expect(menu.getByRole("option")).toHaveCount(0);
+    },
+  },
+  {
     name: "Trip planner recent trips",
     // Recent trips are only offered in the Nearby planner.
     route: "nearby/planner",
@@ -498,15 +514,8 @@ export const STATES: AppState[] = [
         page,
         page.getByRole("combobox", { name: "Stops in this bookmark section" }),
       );
+      // With no bookmarked stops, the picker's menu shows only "No options".
+      await expect(page.getByText("No options", { exact: true })).toBeVisible();
     },
-    known: [
-      {
-        // With no bookmarked stops, react-select shows "No options" inside
-        // an empty listbox.
-        rule: "aria-required-children",
-        target: /^#react-select-[^ ]+-listbox$/,
-        issue: "https://github.com/wintermuted/overworld/issues/1115",
-      },
-    ],
   },
 ];

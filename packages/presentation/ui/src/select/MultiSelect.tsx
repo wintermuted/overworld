@@ -2,13 +2,14 @@ import {
   MultiSelect as BaseMultiSelect,
   type MultiSelectProps,
 } from "@wintermuted/ui-react/select";
-import React, { useMemo } from "react";
+import React, { useMemo, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 import {
   components,
   mergeStyles,
   type CSSObjectWithLabel,
   type GroupBase,
+  type MenuListProps,
   type MultiValueRemoveProps,
 } from "react-select";
 import { useFormatters } from "@overworld/i18n";
@@ -151,13 +152,57 @@ function MultiValueRemove<
 }
 
 /**
+ * Wraps a react-select menu list so that a menu showing only its "No options"
+ * or loading notice isn't exposed as an empty list box.
+ *
+ * react-select 5 gives the menu list `role="listbox"` even when it holds only
+ * that notice, which axe reports as `aria-required-children` and screen
+ * readers announce as an empty list (JedWatson/react-select#6093). react-select
+ * passes the menu list an array of groups and options when there are options,
+ * and the single notice element otherwise. The notice stays in the menu, which
+ * keeps the id the input's `aria-controls` names.
+ *
+ * This mirrors wintermuted/wintermuted-ui#198. Remove it once overworld uses a
+ * `@wintermuted/ui-react-select` release that includes that fix.
+ *
+ * @param MenuList - The menu list to render: the caller's or react-select's.
+ * @returns A menu list that renders `MenuList` without the list box role and
+ *   `aria-multiselectable` when it has no options.
+ */
+function withoutEmptyListbox<
+  Option,
+  IsMulti extends boolean,
+  Group extends GroupBase<Option>,
+>(MenuList: ComponentType<MenuListProps<Option, IsMulti, Group>>) {
+  return function NoticeAwareMenuList(
+    props: MenuListProps<Option, IsMulti, Group>,
+  ) {
+    return (
+      <MenuList
+        {...props}
+        innerProps={
+          Array.isArray(props.children)
+            ? props.innerProps
+            : {
+                ...props.innerProps,
+                role: undefined,
+                "aria-multiselectable": undefined,
+              }
+        }
+      />
+    );
+  };
+}
+
+/**
  * Lets the user search for and pick one or more options. It's
  * `@wintermuted/ui-react`'s `MultiSelect` with its placeholder, menu notices,
  * remove buttons and screen reader announcements taken from the catalog, and
  * with group headings and notices that meet contrast. Props passed in replace
- * them, and `styles` passed in apply on top. Use it instead of the
- * `@wintermuted/ui-react` one, so react-select's English text never reaches
- * the page.
+ * them, and `styles` passed in apply on top. A menu that shows only its
+ * "No options" or loading notice isn't a list box, even with a custom
+ * `components.MenuList`. Use it instead of the `@wintermuted/ui-react` one, so
+ * react-select's English text never reaches the page.
  */
 export function MultiSelect<
   Option = unknown,
@@ -173,6 +218,12 @@ export function MultiSelect<
       ),
     [t, formatList],
   );
+  const menuList = props.components?.MenuList ?? components.MenuList;
+  // Memoized so react-select doesn't remount the menu on every render.
+  const MenuList = useMemo(
+    () => withoutEmptyListbox<Option, IsMulti, Group>(menuList),
+    [menuList],
+  );
   return (
     <BaseMultiSelect<Option, IsMulti, Group>
       placeholder={t("select.placeholder")}
@@ -182,7 +233,7 @@ export function MultiSelect<
       ariaLiveMessages={ariaLiveMessages}
       {...props}
       styles={mergeStyles(readableMenuText, props.styles)}
-      components={{ MultiValueRemove, ...props.components }}
+      components={{ MultiValueRemove, ...props.components, MenuList }}
     />
   );
 }

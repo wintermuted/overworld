@@ -1,7 +1,8 @@
 import { vi } from "vitest";
 import i18next from "i18next";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { MultiSelect } from "../select";
+import { components, type MenuListProps } from "react-select";
+import { MultiSelect, type MultiSelectProps } from "../select";
 
 type Fruit = { label: string; value: string };
 
@@ -100,5 +101,45 @@ describe("catalog-backed searchable select", () => {
     rerender(<MultiSelect<Fruit> aria-label="Ⓕ" menuIsOpen options={[]} />);
     const notice = container.querySelector('[id$="-listbox"] > div');
     expect(emotionCss(notice)).toMatch(muted);
+  });
+
+  it("shows a menu with no options or still loading as its notice, not as an empty list box", () => {
+    /** Wraps react-select's menu list, as a caller's custom one might. */
+    function CustomMenuList(props: MenuListProps<Fruit, true>) {
+      return (
+        <div data-testid="custom-menu-list">
+          <components.MenuList {...props} />
+        </div>
+      );
+    }
+    const select = (props: Partial<MultiSelectProps<Fruit>>) => (
+      <>
+        <label htmlFor="fruit">Ⓕ</label>
+        <MultiSelect<Fruit> inputId="fruit" menuIsOpen {...props} />
+      </>
+    );
+    const { rerender } = render(select({ options }));
+    const input = screen.getByRole("combobox");
+    const menu = () =>
+      document.getElementById(input.getAttribute("aria-controls"));
+    expect(menu()).toHaveAttribute("role", "listbox");
+    expect(menu()).toHaveAttribute("aria-multiselectable", "true");
+    expect(screen.getAllByRole("option")).toHaveLength(2);
+
+    for (const props of [
+      { options: [] },
+      { options: [], isLoading: true },
+      { options: [], components: { MenuList: CustomMenuList } },
+    ]) {
+      rerender(select(props));
+      expect(screen.queryByRole("listbox")).toBeNull();
+      expect(menu()).not.toHaveAttribute("role");
+      expect(menu()).not.toHaveAttribute("aria-multiselectable");
+      expect(menu().textContent).not.toBe("");
+    }
+    expect(screen.getByTestId("custom-menu-list")).toContainElement(menu());
+
+    rerender(select({ options, components: { MenuList: CustomMenuList } }));
+    expect(menu()).toHaveAttribute("role", "listbox");
   });
 });
