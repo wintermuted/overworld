@@ -6,6 +6,8 @@ import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
   components,
+  mergeStyles,
+  type CSSObjectWithLabel,
   type GroupBase,
   type MultiValueRemoveProps,
 } from "react-select";
@@ -109,6 +111,22 @@ export function selectAriaLiveMessages<
   };
 }
 
+/** Returns `base` in the theme's muted text color. */
+function mutedText(base: CSSObjectWithLabel): CSSObjectWithLabel {
+  return { ...base, color: "var(--wm-color-text-muted)" };
+}
+
+/**
+ * The styles that make the menu's group headings and its "No options" and
+ * loading notices meet 4.5:1 contrast in every theme. react-select draws them
+ * in `#999`, which is too light on the light theme's menu.
+ */
+const readableMenuText = {
+  groupHeading: mutedText,
+  noOptionsMessage: mutedText,
+  loadingMessage: mutedText,
+};
+
 /**
  * Shows the button that removes a selected value, labeled from the catalog
  * instead of with react-select's English "Remove".
@@ -135,9 +153,11 @@ function MultiValueRemove<
 /**
  * Lets the user search for and pick one or more options. It's
  * `@wintermuted/ui-react`'s `MultiSelect` with its placeholder, menu notices,
- * remove buttons and screen reader announcements taken from the catalog.
- * Props passed in replace them. Use it instead of the `@wintermuted/ui-react`
- * one, so react-select's English text never reaches the page.
+ * remove buttons and screen reader announcements taken from the catalog, and
+ * with group headings and notices that meet contrast. Props passed in replace
+ * them, and `styles` passed in apply on top. Use it instead of the
+ * `@wintermuted/ui-react` one, so react-select's English text never reaches
+ * the page.
  */
 export function MultiSelect<
   Option = unknown,
@@ -161,6 +181,7 @@ export function MultiSelect<
       screenReaderStatus={({ count }) => t("select.results", { count })}
       ariaLiveMessages={ariaLiveMessages}
       {...props}
+      styles={mergeStyles(readableMenuText, props.styles)}
       components={{ MultiValueRemove, ...props.components }}
     />
   );

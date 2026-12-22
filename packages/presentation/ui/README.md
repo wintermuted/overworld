@@ -229,7 +229,9 @@ The `@overworld/ui/select` entry exports `MultiSelect`, `MultiSelectProps` and
 `@wintermuted/ui-react/select`'s and fills in react-select's placeholder,
 "No options" and "Loading..." notices, remove-button labels and screen reader
 announcements from the `ui` catalog's `select` group. Props passed in replace
-them. `selectAriaLiveMessages(t, formatList)` returns just the announcements.
+them. It also draws group headings and notices in the muted text color, so they
+meet 4.5:1 contrast in every theme; `styles` passed in apply on top.
+`selectAriaLiveMessages(t, formatList)` returns just the announcements.
 Use it for every searchable select; lint stops imports of the wintermuted-ui
 one.
 

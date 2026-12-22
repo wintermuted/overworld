@@ -12,6 +12,16 @@ const options: Fruit[] = [
   { label: "Ⓑ", value: "b" },
 ];
 
+/** Returns the CSS emotion generated for an element's react-select class. */
+function emotionCss(element: Element) {
+  const name = Array.from(element.classList).find((c) => c.startsWith("css-"));
+  return Array.from(document.styleSheets)
+    .flatMap((sheet) => Array.from(sheet.cssRules))
+    .map((rule) => rule.cssText)
+    .filter((text) => text.startsWith(`.${name}`))
+    .join(" ");
+}
+
 /** Returns the text react-select's live regions announce. */
 function announcements(container: HTMLElement) {
   return Array.from(
@@ -70,5 +80,25 @@ describe("catalog-backed searchable select", () => {
     );
     expect(container.textContent).not.toBe("");
     expect(container.textContent).not.toMatch(/[A-Za-z]/);
+  });
+
+  it("draws group headings and the no-options notice in the muted text color, under the caller's styles", () => {
+    const { container, rerender } = render(
+      <MultiSelect<Fruit>
+        aria-label="Ⓕ"
+        menuIsOpen
+        options={[{ label: "Ⓖ", options }]}
+        styles={{ menu: (base) => ({ ...base, fontSize: "0.875rem" }) }}
+      />,
+    );
+    const muted = /color:\s*var\(--wm-color-text-muted\)/;
+    const heading = container.querySelector('[id$="-group-0-heading"]');
+    expect(emotionCss(heading)).toMatch(muted);
+    const menu = container.querySelector('[id$="-listbox"]').parentElement;
+    expect(emotionCss(menu)).toMatch(/font-size:\s*0\.875rem/);
+
+    rerender(<MultiSelect<Fruit> aria-label="Ⓕ" menuIsOpen options={[]} />);
+    const notice = container.querySelector('[id$="-listbox"] > div');
+    expect(emotionCss(notice)).toMatch(muted);
   });
 });

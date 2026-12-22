@@ -75,24 +75,11 @@ export default class BookmarkSectionComponent extends Component<Props, State> {
    *
    * @param bookmarkedStops - The stops in the section.
    * @param id - The section's ID.
-   * @param hasRoutes - Whether the section also has routes.
-   * @returns The list items, a prompt to add stops or routes when the section
-   *   is empty, or `null` when there are no stops but there are routes.
+   * @returns The list items, or `null` when the section has no stops.
    */
-  public getBookmarksInSection(
-    bookmarkedStops: StopLocation[],
-    id: number,
-    hasRoutes: boolean,
-  ) {
+  public getBookmarksInSection(bookmarkedStops: StopLocation[], id: number) {
     if (isEmpty(bookmarkedStops)) {
-      if (hasRoutes) {
-        return null;
-      }
-      return (
-        <p className="bookmark-section-add-more">
-          <Trans i18nKey="bookmarks.sections.empty" />
-        </p>
-      );
+      return null;
     }
     const { removeBookmarkFromSection } = this.props;
     const onRemoveBookmarkFromSection = removeBookmarkFromSection
@@ -162,24 +149,26 @@ export default class BookmarkSectionComponent extends Component<Props, State> {
           />
         </CardHeader>
         <CardBody>
-          <ul className="bookmark-section-bookmarks">
-            {this.getBookmarksInSection(
-              bookmarksInSection,
-              id,
-              routesInSection.length > 0,
-            )}
-            {routesInSection.map((route) => (
-              <BookmarkedRouteItem
-                key={route.route}
-                route={route}
-                onRemove={
-                  this.state.editMode
-                    ? (routeId) => removeRouteFromSection(id, routeId)
-                    : undefined
-                }
-              />
-            ))}
-          </ul>
+          {isEmpty(bookmarksInSection) && routesInSection.length === 0 ? (
+            <p className="bookmark-section-add-more">
+              <Trans i18nKey="bookmarks.sections.empty" />
+            </p>
+          ) : (
+            <ul className="bookmark-section-bookmarks">
+              {this.getBookmarksInSection(bookmarksInSection, id)}
+              {routesInSection.map((route) => (
+                <BookmarkedRouteItem
+                  key={route.route}
+                  route={route}
+                  onRemove={
+                    this.state.editMode
+                      ? (routeId) => removeRouteFromSection(id, routeId)
+                      : undefined
+                  }
+                />
+              ))}
+            </ul>
+          )}
         </CardBody>
       </Card>
     );

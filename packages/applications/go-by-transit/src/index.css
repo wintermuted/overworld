@@ -68,6 +68,12 @@
   overflow-wrap: anywhere;
 }
 
+/* Meets the 24px minimum target size (WCAG 2.5.8). */
+.transit-stop-actions > small > a {
+  display: inline-block;
+  min-block-size: 24px;
+}
+
 .transit-stop-action-buttons {
   display: flex;
   align-items: stretch;
