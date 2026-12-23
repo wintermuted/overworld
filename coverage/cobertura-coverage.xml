@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <!DOCTYPE coverage SYSTEM "http://cobertura.sourceforge.net/xml/coverage-04.dtd">
-<coverage lines-valid="6684" lines-covered="6148" line-rate="0.9198000000000001" branches-valid="6232" branches-covered="5350" branch-rate="0.8584" timestamp="1797984458526" complexity="0" version="0.1">
+<coverage lines-valid="6687" lines-covered="6151" line-rate="0.9198000000000001" branches-valid="6226" branches-covered="5346" branch-rate="0.8586" timestamp="1798004717593" complexity="0" version="0.1">
   <sources>
     <source>/home/runner/work/overworld/overworld</source>
   </sources>
@@ -18684,7 +18684,7 @@
         </class>
       </classes>
     </package>
-    <package name="util.i18n.src" line-rate="0.9815999999999999" branch-rate="0.8">
+    <package name="util.i18n.src" line-rate="0.9821" branch-rate="0.8115000000000001">
       <classes>
         <class name="distance.ts" filename="packages/util/i18n/src/distance.ts" line-rate="1" branch-rate="0.9229999999999999">
           <methods>
@@ -19029,31 +19029,39 @@
                 <line number="2" hits="512"/>
               </lines>
             </method>
-            <method name="timeZoneOffset" hits="1134" signature="()V">
+            <method name="timeZoneOffset" hits="1139" signature="()V">
               <lines>
-                <line number="15" hits="1134"/>
+                <line number="32" hits="1139"/>
               </lines>
             </method>
-            <method name="(anonymous_2)" hits="7938" signature="()V">
+            <method name="(anonymous_2)" hits="6834" signature="()V">
               <lines>
-                <line number="21" hits="7938"/>
+                <line number="40" hits="6834"/>
+              </lines>
+            </method>
+            <method name="(anonymous_3)" hits="41004" signature="()V">
+              <lines>
+                <line number="41" hits="41004"/>
               </lines>
             </method>
             <method name="needsTimeZoneLabel" hits="565" signature="()V">
               <lines>
-                <line number="40" hits="565"/>
+                <line number="64" hits="565"/>
               </lines>
             </method>
           </methods>
           <lines>
             <line number="3" hits="512" branch="false"/>
-            <line number="16" hits="1134" branch="false"/>
-            <line number="21" hits="7938" branch="false"/>
-            <line number="22" hits="1134" branch="true" condition-coverage="50% (1/2)"/>
-            <line number="23" hits="1134" branch="true" condition-coverage="50% (1/2)"/>
-            <line number="24" hits="1134" branch="true" condition-coverage="50% (1/2)"/>
-            <line number="25" hits="1134" branch="true" condition-coverage="100% (2/2)"/>
-            <line number="45" hits="565" branch="false"/>
+            <line number="11" hits="136" branch="false"/>
+            <line number="36" hits="1139" branch="false"/>
+            <line number="40" hits="1139" branch="false"/>
+            <line number="41" hits="41004" branch="false"/>
+            <line number="43" hits="1139" branch="false"/>
+            <line number="44" hits="1139" branch="false"/>
+            <line number="45" hits="1139" branch="false"/>
+            <line number="46" hits="1139" branch="false"/>
+            <line number="49" hits="1139" branch="true" condition-coverage="50% (1/2)"/>
+            <line number="69" hits="565" branch="false"/>
           </lines>
         </class>
         <class name="translation.ts" filename="packages/util/i18n/src/translation.ts" line-rate="0" branch-rate="0">
