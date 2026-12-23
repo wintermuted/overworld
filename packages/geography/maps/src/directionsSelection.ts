@@ -44,6 +44,61 @@ const DIRECTIONS_ROUTE = "directions-route";
 const DIRECTIONS_STOPS = "directions-stops";
 
 /**
+ * Keeps a marker's `aria-expanded` in step with its popup, and moves focus
+ * back to the marker when the popup closes while focus is in it.
+ *
+ * mapbox-gl sets `aria-expanded` only when the marker itself toggles the
+ * popup, and leaves focus on `body` when the popup's close button closes it.
+ *
+ * @param marker - The marker the popup belongs to.
+ * @param popup - The marker's popup.
+ * @param isRemoved - Returns whether the marker is being removed, when focus
+ *   is left where it is.
+ */
+function syncMarkerPopup(
+  marker: Marker,
+  popup: Popup,
+  isRemoved: () => boolean,
+) {
+  const element = marker.getElement();
+  let container: HTMLElement | undefined;
+  let focusInside = false;
+
+  popup.on("open", () => {
+    element.setAttribute("aria-expanded", "true");
+    container = popup.getElement();
+    // mapbox-gl focuses the close button before it fires "open".
+    focusInside = !!container?.contains(document.activeElement);
+    container?.addEventListener("focusin", () => {
+      focusInside = true;
+    });
+    container?.addEventListener("focusout", (event) => {
+      // A focused element that's removed loses focus to nothing, so only a
+      // move to another element counts as leaving.
+      if (
+        event.relatedTarget instanceof Node &&
+        !container?.contains(event.relatedTarget)
+      ) {
+        focusInside = false;
+      }
+    });
+  });
+
+  popup.on("close", () => {
+    element.setAttribute("aria-expanded", "false");
+    const active = document.activeElement;
+    const lostFocus =
+      !!container?.contains(active) ||
+      (focusInside && (!active || active === document.body));
+    container = undefined;
+    focusInside = false;
+    if (lostFocus && !isRemoved()) {
+      element.focus();
+    }
+  });
+}
+
+/**
  * Highlights one of the destination stops drawn by
  * {@link showDirectionsSelection}.
  *
@@ -109,15 +164,14 @@ export function showDirectionsSelection(
   const t = i18next.getFixedT(null, "maps");
   const markers = stops.map((stop, index) => {
     const values = { stop: stop.desc, id: stop.locid };
+    const popup = new Popup({ offset: 24 }).setText(
+      index === 0
+        ? t("directions.boardAtWithId", values)
+        : t("directions.getOffAtWithId", values),
+    );
     const marker = new Marker({ color: index === 0 ? "#4264fb" : "#c55316" })
       .setLngLat([stop.lng, stop.lat])
-      .setPopup(
-        new Popup({ offset: 24 }).setText(
-          index === 0
-            ? t("directions.boardAtWithId", values)
-            : t("directions.getOffAtWithId", values),
-        ),
-      )
+      .setPopup(popup)
       .addTo(map);
     marker
       .getElement()
@@ -127,6 +181,7 @@ export function showDirectionsSelection(
           ? t("directions.boardAt", values)
           : t("directions.getOffAt", values),
       );
+    syncMarkerPopup(marker, popup, () => closed);
     return marker;
   });
 
