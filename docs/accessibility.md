@@ -77,10 +77,11 @@ like the rest of the page.
 ### Keyboard checks
 
 The other `*.spec.ts` files in `packages/applications/go-by-transit/e2e/`
-check keyboard behaviour that axe can't see, such as where Tab moves focus
-from an open popover and whether the popover closes. They use the same
-network stubs, run in the same three projects, and run with
-`npm run test:a11y`.
+check keyboard behaviour and phone layouts that axe can't see, such as where
+Tab moves focus from an open popover, whether the popover closes, and whether
+another control covers one at 360 px wide. They use the same network stubs,
+run in the same three projects, skipping the projects a check doesn't apply
+to, and run with `npm run test:a11y`.
 
 ## Run the checks locally
 

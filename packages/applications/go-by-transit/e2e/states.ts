@@ -476,6 +476,15 @@ export const STATES: AppState[] = [
         page.getByRole("group", { name: "Vehicle details" }),
       ).toBeVisible();
     },
+    // Mapbox 3.8 hides the popup's close button from screen readers but
+    // leaves it focusable.
+    known: [
+      {
+        rule: "aria-hidden-focus",
+        target: /^\.mapboxgl-popup-close-button$/,
+        issue: "https://github.com/wintermuted/overworld/issues/1157",
+      },
+    ],
   },
   {
     name: "Followed vehicle trip",

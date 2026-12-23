@@ -28,7 +28,10 @@ and unavailable route descriptions are labeled explicitly; direction codes
 are never guessed to mean inbound or outbound. Hover details close on mouse
 leave. Click or tap a marker, or use **Choose a vehicle** and **Vehicle details**
 below the map, to pin the same popover. Close it with its close button, Escape,
-or a click elsewhere on the map.
+or a click elsewhere on the map. On a phone-width screen the pinned popover is
+a sheet along the bottom of the screen, over the map controls, because the map
+can be too short to hold it. Moving focus out of the sheet closes it, so it
+never hides a focused control.
 
 ## Follow a trip
 

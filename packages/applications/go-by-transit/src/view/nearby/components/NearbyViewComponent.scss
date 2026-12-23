@@ -383,6 +383,9 @@
 
     .mapboxgl-popup-close-button {
       display: block;
+      // Mapbox pins the button to the right; keep it at the end in either
+      // direction, where the content leaves room for it.
+      inset-inline: auto 0;
       width: 32px;
       height: 32px;
       color: var(--wm-color-text);
@@ -444,6 +447,35 @@
   &.mapboxgl-popup-anchor-right .mapboxgl-popup-tip {
     // stylelint-disable-next-line property-disallowed-list -- Mapbox's popup tip doesn't mirror.
     border-left-color: var(--wm-color-surface);
+  }
+
+  // A phone's map can be too short to hold the pinned details, and the map
+  // controls and footer would cover them, so show them as a sheet along the
+  // bottom of the screen. Mapbox places popups with an inline transform and
+  // max-width. Moving focus out of the sheet closes it (vehicleTooltip.ts).
+  @media (max-width: 767px) {
+    &.transit-vehicle-popup-sticky {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 30;
+      flex-direction: column;
+      max-width: none !important;
+      transform: none !important;
+
+      .mapboxgl-popup-tip {
+        display: none;
+      }
+
+      .mapboxgl-popup-content {
+        max-height: 60vh;
+        overflow-y: auto;
+        padding-block-end: max(var(--wm-space-3), env(safe-area-inset-bottom));
+        border-block-start: 1px solid var(--wm-color-border);
+        border-radius: 0;
+        background: var(--wm-color-surface-solid);
+        box-shadow: 0 -2px 8px rgb(0 0 0 / 20%);
+      }
+    }
   }
 }
 
