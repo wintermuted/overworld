@@ -393,6 +393,10 @@
 
     .mapboxgl-popup-content {
       padding-inline-end: var(--wm-space-6, 32px);
+      // Set from the map's height (vehicleTooltip.ts), so the details scroll
+      // rather than run off a short map.
+      max-height: var(--transit-vehicle-popup-max-height, none);
+      overflow-y: auto;
     }
   }
 
@@ -411,7 +415,9 @@
 
   dl {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    // Cap the labels' share, so longer labels wrap rather than squeeze the
+    // values into a narrow column a word or two wide.
+    grid-template-columns: fit-content(40%) minmax(0, 1fr);
     gap: var(--wm-space-1) var(--wm-space-2);
     margin: var(--wm-space-2) 0 0;
   }

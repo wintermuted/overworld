@@ -28,18 +28,40 @@ export async function overlap(first: Locator, second: Locator) {
 }
 
 /**
- * Opens the Nearby page in `locale` with bus 3901 reporting, then taps
- * Vehicle details for it. Finds controls by class rather than name, so it
- * works in the pseudo-locales. Stub the network first.
+ * Returns whether the box of `inner` is inside the box of `outer`, allowing a
+ * pixel for rounding, so `outer` doesn't cut any of it off.
+ */
+export async function isInside(inner: Locator, outer: Locator) {
+  const [a, b] = [await inner.boundingBox(), await outer.boundingBox()];
+  return (
+    a.x >= b.x - 1 &&
+    a.y >= b.y - 1 &&
+    a.x + a.width <= b.x + b.width + 1 &&
+    a.y + a.height <= b.y + b.height + 1
+  );
+}
+
+/**
+ * Opens the Nearby page in `locale` with bus 3901 reporting, then taps or
+ * clicks Vehicle details for it. Finds controls by class rather than name, so
+ * it works in the pseudo-locales. Stub the network first.
  *
+ * @param page - The page to open, with its network stubbed.
+ * @param locale - The language to open the page in.
+ * @param press - How to press Vehicle details: `"tap"`, which needs a touch
+ *   screen, or `"click"`. Defaults to `"tap"`.
  * @returns The Follow trip button, which the details focus when they open.
  */
-export async function openVehicleDetails(page: Page, locale: string) {
+export async function openVehicleDetails(
+  page: Page,
+  locale: string,
+  press: "tap" | "click" = "tap",
+) {
   await STATES.find(({ name }) => name === "Vehicle details")!.setup!(page);
   await page.goto(`nearby/simple-routes?lng=${locale}`);
   await page.waitForLoadState("networkidle");
   await page.locator(".transit-vehicle-picker select").selectOption("3901");
-  await page.locator(".transit-vehicle-picker button").tap();
+  await page.locator(".transit-vehicle-picker button")[press]();
   const follow = page.locator(".transit-vehicle-follow");
   await expect(follow).toBeFocused();
   return follow;
