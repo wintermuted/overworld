@@ -1,5 +1,5 @@
 import React from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import "./SourceProvenancePanel.scss";
 
 /** Where a set of place data comes from, and its license and dates. */
@@ -54,7 +54,6 @@ export function SourceProvenancePanel({
 }: SourceProvenancePanelProps) {
   const { t } = useTranslation("ui");
   const noticeIndex = Math.max(0, Math.min(sources.length, noticeAfter));
-  const date = <span translate="no" />;
   return (
     <details className="transit-places-notices">
       <summary>{title ?? t("places.dataSources")}</summary>
@@ -83,22 +82,9 @@ export function SourceProvenancePanel({
               {source.license}
             </a>
             <br />
-            <Trans
-              t={t}
-              i18nKey="places.retrieved"
-              values={{ date: source.retrievedDate }}
-              components={{ date }}
-            />
+            {t("places.retrieved", { date: source.retrievedDate })}
             {source.updatedDate && (
-              <>
-                {" "}
-                <Trans
-                  t={t}
-                  i18nKey="places.sourceDataAsOf"
-                  values={{ date: source.updatedDate }}
-                  components={{ date }}
-                />
-              </>
+              <> {t("places.sourceDataAsOf", { date: source.updatedDate })}</>
             )}{" "}
             {source.coverage}
           </p>

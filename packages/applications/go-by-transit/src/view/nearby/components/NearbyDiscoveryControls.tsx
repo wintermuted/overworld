@@ -168,21 +168,21 @@ export default function NearbyDiscoveryControls({
                 value={distance}
                 onChange={(event) => onDistance(Number(event.target.value))}
               >
-                <option value={250} translate="no">
+                <option value={250}>
                   {formatNumber(250, {
                     style: "unit",
                     unit: "meter",
                     unitDisplay: "short",
                   })}
                 </option>
-                <option value={500} translate="no">
+                <option value={500}>
                   {formatNumber(500, {
                     style: "unit",
                     unit: "meter",
                     unitDisplay: "short",
                   })}
                 </option>
-                <option value={1000} translate="no">
+                <option value={1000}>
                   {formatNumber(1, {
                     style: "unit",
                     unit: "kilometer",

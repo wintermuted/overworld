@@ -43,7 +43,7 @@ export function SearchRadiusSelection({
         onChange={handleRadiusSelectionChange}
       >
         {options.map((option) => (
-          <option key={option} value={option} translate="no">
+          <option key={option} value={option}>
             {formatNumber(option, {
               style: "unit",
               unit: "foot",

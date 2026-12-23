@@ -161,25 +161,15 @@ export function TripOptionPicker({
               active.duration !== undefined &&
                 t("time.minutes", { count: active.duration }),
               t("journeys.transfers", { count: transferCount(active) }),
-              active.distance !== undefined && (
-                <span key="distance" translate="no">
-                  {formatDistance(active.distance * METERS_PER_MILE)}
-                </span>
-              ),
-              active.fare !== undefined && (
-                <Trans
-                  key="fare"
-                  t={t}
-                  i18nKey="journeys.regularFare"
-                  values={{
-                    fare: formatNumber(active.fare, {
-                      style: "currency",
-                      currency: "USD",
-                    }),
-                  }}
-                  components={{ fare: <span translate="no" /> }}
-                />
-              ),
+              active.distance !== undefined &&
+                formatDistance(active.distance * METERS_PER_MILE),
+              active.fare !== undefined &&
+                t("journeys.regularFare", {
+                  fare: formatNumber(active.fare, {
+                    style: "currency",
+                    currency: "USD",
+                  }),
+                }),
             ]
               .filter(Boolean)
               .map((part, index) => (

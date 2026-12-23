@@ -1,5 +1,5 @@
 import React, { useId } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import "./PlaceDetailsPanel.scss";
 
 /** Props for {@link PlaceDetailsPanel}. */
@@ -92,12 +92,7 @@ export function PlaceDetailsPanel({
           {sourceDate && (
             <>
               {(sourceUrl || website) && <br />}
-              <Trans
-                t={t}
-                i18nKey="places.sourceDataAsOf"
-                values={{ date: sourceDate }}
-                components={{ date: <span translate="no" /> }}
-              />
+              {t("places.sourceDataAsOf", { date: sourceDate })}
             </>
           )}
         </p>

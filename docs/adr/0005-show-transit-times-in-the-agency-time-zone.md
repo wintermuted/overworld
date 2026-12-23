@@ -4,7 +4,7 @@
 - Date: 2026-12-21
 - Supersedes: None
 - Superseded by: None
-- Status note: Since [#1090](https://github.com/wintermuted/overworld/issues/1090), the map's vehicle report times follow the time display settings, and `@overworld/maps` has no `AGENCY_TIME_ZONE` of its own.
+- Status note: Since [#1090](https://github.com/wintermuted/overworld/issues/1090), the map's vehicle report times follow the time display settings, and `@overworld/maps` has no `AGENCY_TIME_ZONE` of its own. Since [#1129](https://github.com/wintermuted/overworld/issues/1129), the pseudo-locales format times unlike English, with a 24-hour clock and accented zone names, and formatted times no longer carry `translate="no"`.
 
 ## Context
 

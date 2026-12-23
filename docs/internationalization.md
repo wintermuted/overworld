@@ -67,7 +67,8 @@ The app uses [i18next](https://www.i18next.com/) with
 4. Use plural keys with `count`: `showMore_one` and `showMore_other`.
 5. Format numbers, dates, times, units and lists with `Intl` in the active
    language, through `useFormatters()`, and times through `useTimeDisplay()`.
-   Never call `toLocale*String()` without a locale or hard-code `en-US`. See
+   Never call `toLocale*String()` without a locale or hard-code `en-US`. A
+   formatted value isn't data, so don't mark it `translate="no"`. See
    [Times and distances](#times-and-distances).
 6. Mark text that's never translated with `translate="no"`. That covers TriMet
    and map data, such as stop, route and agency names, place names, and
@@ -132,13 +133,22 @@ its likely one, so `en` gets feet and miles. Distances under 1,000 feet or
 meters are whole feet or meters, and longer ones are miles or kilometers to one
 decimal place.
 
-**In the pseudo-locales**, `Intl` formats `en-XA` and `en-Arab` like English, so
-formatted times, dates and distances keep ASCII letters such as `PM`, `PST`
-and `mi`. Put a formatted value that stands alone in an element with
-`translate="no"`, such as `<time translate="no">`, and a value inside a
-message in a `<Trans>` component with `translate="no"`.
-[wintermuted/corpo#273](https://github.com/wintermuted/corpo/issues/273) tracks
-making the pseudo-locales exercise formatting.
+**In the pseudo-locales**, `installPseudoFormats()` makes `Intl` and
+`toLocaleString()` format `en-XA` and `en-Arab` like Swiss English with
+accented letters, so a value formatted for the active language looks different
+from one hard-coded to `en-US`:
+
+| Value       | `en-US`       | `en-XA` and `en-Arab` |
+| ----------- | ------------- | --------------------- |
+| Date        | `12/20/2026`  | `20.12.2026`          |
+| Time of day | `3:05 PM PST` | `15:05 ƓḾŦ-8`         |
+| Number      | `1,234.5`     | `1’234.5`             |
+| Distance    | `850 ft`      | `850 ƒŧ`              |
+
+The clock follows the language, so the pseudo-locales show a 24-hour clock
+until the reader picks one. Formatted times, dates, numbers and distances don't
+need `translate="no"`; the page check fails a value that's still in an
+`en-US` format.
 
 ## Right-to-left layouts
 
@@ -209,16 +219,16 @@ transit data: it isn't translated and is shown in an element with
 
 ## What's checked
 
-| Check      | What it covers                                                                                                                                                                                                                                                                                                                                                    | Where it runs                                                                    |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Lint       | oxlint's `react/jsx-no-literals`: text written in JSX, and string literals in `alt`, `aria-*`, `label`, `placeholder` and `title`, in every TSX file under `packages/`. Tests, stories and `e2e/` are exempt.                                                                                                                                                     | `npm run lint`, the pre-commit hook, and the CI workflow                         |
-| Formatting | `wintermuted-i18n/active-locale`: `toLocaleString()`, `toLocaleDateString()`, `toLocaleTimeString()` and `Intl` constructors, such as `Intl.DateTimeFormat` and `Intl.Collator`, with no locale, with `undefined` or `[]`, or with a hard-coded `en-US` or `en`, in every JavaScript and TypeScript file under `packages/`. Tests, stories and `e2e/` are exempt. | `npm run lint`, the pre-commit hook, and the CI workflow                         |
-| CSS        | Stylelint: physical `left` and `right` CSS in every `.css` and `.scss` file, such as `margin-left`, `border-right-color`, `text-align: right`, `float: left`, and four-value shorthands such as `padding: 0 1rem 0 0` whose left and right differ                                                                                                                 | `npm run lint`, in the CI workflow                                               |
-| Types      | `t()` and `<Trans i18nKey>` only take keys in the English catalog                                                                                                                                                                                                                                                                                                 | `npm run typecheck`, in the CI workflow                                          |
-| Catalogs   | Every literal key that the app, `@overworld/ui` and `@overworld/maps` use is in English, and every other language has English's keys, plural forms and variables                                                                                                                                                                                                  | `npm test` (`src/i18n/catalogs.test.ts`), in the CI workflow                     |
-| Pages      | Every route, in `en-XA` and `en-Arab`: `<html lang>` and `dir`, and that the title, visible text and user-facing attributes are pseudo-localized and the page doesn't scroll sideways                                                                                                                                                                             | `npm run test:pseudo-locale`, in the CI workflow's Pseudo-locale page checks job |
-| Mirroring  | The back caret mirrors in `en-Arab` and not in `en-XA`                                                                                                                                                                                                                                                                                                            | `npm run test:pseudo-locale`, in the CI workflow's Pseudo-locale page checks job |
-| Build      | The production build doesn't contain the pseudo-locales                                                                                                                                                                                                                                                                                                           | The CI workflow's Pseudo-locale page checks job                                  |
+| Check      | What it covers                                                                                                                                                                                                                                                                                                                                                                                                  | Where it runs                                                                    |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Lint       | oxlint's `react/jsx-no-literals`: text written in JSX, and string literals in `alt`, `aria-*`, `label`, `placeholder` and `title`, in every TSX file under `packages/`. Tests, stories and `e2e/` are exempt.                                                                                                                                                                                                   | `npm run lint`, the pre-commit hook, and the CI workflow                         |
+| Formatting | `wintermuted-i18n/active-locale`: `toLocaleString()`, `toLocaleDateString()`, `toLocaleTimeString()` and `Intl` constructors, such as `Intl.DateTimeFormat` and `Intl.Collator`, with no locale, with `undefined` or `[]`, or with a hard-coded `en-US` or `en`, in every JavaScript and TypeScript file under `packages/`. Tests, stories and `e2e/` are exempt.                                               | `npm run lint`, the pre-commit hook, and the CI workflow                         |
+| CSS        | Stylelint: physical `left` and `right` CSS in every `.css` and `.scss` file, such as `margin-left`, `border-right-color`, `text-align: right`, `float: left`, and four-value shorthands such as `padding: 0 1rem 0 0` whose left and right differ                                                                                                                                                               | `npm run lint`, in the CI workflow                                               |
+| Types      | `t()` and `<Trans i18nKey>` only take keys in the English catalog                                                                                                                                                                                                                                                                                                                                               | `npm run typecheck`, in the CI workflow                                          |
+| Catalogs   | Every literal key that the app, `@overworld/ui` and `@overworld/maps` use is in English, and every other language has English's keys, plural forms and variables                                                                                                                                                                                                                                                | `npm test` (`src/i18n/catalogs.test.ts`), in the CI workflow                     |
+| Pages      | Every route, in `en-XA` and `en-Arab`: `<html lang>` and `dir`, that the title, visible text and user-facing attributes are pseudo-localized, that no text has a number or date only `en-US` formats that way, such as `1,234.5` or `12/20/2026`, and that the page doesn't scroll sideways. A value a message interpolates into an attribute or the title, such as a stop name in an `aria-label`, is skipped. | `npm run test:pseudo-locale`, in the CI workflow's Pseudo-locale page checks job |
+| Mirroring  | The back caret mirrors in `en-Arab` and not in `en-XA`                                                                                                                                                                                                                                                                                                                                                          | `npm run test:pseudo-locale`, in the CI workflow's Pseudo-locale page checks job |
+| Build      | The production build doesn't contain the pseudo-locales or `installPseudoFormats()`                                                                                                                                                                                                                                                                                                                             | The CI workflow's Pseudo-locale page checks job                                  |
 
 Use the active language, such as `i18n.language` or `useFormatters()`, for
 anything the reader sees. For a value that isn't shown, such as an offset or a
@@ -230,12 +240,18 @@ pseudo-locale page checks. **Add new routes there.**
 ### Pseudo-locales
 
 Development, test and `--mode e2e` builds load two pseudo-locales generated
-from the English catalog. Production builds leave them out.
+from the English catalog, and call `installPseudoFormats()` in
+`src/i18n/config.ts` before anything formats a value. Production builds leave
+both out. Storybook's preview (`.storybook/i18n.ts`) always has them.
 
 - `en-XA`: every letter accented, about 40% longer, in brackets, such as
   `[Ƥŀȧƞ ȧ ŧřīƥ]`. It shows text that isn't from the catalog and layouts that
   break with longer text.
 - `en-Arab`: accented and right to left. It shows layouts that don't mirror.
+
+Both wrap each interpolated value in invisible isolates (U+2068 and U+2069),
+which tell the page check which text is a value, and keep a value's own
+direction inside a right-to-left message.
 
 Open any page in development with `?lng=en-XA` or `?lng=en-Arab` to look at it.
 
@@ -326,6 +342,10 @@ Current exceptions:
 - **The map canvas.** Labels drawn by Mapbox aren't checked.
 - **Real languages.** The pseudo-locales don't show real lengths, fonts, line
   breaking or plural rules.
+- **Formats the page check can't tell apart.** A hard-coded `en-US` number
+  such as `12.5`, or a date without a year such as `12/20`, looks the same in
+  both, so `@overworld/i18n`'s distance tests also use a real second locale,
+  `de`. `Temporal`'s own `toLocaleString()` isn't covered.
 - **Transit and map data**, such as stop, route and agency names and alerts,
   and anything users type, aren't translated.
 - **wintermuted-ui's built-in English.** `@wintermuted/ui-react` 1.2.0's

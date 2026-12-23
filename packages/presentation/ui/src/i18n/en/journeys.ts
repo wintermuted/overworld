@@ -43,7 +43,7 @@ const journeys = {
   availableTrips: "Available trips",
   cancel: "Cancel",
   noTrips: "No trips available.",
-  regularFare: "<fare>{{fare}}</fare> regular fare",
+  regularFare: "{{fare}} regular fare",
 };
 
 export default journeys;

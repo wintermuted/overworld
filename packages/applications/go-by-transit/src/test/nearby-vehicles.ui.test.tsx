@@ -107,15 +107,17 @@ describe("nearby vehicle report times", () => {
         />
       </TimeDisplayProvider>,
     );
-    expect(reportTime().textContent).toMatch(/^12:00:00\sAM$/);
+    // In en-XA, installPseudoFormats() formats like Swiss English with accented
+    // letters, so the language's own clock is 24-hour.
+    expect(reportTime().textContent).toBe("0:00:00");
 
     act(() => {
-      settings.setFormat("24h");
+      settings.setFormat("12h");
       settings.setTimezone("utc");
     });
     const reported = reportTime();
-    expect(reported.textContent).toMatch(/^08:00:00\sUTC$/);
-    expect(reported.getAttribute("translate")).toBe("no");
+    expect(reported.textContent).toMatch(/^8:00:00\sȧḿ\sŬŦƇ$/);
+    expect(reported.hasAttribute("translate")).toBe(false);
     expect(createVehicleLayer).toHaveBeenCalledTimes(1);
   });
 });

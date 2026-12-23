@@ -8,7 +8,7 @@ import type { StopTime, TripTime } from "../util/tripTimes";
 export function TripClock({ time }: { time: StopTime }) {
   const { formatTime } = useTimeDisplay();
   return (
-    <time dateTime={new Date(time.at).toISOString()} translate="no">
+    <time dateTime={new Date(time.at).toISOString()}>
       {formatTime(time.at, "America/Los_Angeles")}
     </time>
   );
@@ -35,14 +35,7 @@ export function TripTimeStatus({
   if (day === today) {
     return <>{status}</>;
   }
-  return (
-    <Trans
-      t={t}
-      i18nKey="nearbyDirections.tripTimes.statusOnDay"
-      values={{ status, day }}
-      components={{ day: <span translate="no" /> }}
-    />
-  );
+  return <>{t("nearbyDirections.tripTimes.statusOnDay", { status, day })}</>;
 }
 
 /** Shows a stop time's clock time with its status underneath. */
@@ -64,17 +57,16 @@ export function TripStopTime({
 }
 
 /**
- * Shows formatted text that must not be translated, such as a duration. Use it
- * as a `<Trans>` component when the text can contain `<`, which a `<Trans>`
- * value can't.
+ * Shows formatted text, such as a duration. Use it as a `<Trans>` component
+ * when the text can contain `<`, which a `<Trans>` value can't.
  */
-function UntranslatedText({
+function FormattedText({
   text,
 }: {
   /** The text to show. */
   text: string;
 }) {
-  return <span translate="no">{text}</span>;
+  return <span>{text}</span>;
 }
 
 /** The number format for a ride time in minutes, such as "12 min". */
@@ -106,7 +98,7 @@ export function RideDuration({
         })
       : formatNumber(Math.round(trip.durationMs / 60000), minutes);
   const components = {
-    duration: <UntranslatedText text={duration} />,
+    duration: <FormattedText text={duration} />,
     hidden: <span className="wm-sr-only" />,
   };
   return hideRide ? (

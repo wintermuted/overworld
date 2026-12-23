@@ -52,11 +52,11 @@ describe("vehicle tooltip report time", () => {
     return content.querySelectorAll("dd")[3];
   }
 
-  it("shows the time from the injected formatter, untranslated", () => {
+  it("shows the time from the injected formatter as formatted text, not data", () => {
     const formatTime = vi.fn(() => "08:00:00 UTC");
     const reported = reportTime(formatTime);
     expect(formatTime).toHaveBeenCalledWith(bus.time);
     expect(reported.textContent).toBe("08:00:00 UTC");
-    expect(reported.getAttribute("translate")).toBe("no");
+    expect(reported.hasAttribute("translate")).toBe(false);
   });
 });

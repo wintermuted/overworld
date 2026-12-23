@@ -1,5 +1,6 @@
 import {
   addPseudoLocales,
+  installPseudoFormats,
   setupI18n,
   syncDocumentLanguage,
   syncDocumentTitle,
@@ -18,6 +19,16 @@ export const resources = {
 };
 
 /**
+ * Whether this build has the `en-XA` and `en-Arab` pseudo-locales: every
+ * development, test and `--mode e2e` build, and no production build.
+ */
+const pseudo = import.meta.env.MODE !== "production";
+
+// Format dates and numbers in the pseudo-locales unlike US English, before
+// anything formats a value, so a hard-coded en-US format stands out.
+if (pseudo) installPseudoFormats();
+
+/**
  * The app's i18next instance. It picks the language from `?lng=`, then the
  * language the reader picked, then the browser's, and keeps `<html lang>`,
  * `dir` and the page title in step with it. Development, test and
@@ -25,10 +36,7 @@ export const resources = {
  * production builds leave them out.
  */
 const i18n = setupI18n({
-  resources:
-    import.meta.env.MODE === "production"
-      ? resources
-      : addPseudoLocales(resources),
+  resources: pseudo ? addPseudoLocales(resources) : resources,
 });
 
 syncDocumentLanguage(i18n);

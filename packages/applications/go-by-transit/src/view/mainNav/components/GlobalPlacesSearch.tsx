@@ -197,13 +197,11 @@ export default function GlobalPlacesSearch() {
               trailing={
                 deviceLocation && (
                   <span className="transit-global-search-distance">
-                    <span translate="no">
-                      {distanceLabel(
-                        formatDistance,
-                        deviceLocation,
-                        place.coordinates,
-                      )}
-                    </span>
+                    {distanceLabel(
+                      formatDistance,
+                      deviceLocation,
+                      place.coordinates,
+                    )}
                     <small>
                       <Trans
                         i18nKey="search.straightLine"

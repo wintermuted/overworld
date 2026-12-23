@@ -295,16 +295,10 @@ export default function NearbyTripTimes({
       )}
       <div className="transit-trip-refresh">
         <p className="transit-trip-note">
-          {data && (
-            <Trans
-              t={t}
-              i18nKey="nearbyDirections.tripTimes.updated"
-              values={{
-                time: formatTime(Number(data.queryTime), "America/Los_Angeles"),
-              }}
-              components={{ time: <span translate="no" /> }}
-            />
-          )}
+          {data &&
+            t("nearbyDirections.tripTimes.updated", {
+              time: formatTime(Number(data.queryTime), "America/Los_Angeles"),
+            })}
         </p>
         <Button
           variant="secondary"

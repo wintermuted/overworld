@@ -191,10 +191,7 @@ export default function StopCatalogView() {
                 }}
                 components={{
                   time: (
-                    <time
-                      dateTime={catalogState.fetchedAt.toISOString()}
-                      translate="no"
-                    />
+                    <time dateTime={catalogState.fetchedAt.toISOString()} />
                   ),
                 }}
               />

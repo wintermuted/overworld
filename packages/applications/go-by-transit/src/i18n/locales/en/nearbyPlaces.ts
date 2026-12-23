@@ -455,9 +455,9 @@ const nearbyPlaces = {
         "Zoom in to level {{zoom}} or closer to see crossing deficiencies.",
     },
     contextCoverage_one:
-      "<number>{{total}}</number> mapped feature; only tiles intersecting this map area load at the required zoom. <data>{{coverage}}</data>",
+      "{{total}} mapped feature; only tiles intersecting this map area load at the required zoom. <data>{{coverage}}</data>",
     contextCoverage_other:
-      "<number>{{total}}</number> mapped features; only tiles intersecting this map area load at the required zoom. <data>{{coverage}}</data>",
+      "{{total}} mapped features; only tiles intersecting this map area load at the required zoom. <data>{{coverage}}</data>",
   },
   sources: {
     description:
