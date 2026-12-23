@@ -80,7 +80,12 @@ The app uses [i18next](https://www.i18next.com/) with
    lines" are catalog text. So are the trip planner's travel modes, such as
    TriMet's `Light Rail`, which `modeName` in
    `packages/presentation/ui/src/journeys/travelModes.tsx` maps to
-   `journeys.modes`; a mode it doesn't know is shown as data. A detail header
+   `journeys.modes`; a mode it doesn't know is shown as data. TriMet's
+   direction values, such as `west` or `in`, are catalog text too:
+   `headingName` in `packages/presentation/ui/src/journeys/headings.ts` maps
+   them, and their codes, to `journeys.headings`, leaves out `dest` and
+   `name`, which have no phrase of their own, and shows a value it doesn't
+   know as data. A detail header
    whose title is data, such as a
    stop name, passes `idIsData` to `TopNavBar` or `titleIsData` to
    `DetailHeader`; a title that mixes data and text passes a `<Trans>` element.

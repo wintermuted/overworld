@@ -176,7 +176,7 @@ const PLANNED_TRIP: [string, (page: Page) => Promise<void>][] = [
 ];
 for (const [state, open] of PLANNED_TRIP) {
   for (const locale of LOCALES) {
-    test(`times and modes in the ${state} are localized in ${locale}`, async ({
+    test(`times, modes and directions in the ${state} are localized in ${locale}`, async ({
       page,
     }) => {
       await expectPseudoLocalized(page, "nearby/planner?from=8334&to=7787", {
@@ -198,6 +198,16 @@ for (const [state, open] of PLANNED_TRIP) {
       expect(
         untranslated.filter((text) =>
           /\d:\d\d|\b(?:Light Rail|Bus|Commuter Rail)\b/.test(text),
+        ),
+      ).toEqual([]);
+      // TriMet also writes directions in English, such as "west". Match them
+      // as a whole text, without the isolates around an interpolated value, so
+      // a stop name such as "Pioneer Square South" doesn't match.
+      expect(
+        untranslated.filter((text) =>
+          /^(?:north|south|east|west|[ns][ew]|in|out|circ|clockwise|counterClock)$/i.test(
+            text.replace(/[\u2066-\u2069]/g, "").trim(),
+          ),
         ),
       ).toEqual([]);
     });

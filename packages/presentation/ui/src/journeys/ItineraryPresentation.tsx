@@ -24,6 +24,7 @@ import {
   usePlannedTimes,
 } from "./PlannedTime";
 import { modeName, modeRoute } from "./travelModes";
+import { headingName } from "./headings";
 import "./ItineraryPresentation.scss";
 
 /** A function that returns the CSS color for a transit leg's icon. */
@@ -196,19 +197,22 @@ export function JourneyDirections({
             const hasRoute =
               !walking && Boolean(leg.route?.name || leg.route?.number);
             const direction = leg.direction || leg.route?.direction;
+            const heading = direction && headingName(t, direction);
             return (
               <li className="transit-planner-leg" key={index}>
                 <h3>
                   <LegIcon leg={leg} transitColor={transitColor} />
                   {legTitle(t, leg)}
                 </h3>
-                {!walking && direction && (
+                {!walking && direction && heading !== null && (
                   <p className="transit-planner-leg-time">
                     <Trans
                       t={t}
                       i18nKey="journeys.direction"
-                      values={{ direction }}
-                      components={{ direction: <span translate="no" /> }}
+                      values={{ direction: heading ?? direction }}
+                      components={{
+                        direction: heading ? <span /> : <span translate="no" />,
+                      }}
                     />
                   </p>
                 )}
@@ -346,6 +350,7 @@ export function ItineraryDetails({
             if (isTransit) {
               transitLegSeen = true;
             }
+            const heading = leg.direction && headingName(t, leg.direction);
 
             return (
               <li
@@ -376,10 +381,10 @@ export function ItineraryDetails({
                 <div>
                   <LegIcon leg={leg} transitColor={transitColor} />
                   <strong>{legTitle(t, leg)}</strong>
-                  {leg.direction && (
+                  {leg.direction && heading !== null && (
                     <span>
                       {" · "}
-                      <span translate="no">{leg.direction}</span>
+                      {heading ?? <span translate="no">{leg.direction}</span>}
                     </span>
                   )}
                 </div>

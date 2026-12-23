@@ -282,4 +282,70 @@ describe("router-free journey presentation", () => {
       localStorage.clear();
     }
   });
+
+  it("translates TriMet's direction values and keeps other directions as TriMet wrote them", () => {
+    const legs: TripPlannerItinerary["legs"] = [
+      {
+        mode: "Walk",
+        direction: "north",
+        from: { description: "Home" },
+        to: { description: "Station" },
+        partial: false,
+      },
+      {
+        mode: "Light Rail",
+        route: { number: "MAX", name: "MAX Blue Line", direction: "4" },
+        from: { description: "Station" },
+        to: { description: "Central" },
+        partial: false,
+      },
+      {
+        mode: "Bus",
+        route: { number: "15" },
+        direction: "Downtown",
+        from: { description: "Central" },
+        to: { description: "Park" },
+        partial: false,
+      },
+      {
+        mode: "Bus",
+        route: { number: "20" },
+        direction: "dest",
+        from: { description: "Park" },
+        to: { description: "Home" },
+        partial: false,
+      },
+    ];
+    const { container, unmount } = render(
+      <JourneyDirections
+        itinerary={{ partial: false, legs }}
+        headingRef={createRef()}
+      />,
+    );
+    const steps = container.querySelectorAll(".transit-planner-leg");
+    expect(steps[1]).toHaveTextContent("Direction: West");
+    expect(steps[1].querySelector('[translate="no"]')).toHaveTextContent(
+      "MAX Blue Line",
+    );
+    expect(steps[2]).toHaveTextContent("Direction: Downtown");
+    expect(
+      [...steps[2].querySelectorAll('[translate="no"]')].map(
+        (element) => element.textContent,
+      ),
+    ).toContain("Downtown");
+    expect(steps[3]).not.toHaveTextContent("Direction");
+    unmount();
+
+    const details = render(
+      <ItineraryDetails itinerary={{ partial: false, legs }} index={0} />,
+    ).container.querySelectorAll(".transit-planner-leg");
+    expect(details[0]).toHaveTextContent("Walk · North");
+    expect(
+      [...details[0].querySelectorAll('[translate="no"]')].map(
+        (element) => element.textContent,
+      ),
+    ).not.toContain("North");
+    expect(details[2]).toHaveTextContent("· Downtown");
+    expect(details[3]).not.toHaveTextContent("dest");
+  });
 });
