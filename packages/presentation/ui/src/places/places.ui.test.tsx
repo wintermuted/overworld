@@ -84,6 +84,32 @@ it("keeps result navigation and the separate action independent in every row lay
   ).toBeNull();
 });
 
+it("shows a place's name as data that takes its own direction", () => {
+  render(
+    <ul>
+      <PlaceResultRow
+        variant="search"
+        name={
+          <>
+            Cedar Mill Community <mark>Library</mark>
+          </>
+        }
+        secondary="Libraries"
+        renderLink={({ children, ...props }) => (
+          <a {...props} href="/places/library">
+            {children}
+          </a>
+        )}
+      />
+    </ul>,
+  );
+  const name = screen.getByRole("link").querySelector("strong > .user-text");
+  expect(name).toHaveTextContent("Cedar Mill Community Library");
+  expect(name).toHaveAttribute("dir", "auto");
+  expect(name).toHaveAttribute("translate", "no");
+  expect(name.querySelector("mark")).toHaveTextContent("Library");
+});
+
 const groups: PlaceCategoryGroup[] = [
   {
     id: "nature",

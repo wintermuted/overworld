@@ -13,3 +13,24 @@
     min-width: 0;
   }
 }
+
+/* A result's category and address share a line, and the address is data
+   (UserText.tsx). The address carries its own ellipsis, so on a right-to-left
+   page, where the line ends at its left, a Latin address still keeps its
+   start. A flex line drops the spaces around the separator unless it keeps
+   white space as it is. */
+.transit-global-search-place-line {
+  display: flex;
+  white-space: pre;
+  > .transit-global-search-category,
+  > .transit-global-search-address {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  > .transit-global-search-category {
+    flex: none;
+    max-width: 100%;
+  }
+}

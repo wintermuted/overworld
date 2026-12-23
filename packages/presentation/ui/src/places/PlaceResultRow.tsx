@@ -1,4 +1,5 @@
 import React from "react";
+import { UserText } from "../UserText";
 import "./PlaceResultRow.scss";
 
 /** The props {@link PlaceResultRow} passes to its `renderLink` callback. */
@@ -11,7 +12,10 @@ export interface PlaceResultLinkProps {
 
 /** Props for {@link PlaceResultRow}. */
 export interface PlaceResultRowProps {
-  /** The place's name, shown in bold. */
+  /**
+   * The place's name, shown in bold. It's data, so translation tools leave it
+   * as it is and it takes its direction from its own text.
+   */
   name: React.ReactNode;
   /** Smaller text shown under the name, such as the address. */
   secondary?: React.ReactNode;
@@ -65,7 +69,9 @@ export function PlaceResultRow({
           <>
             {icon}
             <span className={labelClass}>
-              <strong translate="no">{name}</strong>
+              <strong>
+                <UserText>{name}</UserText>
+              </strong>
               {secondary && <small>{secondary}</small>}
             </span>
             {trailing}

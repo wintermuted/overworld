@@ -129,3 +129,13 @@
     color: var(--wm-color-text-muted);
   }
 }
+
+/* A name is data (UserText.tsx), whose direction comes from its own text. In
+   the lists that cut names off, it carries the ellipsis itself, so on a
+   right-to-left page a Latin name keeps its start and loses its end. */
+.ow-place-result-row--search strong > .user-text,
+.ow-place-result-row--saved .bookmark-place-label strong > .user-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
