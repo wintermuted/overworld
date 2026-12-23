@@ -149,7 +149,13 @@ language's region: feet and miles for the United States, Liberia and Myanmar,
 and meters and kilometers everywhere else. A language without a region uses
 its likely one, so `en` gets feet and miles. Distances under 1,000 feet or
 meters are whole feet or meters, and longer ones are miles or kilometers to one
-decimal place.
+decimal place. Selects that offer a distance, such as Nearby's search radius
+and the distance from a mapped trip in Places, offer round values in the same
+units, from `RADIUS_CHOICES` and `TRIP_DISTANCE_CHOICES` in
+`src/view/nearby/util/distanceChoices.ts`. When the language changes units, a
+chosen distance becomes the nearest one offered. `e2e/distance-units.e2e.ts`
+checks that the radius and the stop distances use the same units in English
+and both pseudo-locales.
 
 **In the pseudo-locales**, `installPseudoFormats()` makes `Intl` and
 `toLocaleString()` format `en-XA` and `en-Arab` like Swiss English with

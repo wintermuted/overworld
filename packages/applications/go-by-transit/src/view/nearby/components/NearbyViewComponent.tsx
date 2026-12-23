@@ -50,6 +50,11 @@ import {
   SERVICE_AREA_CENTER,
   SERVICE_AREA_ZOOM,
 } from "./nearbyViewSettings";
+import {
+  nearestChoice,
+  RADIUS_CHOICES,
+  useDistanceChoices,
+} from "../util/distanceChoices";
 import useNearbyPlacesDiscovery from "./useNearbyPlacesDiscovery";
 import { useNearbyLocation, useNearbyStopsData } from "./useNearbyLocation";
 import { useNearbyMapHandlers, useNearbyMapLayers } from "./useNearbyMapLayers";
@@ -106,8 +111,12 @@ export default function NearbyViewComponent() {
   } = readNearbyRoute(location.pathname, location.search, Boolean(placeDetail));
   const canCenterOnDevice =
     !isLanding && !isPlanner && !isPlaces && !isStopDetail;
-  const nearbyZoomRef = useRef(getNearbyMapZoom(DEFAULT_RADIUS));
-  const [radiusSize, setRadiusSize] = useState<number>(DEFAULT_RADIUS);
+  // The radius is in feet. A radius chosen in one language's units becomes
+  // the nearest one offered in the current language's units.
+  const radiusChoices = useDistanceChoices(RADIUS_CHOICES);
+  const [chosenRadius, setRadiusSize] = useState<number>(DEFAULT_RADIUS);
+  const radiusSize = nearestChoice(chosenRadius, radiusChoices);
+  const nearbyZoomRef = useRef(getNearbyMapZoom(radiusSize));
   const {
     userLocation,
     setUserLocation,

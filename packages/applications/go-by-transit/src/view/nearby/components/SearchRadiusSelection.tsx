@@ -2,11 +2,11 @@ import { Select } from "@wintermuted/ui-react";
 import React from "react";
 import FontAwesome from "react-fontawesome";
 import { useTranslation } from "react-i18next";
-import { useFormatters } from "@overworld/i18n";
+import { RADIUS_CHOICES, useDistanceChoices } from "../util/distanceChoices";
 
 /** Props for {@link SearchRadiusSelection}. */
 export interface SearchRadiusSelectionParams {
-  /** The selected search radius, in feet. */
+  /** The selected search radius, in feet: one of {@link RADIUS_CHOICES}. */
   radiusSize: number;
   /** Called when the user picks a different radius. */
   handleRadiusSelectionChange: React.ChangeEventHandler<HTMLSelectElement>;
@@ -17,15 +17,17 @@ export interface SearchRadiusSelectionParams {
   compact?: boolean;
 }
 
-/** Lets the user choose the radius, in feet, to search for nearby stops. */
+/**
+ * Lets the user choose the radius to search for nearby stops, in the units the
+ * app's language uses: feet, or meters and kilometers.
+ */
 export function SearchRadiusSelection({
   radiusSize,
   handleRadiusSelectionChange,
   compact = false,
 }: SearchRadiusSelectionParams) {
   const { t } = useTranslation();
-  const { formatNumber } = useFormatters();
-  const options = [250, 500, 750, 1000, 1500, 2000, 2500, 5000];
+  const options = useDistanceChoices(RADIUS_CHOICES);
   return (
     <label
       className={compact ? "transit-map-radius" : undefined}
@@ -43,12 +45,8 @@ export function SearchRadiusSelection({
         onChange={handleRadiusSelectionChange}
       >
         {options.map((option) => (
-          <option key={option} value={option}>
-            {formatNumber(option, {
-              style: "unit",
-              unit: "foot",
-              unitDisplay: "short",
-            })}
+          <option key={option.value} value={option.value}>
+            {option.label}
           </option>
         ))}
       </Select>

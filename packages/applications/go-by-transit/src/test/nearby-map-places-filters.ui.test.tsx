@@ -406,7 +406,8 @@ describe("Nearby Places search, filters and shared views", () => {
       ".transit-places-trip-filter select",
     );
     await act(async () => {
-      distance.value = "1000";
+      // 3,000 ft: English offers distances from a trip in feet.
+      distance.value = "914";
       distance.dispatchEvent(new Event("change", { bubbles: true }));
     });
     expect(
