@@ -32,6 +32,14 @@
   .wm-btn {
     min-height: 44px;
   }
+
+  // ui-theme's primary and secondary buttons differ only in colour, so the
+  // pressed view also gets a bar along the bottom. It uses the text colour
+  // rather than the accent: ui-theme 1.0.3's dark hover fill brings the
+  // accent down to about 2:1.
+  .wm-btn[aria-pressed="true"] {
+    box-shadow: inset 0 -3px 0 var(--wm-color-text);
+  }
 }
 
 .transit-follow-leg-current {
