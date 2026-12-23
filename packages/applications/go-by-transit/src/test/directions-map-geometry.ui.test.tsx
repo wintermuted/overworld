@@ -64,12 +64,11 @@ describe("Directions route geometry and endpoint framing", () => {
       .mock.results.map((result) => result.value);
     expect(markers[0].setLngLat).toHaveBeenCalledWith([0, 0]);
     expect(markers[1].setLngLat).toHaveBeenCalledWith([2, 1]);
-    expect(vi.mocked(Popup).mock.results[0].value.setText).toHaveBeenCalledWith(
-      "Board at: Example First (101)",
-    );
-    expect(vi.mocked(Popup).mock.results[1].value.setText).toHaveBeenCalledWith(
-      "Get off at: Example Last (103)",
-    );
+    const popupText = (index: number) =>
+      vi.mocked(vi.mocked(Popup).mock.results[index].value.setDOMContent).mock
+        .calls[0][0].textContent;
+    expect(popupText(0)).toBe("Board at: Example First (101)");
+    expect(popupText(1)).toBe("Get off at: Example Last (103)");
     expect(onError).not.toHaveBeenCalled();
     close();
     expect(map.removeLayer).toHaveBeenCalledWith("directions-route");

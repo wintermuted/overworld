@@ -54,6 +54,30 @@ for (const { name, route } of PAGES) {
   }
 }
 
+// The page check doesn't open map popups. A marker popup's close button takes
+// focus when it opens, so check it's exposed with a name from the catalog: no
+// ASCII letters, as the page check judges text.
+for (const locale of LOCALES) {
+  test(`the Board at popup's close button is named in ${locale}`, async ({
+    page,
+  }) => {
+    await page.goto(
+      `nearby/directions?route=100&direction=0&from=8334&lng=${locale}`,
+    );
+    await ready(page);
+    const marker = page.locator(".mapboxgl-marker[aria-label]");
+    await expect(marker).toHaveCount(1);
+    await marker.focus();
+    await page.keyboard.press("Enter");
+    const close = page.locator(".mapboxgl-popup-close-button");
+    await expect(close).toBeFocused();
+    await expect(close).not.toHaveAttribute("aria-hidden");
+    const label = await close.getAttribute("aria-label");
+    expect(label).toMatch(/\S/);
+    expect(label).not.toMatch(/[A-Za-z]/);
+  });
+}
+
 // On a phone the vehicle details open as a sheet over the map controls. Check
 // the longer pseudo-locale text keeps Follow trip on the screen and uncovered,
 // and the close button stays clear of the heading in either direction.
