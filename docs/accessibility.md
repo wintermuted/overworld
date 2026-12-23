@@ -74,6 +74,14 @@ entry when the issue is fixed. There are none at the moment.
 There are no other rule or element exclusions. The map canvases are checked
 like the rest of the page.
 
+### Keyboard checks
+
+The other `*.spec.ts` files in `packages/applications/go-by-transit/e2e/`
+check keyboard behaviour that axe can't see, such as where Tab moves focus
+from an open popover and whether the popover closes. They use the same
+network stubs, run in the same three projects, and run with
+`npm run test:a11y`.
+
 ## Run the checks locally
 
 ```powershell
