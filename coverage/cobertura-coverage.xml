@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <!DOCTYPE coverage SYSTEM "http://cobertura.sourceforge.net/xml/coverage-04.dtd">
-<coverage lines-valid="6823" lines-covered="6264" line-rate="0.9179999999999999" branches-valid="6313" branches-covered="5401" branch-rate="0.8554999999999999" timestamp="1798040681479" complexity="0" version="0.1">
+<coverage lines-valid="6823" lines-covered="6264" line-rate="0.9179999999999999" branches-valid="6313" branches-covered="5401" branch-rate="0.8554999999999999" timestamp="1798048879971" complexity="0" version="0.1">
   <sources>
     <source>/home/runner/work/overworld/overworld</source>
   </sources>
@@ -19169,9 +19169,9 @@
                 <line number="175" hits="820"/>
               </lines>
             </method>
-            <method name="formatLocale" hits="3341" signature="()V">
+            <method name="formatLocale" hits="3340" signature="()V">
               <lines>
-                <line number="196" hits="3341"/>
+                <line number="196" hits="3340"/>
               </lines>
             </method>
             <method name="localizeFormatter" hits="13" signature="()V">
@@ -19214,19 +19214,19 @@
                 <line number="241" hits="136"/>
               </lines>
             </method>
-            <method name="(anonymous_24)" hits="3341" signature="()V">
+            <method name="(anonymous_24)" hits="3340" signature="()V">
               <lines>
-                <line number="250" hits="3341"/>
+                <line number="250" hits="3340"/>
               </lines>
             </method>
-            <method name="(anonymous_25)" hits="3341" signature="()V">
+            <method name="(anonymous_25)" hits="3340" signature="()V">
               <lines>
-                <line number="255" hits="3341"/>
+                <line number="255" hits="3340"/>
               </lines>
             </method>
-            <method name="(anonymous_26)" hits="3341" signature="()V">
+            <method name="(anonymous_26)" hits="3340" signature="()V">
               <lines>
-                <line number="256" hits="3341"/>
+                <line number="256" hits="3340"/>
               </lines>
             </method>
             <method name="(anonymous_27)" hits="0" signature="()V">
@@ -19295,9 +19295,9 @@
             <line number="174" hits="276" branch="false"/>
             <line number="175" hits="820" branch="false"/>
             <line number="180" hits="138" branch="false"/>
-            <line number="197" hits="3341" branch="true" condition-coverage="75% (3/4)"/>
-            <line number="198" hits="3341" branch="false"/>
-            <line number="199" hits="3341" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="197" hits="3340" branch="true" condition-coverage="75% (3/4)"/>
+            <line number="198" hits="3340" branch="false"/>
+            <line number="199" hits="3340" branch="true" condition-coverage="100% (2/2)"/>
             <line number="204" hits="13" branch="false"/>
             <line number="205" hits="13" branch="false"/>
             <line number="206" hits="48" branch="false"/>
@@ -19323,10 +19323,10 @@
             <line number="248" hits="816" branch="false"/>
             <line number="249" hits="816" branch="true" condition-coverage="50% (1/2)"/>
             <line number="250" hits="816" branch="false"/>
-            <line number="251" hits="3341" branch="false"/>
-            <line number="252" hits="3341" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="251" hits="3340" branch="false"/>
+            <line number="252" hits="3340" branch="true" condition-coverage="100% (2/2)"/>
             <line number="254" hits="816" branch="false"/>
-            <line number="256" hits="3341" branch="true" condition-coverage="50% (1/2)"/>
+            <line number="256" hits="3340" branch="true" condition-coverage="50% (1/2)"/>
             <line number="257" hits="0" branch="false"/>
             <line number="259" hits="816" branch="false"/>
             <line number="262" hits="136" branch="false"/>
