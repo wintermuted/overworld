@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { formatDistance, measurementSystem } from "./distance";
 import { createFormatters } from "./formatters";
 import { needsTimeZoneLabel, timeZoneOffset } from "./timeZone";
@@ -43,6 +44,35 @@ describe("time zone labels", () => {
     expect(timeZoneOffset("America/Los_Angeles", summer)).toBe(-420);
     expect(timeZoneOffset("Asia/Kolkata", winter)).toBe(330);
     expect(timeZoneOffset("UTC", winter)).toBe(0);
+  });
+
+  it("reads offsets of part of an hour, across midnight and in old years", () => {
+    // 00:30 UTC is still the day before in St. John's and the day after in
+    // Kathmandu, and the instant doesn't fall on a whole second.
+    const midnight = Date.UTC(2024, 0, 15, 0, 30, 0, 999);
+    expect(timeZoneOffset("America/St_Johns", midnight)).toBe(-210);
+    expect(timeZoneOffset("Asia/Kathmandu", midnight)).toBe(345);
+    // Date.UTC would read the year 50 as 1950.
+    const old = new Date(0);
+    old.setUTCFullYear(50, 5, 1);
+    expect(timeZoneOffset("UTC", old.getTime())).toBe(0);
+  });
+
+  it("reads the same offset whichever locale the formatter uses", () => {
+    const DateTimeFormat = Intl.DateTimeFormat;
+    // A formatter that writes Eastern Arabic digits in the Persian calendar
+    // unless its options say otherwise.
+    const persian = vi
+      .spyOn(Intl, "DateTimeFormat")
+      .mockImplementation(function (_locale, options) {
+        return new DateTimeFormat("fa-IR-u-nu-arabext-ca-persian", options);
+      });
+    try {
+      expect(timeZoneOffset("America/Los_Angeles", summer)).toBe(-420);
+      expect(timeZoneOffset("Asia/Kolkata", winter)).toBe(330);
+    } finally {
+      persian.mockRestore();
+    }
   });
 
   it("labels a time for a device in another zone", () => {

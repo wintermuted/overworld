@@ -51,6 +51,7 @@ function checkStagedFiles() {
       ".oxlintrc.a11y.json",
       ".oxlintrc.i18n.json",
       "tools/jsdoc-scope-plugin.mjs",
+      "tools/i18n-plugin.mjs",
     ]) {
       if (!existsSync(path.join(root, config))) continue;
       mkdirSync(path.dirname(path.join(snapshot, config)), { recursive: true });
