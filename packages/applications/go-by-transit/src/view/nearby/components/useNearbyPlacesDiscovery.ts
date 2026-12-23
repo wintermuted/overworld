@@ -40,6 +40,11 @@ import {
 import { useSavedPlaces } from "@overworld/places/savedPlaces";
 import { SERVICE_AREA_CENTER } from "./nearbyViewSettings";
 import type { PlacesScope } from "../util/placeLabels";
+import {
+  nearestChoice,
+  TRIP_DISTANCE_CHOICES,
+  useDistanceChoices,
+} from "../util/distanceChoices";
 
 /**
  * Returns the state and actions behind the nearby places view: place filters,
@@ -56,9 +61,11 @@ import type { PlacesScope } from "../util/placeLabels";
  *   is `true`.
  * @param selectedPlaceId - The id of the place whose details are open, or
  *   `undefined` when none is.
- * @returns The discovery state and setters. `tripDistance` is in meters,
- *   `visiblePlaces` holds the places in the current scope (`placesScope`),
- *   and `shareSearch` is the URL query string that restores the current view.
+ * @returns The discovery state and setters. `tripDistance` is in meters, the
+ *   {@link TRIP_DISTANCE_CHOICES} value nearest the reader's choice in the
+ *   language's units, `visiblePlaces` holds the places in the current scope
+ *   (`placesScope`), and `shareSearch` is the URL query string that restores
+ *   the current view.
  */
 export default function useNearbyPlacesDiscovery(
   mapRef: RefObject<Map | null>,
@@ -82,7 +89,11 @@ export default function useNearbyPlacesDiscovery(
   const [savedOnly, setSavedOnly] = useState(false);
   const [tripCorridor, setTripCorridor] = useState<TripCorridor>();
   const [alongTrip, setAlongTrip] = useState(false);
-  const [tripDistance, setTripDistance] = useState(500);
+  const [chosenTripDistance, setTripDistance] = useState(500);
+  const tripDistance = nearestChoice(
+    chosenTripDistance,
+    useDistanceChoices(TRIP_DISTANCE_CHOICES),
+  );
   const [tripMapError, setTripMapError] = useState(false);
   const [tripMapRevision, setTripMapRevision] = useState(0);
   const fitTrip = useRef(false);

@@ -15,6 +15,7 @@ import BookmarksInSectionSelectionHandler from "../view/bookmarks/component/book
 import MainNavigationMenu from "../view/mainNav/components/MainNavigationMenu";
 import AllAlertsCard from "../view/home/AllAlertsCard";
 import { SearchRadiusSelection } from "../view/nearby/components/SearchRadiusSelection";
+import i18n from "../i18n/config";
 
 const stop: StopLocation = {
   locid: 368,
@@ -93,6 +94,52 @@ describe("Wintermuted control integration", () => {
     expect(handleRadiusSelectionChange).toHaveBeenCalledTimes(1);
     expect(handleRadiusSelectionChange).toHaveReturnedWith("2500");
   });
+
+  it.each([
+    [
+      "en-XA",
+      "984",
+      ["100 ḿ", "200 ḿ", "300 ḿ", "500 ḿ", "750 ḿ", "1 ķḿ", "1.5 ķḿ"],
+      ["328", "656", "984", "1640", "2461", "3281", "4921"],
+    ],
+    [
+      "en-Arab",
+      "1000",
+      [
+        "250 ƒŧ",
+        "500 ƒŧ",
+        "750 ƒŧ",
+        "1’000 ƒŧ",
+        "1’500 ƒŧ",
+        "2’000 ƒŧ",
+        "2’500 ƒŧ",
+        "5’000 ƒŧ",
+      ],
+      ["250", "500", "750", "1000", "1500", "2000", "2500", "5000"],
+    ],
+  ])(
+    "offers radius choices in the units %s shows other distances in",
+    async (language, radius, labels, values) => {
+      await i18n.changeLanguage(language);
+      try {
+        act(() =>
+          root.render(
+            <SearchRadiusSelection
+              radiusSize={Number(radius)}
+              handleRadiusSelectionChange={vi.fn()}
+            />,
+          ),
+        );
+        const select = container.querySelector("select");
+        const options = Array.from(select.options);
+        expect(options.map((option) => option.textContent)).toEqual(labels);
+        expect(options.map((option) => option.value)).toEqual(values);
+        expect(select.value).toBe(radius);
+      } finally {
+        await i18n.changeLanguage("en");
+      }
+    },
+  );
 
   it("preserves bookmark callbacks and exposes the saved state", () => {
     const onBookmarkClick = vi.fn();

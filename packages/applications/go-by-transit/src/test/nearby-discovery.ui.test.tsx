@@ -23,6 +23,7 @@ import NearbyDiscoveryControls from "../view/nearby/components/NearbyDiscoveryCo
 import NearbyPlannerPaths from "../view/nearby/components/NearbyPlannerPaths";
 import { loadPlannerPaths } from "../view/nearby/util/mapbox/plannerPaths";
 import { TripPlannerItinerary } from "../api/trimet/tripplanner";
+import i18n from "../i18n/config";
 
 vi.mock("mapbox-gl", () => ({}));
 vi.mock("../view/nearby/util/mapbox/plannerPaths", () => ({
@@ -301,6 +302,51 @@ describe("Places discovery tools", () => {
     });
     expect(onPreset).toHaveBeenCalledWith("errands");
   });
+
+  it.each([
+    ["en", ["750 ft", "1,500 ft", "3,000 ft"], ["229", "457", "914"]],
+    ["en-XA", ["250 ḿ", "500 ḿ", "1 ķḿ"], ["250", "500", "1000"]],
+    ["en-Arab", ["750 ƒŧ", "1’500 ƒŧ", "3’000 ƒŧ"], ["229", "457", "914"]],
+  ])(
+    "offers distances from a trip in the units %s shows other distances in",
+    async (language, labels, values) => {
+      await i18n.changeLanguage(language);
+      try {
+        await act(async () =>
+          root.render(
+            <MemoryRouter initialEntries={["/nearby/places"]}>
+              <NearbyDiscoveryControls
+                view={placesPreset("parks")}
+                onPreset={vi.fn()}
+                shareHref="/nearby/places"
+                savedPlaces={{
+                  saved: {},
+                  toggle: vi.fn(),
+                  remove: vi.fn(),
+                  retry: vi.fn(),
+                }}
+                savedOnly={false}
+                onSavedOnly={vi.fn()}
+                unavailable={[]}
+                trip={{ lines: [], incomplete: false, returnTo: "/" }}
+                alongTrip
+                onAlongTrip={vi.fn()}
+                distance={Number(values[1])}
+                onDistance={vi.fn()}
+              />
+            </MemoryRouter>,
+          ),
+        );
+        const select = container.querySelectorAll("select")[1];
+        const options = Array.from(select.options);
+        expect(options.map((option) => option.textContent)).toEqual(labels);
+        expect(options.map((option) => option.value)).toEqual(values);
+        expect(select.value).toBe(values[1]);
+      } finally {
+        await i18n.changeLanguage("en");
+      }
+    },
+  );
 
   it("discovers only the selected mapped itinerary, not a hovered alternative, and identifies missing legs", async () => {
     const coordinates = [

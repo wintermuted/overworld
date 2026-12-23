@@ -12,6 +12,10 @@ import {
 } from "@overworld/places/discovery";
 import { SavedPlaceControls } from "@overworld/places/savedPlaces";
 import { placePresetName } from "../util/placeLabels";
+import {
+  TRIP_DISTANCE_CHOICES,
+  useDistanceChoices,
+} from "../util/distanceChoices";
 
 /**
  * Shows the places discovery tools: a filter preset picker, a copyable link to
@@ -50,6 +54,7 @@ export default function NearbyDiscoveryControls({
 }) {
   const { t } = useTranslation();
   const { formatNumber } = useFormatters();
+  const distanceChoices = useDistanceChoices(TRIP_DISTANCE_CHOICES);
   const [share, setShare] = useState<{ href: string; copied: boolean }>();
   const resolvedHref = useHref(shareHref);
   useEffect(() => setShare(undefined), [resolvedHref]);
@@ -168,27 +173,11 @@ export default function NearbyDiscoveryControls({
                 value={distance}
                 onChange={(event) => onDistance(Number(event.target.value))}
               >
-                <option value={250}>
-                  {formatNumber(250, {
-                    style: "unit",
-                    unit: "meter",
-                    unitDisplay: "short",
-                  })}
-                </option>
-                <option value={500}>
-                  {formatNumber(500, {
-                    style: "unit",
-                    unit: "meter",
-                    unitDisplay: "short",
-                  })}
-                </option>
-                <option value={1000}>
-                  {formatNumber(1, {
-                    style: "unit",
-                    unit: "kilometer",
-                    unitDisplay: "short",
-                  })}
-                </option>
+                {distanceChoices.map((choice) => (
+                  <option key={choice.value} value={choice.value}>
+                    {choice.label}
+                  </option>
+                ))}
               </select>
             </label>
           )}

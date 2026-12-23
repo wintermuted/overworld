@@ -11,7 +11,9 @@ const outDir = `node_modules/.cache/pseudo-locale-${port}`;
 // Pseudo-locale page checks for Go By Transit. See docs/internationalization.md.
 export default defineConfig({
   testDir: "packages/applications/go-by-transit/e2e",
-  testMatch: "pseudo-locale.e2e.ts",
+  // pseudo-locale.e2e.ts checks every page; the other .e2e.ts files check
+  // states the page check can't judge, such as units, in the same build.
+  testMatch: "*.e2e.ts",
   outputDir: "test-results/pseudo-locale",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,

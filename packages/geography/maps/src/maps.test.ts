@@ -3,6 +3,7 @@ import mapboxgl from "mapbox-gl";
 import distance from "@turf/distance";
 import {
   createThemedMap,
+  getNearbyMapZoom,
   initializeCurrentLocationMarker,
   setCurrentLocationMarker,
 } from ".";
@@ -183,5 +184,22 @@ describe("map lifecycle primitives", () => {
     mock.emit("load");
     expect(map.addSource).toHaveBeenCalledTimes(2);
     map.remove();
+  });
+});
+
+describe("getNearbyMapZoom", () => {
+  it.each([
+    [250, 19],
+    [1000, 16],
+    [5000, 13.5],
+    // Metric radii, in whole feet, zoom between the imperial ones around them.
+    [328, 18.688],
+    [984, 16.064],
+    [4921, 13.5316],
+    [100, 19],
+    [10000, 13.5],
+    [Number.NaN, 16],
+  ])("fits a %s ft radius at zoom %s", (radius, zoom) => {
+    expect(getNearbyMapZoom(radius)).toBeCloseTo(zoom, 3);
   });
 });
