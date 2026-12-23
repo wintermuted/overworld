@@ -27,6 +27,22 @@ test.beforeEach(async ({ page, baseURL }) => {
   await stubNetwork(page, new URL(baseURL).origin);
 });
 
+// The page check finds English in the title but not a title shared by every
+// page. Each page's title names it, from the catalog, with the stop's name
+// from its data.
+for (const locale of LOCALES) {
+  test(`each page has its own title in ${locale}`, async ({ page }) => {
+    const titles = new Set<string>();
+    for (const route of ["./", "lines", "stop/8334"]) {
+      await page.goto(`${route}?lng=${locale}`);
+      await ready(page);
+      titles.add(await page.title());
+    }
+    expect(titles.size).toBe(3);
+    await expect(page).toHaveTitle(/Pioneer Square South MAX Station/);
+  });
+}
+
 // Icons that point along the reading direction mirror in right-to-left languages
 // (packages/presentation/ui/src/styles/directional-icons.css); the page check
 // can't see icons, so check one here.

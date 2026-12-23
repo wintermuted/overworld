@@ -20,6 +20,7 @@ import StopLocationArrivals from "./StopLocationArrivals";
 import StopLocationArrivalsTableNav from "./StopLocationArrivalsTableNav";
 import StopLocationHeader from "./StopLocationHeader";
 import LocationInfoPane from "./StopLocationInfoPane";
+import { usePageName } from "../../../routes/PageTitle";
 
 /**
  * Called when the user clicks a stop's bookmark button.
@@ -170,6 +171,7 @@ export default function StopLocationView(props: Props) {
       : { alerts: undefined, loading: true, error: false };
   const arrivalData =
     arrivalsState.locationId === locationId ? arrivalsState.data : undefined;
+  usePageName(arrivalData?.location[0]?.desc);
 
   if (!arrivalData) {
     if (arrivalsState.locationId === locationId && arrivalsState.error) {

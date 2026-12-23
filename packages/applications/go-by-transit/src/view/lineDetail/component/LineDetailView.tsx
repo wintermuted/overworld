@@ -17,6 +17,7 @@ import "./LineDetailView.scss";
 import { MapCard } from "./MapCard";
 import { ScheduleCard } from "./ScheduleCard";
 import { StopsCard } from "./StopsCard";
+import { usePageName } from "../../../routes/PageTitle";
 
 /** Props for {@link LinesViewComponent}. */
 interface Props {
@@ -124,6 +125,7 @@ export default function LinesViewComponent(props: Props) {
     routeAlertsState.routeId === id
       ? routeAlertsState
       : { alerts: undefined, loading: true, error: false };
+  usePageName(route?.route === id ? route.desc : undefined);
 
   if (routeError) {
     return (

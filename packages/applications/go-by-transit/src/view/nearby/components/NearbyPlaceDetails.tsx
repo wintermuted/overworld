@@ -17,6 +17,7 @@ import { placeIconDefinition } from "../util/mapbox/placeIcons";
 import { placeCategoryName, placeCategorySingular } from "../util/placeLabels";
 import LoadStatus, { type LoadIssue } from "./PlacesLoadStatus";
 import PlaceCategoryNotes from "./PlaceCategoryNotes";
+import { usePageName } from "../../../routes/PageTitle";
 
 /** Props for {@link NearbyPlaceDetails}. */
 interface Props {
@@ -69,6 +70,7 @@ export default function NearbyPlaceDetails({
 }: Props) {
   const { t } = useTranslation();
   const { formatDate } = useFormatters();
+  usePageName(selected.name);
   const categoryLabel = placeCategoryName(t, selected.category);
   const sourceUpdatedAt = sources[selected.category].snapshot?.sourceUpdatedAt;
   return (

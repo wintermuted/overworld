@@ -38,8 +38,11 @@ The app uses [i18next](https://www.i18next.com/) with
   what it detects (`caches: []`); only `chooseLanguage` saves a language, for a
   future language picker. A `?lng=` link therefore doesn't stick.
 - **The document.** `<html lang>` and `dir` follow `i18n.resolvedLanguage`, now
-  and whenever the language changes. The page title comes from
-  `app.documentTitle`. `index.html` keeps the English title, descriptions and
+  and whenever the language changes. Each page sets its title from
+  `pageTitle` in the catalog: the page's name, then the app's, such as
+  "Plan a trip | Go By Transit". `RootAppRoutes.tsx` maps each route to its
+  title, and a page that shows a stop, line or place passes its name with
+  `usePageName`. `index.html` keeps the English title, descriptions and
   link-preview image, whose text is English, for link previews and crawlers.
 - **Typed keys.** `i18next.d.ts` types `t()` against the English catalog, so
   TypeScript rejects a key that isn't in it.
