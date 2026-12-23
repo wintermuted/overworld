@@ -534,7 +534,7 @@ export const STATES: AppState[] = [
     route: "bookmarks",
     async open(page) {
       await page
-        .getByRole("textbox", { name: "Bookmark Section Name" })
+        .getByRole("textbox", { name: "New collection name" })
         .fill("Commute");
       await page.getByRole("button", { name: "Create" }).click();
       await page.getByRole("button", { name: "Edit bookmark section" }).click();

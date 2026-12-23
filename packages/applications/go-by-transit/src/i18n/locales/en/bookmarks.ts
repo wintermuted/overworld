@@ -39,7 +39,7 @@ const bookmarks = {
   },
   sections: {
     title: "Collections",
-    newName: "Bookmark Section Name",
+    newName: "New collection name",
     create: "Create",
     none: "Add a bookmark section to begin organizing bookmarks.",
     empty: "Add stops or routes using the edit controls.",

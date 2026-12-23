@@ -142,6 +142,24 @@ describe("Wintermuted control integration", () => {
     expect(createBookmarkSection).toHaveBeenCalledTimes(1);
   });
 
+  it("labels the new collection field with visible text, not a placeholder", () => {
+    act(() =>
+      root.render(
+        <AddBookmarkSectionControl
+          bookmarkSectionName=""
+          onSectionNameUpdate={vi.fn()}
+          createBookmarkSection={vi.fn()}
+        />,
+      ),
+    );
+
+    const input = container.querySelector("input");
+    expect(Array.from(input.labels, (label) => label.textContent)).toEqual([
+      "New collection name",
+    ]);
+    expect(input.hasAttribute("placeholder")).toBe(false);
+  });
+
   it("forwards shared multi-select removals to the existing bookmark actions", () => {
     const removeBookmarkFromSection = vi.fn();
     act(() =>
