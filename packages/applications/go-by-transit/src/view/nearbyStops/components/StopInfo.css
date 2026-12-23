@@ -6,6 +6,12 @@
   flex: 4;
 }
 
+/* Wrap the stop's name as a whole, so a line break in right-to-left text
+   doesn't leave its last words beside the direction. */
+.stop-info-name {
+  display: inline-block;
+}
+
 .serving-label {
   line-height: 22px;
   font-size: 14px;

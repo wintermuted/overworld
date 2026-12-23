@@ -34,18 +34,21 @@ export default function StopInfo({ stopLocation }: Props) {
           <span className="stop-info">
             <Trans
               t={t}
-              i18nKey="nearbyStops.stop.heading"
-              values={{ desc: stopLocation.desc, dir: stopLocation.dir }}
+              i18nKey={
+                stopLocation.dir
+                  ? "nearbyStops.stop.heading"
+                  : "nearbyStops.stop.headingNoDirection"
+              }
+              values={{
+                desc: stopLocation.desc,
+                dir: stopLocation.dir,
+                distance: formatDistance(stopLocation.distance),
+              }}
               components={{
-                desc: <span translate="no" />,
-                dir: <span translate="no" />,
+                desc: <bdi className="stop-info-name" translate="no" />,
+                dir: <bdi translate="no" />,
               }}
             />
-          </span>
-          <span>
-            {t("nearbyStops.stop.distance", {
-              distance: formatDistance(stopLocation.distance),
-            })}
           </span>
         </h3>
       </CardHeader>
