@@ -46,6 +46,60 @@ for (const [locale, transform] of [
   });
 }
 
+// The page check doesn't plan a trip. TriMet writes planned times as English
+// 12-hour text, such as "1:39 PM", and travel modes in English, so check the
+// trip options, the chosen trip and its journey directions show them in the
+// language's own form, and only route and stop names are marked not to translate.
+const PLANNED_TRIP: [string, (page: Page) => Promise<void>][] = [
+  ["trip options", async () => {}],
+  [
+    "chosen trip",
+    async (page) => {
+      await page.locator("button.transit-planner-option").first().click();
+      await expect(
+        page.locator(".transit-planner-itinerary-detail li").first(),
+      ).toBeVisible();
+    },
+  ],
+  [
+    "journey directions",
+    async (page) => {
+      await page.locator("button.transit-planner-option").first().click();
+      await page.locator(".transit-nearby-planner-footer button").click();
+      await expect(page.locator(".transit-journey-steps")).toBeVisible();
+    },
+  ],
+];
+for (const [state, open] of PLANNED_TRIP) {
+  for (const locale of LOCALES) {
+    test(`times and modes in the ${state} are localized in ${locale}`, async ({
+      page,
+    }) => {
+      await expectPseudoLocalized(page, "nearby/planner?from=8334&to=7787", {
+        locale,
+        allow: ALLOW,
+        ready: async (page) => {
+          await ready(page);
+          await expect(
+            page.locator("button.transit-planner-option").first(),
+          ).toBeVisible();
+          await open(page);
+        },
+      });
+      const main = page.locator("main.main-view");
+      await expect(main).not.toContainText(/\d\s*[AP]M\b/);
+      const untranslated = await main
+        .locator('[translate="no"]')
+        .allTextContents();
+      expect(
+        untranslated.filter((text) =>
+          /\d:\d\d|\b(?:Light Rail|Bus|Commuter Rail)\b/.test(text),
+        ),
+      ).toEqual([]);
+    });
+  }
+}
+
 for (const { name, route } of PAGES) {
   for (const locale of LOCALES) {
     test(`${name} (${route}) works in ${locale}`, async ({ page }) => {

@@ -2,7 +2,28 @@
 const journeys = {
   walk: "Walk",
   transit: "Transit",
-  modeRoute: "{{mode}} · {{route}}",
+  // TriMet's travel modes. A mode the catalog doesn't name is shown as TriMet
+  // writes it.
+  modes: {
+    bus: "Bus",
+    lightRail: "Light rail",
+    commuterRail: "Commuter rail",
+    streetcar: "Streetcar",
+    tram: "Tram",
+    rail: "Rail",
+    subway: "Subway",
+    trolley: "Trolley",
+    vintageTrolley: "Vintage trolley",
+    ferry: "Ferry",
+    cableCar: "Cable car",
+    gondola: "Gondola",
+    funicular: "Funicular",
+    bicycle: "Bicycle",
+    automobile: "Car",
+    liftVan: "Lift van",
+  },
+  // A travel mode and TriMet's route name, such as "Light rail · MAX Blue Line".
+  modeRoute: "<mode>{{mode}}</mode> · <route>{{route}}</route>",
   busRoute: "Bus <route>{{route}}</route>",
   legUnavailable: "Leg details unavailable",
   stopId: "Stop <id>{{id}}</id>",

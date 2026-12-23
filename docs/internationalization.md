@@ -74,7 +74,11 @@ The app uses [i18next](https://www.i18next.com/) with
    and map data, such as stop, route and agency names, place names, and
    anything a user typed. TriMet's service brands, MAX, WES and Streetcar, are
    agency names, so they're data too; generic words such as "Bus" and "All
-   lines" are catalog text. A detail header whose title is data, such as a
+   lines" are catalog text. So are the trip planner's travel modes, such as
+   TriMet's `Light Rail`, which `modeName` in
+   `packages/presentation/ui/src/journeys/travelModes.tsx` maps to
+   `journeys.modes`; a mode it doesn't know is shown as data. A detail header
+   whose title is data, such as a
    stop name, passes `idIsData` to `TopNavBar` or `titleIsData` to
    `DetailHeader`; a title that mixes data and text passes a `<Trans>` element.
    Place category names, such as "Parks", are catalog text: use
@@ -123,6 +127,12 @@ device's at that instant. The rule compares offsets, not zone names, so:
 `useTimeDisplay().formatTime` applies it, so views don't add their own labels.
 The map's vehicle tooltips get their report times from the same formatter,
 which the app passes to `@overworld/maps`.
+TriMet's trip planner writes its planned times as English text on its own
+clock, such as `1:39 PM`. `plannedTimes` in `@overworld/ui` reads them as times
+in `AGENCY_TIME_ZONE` on the itinerary's date, or on the day nearest the current
+time when TriMet gives none, and moves a time that passes midnight to the next
+day, so the planner formats them like every other time. Text it can't read is
+shown as TriMet wrote it, marked `translate="no"`.
 The clock follows the language (12-hour for English, 24-hour for most others)
 until the reader picks one.
 
