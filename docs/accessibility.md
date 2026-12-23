@@ -94,6 +94,14 @@ scroll sideways, and the Nearby map is at least half the window tall. The
 pseudo-locale check runs the same test on the stop page and Nearby in `en-XA`
 and `en-Arab`, whose longer text makes the header taller.
 
+### Narrow windows
+
+`narrow-map.spec.ts` loads each Nearby view on 360×740 and 390×844 phones and
+at 640×512 CSS pixels, a 1280×1024 screen at 200% zoom, with Vehicles on. It
+checks that the map is at least 40% of the window tall, that the list, map,
+map controls and vehicle status don't overlap, that the controls and vehicle
+status can be scrolled to, and that the page doesn't scroll sideways.
+
 ## Run the checks locally
 
 ```powershell

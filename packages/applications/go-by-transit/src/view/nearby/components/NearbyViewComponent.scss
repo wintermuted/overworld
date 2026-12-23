@@ -527,10 +527,32 @@
   width: 100%;
 }
 
+// Narrow windows, such as phones and 200% zoom on a laptop, stack the list
+// above the map. The map controls and vehicle status are too tall to share
+// half the window with the map, so the main region scrolls instead: the list
+// keeps its own scroll region, at most 40% of the window tall, and the map
+// gets half the window, with the controls below it.
 @media (max-width: 767px) {
+  .transit-nearby-view,
+  .transit-nearby-layout,
+  .transit-nearby-map {
+    height: auto;
+  }
+
   .transit-nearby-layout {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+  }
+
+  .transit-nearby-sidebar {
+    max-height: 40vh;
+    max-height: 40dvh;
+  }
+
+  .transit-nearby-map-stage {
+    flex: none;
+    min-height: 50vh;
+    min-height: 50dvh;
   }
 
   .transit-nearby-map-controls {
