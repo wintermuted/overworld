@@ -1,5 +1,5 @@
 import React from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { PlannerDisclosure } from "@overworld/ui/journeys";
 import { endpointLabel } from "@overworld/journeys";
 import { Button, FieldGroup } from "@wintermuted/ui-react";
@@ -154,6 +154,21 @@ export default function TripPlannerForm({
                     getOptionValue={({ from, to }) =>
                       `${from.locid}-${to.locid}`
                     }
+                    formatOptionLabel={({ from, to }) => (
+                      <Trans
+                        i18nKey="planner.form.recentTripShown"
+                        values={{
+                          from: from.desc,
+                          fromId: from.locid,
+                          to: to.desc,
+                          toId: to.locid,
+                        }}
+                        components={{
+                          from: <bdi translate="no" />,
+                          to: <bdi translate="no" />,
+                        }}
+                      />
+                    )}
                     placeholder={t("planner.form.chooseRecent")}
                     menuPortalTarget={document.body}
                     menuPosition="fixed"

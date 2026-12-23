@@ -55,7 +55,12 @@ const nearbyStops = {
     retryMap: "Retry map",
   },
   routes: {
+    // A route filter option's text, for typing to filter and for screen
+    // readers.
     option: "Route {{id}} — {{name}}",
+    // The same option as shown, with <name> around the route or direction
+    // name.
+    optionShown: "Route {{id}} — <name>{{name}}</name>",
     routesGroup: "Routes",
     directionsGroup: "Directions",
     filterActive: "Filter ({{active, number}})",

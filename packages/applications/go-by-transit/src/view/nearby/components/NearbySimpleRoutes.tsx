@@ -13,6 +13,7 @@ import useStopHighlight from "../util/useStopHighlight";
 import useWalkingEstimates from "../util/useWalkingEstimates";
 import NearbyRouteControlPopover from "./NearbyRouteControlPopover";
 import NearbySubNav from "./common/NearbySubNav";
+import RouteFilterOptionLabel from "./common/RouteFilterOptionLabel";
 import "./NearbyRoutes.scss";
 import SimpleRouteGroups from "./SimpleRouteGroups";
 import {
@@ -73,10 +74,14 @@ interface Props {
 
 /** An option in the route and direction filter. */
 interface FilterOption {
-  /** The text shown for the option. */
+  /** The option's text, for typing to filter and for screen readers. */
   label: string;
   /** The filter value, as `"route:{route}"` or `"direction:{key}"`. */
   value: string;
+  /** The route number, shown with `name`. */
+  route: number;
+  /** The route's or direction's name. */
+  name: string;
 }
 
 /**
@@ -220,6 +225,8 @@ export default function NearbySimpleRoutes({
             name: route.route.desc,
           }),
           value: `route:${route.route.route}`,
+          route: route.route.route,
+          name: route.route.desc,
         },
       ]),
     ).values(),
@@ -230,6 +237,8 @@ export default function NearbySimpleRoutes({
       name: route.direction.desc,
     }),
     value: `direction:${route.key}`,
+    route: route.route.route,
+    name: route.direction.desc,
   }));
   const filterOptions = [
     { label: t("nearbyStops.routes.routesGroup"), options: routeOptions },
@@ -386,6 +395,9 @@ export default function NearbySimpleRoutes({
                         activeFilterValues.includes(option.value),
                       )}
                     onChange={handleFilterChange}
+                    formatOptionLabel={({ route, name }) => (
+                      <RouteFilterOptionLabel route={route} name={name} />
+                    )}
                     placeholder={t("nearbyStops.routes.filterPlaceholder")}
                     isDisabled={isLoading || routeStructures.length === 0}
                   />
