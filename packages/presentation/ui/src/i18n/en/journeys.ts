@@ -24,6 +24,23 @@ const journeys = {
   },
   // A travel mode and TriMet's route name, such as "Light rail · MAX Blue Line".
   modeRoute: "<mode>{{mode}}</mode> · <route>{{route}}</route>",
+  // TriMet's direction values for a route or a walk, such as "west" or "in".
+  // A value the catalog doesn't know is shown as TriMet writes it.
+  headings: {
+    north: "North",
+    south: "South",
+    east: "East",
+    west: "West",
+    southwest: "Southwest",
+    southeast: "Southeast",
+    northwest: "Northwest",
+    northeast: "Northeast",
+    inbound: "Inbound",
+    outbound: "Outbound",
+    circular: "Circular",
+    clockwise: "Clockwise",
+    counterclockwise: "Counter-clockwise",
+  },
   busRoute: "Bus <route>{{route}}</route>",
   legUnavailable: "Leg details unavailable",
   stopId: "Stop <id>{{id}}</id>",
