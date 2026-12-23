@@ -16,8 +16,41 @@ import stops from "./en/stops";
 const en = {
   app: {
     name: "Go By Transit",
-    documentTitle: "Go By Transit | Explore Portland by bus and MAX",
     loading: "Loading...",
+  },
+  pageTitle: {
+    // The page's name, then the app's.
+    format: "{{page}} | $t(app.name)",
+    pages: {
+      home: "Home",
+      stops: "Stops",
+      planner: "Plan a trip",
+      nearby: "Nearby",
+      nearbyPlanner: "Plan a trip nearby",
+      nearbyPlaces: "Places nearby",
+      // Until the place loads; then the title is its name.
+      nearbyPlace: "Place nearby",
+      nearbyRoutes: "Routes nearby",
+      nearbyDirections: "Directions",
+      nearbyTripTimes: "Trip times",
+      nearbyTripDetails: "Trip details",
+      nearbyStops: "Stops nearby",
+      // Until the stop loads.
+      stop: "Stop {{id}}",
+      namedStop: "{{name}} ({{id}})",
+      route: "Route {{id}}",
+      previousHome: "Previous home page",
+      lines: "Lines",
+      allLines: "All lines",
+      maxLines: "{{brand}} Light Rail",
+      streetcarLines: "Streetcar lines",
+      busLines: "Bus lines",
+      wes: "{{brand}} Commuter Rail",
+      // Until the line loads; then the title is its name.
+      line: "Line {{id}}",
+      bookmarks: "Bookmarks",
+      notFound: "Page not found",
+    },
   },
   nav: {
     label: "Primary navigation",

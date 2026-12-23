@@ -3,7 +3,6 @@ import {
   installPseudoFormats,
   setupI18n,
   syncDocumentLanguage,
-  syncDocumentTitle,
 } from "@overworld/i18n";
 import { mapsEn } from "@overworld/maps/i18n";
 import { uiEn } from "@overworld/ui/i18n";
@@ -30,16 +29,15 @@ if (pseudo) installPseudoFormats();
 
 /**
  * The app's i18next instance. It picks the language from `?lng=`, then the
- * language the reader picked, then the browser's, and keeps `<html lang>`,
- * `dir` and the page title in step with it. Development, test and
- * `--mode e2e` builds also load the `en-XA` and `en-Arab` pseudo-locales;
- * production builds leave them out.
+ * language the reader picked, then the browser's, and keeps `<html lang>` and
+ * `dir` in step with it. Each page sets its own title (`routes/PageTitle.tsx`).
+ * Development, test and `--mode e2e` builds also load the `en-XA` and
+ * `en-Arab` pseudo-locales; production builds leave them out.
  */
 const i18n = setupI18n({
   resources: pseudo ? addPseudoLocales(resources) : resources,
 });
 
 syncDocumentLanguage(i18n);
-syncDocumentTitle(i18n, "app.documentTitle");
 
 export default i18n;

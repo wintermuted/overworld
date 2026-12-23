@@ -14,6 +14,7 @@ import StopArrivals from "./NearbyStopArrivals";
 import { TopNavBar } from "./common/TopNavBar";
 import WalkingAccess from "./WalkingAccess";
 import { stopBackUrl } from "../util/stopNavigation";
+import { usePageName } from "../../../routes/PageTitle";
 
 /** Props for {@link NearbyStopsDetail}. */
 interface Props {
@@ -112,6 +113,13 @@ export function NearbyStopsDetail({
       console.error("Could not display the stop on the map.", error);
     }
   }, [id, state, handleStopOpened]);
+
+  usePageName(
+    state.id === id
+      ? state.data?.location.find((location) => location.id === Number(id))
+          ?.desc
+      : undefined,
+  );
 
   function retryStop() {
     setRetry((value) => value + 1);
