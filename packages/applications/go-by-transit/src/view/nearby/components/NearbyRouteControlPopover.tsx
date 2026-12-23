@@ -6,7 +6,6 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { createPortal } from "react-dom";
 import FontAwesome from "react-fontawesome";
 
 /** Props for {@link NearbyRouteControlPopover}. */
@@ -40,7 +39,8 @@ const viewportPadding = 8;
 
 /**
  * Shows an icon button that opens a popover of route list controls, such as
- * filters or sorting. The popover closes on Escape or a click outside it.
+ * filters or sorting. The popover follows its button in the Tab order, and
+ * closes on Escape or when a click or focus moves outside it and its button.
  */
 export default function NearbyRouteControlPopover({
   buttonLabel,
@@ -116,6 +116,11 @@ export default function NearbyRouteControlPopover({
       closeIfOutside(event.target);
     }
 
+    // Keeps the panel from covering the control that Tab or Shift+Tab moves to.
+    function closeOnOutsideFocus(event: FocusEvent) {
+      closeIfOutside(event.target);
+    }
+
     function closeIfOutside(target: EventTarget | null) {
       if (
         target instanceof Node &&
@@ -137,10 +142,12 @@ export default function NearbyRouteControlPopover({
 
     document.addEventListener("pointerdown", closeOnOutsidePointer);
     document.addEventListener("click", closeOnOutsideClick);
+    document.addEventListener("focusin", closeOnOutsideFocus);
     document.addEventListener("keydown", closeOnEscape);
     return () => {
       document.removeEventListener("pointerdown", closeOnOutsidePointer);
       document.removeEventListener("click", closeOnOutsideClick);
+      document.removeEventListener("focusin", closeOnOutsideFocus);
       document.removeEventListener("keydown", closeOnEscape);
     };
   }, [open]);
@@ -171,20 +178,19 @@ export default function NearbyRouteControlPopover({
           </span>
         )}
       </Button>
-      {createPortal(
-        <div
-          ref={panelRef}
-          id={id}
-          className="transit-route-control-popover"
-          role="group"
-          aria-label={label}
-          hidden={!open}
-          style={position}
-        >
-          {children}
-        </div>,
-        document.body,
-      )}
+      {/* Rendered after its button, not in a portal, so Tab moves from the
+          panel's last control to the control after the button. */}
+      <div
+        ref={panelRef}
+        id={id}
+        className="transit-route-control-popover"
+        role="group"
+        aria-label={label}
+        hidden={!open}
+        style={position}
+      >
+        {children}
+      </div>
     </>
   );
 }
