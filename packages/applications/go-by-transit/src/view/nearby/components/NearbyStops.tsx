@@ -10,6 +10,7 @@ import {
 import { useFormatters } from "@overworld/i18n";
 import type { TFunction } from "i18next";
 import React, { useEffect } from "react";
+import { UserText } from "@overworld/ui";
 import { Trans, useTranslation } from "react-i18next";
 import { walkingErrorText } from "../../../i18n/errorText";
 import { Link } from "react-router-dom";
@@ -46,7 +47,7 @@ function getRouteDirections(
     >
       <span className="transit-nearby-stop-route-description">
         <RouteIndicator routeId={route.route} />{" "}
-        <span translate="no">{direction.desc}</span>
+        <UserText>{direction.desc}</UserText>
       </span>
       <Link
         className="wm-btn wm-btn-primary transit-nearby-stop-route-go"

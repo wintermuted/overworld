@@ -10,6 +10,7 @@ import React from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Button } from "@wintermuted/ui-react";
 import { useTimeDisplay } from "../TimeDisplay";
+import { UserText } from "../UserText";
 import type { UiTranslate } from "../timeUtils";
 import "./VehicleTripProgress.scss";
 
@@ -269,7 +270,7 @@ export default function VehicleTripProgress({
             components={{ destination: <span translate="no" /> }}
           />
         ) : (
-          <span translate="no">{selection.destination}</span>
+          <UserText>{selection.destination}</UserText>
         )}
       </p>
       <div

@@ -102,8 +102,16 @@ export function createVehicleTooltips(
       const term = document.createElement("dt");
       const description = document.createElement("dd");
       term.textContent = label;
-      description.textContent = value;
-      if (data) description.setAttribute("translate", "no");
+      if (data) {
+        // TriMet's names, such as "15-Belmont/NW 23rd", keep their own
+        // direction, so a right-to-left language doesn't reorder them.
+        const name = document.createElement("bdi");
+        name.textContent = value;
+        description.append(name);
+        description.setAttribute("translate", "no");
+      } else {
+        description.textContent = value;
+      }
       rows.append(term, description);
     };
     const notReported = t("vehicle.notReported");

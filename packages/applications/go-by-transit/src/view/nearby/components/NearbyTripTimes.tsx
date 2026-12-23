@@ -16,7 +16,7 @@ import { RouteDirectionStop } from "../../../api/trimet/interfaces/routes";
 import type { StopMode } from "../../../api/trimet/stopCatalog";
 import { getTripTimes, TripTime } from "../util/tripTimes";
 import { TopNavBar } from "./common/TopNavBar";
-import { useTimeDisplay } from "@overworld/ui";
+import { useTimeDisplay, UserText } from "@overworld/ui";
 import { DirectionsStopPair } from "../../tripPlanner/DirectionsStopPair";
 import NearbyStopWithId from "./NearbyStopWithId";
 import {
@@ -220,8 +220,12 @@ export default function NearbyTripTimes({
             </div>
           ) : (
             <div>
-              <h4 translate="no">{routeName}</h4>
-              <p translate="no">{directionName}</p>
+              <h4>
+                <UserText>{routeName}</UserText>
+              </h4>
+              <p>
+                <UserText>{directionName}</UserText>
+              </p>
             </div>
           )}
           {!selectedTrip && (
@@ -375,7 +379,7 @@ export default function NearbyTripTimes({
                           icon={routeMode ? routeIcons[routeMode] : faRoute}
                           aria-hidden="true"
                         />
-                        <span translate="no">{routeName}</span>
+                        <UserText>{routeName}</UserText>
                       </span>
                     </span>
                     <span className="transit-planner-option-meta">

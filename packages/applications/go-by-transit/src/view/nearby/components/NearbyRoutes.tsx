@@ -5,6 +5,7 @@ import {
   ListGroup,
   ListItem,
 } from "@wintermuted/ui-react";
+import { UserText } from "@overworld/ui";
 import { MultiSelect } from "@overworld/ui/select";
 import { Dictionary } from "lodash";
 import React, { useMemo, useState } from "react";
@@ -275,7 +276,7 @@ export default function NearbyRoutes({
               <CardHeader as="h5" className="transit-route-card-header">
                 <Link to={`/lines/${group.routeId}`}>
                   <RouteIndicator routeId={group.routeId} linked={false} />
-                  <span translate="no">{group.description}</span>
+                  <UserText>{group.description}</UserText>
                 </Link>
               </CardHeader>
               <ListGroup>
@@ -286,7 +287,7 @@ export default function NearbyRoutes({
                       to={`/nearby/simple-routes/${routeId}?direction=${direction.dir}`}
                     >
                       <RouteIndicator routeId={routeId} linked={false} />
-                      <span translate="no">{direction.desc}</span>
+                      <UserText>{direction.desc}</UserText>
                       <span className="transit-route-direction-action">
                         {t("nearbyStops.routes.viewArrivals")}
                       </span>

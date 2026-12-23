@@ -223,6 +223,14 @@ clock or a bus, don't mirror. A `›` in a message, such as "View arrivals ›",
 mirrors on its own, because Unicode mirrors that character in right-to-left
 text.
 
+Data shown on its own, such as a TriMet route or direction name, goes in
+`UserText` even when it isn't cut off, or in a `<bdi>` in code that builds DOM
+itself, such as the map's vehicle details. Without its own direction, a name
+that starts with a number reorders in a right-to-left page: "15-Belmont/NW
+23rd" reads "Belmont/NW 23rd-15", because the hyphen takes the page's
+direction. `e2e/name-order.e2e.ts` checks the vehicle details and the Nearby
+directions header in English and both pseudo-locales.
+
 ## Error codes
 
 Packages don't produce text for the reader. A package whose errors reach the

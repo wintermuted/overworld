@@ -15,6 +15,7 @@ import type {
   RouteConfigRoute,
 } from "@overworld/trimet-client";
 import { useTimeDisplay } from "../TimeDisplay";
+import { UserText } from "../UserText";
 import type { UiTranslate } from "../timeUtils";
 import type { AlertFeedState } from "./types";
 import "./Alerts.scss";
@@ -68,7 +69,9 @@ function getRouteAlertTable(
           return (
             <tr key={route.id}>
               <td>{renderLink(route.id)}</td>
-              <td translate="no">{route.desc}</td>
+              <td>
+                <UserText>{route.desc}</UserText>
+              </td>
             </tr>
           );
         })}

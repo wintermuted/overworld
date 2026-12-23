@@ -174,7 +174,7 @@ export default function SimpleRouteGroups({
               >
                 <summary id={`nearby-direction-${direction.key}`}>
                   <FontAwesome name="caret-right" aria-hidden="true" />
-                  <span translate="no">{direction.direction.desc}</span>
+                  <UserText>{direction.direction.desc}</UserText>
                 </summary>
                 <span id={`nearby-stops-label-${direction.key}`} hidden>
                   <Trans
