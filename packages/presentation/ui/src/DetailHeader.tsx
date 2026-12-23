@@ -1,6 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import FontAwesome from "react-fontawesome";
+import { UserText } from "./UserText";
 import "./DetailHeader.css";
 
 /** Props that {@link DetailHeader} passes to `renderBack`. */
@@ -27,7 +28,8 @@ export interface DetailHeaderProps {
   titleText?: string;
   /**
    * Whether the whole heading is data, such as a stop name, so it's marked
-   * `translate="no"`. Defaults to `false`.
+   * `translate="no"` and takes its direction from its own text. Defaults to
+   * `false`.
    */
   titleIsData?: boolean;
   /** Text shown under the heading. Nothing is shown when left out. */
@@ -91,7 +93,7 @@ export function DetailHeader({
           title={truncateTitle ? titleText : undefined}
           translate={titleIsData ? "no" : undefined}
         >
-          {title}
+          {titleIsData ? <UserText>{title}</UserText> : title}
         </h3>
         {subtitle && <p className="transit-detail-subtitle">{subtitle}</p>}
       </div>

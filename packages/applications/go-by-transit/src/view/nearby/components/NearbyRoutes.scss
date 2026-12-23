@@ -191,10 +191,16 @@
     display: block;
   }
 
+  // The name takes its direction from its own text, so it carries the
+  // ellipsis itself: on a right-to-left page a Latin name is cut at its end.
   strong {
-    overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
+
+    > .user-text {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
 }
 

@@ -84,6 +84,12 @@ The app uses [i18next](https://www.i18next.com/) with
    whose title is data, such as a
    stop name, passes `idIsData` to `TopNavBar` or `titleIsData` to
    `DetailHeader`; a title that mixes data and text passes a `<Trans>` element.
+   Data cut off with an ellipsis, such as a long stop or route name, goes in
+   `UserText` from `@overworld/ui`, a span with `translate="no"` and
+   `dir="auto"`, and the span itself carries the ellipsis. An ellipsis follows
+   its element's direction, so a Latin name in a right-to-left language then
+   keeps its start and loses its end, as in English. `titleIsData` does this
+   for a detail header.
    Place category names, such as "Parks", are catalog text: use
    `placeCategoryName(t, category)` from `view/nearby/util/placeLabels.ts`. The
    English labels in `@overworld/places` are only used for search. Don't

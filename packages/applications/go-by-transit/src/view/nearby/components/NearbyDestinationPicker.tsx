@@ -1,4 +1,5 @@
 import { Button } from "@wintermuted/ui-react";
+import { UserText } from "@overworld/ui";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { getAllRoutes } from "../../../api/trimet/routeConfig";
@@ -232,8 +233,8 @@ export default function NearbyDestinationPicker({
                   onBlur={() => focusStop()}
                 >
                   <span className="transit-destination-name">
-                    <strong title={stop.desc} translate="no">
-                      {stop.desc}
+                    <strong>
+                      <UserText title={stop.desc}>{stop.desc}</UserText>
                     </strong>
                     <small>
                       {destination?.locid === stop.locid ? (
