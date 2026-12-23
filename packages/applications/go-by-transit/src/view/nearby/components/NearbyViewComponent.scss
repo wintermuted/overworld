@@ -333,6 +333,14 @@
 
 .transit-map-vehicles-toggle {
   gap: var(--wm-space-2);
+
+  // ui-theme's primary and secondary buttons differ only in colour, so the
+  // pressed state also gets a bar along the bottom. It uses the text colour
+  // rather than the accent: ui-theme 1.0.3's dark hover fill brings the
+  // accent down to about 2:1.
+  &[aria-pressed="true"] {
+    box-shadow: inset 0 -3px 0 var(--wm-color-text);
+  }
 }
 
 .transit-vehicle-status {
