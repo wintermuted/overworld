@@ -14,6 +14,7 @@ import { Direction, TrimetRoute } from "../../../api/trimet/interfaces/types";
 import RouteIndicator from "../../../component/route/RouteIndicator";
 import NearbyRouteControlPopover from "./NearbyRouteControlPopover";
 import NearbySubNav from "./common/NearbySubNav";
+import RouteFilterOptionLabel from "./common/RouteFilterOptionLabel";
 import "./NearbyRoutes.scss";
 
 /** One direction of a route in the nearby routes list. */
@@ -38,10 +39,14 @@ interface RouteGroup {
 
 /** An option in the route and direction filter. */
 interface FilterOption {
-  /** The text shown for the option. */
+  /** The option's text, for typing to filter and for screen readers. */
   label: string;
   /** The filter value, as `"route:{routeId}"` or `"direction:{key}"`. */
   value: string;
+  /** The route number, shown with `name`. */
+  route: number;
+  /** The route's or direction's name. */
+  name: string;
 }
 
 /**
@@ -163,6 +168,8 @@ export default function NearbyRoutes({
       name: group.description,
     }),
     value: `route:${group.routeId}`,
+    route: group.routeId,
+    name: group.description,
   }));
   const directionOptions: FilterOption[] = routeGroups.flatMap((group) =>
     group.directions.map((direction) => ({
@@ -171,6 +178,8 @@ export default function NearbyRoutes({
         name: direction.direction.desc,
       }),
       value: `direction:${direction.key}`,
+      route: group.routeId,
+      name: direction.direction.desc,
     })),
   );
   const filterOptions = [
@@ -231,6 +240,9 @@ export default function NearbyRoutes({
               .flatMap((group) => group.options)
               .filter((option) => activeValues.includes(option.value))}
             onChange={handleFilterChange}
+            formatOptionLabel={({ route, name }) => (
+              <RouteFilterOptionLabel route={route} name={name} />
+            )}
             placeholder={t("nearbyStops.routes.filterPlaceholder")}
             isDisabled={isLoading || routeGroups.length === 0}
           />

@@ -1,8 +1,11 @@
 // Loads every page in both pseudo-locales and fails on text that didn't come
 // from the catalog, a wrong <html lang> or dir, and sideways scrolling. Run with
 // `npx nx run @overworld/go-by-transit:pseudo-locale`. See docs/internationalization.md.
-import { expect, test, type Page } from "@playwright/test";
-import { expectPseudoLocalized } from "../../../../tools/i18n/pseudo-locale-page";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import {
+  expectPseudoLocalized,
+  findPseudoLocaleProblems,
+} from "../../../../tools/i18n/pseudo-locale-page";
 import { PORTLAND, stubNetwork } from "./network";
 import { PAGES } from "./routes";
 import {
@@ -73,6 +76,122 @@ for (const { name, route } of PAGES) {
   for (const locale of LOCALES) {
     test(`${name} (${route}) works in ${locale}`, async ({ page }) => {
       await expectPseudoLocalized(page, route, { locale, ready, allow: ALLOW });
+    });
+  }
+}
+
+/** Opens a react-select menu and waits for its first option. */
+async function openOptions(page: Page, input: Locator) {
+  await input.click();
+  const menu = page.locator(
+    `[id="${await input.getAttribute("aria-controls")}"]`,
+  );
+  await expect(menu.getByRole("option").first()).toBeVisible();
+}
+
+// Stop, route, place and address names in search results, select options and
+// marker popups are data, so they're marked not to be translated. The page
+// check doesn't open these, so open each one and check it.
+const NAMES_IN_MENUS: {
+  name: string;
+  route: string;
+  setup?: (page: Page) => Promise<void>;
+  open: (page: Page) => Promise<void>;
+}[] = [
+  {
+    name: "the place search results",
+    route: "./",
+    async open(page) {
+      await page.getByRole("searchbox").first().fill("library");
+      await expect(
+        page.locator(".transit-global-search-popover li").first(),
+      ).toBeVisible();
+    },
+  },
+  ...["nearby/simple-routes", "nearby/routes"].map((route) => ({
+    name: `the route filter on ${route}`,
+    route,
+    async open(page: Page) {
+      await page.locator(".transit-route-control-button").first().click();
+      await openOptions(
+        page,
+        page
+          .locator(".transit-route-control-popover:not([hidden])")
+          .getByRole("combobox"),
+      );
+    },
+  })),
+  {
+    name: "the recent trips",
+    route: "nearby/planner",
+    async setup(page) {
+      await page.addInitScript(() =>
+        localStorage.setItem(
+          "overworld:recent-journeys",
+          JSON.stringify([
+            {
+              from: { locid: 8334, desc: "Pioneer Square South MAX Station" },
+              to: { locid: 7787, desc: "SW 6th & Madison" },
+            },
+          ]),
+        ),
+      );
+    },
+    async open(page) {
+      await openOptions(page, page.locator("#planner-recent"));
+    },
+  },
+  {
+    name: "a bookmark section's routes",
+    route: "bookmarks",
+    async setup(page) {
+      await page.addInitScript(() => {
+        localStorage.setItem(
+          "ROUTE_BOOKMARKS_V1",
+          JSON.stringify({
+            version: 1,
+            routes: { 100: { route: 100, desc: "MAX Blue Line", type: "R" } },
+          }),
+        );
+        localStorage.setItem(
+          "BOOKMARK_SECTIONS",
+          JSON.stringify({
+            1: { name: "Commute", order: 0, bookmarkedStops: [] },
+          }),
+        );
+      });
+    },
+    async open(page) {
+      const section = page.locator(".bookmark-section-nav-wrapper");
+      await section.locator('button[aria-pressed="false"]').click();
+      await openOptions(page, section.getByRole("combobox").nth(1));
+    },
+  },
+  {
+    name: "the Board at marker popup",
+    route: "nearby/directions?route=100&direction=0&from=8334",
+    async open(page) {
+      await page.locator(".mapboxgl-marker[aria-label]").focus();
+      await page.keyboard.press("Enter");
+      await expect(page.locator(".mapboxgl-popup-content")).toBeVisible();
+    },
+  },
+];
+
+for (const { name, route, setup, open } of NAMES_IN_MENUS) {
+  for (const locale of LOCALES) {
+    test(`names in ${name} are marked not to translate in ${locale}`, async ({
+      page,
+    }) => {
+      await setup?.(page);
+      await page.goto(
+        `${route}${route.includes("?") ? "&" : "?"}lng=${locale}`,
+      );
+      await ready(page);
+      await open(page);
+      expect(
+        await findPseudoLocaleProblems(page, { locale, allow: ALLOW }),
+      ).toEqual([]);
     });
   }
 }

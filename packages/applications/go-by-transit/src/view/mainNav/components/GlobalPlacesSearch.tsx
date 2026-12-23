@@ -80,6 +80,22 @@ function highlightMatches(text: string, query: string) {
   );
 }
 
+/** Props for {@link Highlighted}. */
+interface HighlightedProps {
+  /** The text to show. */
+  text: string;
+  /** The search query whose matches are marked. */
+  query: string;
+}
+
+/**
+ * Shows text with the parts that match a search query marked, as an element
+ * that a `<Trans>` component can hold.
+ */
+function Highlighted({ text, query }: HighlightedProps) {
+  return <>{highlightMatches(text, query)}</>;
+}
+
 /**
  * Lets the user search places in every category across Portland, regardless
  * of the map filters.
@@ -170,15 +186,28 @@ export default function GlobalPlacesSearch() {
               key={place.id}
               variant="search"
               name={highlightMatches(place.name, query)}
-              secondary={highlightMatches(
-                place.address
-                  ? t("search.categoryAndAddress", {
-                      category: placeCategoryName(t, place.category),
-                      address: place.address,
-                    })
-                  : placeCategoryName(t, place.category),
-                query,
-              )}
+              secondary={
+                place.address ? (
+                  <Trans
+                    i18nKey="search.categoryAndAddress"
+                    components={{
+                      category: (
+                        <Highlighted
+                          text={placeCategoryName(t, place.category)}
+                          query={query}
+                        />
+                      ),
+                      address: (
+                        <bdi translate="no">
+                          <Highlighted text={place.address} query={query} />
+                        </bdi>
+                      ),
+                    }}
+                  />
+                ) : (
+                  highlightMatches(placeCategoryName(t, place.category), query)
+                )
+              }
               icon={
                 <FontAwesomeIcon
                   icon={placeIconDefinition(place.category)}

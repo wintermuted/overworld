@@ -98,8 +98,9 @@ function split(message: string): { text: string; isProtected: boolean }[] {
  * value starts and ends. An interpolation inside a tag or nesting isn't.
  *
  * - `en-XA`: replaces every ASCII letter with an accented one, adds filler worth 40% of the text's
- *   length (at least one character, after a space from four characters on) and wraps the result
- *   in `[` and `]`.
+ *   length (at least one character) and wraps the result in `[` and `]`. The filler follows a space
+ *   from four characters on, and after an interpolation that ends the message, so the value stays a
+ *   word of its own, as in `Page {{page}}`.
  * - `en-Arab`: replaces every ASCII letter with an accented one, wraps each run of text in a
  *   right-to-left override so it reads backwards, and wraps the result in `[` and `]`.
  *
@@ -107,7 +108,7 @@ function split(message: string): { text: string; isProtected: boolean }[] {
  * @param message - The English message.
  * @param locale - The pseudo-locale to generate.
  * @returns The pseudo-localized message.
- * @example pseudoLocalize("Hello {{name}}", "en-XA") // "[Ħḗŀŀǿ {{name}}ŀǿ]", with isolates around {{name}}
+ * @example pseudoLocalize("Hello {{name}}", "en-XA") // "[Ħḗŀŀǿ {{name}} ŀ]", with isolates around {{name}}
  */
 export function pseudoLocalize(message: string, locale: PseudoLocale): string {
   if (message === "") return message;
@@ -123,7 +124,9 @@ export function pseudoLocalize(message: string, locale: PseudoLocale): string {
   }
   const textLength = parts.reduce((length, { text, isProtected }) => length + (isProtected ? 0 : text.length), 0);
   const padding = Math.max(1, Math.round(textLength * EXPANSION));
-  const filler = padding < 4 ? fill(padding) : ` ${fill(padding - 1)}`;
+  const last = parts[parts.length - 1];
+  const endsInValue = last?.isProtected === true && last.text.startsWith("{{");
+  const filler = padding < 4 && !endsInValue ? fill(padding) : ` ${fill(Math.max(1, padding - 1))}`;
   const body = parts.map(({ text, isProtected }) => (isProtected ? isolate(text) : accent(text))).join("");
   return `[${body}${filler}]`;
 }

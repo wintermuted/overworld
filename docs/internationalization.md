@@ -100,7 +100,12 @@ The app uses [i18next](https://www.i18next.com/) with
    remove buttons and screen reader announcements from the `ui` catalog's
    `select` group; pass your own to replace them. Lint stops imports of
    `@wintermuted/ui-react/select`'s `MultiSelect`, which uses react-select's
-   English.
+   English. When an option mixes text and data, such as "Route 100 — MAX Blue
+   Line", keep its `label` or `getOptionLabel` a plain `t()` string, which
+   react-select filters on and reads to screen readers, and show it with
+   `formatOptionLabel` and a `<Trans>` message that puts the name in
+   `<bdi translate="no">`. The shown message has its own key beside the plain
+   one, such as `nearbyStops.routes.optionShown`, with the same text.
 10. Give every responsive `Table` an `aria-label` from the catalog. Without
     one, `@wintermuted/ui-react` names its scroll region "Scrollable table" in
     English, and the test setup fails any test that renders it.
@@ -342,6 +347,9 @@ Current exceptions:
   by the catalog check or the types.
 - **States the page check doesn't reach:** open menus and dialogs, search
   results, selected map features and trip-planner results.
+  `pseudo-locale.e2e.ts` opens a few of them: the place search results, the
+  Nearby route filters, recent trips, a bookmark section's routes and the
+  Board at marker popup.
 - **The map canvas.** Labels drawn by Mapbox aren't checked.
 - **Real languages.** The pseudo-locales don't show real lengths, fonts, line
   breaking or plural rules.

@@ -48,7 +48,10 @@ const bookmarks = {
     name: "Bookmark section name",
     stops: "Stops in this bookmark section",
     routes: "Routes in this bookmark section",
+    // A route option's text, for typing to filter and for screen readers.
     routeOption: "Route {{route}}: {{name}}",
+    // The same option as shown, with <name> around the route's name.
+    routeOptionShown: "Route {{route}}: <name>{{name}}</name>",
   },
 };
 

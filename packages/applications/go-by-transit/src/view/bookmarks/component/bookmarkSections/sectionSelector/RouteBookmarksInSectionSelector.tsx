@@ -1,7 +1,7 @@
 import { MultiSelect } from "@overworld/ui/select";
 import React from "react";
 import type { TFunction } from "i18next";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { RouteBookmark } from "../../../../../api/localstorage/routeBookmarks";
 
 /** The app's translate function. */
@@ -26,7 +26,8 @@ interface Props {
  *
  * @param t - Translates the option labels.
  * @param routes - The route bookmarks to convert.
- * @returns One option per route, with the route number as its value.
+ * @returns One option per route, with the route number as its value, the
+ *   option's text as its label and the route's description as its name.
  */
 function formatRoutes(t: Translate, routes: RouteBookmark[]) {
   return routes.map((route) => ({
@@ -35,6 +36,7 @@ function formatRoutes(t: Translate, routes: RouteBookmark[]) {
       name: route.desc,
     }),
     value: route.route,
+    name: route.desc,
   }));
 }
 
@@ -52,6 +54,13 @@ export default function RouteBookmarksInSectionSelector({
       isMulti={true}
       value={formatRoutes(t, routesInSection)}
       onChange={onChange}
+      formatOptionLabel={({ value, name }) => (
+        <Trans
+          i18nKey="bookmarks.sections.routeOptionShown"
+          values={{ route: value, name }}
+          components={{ name: <bdi translate="no" /> }}
+        />
+      )}
     />
   );
 }

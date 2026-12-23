@@ -60,7 +60,12 @@ const planner = {
       "Confirm the approximate arrival point below, or enter a public entrance address. Finding trips does not verify public access. Origin uses your previously dropped pin.",
     recentUnavailable: "Recent trips are unavailable on this device.",
     recentTrips: "Recent trips",
+    // A recent trip option's text, for typing to filter and for screen
+    // readers.
     recentTrip: "{{from}} ({{fromId}}) to {{to}} ({{toId}})",
+    // The same option as shown, with <from> and <to> around the stop names.
+    recentTripShown:
+      "<from>{{from}}</from> ({{fromId}}) to <to>{{to}}</to> ({{toId}})",
     chooseRecent: "Choose a recent trip",
     refreshingStops: "Refreshing stops…",
     loadingStops: "Loading TriMet stops…",

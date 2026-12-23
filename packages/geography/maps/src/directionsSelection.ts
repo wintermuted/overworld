@@ -129,6 +129,34 @@ export function highlightDirectionsStop(map: MapboxMap, stopId?: number) {
   );
 }
 
+/** Stands in for a stop's name while its message is translated. */
+const STOP_NAME = "\uE000";
+
+/**
+ * Builds a marker popup's text from a translated message about a stop, with
+ * the stop's name in a `<bdi translate="no">`, so browser translation leaves
+ * the name alone and it keeps its own direction in right-to-left text.
+ *
+ * @param message - The translated message, with `stop` in place of the name.
+ * @param name - The stop's name.
+ * @returns A detached element for `Popup.setDOMContent`.
+ */
+function stopMessageContent(
+  message: (stop: string) => string,
+  name: string,
+): HTMLElement {
+  const [before = "", ...after] = message(STOP_NAME).split(STOP_NAME);
+  const content = document.createElement("span");
+  content.append(before);
+  for (const text of after) {
+    const stop = document.createElement("bdi");
+    stop.setAttribute("translate", "no");
+    stop.textContent = name;
+    content.append(stop, text);
+  }
+  return content;
+}
+
 /**
  * Shows a route selection on a map: markers for the origin and destination,
  * the route between them, and any destination stops the user can pick.
@@ -165,10 +193,12 @@ export function showDirectionsSelection(
   const t = i18next.getFixedT(null, "maps");
   const markers = stops.map((stop, index) => {
     const values = { stop: stop.desc, id: stop.locid };
-    const text = document.createTextNode(
-      index === 0
-        ? t("directions.boardAtWithId", values)
-        : t("directions.getOffAtWithId", values),
+    const text = stopMessageContent(
+      (name) =>
+        index === 0
+          ? t("directions.boardAtWithId", { ...values, stop: name })
+          : t("directions.getOffAtWithId", { ...values, stop: name }),
+      stop.desc,
     );
     const popup = new Popup({ offset: 24 }).setDOMContent(text);
     exposePopupCloseButton(text);
