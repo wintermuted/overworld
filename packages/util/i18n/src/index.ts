@@ -16,6 +16,7 @@ export type { Translation } from "./translation";
 export {
   PSEUDO_LOCALES,
   addPseudoLocales,
+  installPseudoFormats,
   pseudoLocalize,
   pseudoLocalizeCatalog,
   type PseudoLocale,

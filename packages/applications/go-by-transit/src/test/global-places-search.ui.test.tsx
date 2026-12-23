@@ -226,7 +226,7 @@ describe("Global navbar Places search", () => {
       });
       expect(names()).toEqual([far.name, near.name]);
       expect(
-        results()[0].querySelector(".transit-global-search-distance > span")
+        results()[0].querySelector(".transit-global-search-distance").firstChild
           .textContent,
       ).toBe("0 ft");
       await act(async () => {
@@ -271,7 +271,7 @@ describe("Global navbar Places search", () => {
       const label = results()[0].querySelector(
         ".transit-global-search-distance",
       );
-      expect(label.querySelector("span").textContent).toBe(expected);
+      expect(label.firstChild.textContent).toBe(expected);
       expect(label.textContent).toContain(
         "straight-line from your shared location",
       );

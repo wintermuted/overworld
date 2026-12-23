@@ -303,7 +303,6 @@ function NearbyMapV2({
                   time: (
                     <time
                       dateTime={new Date(vehicleFeed.updatedAt).toISOString()}
-                      translate="no"
                     />
                   ),
                 }}

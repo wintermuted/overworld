@@ -429,11 +429,8 @@ export function ItineraryDetails({
                     {leg.duration !== undefined &&
                       leg.distance !== undefined &&
                       " · "}
-                    {leg.distance !== undefined && (
-                      <span translate="no">
-                        {formatDistance(leg.distance * METERS_PER_MILE)}
-                      </span>
-                    )}
+                    {leg.distance !== undefined &&
+                      formatDistance(leg.distance * METERS_PER_MILE)}
                   </p>
                 )}
               </li>

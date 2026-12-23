@@ -8,8 +8,7 @@ const transit = {
     onTime: "On Time",
     estimatedScheduled: "Estimated / Scheduled",
     distance: "Distance",
-    times:
-      "<estimated>{{estimated}}</estimated> / <scheduled>{{scheduled}}</scheduled>",
+    times: "{{estimated}} / {{scheduled}}",
     showMore_one: "Show {{count, number}} more arrival",
     showMore_other: "Show {{count, number}} more arrivals",
     showFirst_one: "Only show {{count, number}} arrival",
@@ -36,14 +35,14 @@ const transit = {
     loading: "Loading stop predictions...",
     stopId: "({{id}})",
     time: "<time>{{time}}</time> {{kind}}",
-    timeOnDay: "<time>{{time}}</time> <day>{{day}}</day> {{kind}}",
+    timeOnDay: "<time>{{time}}</time> {{day}} {{kind}}",
     lastReceived: "{{kind}} · Last received",
   },
   departures: {
     title: "Departures",
     empty: "No departures available.",
-    estimated: "Estimated: <time>{{time}}</time>",
-    scheduled: "Scheduled: <time>{{time}}</time>",
+    estimated: "Estimated: {{time}}",
+    scheduled: "Scheduled: {{time}}",
   },
   stopSelect: {
     placeholder: "Search stops or common places",

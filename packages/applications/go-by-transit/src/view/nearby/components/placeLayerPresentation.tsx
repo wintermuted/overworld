@@ -413,10 +413,7 @@ export function getPlaceLayerPresentation({
                       total: formatNumber(index.count),
                       coverage: index.coverage,
                     }}
-                    components={{
-                      number: <span translate="no" />,
-                      data: <span translate="no" />,
-                    }}
+                    components={{ data: <span translate="no" /> }}
                   />
                 ),
               },

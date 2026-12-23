@@ -1,5 +1,5 @@
 import React from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import type { TrimetRoute } from "@overworld/trimet-client";
 import OnTimeIndicator from "../arrivalIndicator/OnTimeIndicator";
 import TimeToArrivalIndicator from "../arrivalIndicator/TimeToArrivalIndicator";
@@ -66,22 +66,12 @@ export default function ArrivalRow({
       <td className="estimated-scheduled-time">
         <small>{t("transit.arrivals.estimatedScheduled")}</small>
         <br />
-        <Trans
-          t={t}
-          i18nKey="transit.arrivals.times"
-          values={{
-            estimated: formatTime(estimated, undefined, true),
-            scheduled: formatTime(scheduled, undefined, true),
-          }}
-          components={{
-            estimated: <span translate="no" />,
-            scheduled: <span translate="no" />,
-          }}
-        />
+        {t("transit.arrivals.times", {
+          estimated: formatTime(estimated, undefined, true),
+          scheduled: formatTime(scheduled, undefined, true),
+        })}
       </td>
-      <td className="distance-in-miles" translate="no">
-        {formatDistance(feet)}
-      </td>
+      <td className="distance-in-miles">{formatDistance(feet)}</td>
     </tr>
   );
 }

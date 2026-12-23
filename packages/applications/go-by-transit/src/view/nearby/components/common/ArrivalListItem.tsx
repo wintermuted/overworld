@@ -50,7 +50,6 @@ function ArrivalListItem({ id, arrival }: ArrivalListItemParams) {
                   t={t}
                   i18nKey="transit.departures.estimated"
                   values={{ time: formatTime(estimatedArrivalTime) }}
-                  components={{ time: <span translate="no" /> }}
                 />
               </small>
             ) : null}
@@ -59,7 +58,6 @@ function ArrivalListItem({ id, arrival }: ArrivalListItemParams) {
                 t={t}
                 i18nKey="transit.departures.scheduled"
                 values={{ time: scheduledTime }}
-                components={{ time: <span translate="no" /> }}
               />
             </small>
           </span>

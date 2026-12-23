@@ -1,5 +1,5 @@
 import React from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import "./WalkingDistance.scss";
 
 /**
@@ -45,17 +45,13 @@ export function WalkingDistance({
   formatDistance,
 }: WalkingDistanceProps) {
   const { t } = useTranslation("ui");
-  const distance = <span translate="no" />;
   if (enabled && estimate?.status === "ready") {
     return (
       <span className="transit-simple-route-distance">
         <span>
-          <Trans
-            t={t}
-            i18nKey="walking.walk"
-            values={{ distance: formatDistance(estimate.meters) }}
-            components={{ distance }}
-          />
+          {t("walking.walk", {
+            distance: formatDistance(estimate.meters),
+          })}
         </span>
         <small>
           {estimate.seconds < 60
@@ -78,14 +74,7 @@ export function WalkingDistance({
               : t("walking.unavailable")}
         </span>
       )}
-      <small>
-        <Trans
-          t={t}
-          i18nKey="walking.straightLine"
-          values={{ distance: straightLine }}
-          components={{ distance }}
-        />
-      </small>
+      <small>{t("walking.straightLine", { distance: straightLine })}</small>
     </span>
   );
 }

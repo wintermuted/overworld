@@ -108,8 +108,9 @@ jobs:
       - name: Check the production build leaves out the pseudo-locales
         run: |
           npm run build
-          if grep -rl 'en-Arab' build; then
-            echo "::error::The production build contains the pseudo-locales."
+          # installPseudoFormats() marks Intl with Symbol.for("wintermuted.pseudoFormats").
+          if grep -rlE 'en-Arab|wintermuted\.pseudoFormats' build; then
+            echo "::error::The production build contains the pseudo-locales or their formats."
             exit 1
           fi
 

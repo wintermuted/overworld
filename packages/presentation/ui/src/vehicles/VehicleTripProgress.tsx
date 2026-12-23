@@ -172,7 +172,7 @@ export default function VehicleTripProgress({
     const time = stop.estimated ?? stop.scheduled;
     return time ? (
       <>
-        <time dateTime={new Date(time).toISOString()} translate="no">
+        <time dateTime={new Date(time).toISOString()}>
           {formatTime(time, timeZone)}
         </time>
         <small>
@@ -354,12 +354,9 @@ export default function VehicleTripProgress({
       {data?.partial && <p role="status">{t("vehicles.partial")}</p>}
       {result.receivedAt && (
         <p className="transit-trip-note">
-          <Trans
-            t={t}
-            i18nKey="vehicles.updated"
-            values={{ time: formatTime(result.receivedAt, timeZone, true) }}
-            components={{ time: <span translate="no" /> }}
-          />
+          {t("vehicles.updated", {
+            time: formatTime(result.receivedAt, timeZone, true),
+          })}
         </p>
       )}
       {earlier.length > 0 && (

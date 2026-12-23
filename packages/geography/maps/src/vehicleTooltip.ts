@@ -123,7 +123,7 @@ export function createVehicleTooltips(
     );
     if (vehicle.destination)
       row(t("vehicle.destinationSign"), vehicle.destination, true);
-    row(t("vehicle.positionReported"), formatTime(vehicle.time), true);
+    row(t("vehicle.positionReported"), formatTime(vehicle.time));
     if (routeFailed)
       row(t("vehicle.routeDetails"), t("vehicle.routeDetailsUnavailable"));
     root.appendChild(rows);

@@ -1,7 +1,7 @@
 import { Accordion, ListGroup, ListItem } from "@wintermuted/ui-react";
 import React from "react";
 import FontAwesome from "react-fontawesome";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { useTimeDisplay } from "./TimeDisplay";
 import TimeDiffBadge from "./TimeDiffBadge";
 import "./DeparturePicker.scss";
@@ -110,21 +110,13 @@ export function DeparturePicker<T extends DepartureOption>({
                     />
                   </span>
                   <small>
-                    {departure.estimated ? (
-                      <Trans
-                        t={t}
-                        i18nKey="transit.departures.estimated"
-                        values={{ time: formatTime(departure.estimated) }}
-                        components={{ time: <span translate="no" /> }}
-                      />
-                    ) : (
-                      <Trans
-                        t={t}
-                        i18nKey="transit.departures.scheduled"
-                        values={{ time: formatTime(departure.scheduled) }}
-                        components={{ time: <span translate="no" /> }}
-                      />
-                    )}
+                    {departure.estimated
+                      ? t("transit.departures.estimated", {
+                          time: formatTime(departure.estimated),
+                        })
+                      : t("transit.departures.scheduled", {
+                          time: formatTime(departure.scheduled),
+                        })}
                   </small>
                 </button>
               </ListItem>

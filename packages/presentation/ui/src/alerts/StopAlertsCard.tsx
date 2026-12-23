@@ -67,30 +67,10 @@ function getDates(
 ) {
   const start = formatDate(alert.begin);
   const end = alert.end ? formatDate(alert.end) : undefined;
-  const components = {
-    start: <span translate="no" />,
-    end: <span translate="no" />,
-  };
 
-  if (end) {
-    return (
-      <Trans
-        t={t}
-        i18nKey="alerts.dateRange"
-        values={{ start, end }}
-        components={components}
-      />
-    );
-  }
-
-  return (
-    <Trans
-      t={t}
-      i18nKey="alerts.starting"
-      values={{ start }}
-      components={components}
-    />
-  );
+  return end
+    ? t("alerts.dateRange", { start, end })
+    : t("alerts.starting", { start });
 }
 
 /** Props for {@link StopAlertsCard}. */

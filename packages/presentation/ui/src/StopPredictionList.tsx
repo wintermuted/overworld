@@ -143,10 +143,8 @@ export function StopPredictionList({
                     stop.prediction &&
                     new Date(stop.prediction.at).toISOString()
                   }
-                  translate="no"
                 />
               ),
-              day: <span translate="no" />,
             };
             return (
               <ListItem key={stop.id}>

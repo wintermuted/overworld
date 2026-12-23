@@ -31,7 +31,7 @@ const vehicles = {
   retry: "Retry trip progress",
   noTrip: "This trip is no longer reported for the selected vehicle block.",
   partial: "Some stop names are unavailable; stop IDs are shown instead.",
-  updated: "Trip progress updated <time>{{time}}</time>",
+  updated: "Trip progress updated {{time}}",
   earlierLegs_one: "{{count, number}} earlier leg",
   earlierLegs_other: "{{count, number}} earlier legs",
   earlierLegsScheduled_one: "{{count, number}} earlier leg (schedule-based)",

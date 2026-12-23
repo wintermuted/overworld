@@ -99,26 +99,10 @@ function getHeader(
 ) {
   const start = formatDate(alert.begin);
   const end = alert.end ? formatDate(alert.end) : undefined;
-  const components = {
-    start: <span translate="no" />,
-    end: <span translate="no" />,
-  };
 
-  return end ? (
-    <Trans
-      t={t}
-      i18nKey="alerts.dateRange"
-      values={{ start, end }}
-      components={components}
-    />
-  ) : (
-    <Trans
-      t={t}
-      i18nKey="alerts.dateRangeNoEnd"
-      values={{ start }}
-      components={components}
-    />
-  );
+  return end
+    ? t("alerts.dateRange", { start, end })
+    : t("alerts.dateRangeNoEnd", { start });
 }
 
 /** Props for {@link AllAlertsCard}. */

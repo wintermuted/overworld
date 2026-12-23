@@ -16,7 +16,10 @@ wintermuted/corpo). See [docs/internationalization.md](../../../docs/internation
 - `useFormatters()` and `createFormatters(language)` format numbers, dates,
   relative times and lists with `Intl` in the active language.
 - `Translation<T>` types another language's catalog from the English one.
-- `addPseudoLocales(resources)` adds the `en-XA` and `en-Arab` pseudo-locales.
+- `addPseudoLocales(resources)` adds the `en-XA` and `en-Arab` pseudo-locales,
+  and `installPseudoFormats()` makes `Intl` and `toLocaleString()` format them
+  unlike US English, such as `20.12.2026` and `1’234.5`. Call both outside
+  production, `installPseudoFormats()` before anything formats a value.
   `src/pseudo-locale.ts` is copied unchanged from corpo; don't edit it.
 
 From the repository root: `npx nx run @overworld/i18n:test:package`.

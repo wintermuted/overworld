@@ -95,7 +95,7 @@ describe("Wintermuted route navigation", () => {
 
     expect(menu.open).toBe(false);
     expect(summary.querySelector("time").textContent).toMatch(/\d{1,2}:\d{2}/);
-    expect(summary.querySelector("time").getAttribute("translate")).toBe("no");
+    expect(summary.querySelector("time").hasAttribute("translate")).toBe(false);
     expect(summary.querySelector(".wm-sr-only").textContent).toContain(
       "current time",
     );

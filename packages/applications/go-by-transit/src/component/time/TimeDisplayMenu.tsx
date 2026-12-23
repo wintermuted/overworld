@@ -53,9 +53,7 @@ export default function TimeDisplayMenu() {
           values={{ time: currentTime }}
           components={{
             hidden: <span className="wm-sr-only" />,
-            time: (
-              <time dateTime={new Date(now).toISOString()} translate="no" />
-            ),
+            time: <time dateTime={new Date(now).toISOString()} />,
           }}
         />
       </summary>
