@@ -114,6 +114,7 @@
  * so this uses the physical side too.
  */
 .mapboxgl-ctrl-bottom-right {
+  /* stylelint-disable-next-line property-disallowed-list -- Mapbox's logo doesn't mirror, so neither does the space kept beside it. */
   left: calc(10px + 88px + 24px);
 }
 

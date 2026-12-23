@@ -143,11 +143,17 @@
   border-top-color: var(--wm-color-surface);
 }
 
+/*
+ * Mapbox names popup anchors by physical side and draws the tip with that
+ * side's border in either text direction, so these recolor the same border.
+ */
 .mapboxgl-popup.mapboxgl-popup-anchor-left .mapboxgl-popup-tip {
+  /* stylelint-disable-next-line property-disallowed-list -- Mapbox's popup tip doesn't mirror. */
   border-right-color: var(--wm-color-surface);
 }
 
 .mapboxgl-popup.mapboxgl-popup-anchor-right .mapboxgl-popup-tip {
+  /* stylelint-disable-next-line property-disallowed-list -- Mapbox's popup tip doesn't mirror. */
   border-left-color: var(--wm-color-surface);
 }
 

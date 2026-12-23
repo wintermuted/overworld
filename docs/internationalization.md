@@ -25,7 +25,8 @@ rule for labelling transit times.
 | Pseudo-locales                          | `packages/util/i18n/src/pseudo-locale.ts`, copied unchanged from corpo                                                                  |
 | Catalog check                           | `src/i18n/catalogs.test.ts`, using `tools/i18n/catalog-check.ts`, copied unchanged from corpo                                           |
 | Page check                              | `e2e/pseudo-locale.e2e.ts`, using `tools/i18n/pseudo-locale-page.ts`, copied unchanged from corpo                                       |
-| Lint                                    | `.oxlintrc.i18n.json`, copied unchanged from corpo and extended by `.oxlintrc.json`                                                     |
+| Lint                                    | `.oxlintrc.i18n.json` and `tools/i18n-plugin.mjs`, copied unchanged from corpo and extended by `.oxlintrc.json`                         |
+| Stylelint                               | `.stylelintrc.i18n.json`, copied unchanged from corpo and extended by `.stylelintrc.json`, which reads `.scss` with `postcss-scss`      |
 
 The app uses [i18next](https://www.i18next.com/) with
 [react-i18next](https://react.i18next.com/) and
@@ -143,14 +144,19 @@ making the pseudo-locales exercise formatting.
 
 Stylesheets use logical properties, such as `padding-inline-start`,
 `inset-inline-end` and `text-align: start`, so layouts mirror when `<html dir>`
-is `rtl`. Two kinds of physical positioning stay on purpose:
+is `rtl`. Stylelint fails on physical `left` and `right` CSS in `.css` and
+`.scss` files. Two kinds of physical positioning stay on purpose:
 
-- **Map popups.** Mapbox anchors popups by their physical side (the
-  `mapboxgl-popup-anchor-left` tip styles in `index.css` and
-  `NearbyViewComponent.scss`), and the map itself doesn't mirror.
+- **Mapbox's controls and popups**, because the map itself doesn't mirror.
+  Mapbox anchors popups by their physical side and draws the tip with that
+  side's border, so the tip colors in `index.css`, `NearbyPlaces.scss` and
+  `NearbyViewComponent.scss` recolor the same border. Mapbox keeps its logo
+  bottom-left, so the space `App.css` keeps beside it uses `left`. Each of
+  these lines has a Stylelint exception that says so.
 - **Popovers placed from measured positions**, such as the places help panel
   and the route control popover, which set `left` and `top` from
-  `getBoundingClientRect()` in viewport coordinates.
+  `getBoundingClientRect()` in viewport coordinates. Stylelint doesn't check
+  styles set from script.
 
 Icons that point along the reading direction, such as back and disclosure
 carets, mirror in right-to-left languages through
@@ -203,14 +209,20 @@ transit data: it isn't translated and is shown in an element with
 
 ## What's checked
 
-| Check     | What it covers                                                                                                                                                                                                | Where it runs                                                                    |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Lint      | oxlint's `react/jsx-no-literals`: text written in JSX, and string literals in `alt`, `aria-*`, `label`, `placeholder` and `title`, in every TSX file under `packages/`. Tests, stories and `e2e/` are exempt. | `npm run lint`, the pre-commit hook, and the CI workflow                         |
-| Types     | `t()` and `<Trans i18nKey>` only take keys in the English catalog                                                                                                                                             | `npm run typecheck`, in the CI workflow                                          |
-| Catalogs  | Every literal key that the app, `@overworld/ui` and `@overworld/maps` use is in English, and every other language has English's keys, plural forms and variables                                              | `npm test` (`src/i18n/catalogs.test.ts`), in the CI workflow                     |
-| Pages     | Every route, in `en-XA` and `en-Arab`: `<html lang>` and `dir`, and that the title, visible text and user-facing attributes are pseudo-localized and the page doesn't scroll sideways                         | `npm run test:pseudo-locale`, in the CI workflow's Pseudo-locale page checks job |
-| Mirroring | The back caret mirrors in `en-Arab` and not in `en-XA`                                                                                                                                                        | `npm run test:pseudo-locale`, in the CI workflow's Pseudo-locale page checks job |
-| Build     | The production build doesn't contain the pseudo-locales                                                                                                                                                       | The CI workflow's Pseudo-locale page checks job                                  |
+| Check      | What it covers                                                                                                                                                                                                                                                                                                                                                    | Where it runs                                                                    |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Lint       | oxlint's `react/jsx-no-literals`: text written in JSX, and string literals in `alt`, `aria-*`, `label`, `placeholder` and `title`, in every TSX file under `packages/`. Tests, stories and `e2e/` are exempt.                                                                                                                                                     | `npm run lint`, the pre-commit hook, and the CI workflow                         |
+| Formatting | `wintermuted-i18n/active-locale`: `toLocaleString()`, `toLocaleDateString()`, `toLocaleTimeString()` and `Intl` constructors, such as `Intl.DateTimeFormat` and `Intl.Collator`, with no locale, with `undefined` or `[]`, or with a hard-coded `en-US` or `en`, in every JavaScript and TypeScript file under `packages/`. Tests, stories and `e2e/` are exempt. | `npm run lint`, the pre-commit hook, and the CI workflow                         |
+| CSS        | Stylelint: physical `left` and `right` CSS in every `.css` and `.scss` file, such as `margin-left`, `border-right-color`, `text-align: right`, `float: left`, and four-value shorthands such as `padding: 0 1rem 0 0` whose left and right differ                                                                                                                 | `npm run lint`, in the CI workflow                                               |
+| Types      | `t()` and `<Trans i18nKey>` only take keys in the English catalog                                                                                                                                                                                                                                                                                                 | `npm run typecheck`, in the CI workflow                                          |
+| Catalogs   | Every literal key that the app, `@overworld/ui` and `@overworld/maps` use is in English, and every other language has English's keys, plural forms and variables                                                                                                                                                                                                  | `npm test` (`src/i18n/catalogs.test.ts`), in the CI workflow                     |
+| Pages      | Every route, in `en-XA` and `en-Arab`: `<html lang>` and `dir`, and that the title, visible text and user-facing attributes are pseudo-localized and the page doesn't scroll sideways                                                                                                                                                                             | `npm run test:pseudo-locale`, in the CI workflow's Pseudo-locale page checks job |
+| Mirroring  | The back caret mirrors in `en-Arab` and not in `en-XA`                                                                                                                                                                                                                                                                                                            | `npm run test:pseudo-locale`, in the CI workflow's Pseudo-locale page checks job |
+| Build      | The production build doesn't contain the pseudo-locales                                                                                                                                                                                                                                                                                                           | The CI workflow's Pseudo-locale page checks job                                  |
+
+Use the active language, such as `i18n.language` or `useFormatters()`, for
+anything the reader sees. For a value that isn't shown, such as an offset or a
+sort key, read numbers rather than formatted text, as `timeZoneOffset` does.
 
 The routes are listed once, in `e2e/routes.ts`, for the accessibility and
 pseudo-locale page checks. **Add new routes there.**
@@ -246,12 +258,25 @@ check does.
 ## Exceptions
 
 Every exception is as narrow as possible, says why in a comment, and links an
-open issue labeled `i18n`, unless the text is never translated. Prefer
-`translate="no"` over the page check's `allow` list. Don't edit the copied
-files (`.oxlintrc.i18n.json`, `pseudo-locale.ts`, `catalog-check.ts`,
-`pseudo-locale-page.ts`), don't turn rules off to make CI pass, and keep the
-copies in `.oxfmtrc.json`'s `ignorePatterns`. The pre-commit hook leaves files
-that match those patterns out of its format check.
+open issue labeled `i18n`, unless there's nothing to fix: text that's never
+translated, or layout that mustn't mirror. Prefer `translate="no"` over the
+page check's `allow` list. Don't edit the copied files (`.oxlintrc.i18n.json`,
+`tools/i18n-plugin.mjs`, `.stylelintrc.i18n.json`, `pseudo-locale.ts`,
+`catalog-check.ts`, `pseudo-locale-page.ts`), don't turn rules off to make CI
+pass, and keep the copies in `.oxfmtrc.json`'s `ignorePatterns`. The
+pre-commit hook leaves files that match those patterns out of its format check.
+
+An exception to a lint rule or a Stylelint rule covers the next line only:
+
+```ts
+// oxlint-disable-next-line wintermuted-i18n/active-locale -- <why> <issue>
+```
+
+```css
+/* stylelint-disable-next-line property-disallowed-list -- <why> <issue> */
+```
+
+In `.scss` files, the Stylelint comment can also start with `//`.
 
 Current exceptions:
 
@@ -259,6 +284,10 @@ Current exceptions:
 - The page check allows `@wintermuted/ui-react`'s `Dialog` close text, "Close"
   and "Close dialog", which can't be changed in 1.2.0
   ([wintermuted/wintermuted-ui#166](https://github.com/wintermuted/wintermuted-ui/issues/166)).
+- Stylelint allows the physical sides of Mapbox's controls and popups on seven
+  lines, in `App.css`, `index.css`, `NearbyPlaces.scss` and
+  `NearbyViewComponent.scss`, because the map doesn't mirror. See
+  [Right-to-left layouts](#right-to-left-layouts).
 
 ## Conversion status
 
@@ -283,6 +312,13 @@ Current exceptions:
   `{label}`, literals inside larger expressions such as
   `{done ? "Done" : "To do"}`, thrown error messages or other props. The page
   check finds the ones it can reach.
+- **Formatting the rules can't see.** The formatting lint doesn't check a
+  locale held in a variable, other hard-coded locales, such as `en-GB`,
+  `localeCompare()` or `toLocaleUpperCase()`, or whether a format looks right.
+- **Physical CSS outside stylesheets.** Stylelint doesn't check `style` props,
+  styles set from script, `translateX()`, property names built with Sass
+  interpolation, such as `margin-#{$side}`, or a direction held in a Sass
+  variable.
 - **Keys built at runtime**, such as ``t(`status.${code}`)``, aren't checked
   by the catalog check or the types.
 - **States the page check doesn't reach:** open menus and dialogs, search

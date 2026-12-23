@@ -1,0 +1,12 @@
+{
+  "extends": ["./.stylelintrc.i18n.json"],
+  "overrides": [{ "files": ["**/*.scss"], "customSyntax": "postcss-scss" }],
+  "ignoreFiles": [
+    "build/**",
+    "coverage/**",
+    ".nx/**",
+    "packages/presentation/storybook/storybook-static/**",
+    "playwright-report/**",
+    "test-results/**"
+  ]
+}

@@ -292,8 +292,11 @@ catch rules that stop reporting.
 
 `.oxlintrc.json` also extends the shared `.oxlintrc.a11y.json`, which adds 27
 jsx-a11y rules; see [accessibility](accessibility.md). It extends
-`.oxlintrc.i18n.json` last, which flags hard-coded text in JSX; see
-[internationalization](internationalization.md).
+`.oxlintrc.i18n.json` last, which flags hard-coded text in JSX and dates and
+numbers formatted without the active locale, through the local
+`tools/i18n-plugin.mjs`. `npm run lint` then runs Stylelint with
+`.stylelintrc.json`, which flags physical `left` and `right` CSS in `.css` and
+`.scss` files; see [internationalization](internationalization.md).
 
 Use `npm run lint` (or the Nx `lint` target) for checks and `npm run lint:fix`
 for fixes. Both Pages workflows run lint before tests. Agent-run local
@@ -328,7 +331,9 @@ Husky 9 installs hooks through `npm install`/`npm ci` via the `prepare` script.
 The pre-commit hook runs Oxfmt checks followed by Oxlint on staged TypeScript/TSX
 contents in a temporary snapshot, without changing the index or working files.
 The snapshot includes `.oxlintrc.a11y.json` and `.oxlintrc.i18n.json`, which
-`.oxlintrc.json` extends. Staged files that match `.oxfmtrc.json`'s
+`.oxlintrc.json` extends, and the local plugins `tools/jsdoc-scope-plugin.mjs`
+and `tools/i18n-plugin.mjs` that they load. The hook doesn't run Stylelint;
+`npm run lint` and CI do. Staged files that match `.oxfmtrc.json`'s
 `ignorePatterns`, such as the files copied unchanged from corpo, are linted but
 left out of the format check, because naming a file on the command line
 bypasses the formatter's ignore list.

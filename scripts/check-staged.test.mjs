@@ -47,7 +47,7 @@ function fixture(t) {
       fs.appendFileSync(process.env.HOOK_LOG, JSON.stringify({
         tool: ${JSON.stringify(tool)}, args, cwd: process.cwd(),
         files: files.map(file => [file, fs.readFileSync(file, "utf8")]),
-        present: [".oxlintrc.jsdoc.json", ".oxlintrc.i18n.json", "tools/jsdoc-scope-plugin.mjs", "node_modules/oxlint/cli.cjs"]
+        present: [".oxlintrc.jsdoc.json", ".oxlintrc.i18n.json", "tools/jsdoc-scope-plugin.mjs", "tools/i18n-plugin.mjs", "node_modules/oxlint/cli.cjs"]
           .filter(file => fs.existsSync(file))
       }) + "\\n");
       process.exit(process.env.HOOK_FAIL === ${JSON.stringify(tool)} ? 1 : 0);
@@ -185,7 +185,7 @@ test("gives the linter the accessibility config that .oxlintrc.json extends", (t
   );
 });
 
-test("leaves files the formatter ignores out of its check, and still lints them with the i18n config", (t) => {
+test("leaves files the formatter ignores out of its check, and still lints them with the i18n config and its plugin", (t) => {
   const { root, git, check, checks } = fixture(t);
   writeFileSync(
     path.join(root, ".oxfmtrc.json"),
@@ -193,6 +193,10 @@ test("leaves files the formatter ignores out of its check, and still lints them 
   );
   writeFileSync(path.join(root, ".oxlintrc.i18n.json"), "{}");
   mkdirSync(path.join(root, "tools", "i18n"), { recursive: true });
+  writeFileSync(
+    path.join(root, "tools", "i18n-plugin.mjs"),
+    "export default {};\n",
+  );
   for (const file of ["tools/i18n/copied.ts", "staged.ts"]) {
     writeFileSync(path.join(root, file), "export const staged = true;\n");
   }
@@ -207,9 +211,7 @@ test("leaves files the formatter ignores out of its check, and still lints them 
     "staged.ts",
     "tools/i18n/copied.ts",
   ]);
-  assert.ok(
-    records
-      .find((record) => record.tool === "oxlint")
-      .present.includes(".oxlintrc.i18n.json"),
-  );
+  const { present } = records.find((record) => record.tool === "oxlint");
+  assert.ok(present.includes(".oxlintrc.i18n.json"));
+  assert.ok(present.includes("tools/i18n-plugin.mjs"));
 });
