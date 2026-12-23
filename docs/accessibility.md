@@ -55,8 +55,9 @@ covers:
 - the trip planner's stop suggestions, a stop search with no matches, and
   recent trips,
 - the Nearby route filters, sorting, route groups, route details, stop
-  departures, destination picker, route arrival panels, Places panels, Places
-  help, place sources, map layer lists and the search around a stop or place,
+  departures, destination picker, the Board at marker's popup, route arrival
+  panels, Places panels, Places help, place sources, map layer lists and the
+  search around a stop or place,
 - the vehicle details panel and a followed vehicle's trip,
 - the bus lines panes,
 - a bookmark section in edit mode, with its stop picker open and showing

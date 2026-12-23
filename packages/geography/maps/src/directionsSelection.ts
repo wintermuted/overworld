@@ -9,6 +9,7 @@ import {
 } from "mapbox-gl";
 import type { RouteDirectionStop } from "@overworld/trimet-client";
 import { addMapboxLayer, removeRoutes } from "./routeLines";
+import { exposePopupCloseButton } from "./popupCloseButton";
 import { getSelectedRouteSegment } from "@overworld/routing";
 import type { RouteGeometryLoader } from "./transitTypes";
 
@@ -164,11 +165,13 @@ export function showDirectionsSelection(
   const t = i18next.getFixedT(null, "maps");
   const markers = stops.map((stop, index) => {
     const values = { stop: stop.desc, id: stop.locid };
-    const popup = new Popup({ offset: 24 }).setText(
+    const text = document.createTextNode(
       index === 0
         ? t("directions.boardAtWithId", values)
         : t("directions.getOffAtWithId", values),
     );
+    const popup = new Popup({ offset: 24 }).setDOMContent(text);
+    exposePopupCloseButton(text);
     const marker = new Marker({ color: index === 0 ? "#4264fb" : "#c55316" })
       .setLngLat([stop.lng, stop.lat])
       .setPopup(popup)
@@ -272,6 +275,7 @@ export function showDirectionsSelection(
         })
           .setLngLat([stop.lng, stop.lat])
           .setDOMContent(content);
+        exposePopupCloseButton(content);
         action.addEventListener("click", () => {
           stopPopup.remove();
           onChooseDestination(stop);

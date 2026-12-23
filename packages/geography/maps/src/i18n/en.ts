@@ -19,6 +19,9 @@ const en = {
     cmdScrollToZoom: "Use ⌘ + scroll to zoom the map",
     twoFingersToMove: "Use two fingers to move the map",
   },
+  popup: {
+    close: "Close popup",
+  },
   directions: {
     boardAt: "Board at: {{stop}}",
     boardAtWithId: "Board at: {{stop}} ({{id}})",

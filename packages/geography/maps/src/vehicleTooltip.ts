@@ -7,6 +7,7 @@ import {
 import i18next from "i18next";
 import type { VehiclePosition } from "@overworld/trimet-client";
 import type { VehicleTooltipOptions } from "./transitTypes";
+import { exposePopupCloseButton } from "./popupCloseButton";
 
 /** A route's name and the description of each direction, keyed by direction. */
 interface RouteDetails {
@@ -176,6 +177,7 @@ export function createVehicleTooltips(
       rendered = target.vehicle;
       const next = content(target.vehicle);
       popup.setDOMContent(next);
+      exposePopupCloseButton(next);
       if (focusedControl) {
         const replacement =
           focusedControl === followSelector &&

@@ -408,6 +408,17 @@ export const STATES: AppState[] = [
     },
   },
   {
+    name: "Nearby Board at marker popup",
+    route: "nearby/directions?route=100&direction=0&from=8334",
+    async open(page) {
+      const marker = page.locator('.mapboxgl-marker[aria-label^="Board at"]');
+      await marker.focus();
+      await page.keyboard.press("Enter");
+      await expect(marker).toHaveAttribute("aria-expanded", "true");
+      await expect(page.locator(".mapboxgl-popup-close-button")).toBeFocused();
+    },
+  },
+  {
     name: "Nearby route arrival panels",
     route: "nearby/simple-routes/100?stop=8334&direction=0",
     async open(page) {
@@ -493,15 +504,6 @@ export const STATES: AppState[] = [
         page.getByRole("group", { name: "Vehicle details" }),
       ).toBeVisible();
     },
-    // Mapbox 3.8 hides the popup's close button from screen readers but
-    // leaves it focusable.
-    known: [
-      {
-        rule: "aria-hidden-focus",
-        target: /^\.mapboxgl-popup-close-button$/,
-        issue: "https://github.com/wintermuted/overworld/issues/1157",
-      },
-    ],
   },
   {
     name: "Followed vehicle trip",
