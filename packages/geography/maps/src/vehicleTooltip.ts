@@ -8,6 +8,16 @@ import i18next from "i18next";
 import type { VehiclePosition } from "@overworld/trimet-client";
 import type { VehicleTooltipOptions } from "./transitTypes";
 import { exposePopupCloseButton } from "./popupCloseButton";
+import { popupPanOffset } from "./popupFit";
+
+/** How far the popup's tip is from its vehicle, in CSS pixels. */
+const POPUP_OFFSET = 18;
+/** The height of Mapbox's popup tip, in CSS pixels. */
+const POPUP_TIP = 10;
+/** The space to keep between pinned details and the map's edges, in CSS pixels. */
+const FIT_MARGIN = 8;
+/** The shortest the pinned details get on a short map, in CSS pixels. */
+const MIN_DETAILS_HEIGHT = 128;
 
 /** A route's name and the description of each direction, keyed by direction. */
 interface RouteDetails {
@@ -21,7 +31,8 @@ interface RouteDetails {
  * Adds tooltips to the vehicles on a map layer.
  *
  * Hovering a vehicle shows a tooltip with its route, direction, trip and
- * report time. Clicking pins the tooltip and adds a "Follow trip" button.
+ * report time. Clicking pins the tooltip and adds a "Follow trip" button, and
+ * pans the map if needed so the pinned tooltip and its vehicle fit.
  * Route names load from TriMet the first time a route's vehicle is shown.
  * Escape or a click elsewhere on the map closes the tooltip. Where the
  * stylesheet fixes the pinned tooltip to the screen, as a phone-width sheet
@@ -57,7 +68,7 @@ export function createVehicleTooltips(
     closeButton: true,
     closeOnClick: false,
     focusAfterOpen: false,
-    offset: 18,
+    offset: POPUP_OFFSET,
     maxWidth: "280px",
   });
   const routes = new Map<number, RouteDetails>();
@@ -210,6 +221,42 @@ export function createVehicleTooltips(
     else popup.removeClassName(stickyClass);
   }
 
+  // Mapbox opens a popup below its vehicle when it doesn't fit above, without
+  // checking the space below, and the map cuts it off. Pan the map so the
+  // pinned details and their vehicle fit, and cap the details' height so they
+  // scroll on a map shorter than they are. Where the stylesheet shows them as
+  // a sheet fixed to the screen, they don't move with the map.
+  function keepInView() {
+    if (!pinned || active === undefined || !popupElement) return;
+    if (getComputedStyle(popupElement).position === "fixed") return;
+    const target = find(active);
+    const container = map.getContainer();
+    const { clientWidth: width, clientHeight: height } = container;
+    if (!target || !width || !height) return;
+    popupElement.style.setProperty(
+      "--transit-vehicle-popup-max-height",
+      `${Math.max(MIN_DETAILS_HEIGHT, height - 2 * FIT_MARGIN - POPUP_OFFSET - POPUP_TIP)}px`,
+    );
+    const frame = container.getBoundingClientRect();
+    const box = popupElement.getBoundingClientRect();
+    const point = map.project(target.point);
+    const [x, y] = popupPanOffset(
+      {
+        left: Math.min(box.left - frame.left, point.x),
+        top: Math.min(box.top - frame.top, point.y),
+        right: Math.max(box.right - frame.left, point.x),
+        bottom: Math.max(box.bottom - frame.top, point.y),
+      },
+      { width, height },
+      FIT_MARGIN,
+    );
+    if (!x && !y) return;
+    const reduce = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    )?.matches;
+    map.panBy([x, y], reduce ? { duration: 0 } : undefined);
+  }
+
   function show(id: string, pin = false, opener?: HTMLElement) {
     if (pinned && !pin) return;
     const target = find(id);
@@ -219,6 +266,7 @@ export function createVehicleTooltips(
       rendered = undefined;
       markPinned();
       refresh();
+      keepInView();
       if (opener) focusDetails(opener);
       return;
     }
@@ -236,6 +284,7 @@ export function createVehicleTooltips(
     popupElement = popup.getElement();
     popupElement.addEventListener("keydown", escape);
     document.addEventListener("focusin", focusMoved);
+    keepInView();
     if (opener) focusDetails(opener);
     if (!routePending) return;
     controller = new AbortController();
@@ -267,6 +316,7 @@ export function createVehicleTooltips(
         routePending = false;
         rendered = undefined;
         refresh();
+        keepInView();
       })
       .catch(() => {
         if (signal.aborted) return;
@@ -274,6 +324,7 @@ export function createVehicleTooltips(
         routePending = false;
         rendered = undefined;
         refresh();
+        keepInView();
       });
   }
 

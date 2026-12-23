@@ -13,7 +13,12 @@ import {
   NEARBY_WITH_ROUTE,
   SHORT_VIEWPORT,
 } from "./shortViewport";
-import { isUncovered, openVehicleDetails, overlap } from "./vehicleDetails";
+import {
+  isInside,
+  isUncovered,
+  openVehicleDetails,
+  overlap,
+} from "./vehicleDetails";
 import { STATES } from "./states";
 import { cutOffText } from "./textSpacing";
 
@@ -366,6 +371,26 @@ test.describe("on a phone", () => {
       await expect(
         page.locator(".transit-follow-trip > ol > li").first(),
       ).toBeVisible();
+    });
+  }
+});
+
+// Longer languages make the vehicle details taller. Check that on a desktop
+// the map pans so the details and their bus fit inside it, and Follow trip can
+// be seen and used.
+test.describe("at 1280×800", () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  for (const locale of ["en", ...LOCALES]) {
+    test(`the vehicle details fit inside the map in ${locale}`, async ({
+      page,
+    }) => {
+      const follow = await openVehicleDetails(page, locale, "click");
+      const map = page.locator(".transit-nearby-map-canvas");
+      await expect
+        .poll(() => isInside(page.locator(".transit-vehicle-popup"), map))
+        .toBe(true);
+      await expect.poll(() => isUncovered(follow)).toBe(true);
     });
   }
 });

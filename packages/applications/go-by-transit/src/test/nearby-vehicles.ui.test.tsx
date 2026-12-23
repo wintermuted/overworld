@@ -29,6 +29,7 @@ describe("nearby vehicle report times", () => {
     on: vi.fn(),
     off: vi.fn(),
     getCanvas: () => document.createElement("canvas"),
+    getContainer: () => document.createElement("div"),
   };
   const onError = vi.fn();
   const onFollow = vi.fn();

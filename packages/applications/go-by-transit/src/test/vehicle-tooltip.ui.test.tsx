@@ -48,12 +48,16 @@ describe("vehicle hover details", () => {
     if (popupElement.isConnected)
       popupElement.className = [...popupClasses, "mapboxgl-popup"].join(" ");
   }
+  let container: HTMLDivElement;
   const map = {
     on: vi.fn(),
     off: vi.fn(),
     getCanvas: () => canvas,
     getLayer: () => true,
     queryRenderedFeatures: () => [],
+    getContainer: () => container,
+    project: vi.fn(() => ({ x: 400, y: 200 })),
+    panBy: vi.fn(),
   };
   const route = (id = 15): RouteDataResultSet => ({
     route: [
@@ -80,6 +84,8 @@ describe("vehicle hover details", () => {
     handlers.clear();
     vehicles.clear();
     vehicles.set(bus.id, bus);
+    container = document.createElement("div");
+    map.panBy.mockClear();
     content.replaceChildren();
     closed = undefined;
     popupClasses.clear();
@@ -350,6 +356,36 @@ describe("vehicle hover details", () => {
     } finally {
       opener.remove();
       other.remove();
+    }
+  });
+
+  it("pans the map so pinned details and their vehicle fit, but not for a hover", () => {
+    Object.defineProperties(container, {
+      clientWidth: { value: 800 },
+      clientHeight: { value: 400 },
+    });
+    const frame = vi
+      .spyOn(container, "getBoundingClientRect")
+      .mockReturnValue(new DOMRect(100, 50, 800, 400));
+    const box = vi
+      .spyOn(popupElement, "getBoundingClientRect")
+      .mockReturnValue(new DOMRect(360, 268, 280, 300));
+    try {
+      show();
+      expect(map.panBy).not.toHaveBeenCalled();
+      handlers.get("click")({
+        features: [{ id: bus.id }],
+      } as MapLayerMouseEvent);
+      // The details run 118px past the map's bottom edge, and 8px stay clear.
+      expect(map.panBy).toHaveBeenCalledWith([0, 126], undefined);
+      expect(
+        popupElement.style.getPropertyValue(
+          "--transit-vehicle-popup-max-height",
+        ),
+      ).toBe("356px");
+    } finally {
+      frame.mockRestore();
+      box.mockRestore();
     }
   });
 });
