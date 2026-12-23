@@ -50,6 +50,8 @@ const stops = {
     addBookmark: "Add Bookmark",
     removeBookmark: "Remove Bookmark",
     map: "Map",
+    loadFailed: "Could not load the arrivals for stop {{id}}.",
+    retry: "Try again",
     info: {
       title: "Info",
       id: "ID:",

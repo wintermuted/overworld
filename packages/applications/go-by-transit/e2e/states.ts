@@ -87,6 +87,13 @@ async function openMainMenu(page: Page) {
   ).toBeVisible();
 }
 
+/** Answers TriMet's arrivals requests with 503 Service Unavailable. */
+export async function failArrivals(page: Page) {
+  await page.route(/\/arrivals\/json\//i, (route) =>
+    route.fulfill({ status: 503, body: "Service Unavailable" }),
+  );
+}
+
 /**
  * Answers TriMet's vehicle positions request with one bus near
  * Pioneer Courthouse Square, reported now, and its block status request with
@@ -274,6 +281,16 @@ export const STATES: AppState[] = [
     route: "stops",
     async open(page) {
       await toggle(page.locator("details.transit-stop-catalog-about"), true);
+    },
+  },
+  {
+    name: "Stop arrivals unavailable",
+    route: "stop/8334",
+    setup: failArrivals,
+    async open(page) {
+      await expect(
+        page.getByRole("button", { name: "Try again" }),
+      ).toBeVisible();
     },
   },
   {

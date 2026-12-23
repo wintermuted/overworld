@@ -1,4 +1,10 @@
-import { Card, CardBody, CardHeader, CardText } from "@wintermuted/ui-react";
+import {
+  Button,
+  Card,
+  CardBody,
+  CardHeader,
+  CardText,
+} from "@wintermuted/ui-react";
 import { sortBy, uniq } from "lodash";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -42,6 +48,16 @@ interface MapCardParams {
   coordinates: number[];
 }
 
+/** The arrivals loaded for a stop, and the state of the request. */
+interface StopArrivalsState {
+  /** The TriMet location ID the arrivals belong to. */
+  locationId: number;
+  /** The stop's location and arrivals, or `undefined` if none have loaded. */
+  data?: ArrivalData;
+  /** Whether the last request for the arrivals failed. */
+  error: boolean;
+}
+
 /** The alerts loaded for a stop, and the state of the request. */
 interface StopAlertsState {
   /** The TriMet location ID the alerts belong to. */
@@ -73,11 +89,17 @@ function MapCard({ coordinates }: MapCardParams) {
  * Shows a stop's details: its header, info, alerts, arrivals by route and map.
  *
  * Fetches the stop's arrivals for the next 45 minutes and its alerts from the
- * TriMet API when `locationId` changes.
+ * TriMet API when `locationId` changes. If the arrivals can't be loaded, shows
+ * an error with a button to try again.
  */
 export default function StopLocationView(props: Props) {
   const { onBookmarkClick, stopIsBookmarked, locationId } = props;
-  const [arrivalData, setArrivalData] = useState<ArrivalData>(undefined);
+  const { t } = useTranslation();
+  const [arrivalsState, setArrivalsState] = useState<StopArrivalsState>({
+    locationId,
+    error: false,
+  });
+  const [arrivalsRetry, setArrivalsRetry] = useState(0);
   const [alertsState, setAlertsState] = useState<StopAlertsState>({
     locationId,
     alerts: undefined,
@@ -87,11 +109,23 @@ export default function StopLocationView(props: Props) {
   const [alertRefresh, setAlertRefresh] = useState(0);
 
   useEffect(() => {
-    const locIDs = locationId.toString(10);
-    getArrivals(locIDs, 45).then((results) => {
-      setArrivalData(results);
-    });
-  }, [locationId]);
+    let active = true;
+    setArrivalsState({ locationId, error: false });
+    getArrivals(locationId.toString(10), 45)
+      .then((results) => {
+        if (!results?.location?.length || !Array.isArray(results.arrival)) {
+          throw new Error("The stop's arrivals weren't reported.");
+        }
+        if (active)
+          setArrivalsState({ locationId, data: results, error: false });
+      })
+      .catch(() => {
+        if (active) setArrivalsState({ locationId, error: true });
+      });
+    return () => {
+      active = false;
+    };
+  }, [locationId, arrivalsRetry]);
 
   useEffect(() => {
     let active = true;
@@ -134,8 +168,24 @@ export default function StopLocationView(props: Props) {
     alertsState.locationId === locationId
       ? alertsState
       : { alerts: undefined, loading: true, error: false };
+  const arrivalData =
+    arrivalsState.locationId === locationId ? arrivalsState.data : undefined;
 
   if (!arrivalData) {
+    if (arrivalsState.locationId === locationId && arrivalsState.error) {
+      return (
+        <div className="transit-container" role="alert">
+          <p>{t("stops.stop.loadFailed", { id: locationId })}</p>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => setArrivalsRetry((value) => value + 1)}
+          >
+            {t("stops.stop.retry")}
+          </Button>
+        </div>
+      );
+    }
     return <Loading />;
   }
 
