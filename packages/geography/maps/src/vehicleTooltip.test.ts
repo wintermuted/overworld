@@ -27,6 +27,8 @@ describe("vehicle tooltip report time", () => {
       addTo: () => popup,
       remove: () => popup,
       on: () => popup,
+      addClassName: () => popup,
+      removeClassName: () => popup,
       getElement: () => document.createElement("div"),
     };
     vi.mocked(Popup).mockImplementation(function () {

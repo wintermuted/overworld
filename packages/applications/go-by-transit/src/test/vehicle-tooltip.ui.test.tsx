@@ -38,7 +38,16 @@ describe("vehicle hover details", () => {
     remove: vi.fn(),
     on: vi.fn(),
     getElement: vi.fn(),
+    addClassName: vi.fn(),
+    removeClassName: vi.fn(),
   };
+  // Like Mapbox, rebuild the popup's class attribute from its class list
+  // whenever the shown popup updates.
+  const popupClasses = new Set<string>();
+  function updateClasses() {
+    if (popupElement.isConnected)
+      popupElement.className = [...popupClasses, "mapboxgl-popup"].join(" ");
+  }
   const map = {
     on: vi.fn(),
     off: vi.fn(),
@@ -73,17 +82,35 @@ describe("vehicle hover details", () => {
     vehicles.set(bus.id, bus);
     content.replaceChildren();
     closed = undefined;
-    popup.setLngLat.mockReturnValue(popup);
+    popupClasses.clear();
+    popupElement.className = "";
+    popupElement.removeAttribute("style");
+    popup.setLngLat.mockImplementation(() => {
+      updateClasses();
+      return popup;
+    });
     popupElement.replaceChildren(content);
     popup.setDOMContent.mockImplementation((element) => {
       const close = document.createElement("button");
       close.className = "mapboxgl-popup-close-button";
       close.onclick = () => popup.remove();
       content.replaceChildren(element, close);
+      updateClasses();
       return popup;
     });
     popup.addTo.mockImplementation(() => {
       document.body.append(popupElement);
+      updateClasses();
+      return popup;
+    });
+    popup.addClassName.mockImplementation((name: string) => {
+      popupClasses.add(name);
+      updateClasses();
+      return popup;
+    });
+    popup.removeClassName.mockImplementation((name: string) => {
+      popupClasses.delete(name);
+      updateClasses();
       return popup;
     });
     popup.remove.mockImplementation(() => {
@@ -286,6 +313,43 @@ describe("vehicle hover details", () => {
       expect(document.activeElement).toBe(opener);
     } finally {
       opener.remove();
+    }
+  });
+
+  it("keeps pinned details styled as pinned when Mapbox updates the popup", () => {
+    const sticky = () =>
+      popupElement.classList.contains("transit-vehicle-popup-sticky");
+    handlers.get("click")({ features: [{ id: bus.id }] } as MapLayerMouseEvent);
+    expect(sticky()).toBe(true);
+    vehicles.set(bus.id, { ...bus, longitude: -122.67 });
+    tooltip.refresh();
+    expect(sticky()).toBe(true);
+    canvas.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    show();
+    expect(sticky()).toBe(false);
+  });
+
+  it("closes pinned details shown as a fixed sheet when focus leaves them", () => {
+    const opener = document.body.appendChild(document.createElement("button"));
+    const other = document.body.appendChild(document.createElement("button"));
+    try {
+      tooltip.openDetails(bus.id, opener);
+      other.focus();
+      expect(popupElement.isConnected).toBe(true);
+      content
+        .querySelector<HTMLButtonElement>(".transit-vehicle-follow")
+        .focus();
+      popupElement.style.position = "fixed";
+      content
+        .querySelector<HTMLButtonElement>(".mapboxgl-popup-close-button")
+        .focus();
+      expect(popupElement.isConnected).toBe(true);
+      other.focus();
+      expect(popupElement.isConnected).toBe(false);
+      expect(document.activeElement).toBe(other);
+    } finally {
+      opener.remove();
+      other.remove();
     }
   });
 });

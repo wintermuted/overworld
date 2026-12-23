@@ -5,6 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { expectPseudoLocalized } from "../../../../tools/i18n/pseudo-locale-page";
 import { PORTLAND, stubNetwork } from "./network";
 import { PAGES } from "./routes";
+import { isUncovered, openVehicleDetails, overlap } from "./vehicleDetails";
 
 const LOCALES = ["en-XA", "en-Arab"] as const;
 
@@ -52,3 +53,32 @@ for (const { name, route } of PAGES) {
     });
   }
 }
+
+// On a phone the vehicle details open as a sheet over the map controls. Check
+// the longer pseudo-locale text keeps Follow trip on the screen and uncovered,
+// and the close button stays clear of the heading in either direction.
+test.describe("on a phone", () => {
+  test.use({
+    viewport: { width: 360, height: 740 },
+    isMobile: true,
+    hasTouch: true,
+  });
+
+  for (const locale of LOCALES) {
+    test(`Follow trip works in the vehicle details in ${locale}`, async ({
+      page,
+    }) => {
+      const follow = await openVehicleDetails(page, locale);
+      await expect(follow).toBeInViewport({ ratio: 1 });
+      expect(await isUncovered(follow)).toBe(true);
+      const popup = page.locator(".transit-vehicle-popup");
+      const close = popup.locator(".mapboxgl-popup-close-button");
+      await expect(close).toBeVisible();
+      expect(await overlap(close, popup.locator("strong").first())).toBe(false);
+      await follow.tap();
+      await expect(
+        page.locator(".transit-follow-trip > ol > li").first(),
+      ).toBeVisible();
+    });
+  }
+});

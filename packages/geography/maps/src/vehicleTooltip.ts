@@ -22,7 +22,9 @@ interface RouteDetails {
  * Hovering a vehicle shows a tooltip with its route, direction, trip and
  * report time. Clicking pins the tooltip and adds a "Follow trip" button.
  * Route names load from TriMet the first time a route's vehicle is shown.
- * Escape or a click elsewhere on the map closes the tooltip.
+ * Escape or a click elsewhere on the map closes the tooltip. Where the
+ * stylesheet fixes the pinned tooltip to the screen, as a phone-width sheet
+ * over other controls, moving focus out of it closes it too.
  *
  * Takes the map, the id of the vehicle layer, a function that returns a
  * vehicle and its current position (as longitude and latitude) or `undefined`
@@ -69,6 +71,7 @@ export function createVehicleTooltips(
   let returnFocus: HTMLElement | undefined;
   const closeSelector = ".mapboxgl-popup-close-button";
   const followSelector = ".transit-vehicle-follow";
+  const stickyClass = "transit-vehicle-popup-sticky";
 
   function content(vehicle: VehiclePosition) {
     const t = i18next.getFixedT(null, "maps");
@@ -198,6 +201,13 @@ export function createVehicleTooltips(
     }
   }
 
+  // Mapbox rebuilds the popup's class attribute from its own list whenever it
+  // moves the popup, so a class added to the element directly doesn't last.
+  function markPinned() {
+    if (pinned) popup.addClassName(stickyClass);
+    else popup.removeClassName(stickyClass);
+  }
+
   function show(id: string, pin = false, opener?: HTMLElement) {
     if (pinned && !pin) return;
     const target = find(id);
@@ -205,10 +215,8 @@ export function createVehicleTooltips(
     if (active === id) {
       pinned = pin;
       rendered = undefined;
+      markPinned();
       refresh();
-      popup
-        .getElement()
-        .classList.toggle("transit-vehicle-popup-sticky", pinned);
       if (opener) focusDetails(opener);
       return;
     }
@@ -220,11 +228,12 @@ export function createVehicleTooltips(
     routeFailed = false;
     const route = target.vehicle.routeNumber;
     routePending = Boolean(route && !routes.has(route));
+    markPinned();
     refresh();
     popup.addTo(map);
     popupElement = popup.getElement();
-    popupElement.classList.toggle("transit-vehicle-popup-sticky", pinned);
     popupElement.addEventListener("keydown", escape);
+    document.addEventListener("focusin", focusMoved);
     if (opener) focusDetails(opener);
     if (!routePending) return;
     controller = new AbortController();
@@ -278,6 +287,18 @@ export function createVehicleTooltips(
     if (event.key === "Escape") hide();
   }
 
+  // On a phone the stylesheet shows the pinned details as a sheet fixed to
+  // the bottom of the screen, over other controls. Close it when focus moves
+  // to one of them, so the sheet can't hide the focused control.
+  function focusMoved(event: FocusEvent) {
+    if (
+      popupElement &&
+      !popupElement.contains(event.target as Node) &&
+      getComputedStyle(popupElement).position === "fixed"
+    )
+      hide();
+  }
+
   function showFeature(event: MapLayerMouseEvent, pin: boolean) {
     const id = event.features?.[0]?.id;
     if (id !== undefined) show(String(id), pin);
@@ -302,6 +323,7 @@ export function createVehicleTooltips(
 
   popup.on("close", () => {
     popupElement?.removeEventListener("keydown", escape);
+    document.removeEventListener("focusin", focusMoved);
     popupElement = undefined;
     const opener = returnFocus;
     returnFocus = undefined;
