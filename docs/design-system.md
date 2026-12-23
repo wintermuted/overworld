@@ -154,9 +154,11 @@ controls accessible without covering the content.
 ## Nearby panels and loading
 
 Nearby fills the space between the header and footer with independently scrolling results and a
-contained map. On narrow screens the results and map share the available height
-in stacked panels; map resizing follows panel size changes rather than a fixed
-viewport-height offset.
+contained map. On narrow screens, such as phones and 200% zoom on a laptop, the
+results sit above the map and the page content scrolls: the results keep their
+own scroll region, at most 40% of the window tall, the map is half the window
+tall, and the map controls and vehicle status follow it. Map resizing follows
+panel size changes rather than a fixed viewport-height offset.
 Explore shows sidebar and map placeholders while waiting for device location.
 The map placeholder clears when the map is ready; the sidebar placeholder stays
 until nearby results are ready or the request reports an error.
