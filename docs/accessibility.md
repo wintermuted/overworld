@@ -84,6 +84,16 @@ another control covers one at 360 px wide. They use the same network stubs,
 run in the same three projects, skipping the projects a check doesn't apply
 to, and run with `npm run test:a11y`.
 
+### Short windows
+
+`short-viewport.spec.ts` loads every page at 320×256 CSS pixels, a 1280×1024
+screen at 400% zoom. It checks that the content gets the window rather than a
+strip between the header and footer: the whole page scrolls, so the header and
+footer scroll away, nothing spills out over the footer, the page doesn't
+scroll sideways, and the Nearby map is at least half the window tall. The
+pseudo-locale check runs the same test on the stop page and Nearby in `en-XA`
+and `en-Arab`, whose longer text makes the header taller.
+
 ## Run the checks locally
 
 ```powershell

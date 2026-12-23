@@ -5,6 +5,11 @@ import { expect, test, type Page } from "@playwright/test";
 import { expectPseudoLocalized } from "../../../../tools/i18n/pseudo-locale-page";
 import { PORTLAND, stubNetwork } from "./network";
 import { PAGES } from "./routes";
+import {
+  expectContentGetsWindow,
+  NEARBY_WITH_ROUTE,
+  SHORT_VIEWPORT,
+} from "./shortViewport";
 import { isUncovered, openVehicleDetails, overlap } from "./vehicleDetails";
 
 const LOCALES = ["en-XA", "en-Arab"] as const;
@@ -77,6 +82,29 @@ for (const locale of LOCALES) {
     expect(label).not.toMatch(/[A-Za-z]/);
   });
 }
+
+// At 400% zoom (320×256) the longer text makes the header and footer taller.
+// Check the content still gets the window, not a strip between them.
+test.describe("at 320×256", () => {
+  test.use({ viewport: SHORT_VIEWPORT });
+
+  for (const { name, route } of [
+    { name: "Stop", route: "stop/8334" },
+    NEARBY_WITH_ROUTE,
+  ]) {
+    for (const locale of LOCALES) {
+      test(`${name} gives its content the window in ${locale}`, async ({
+        page,
+      }) => {
+        await page.goto(
+          `${route}${route.includes("?") ? "&" : "?"}lng=${locale}`,
+        );
+        await ready(page);
+        await expectContentGetsWindow(page);
+      });
+    }
+  }
+});
 
 // On a phone the vehicle details open as a sheet over the map controls. Check
 // the longer pseudo-locale text keeps Follow trip on the screen and uncovered,

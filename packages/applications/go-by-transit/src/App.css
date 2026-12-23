@@ -24,6 +24,31 @@
   outline-offset: -2px;
 }
 
+/*
+ * At short heights, such as 400% zoom on a laptop (320×256), the header and
+ * footer would leave the page a thin strip to scroll in. Scroll the whole page
+ * instead, so they scroll away with it.
+ */
+@media (max-height: 30rem) {
+  .transit-app-shell {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  /* ui-theme 1.0.3's .wm-docs-topbar is sticky at every height
+     (wintermuted/wintermuted-ui#216). Relative positioning keeps its z-index,
+     so the header's menus still open over the page. */
+  .transit-app-shell > .transit-app-header {
+    position: relative;
+  }
+
+  .main-view {
+    flex: 1 0 auto;
+    overflow: visible;
+  }
+}
+
 .transit-app-footer {
   padding: var(--wm-space-1) var(--transit-shell-gutter);
   border-top: 1px solid var(--wm-color-border);
