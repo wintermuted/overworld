@@ -34,9 +34,9 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">89.15% </span>
+                <span class="strong">88.09% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>74/83</span>
+                <span class='fraction'>74/84</span>
             </div>
         
             
@@ -48,16 +48,16 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">80% </span>
+                <span class="strong">76.92% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>20/25</span>
+                <span class='fraction'>20/26</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">89.74% </span>
+                <span class="strong">88.6% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>70/78</span>
+                <span class='fraction'>70/79</span>
             </div>
         
             
@@ -548,7 +548,24 @@
 <a name='L472'></a><a href='#L472'>472</a>
 <a name='L473'></a><a href='#L473'>473</a>
 <a name='L474'></a><a href='#L474'>474</a>
-<a name='L475'></a><a href='#L475'>475</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L475'></a><a href='#L475'>475</a>
+<a name='L476'></a><a href='#L476'>476</a>
+<a name='L477'></a><a href='#L477'>477</a>
+<a name='L478'></a><a href='#L478'>478</a>
+<a name='L479'></a><a href='#L479'>479</a>
+<a name='L480'></a><a href='#L480'>480</a>
+<a name='L481'></a><a href='#L481'>481</a>
+<a name='L482'></a><a href='#L482'>482</a>
+<a name='L483'></a><a href='#L483'>483</a>
+<a name='L484'></a><a href='#L484'>484</a>
+<a name='L485'></a><a href='#L485'>485</a>
+<a name='L486'></a><a href='#L486'>486</a>
+<a name='L487'></a><a href='#L487'>487</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -774,7 +791,11 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">108x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -937,6 +958,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1037,6 +1061,7 @@ import useStopHighlight from "../util/useStopHighlight";
 import useWalkingEstimates from "../util/useWalkingEstimates";
 import NearbyRouteControlPopover from "./NearbyRouteControlPopover";
 import NearbySubNav from "./common/NearbySubNav";
+import RouteFilterOptionLabel from "./common/RouteFilterOptionLabel";
 import "./NearbyRoutes.scss";
 import SimpleRouteGroups from "./SimpleRouteGroups";
 import {
@@ -1097,10 +1122,14 @@ interface Props {
 &nbsp;
 /** An option in the route and direction filter. */
 interface FilterOption {
-  /** The text shown for the option. */
+  /** The option's text, for typing to filter and for screen readers. */
   label: string;
   /** The filter value, as `"route:{route}"` or `"direction:{key}"`. */
   value: string;
+  /** The route number, shown with `name`. */
+  route: number;
+  /** The route's or direction's name. */
+  name: string;
 }
 &nbsp;
 /**
@@ -1244,6 +1273,8 @@ export default function NearbySimpleRoutes({
             name: route.route.desc,
           }),
           value: `route:${route.route.route}`,
+          route: route.route.route,
+          name: route.route.desc,
         },
       ]),
     ).values(),
@@ -1254,6 +1285,8 @@ export default function NearbySimpleRoutes({
       name: route.direction.desc,
     }),
     value: `direction:${route.key}`,
+    route: route.route.route,
+    name: route.direction.desc,
   }));
   const filterOptions = [
     { label: t("nearbyStops.routes.routesGroup"), options: routeOptions },
@@ -1410,6 +1443,9 @@ export default function NearbySimpleRoutes({
                         activeFilterValues.includes(option.value),
                       )}
                     onChange={handleFilterChange}
+<span class="fstat-no" title="function not covered" >                    formatOptionLabel={({</span> route, name }) =&gt; (
+<span class="cstat-no" title="statement not covered" >                      &lt;RouteFilterOptionLabel route={route} name={name} /&gt;</span>
+                    )}
                     placeholder={t("nearbyStops.routes.filterPlaceholder")}
                     isDisabled={isLoading || routeStructures.length === 0}
                   /&gt;
@@ -1503,7 +1539,7 @@ export default function NearbySimpleRoutes({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-23T18:01:19.747Z
+                at 2026-12-23T18:05:06.216Z
             </div>
         <script src="../../../../../../prettify.js"></script>
         <script>

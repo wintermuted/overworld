@@ -34,9 +34,9 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">89.79% </span>
+                <span class="strong">88% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>44/49</span>
+                <span class='fraction'>44/50</span>
             </div>
         
             
@@ -48,16 +48,16 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">83.33% </span>
+                <span class="strong">80.64% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>25/30</span>
+                <span class='fraction'>25/31</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">90.9% </span>
+                <span class="strong">88.88% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>40/44</span>
+                <span class='fraction'>40/45</span>
             </div>
         
             
@@ -365,7 +365,24 @@
 <a name='L289'></a><a href='#L289'>289</a>
 <a name='L290'></a><a href='#L290'>290</a>
 <a name='L291'></a><a href='#L291'>291</a>
-<a name='L292'></a><a href='#L292'>292</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L292'></a><a href='#L292'>292</a>
+<a name='L293'></a><a href='#L293'>293</a>
+<a name='L294'></a><a href='#L294'>294</a>
+<a name='L295'></a><a href='#L295'>295</a>
+<a name='L296'></a><a href='#L296'>296</a>
+<a name='L297'></a><a href='#L297'>297</a>
+<a name='L298'></a><a href='#L298'>298</a>
+<a name='L299'></a><a href='#L299'>299</a>
+<a name='L300'></a><a href='#L300'>300</a>
+<a name='L301'></a><a href='#L301'>301</a>
+<a name='L302'></a><a href='#L302'>302</a>
+<a name='L303'></a><a href='#L303'>303</a>
+<a name='L304'></a><a href='#L304'>304</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -531,6 +548,8 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -540,6 +559,8 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -597,6 +618,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -672,6 +696,7 @@ import { Direction, TrimetRoute } from "../../../api/trimet/interfaces/types";
 import RouteIndicator from "../../../component/route/RouteIndicator";
 import NearbyRouteControlPopover from "./NearbyRouteControlPopover";
 import NearbySubNav from "./common/NearbySubNav";
+import RouteFilterOptionLabel from "./common/RouteFilterOptionLabel";
 import "./NearbyRoutes.scss";
 &nbsp;
 /** One direction of a route in the nearby routes list. */
@@ -696,10 +721,14 @@ interface RouteGroup {
 &nbsp;
 /** An option in the route and direction filter. */
 interface FilterOption {
-  /** The text shown for the option. */
+  /** The option's text, for typing to filter and for screen readers. */
   label: string;
   /** The filter value, as `"route:{routeId}"` or `"direction:{key}"`. */
   value: string;
+  /** The route number, shown with `name`. */
+  route: number;
+  /** The route's or direction's name. */
+  name: string;
 }
 &nbsp;
 /**
@@ -821,6 +850,8 @@ export default function NearbyRoutes({
       name: group.description,
     }),
     value: `route:${group.routeId}`,
+    route: group.routeId,
+    name: group.description,
   }));
   const directionOptions: FilterOption[] = routeGroups.flatMap((group) =&gt;
     group.directions.map((direction) =&gt; ({
@@ -829,6 +860,8 @@ export default function NearbyRoutes({
         name: direction.direction.desc,
       }),
       value: `direction:${direction.key}`,
+      route: group.routeId,
+      name: direction.direction.desc,
     })),
   );
   const filterOptions = [
@@ -889,6 +922,9 @@ export default function NearbyRoutes({
               .flatMap((group) =&gt; group.options)
               .filter((option) =&gt; activeValues.includes(option.value))}
             onChange={handleFilterChange}
+<span class="fstat-no" title="function not covered" >            formatOptionLabel={({</span> route, name }) =&gt; (
+<span class="cstat-no" title="statement not covered" >              &lt;RouteFilterOptionLabel route={route} name={name} /&gt;</span>
+            )}
             placeholder={t("nearbyStops.routes.filterPlaceholder")}
             isDisabled={isLoading || routeGroups.length === 0}
           /&gt;
@@ -954,7 +990,7 @@ export default function NearbyRoutes({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-23T18:01:19.843Z
+                at 2026-12-23T18:05:06.336Z
             </div>
         <script src="../../../../../../prettify.js"></script>
         <script>
