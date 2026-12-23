@@ -35,6 +35,7 @@ describe("Nearby map route information and stop tooltips", () => {
 
   afterEach(() => {
     global.fetch = originalFetch;
+    vi.useRealTimers();
   });
 
   it("highlights and restores the route-information stop marker", () => {
@@ -169,6 +170,7 @@ describe("Nearby map route information and stop tooltips", () => {
   });
 
   it("shares one tooltip between sidebar and map hover, restores focused stops and cleans up old listeners", () => {
+    vi.useFakeTimers();
     const stops = {
       101: {
         desc: "Example First",
@@ -209,7 +211,10 @@ describe("Nearby map route information and stop tooltips", () => {
     leave();
     expect(popup.setLngLat).toHaveBeenLastCalledWith([0, 0]);
     highlightNearbyStop(map);
-    expect(popup.remove).toHaveBeenCalled();
+    // It waits, so the pointer can move onto it.
+    expect(popup.isOpen()).toBe(true);
+    vi.advanceTimersByTime(300);
+    expect(popup.isOpen()).toBe(false);
     expect(map.flyTo).not.toHaveBeenCalled();
     expect(map.fitBounds).not.toHaveBeenCalled();
 
@@ -238,5 +243,49 @@ describe("Nearby map route information and stop tooltips", () => {
       map,
     );
     expect(popup.addTo).not.toHaveBeenCalled();
+  });
+
+  it("keeps the stop tooltip under the pointer, hides it on Escape and cleans up when the map is removed", () => {
+    vi.useFakeTimers();
+    setNearbyStops(
+      map,
+      {
+        101: { lat: 0, lng: 0, locid: 101 },
+        102: { lat: 1, lng: 1, locid: 102 },
+      },
+      vi.fn(),
+    );
+    const popup = vi.mocked(Popup).mock.results[0].value;
+    highlightNearbyStop(map, 101);
+    const element = popup.getElement.mock.results.at(-1).value as HTMLElement;
+
+    element.dispatchEvent(new MouseEvent("mouseenter"));
+    highlightNearbyStop(map);
+    vi.advanceTimersByTime(1000);
+    expect(popup.isOpen()).toBe(true);
+    element.dispatchEvent(new MouseEvent("mouseleave"));
+    vi.advanceTimersByTime(300);
+    expect(popup.isOpen()).toBe(false);
+
+    highlightNearbyStop(map, 101);
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(popup.isOpen()).toBe(false);
+    highlightNearbyStop(map, 101);
+    expect(popup.isOpen()).toBe(false);
+    highlightNearbyStop(map, 102);
+    expect(popup.isOpen()).toBe(true);
+
+    const removeListener = vi.spyOn(document, "removeEventListener");
+    const onMapRemove = map.on.mock.calls.find(
+      ([event]) => event === "remove",
+    )[1];
+    onMapRemove();
+    expect(removeListener).toHaveBeenCalledWith(
+      "keydown",
+      expect.any(Function),
+    );
+    expect(map.off).toHaveBeenCalledWith("remove", onMapRemove);
+    expect(popup.isOpen()).toBe(false);
+    removeListener.mockRestore();
   });
 });

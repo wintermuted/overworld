@@ -35,6 +35,12 @@ const stopHoverControls = new WeakMap<
   }
 >();
 
+/**
+ * How long the stop popup stays after the pointer leaves its stop, in
+ * milliseconds, so the pointer can move onto it.
+ */
+const POPUP_HIDE_DELAY = 300;
+
 const STOP_DETAIL_MARKER = "stop-detail-marker";
 
 /**
@@ -149,8 +155,10 @@ export function removeCurrentLocationMarkers(mapBoxMap: Map) {
  * Draws the stops near the user on a map, with a popup on hover that lists
  * the routes serving that stop.
  *
- * Clicking a stop flies the camera to it at zoom 16. Call
- * {@link removeStopLocationLayers} before calling this again on the same map.
+ * The popup stays while the pointer is over it, and Escape hides it until a
+ * stop is next hovered or highlighted. Clicking a stop flies the camera to it
+ * at zoom 16. Call {@link removeStopLocationLayers} before calling this again
+ * on the same map.
  *
  * @param mapBoxMap - The map to draw on. It must have finished loading.
  * @param stopLocations - The stops to draw.
@@ -221,12 +229,56 @@ export function setNearbyStops(
   let highlightedStop: number | undefined;
   let hoveredMapStop: number | undefined;
   let hoveredLongitude: number;
+  let shownStop: number | undefined;
+  let pointerOnPopup = false;
+  // Set by Escape, and cleared by the next hover or highlight of a stop.
+  let dismissed = false;
+  let hideTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function cancelHide() {
+    clearTimeout(hideTimer);
+    hideTimer = undefined;
+  }
+
+  function hidePopup() {
+    cancelHide();
+    popup.remove();
+  }
+
+  // The popup's element is new each time it opens.
+  popup.on("open", () => {
+    const element = popup.getElement();
+    element?.addEventListener("mouseenter", () => {
+      pointerOnPopup = true;
+      cancelHide();
+    });
+    element?.addEventListener("mouseleave", () => {
+      pointerOnPopup = false;
+      showPopup();
+    });
+  });
+  popup.on("close", () => {
+    shownStop = undefined;
+    pointerOnPopup = false;
+  });
 
   function showPopup() {
     const id = hoveredMapStop ?? highlightedStop;
     const stop = id === undefined ? undefined : stopLocations[id];
+    if (dismissed) {
+      hidePopup();
+      return;
+    }
     if (!stop) {
-      popup.remove();
+      // Waits, so the pointer can move from a stop or list item onto the
+      // popup, and keeps it while the pointer is over it.
+      if (popup.isOpen() && !pointerOnPopup && hideTimer === undefined) {
+        hideTimer = setTimeout(hidePopup, POPUP_HIDE_DELAY);
+      }
+      return;
+    }
+    cancelHide();
+    if (popup.isOpen() && shownStop === id) {
       return;
     }
     const coordinates: [number, number] = [stop.lng, stop.lat];
@@ -252,12 +304,14 @@ export function setNearbyStops(
         ]),
       )
       .addTo(mapBoxMap);
+    shownStop = id;
   }
 
   function handleMouseEnter(e: MapLayerMouseEvent) {
     mapBoxMap.getCanvas().style.cursor = "pointer";
     hoveredMapStop = Number(e.features?.[0]?.properties.locid);
     hoveredLongitude = e.lngLat.lng;
+    dismissed = false;
     showPopup();
   }
 
@@ -267,18 +321,42 @@ export function setNearbyStops(
     showPopup();
   }
 
+  function dismissOnEscape(event: KeyboardEvent) {
+    if (event.key !== "Escape" || event.defaultPrevented || !popup.isOpen()) {
+      return;
+    }
+    dismissed = true;
+    hidePopup();
+  }
+
+  function dispose() {
+    hidePopup();
+    mapBoxMap.getCanvas().style.cursor = "";
+    mapBoxMap.off("click", STOP_LOCATION_LAYER, handleClick);
+    mapBoxMap.off("mouseenter", STOP_LOCATION_LAYER, handleMouseEnter);
+    mapBoxMap.off("mouseleave", STOP_LOCATION_LAYER, handleMouseLeave);
+    mapBoxMap.off("remove", disposeOnMapRemove);
+    document.removeEventListener("keydown", dismissOnEscape);
+  }
+
+  // A map can be destroyed without removeStopLocationLayers, and the document
+  // listener would otherwise keep it alive.
+  function disposeOnMapRemove() {
+    dispose();
+    stopHoverControls.delete(mapBoxMap);
+  }
+
   mapBoxMap.on("click", STOP_LOCATION_LAYER, handleClick);
   mapBoxMap.on("mouseenter", STOP_LOCATION_LAYER, handleMouseEnter);
   mapBoxMap.on("mouseleave", STOP_LOCATION_LAYER, handleMouseLeave);
+  mapBoxMap.on("remove", disposeOnMapRemove);
+  document.addEventListener("keydown", dismissOnEscape);
   stopHoverControls.set(mapBoxMap, {
-    dispose: () => {
-      popup.remove();
-      mapBoxMap.getCanvas().style.cursor = "";
-      mapBoxMap.off("click", STOP_LOCATION_LAYER, handleClick);
-      mapBoxMap.off("mouseenter", STOP_LOCATION_LAYER, handleMouseEnter);
-      mapBoxMap.off("mouseleave", STOP_LOCATION_LAYER, handleMouseLeave);
-    },
+    dispose,
     highlight: (stopId?: number) => {
+      if (stopId !== highlightedStop) {
+        dismissed = false;
+      }
       highlightedStop = stopId;
       showPopup();
     },

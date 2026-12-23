@@ -47,16 +47,36 @@ export function mapboxGlMock() {
     };
   };
   const createPopup = function () {
-    return {
-      addTo: vi.fn().mockReturnThis(),
+    const listeners: Record<string, Array<() => void>> = {};
+    const fire = (type: string) =>
+      listeners[type]?.forEach((listener) => listener());
+    let open = false;
+    const popup = {
+      // Like mapbox-gl, addTo closes an open popup first, and remove always
+      // fires "close".
+      addTo: vi.fn(() => {
+        if (open) popup.remove();
+        open = true;
+        fire("open");
+        return popup;
+      }),
       getElement: vi.fn(() => global.document.createElement("div")),
-      on: vi.fn().mockReturnThis(),
-      remove: vi.fn().mockReturnThis(),
+      isOpen: vi.fn(() => open),
+      on: vi.fn((type: string, listener: () => void) => {
+        (listeners[type] ??= []).push(listener);
+        return popup;
+      }),
+      remove: vi.fn(() => {
+        open = false;
+        fire("close");
+        return popup;
+      }),
       setDOMContent: vi.fn().mockReturnThis(),
       setHTML: vi.fn().mockReturnThis(),
       setLngLat: vi.fn().mockReturnThis(),
       setText: vi.fn().mockReturnThis(),
     };
+    return popup;
   };
   const mocks = {
     Map: vi.fn(),
