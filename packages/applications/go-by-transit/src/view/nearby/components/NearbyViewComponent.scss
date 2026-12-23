@@ -536,3 +536,32 @@
     font-size: 0.8125rem;
   }
 }
+
+// At short heights the whole page scrolls (App.css), so size the panels to
+// their content rather than the window. The list keeps its own scroll region,
+// at most a window tall. The map gets a height of its own, short enough to
+// leave room above or below it to scroll the page.
+@media (max-height: 30rem) {
+  .transit-nearby-view,
+  .transit-nearby-layout,
+  .transit-nearby-map {
+    height: auto;
+  }
+
+  .transit-nearby-sidebar {
+    max-height: 100vh;
+    max-height: 100dvh;
+  }
+
+  .transit-nearby-map-stage {
+    flex: none;
+    min-height: 60vh;
+    min-height: 60dvh;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 30rem) {
+  .transit-nearby-layout {
+    grid-template-rows: auto auto;
+  }
+}
