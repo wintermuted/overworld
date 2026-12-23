@@ -376,7 +376,9 @@ test.describe("on a phone", () => {
       const popup = page.locator(".transit-vehicle-popup");
       const close = popup.locator(".mapboxgl-popup-close-button");
       await expect(close).toBeVisible();
-      expect(await overlap(close, popup.locator("strong").first())).toBe(false);
+      await expect
+        .poll(() => overlap(close, popup.locator("strong").first()))
+        .toBe(false);
       await follow.tap();
       await expect(
         page.locator(".transit-follow-trip > ol > li").first(),

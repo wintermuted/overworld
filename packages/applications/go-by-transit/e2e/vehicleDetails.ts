@@ -16,9 +16,14 @@ export function isUncovered(control: Locator) {
 /**
  * Returns whether the boxes of `first` and `second` overlap, so one covers
  * part of the other.
+ *
+ * @returns `undefined` while either element has no box, for example while the
+ *   map re-renders the popup. Check it with `expect.poll`, which then retries,
+ *   and fails as an assertion if the box never appears.
  */
 export async function overlap(first: Locator, second: Locator) {
   const [a, b] = [await first.boundingBox(), await second.boundingBox()];
+  if (!a || !b) return undefined;
   return (
     a.x < b.x + b.width &&
     b.x < a.x + a.width &&
@@ -30,9 +35,13 @@ export async function overlap(first: Locator, second: Locator) {
 /**
  * Returns whether the box of `inner` is inside the box of `outer`, allowing a
  * pixel for rounding, so `outer` doesn't cut any of it off.
+ *
+ * @returns `undefined` while either element has no box, as {@link overlap}
+ *   does.
  */
 export async function isInside(inner: Locator, outer: Locator) {
   const [a, b] = [await inner.boundingBox(), await outer.boundingBox()];
+  if (!a || !b) return undefined;
   return (
     a.x >= b.x - 1 &&
     a.y >= b.y - 1 &&
