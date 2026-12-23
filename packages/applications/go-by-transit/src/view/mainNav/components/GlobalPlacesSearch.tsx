@@ -1,5 +1,5 @@
 import { Button } from "@wintermuted/ui-react";
-import { GlobalPlaceSearch, PlaceResultRow } from "@overworld/ui";
+import { GlobalPlaceSearch, PlaceResultRow, UserText } from "@overworld/ui";
 import React, { useEffect, useMemo, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Trans, useTranslation } from "react-i18next";
@@ -188,22 +188,26 @@ export default function GlobalPlacesSearch() {
               name={highlightMatches(place.name, query)}
               secondary={
                 place.address ? (
-                  <Trans
-                    i18nKey="search.categoryAndAddress"
-                    components={{
-                      category: (
-                        <Highlighted
-                          text={placeCategoryName(t, place.category)}
-                          query={query}
-                        />
-                      ),
-                      address: (
-                        <bdi translate="no">
-                          <Highlighted text={place.address} query={query} />
-                        </bdi>
-                      ),
-                    }}
-                  />
+                  <span className="transit-global-search-place-line">
+                    <Trans
+                      i18nKey="search.categoryAndAddress"
+                      components={{
+                        category: (
+                          <span className="transit-global-search-category">
+                            <Highlighted
+                              text={placeCategoryName(t, place.category)}
+                              query={query}
+                            />
+                          </span>
+                        ),
+                        address: (
+                          <UserText className="transit-global-search-address">
+                            <Highlighted text={place.address} query={query} />
+                          </UserText>
+                        ),
+                      }}
+                    />
+                  </span>
                 ) : (
                   highlightMatches(placeCategoryName(t, place.category), query)
                 )
