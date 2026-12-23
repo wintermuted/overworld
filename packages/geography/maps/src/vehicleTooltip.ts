@@ -193,11 +193,36 @@ export function createVehicleTooltips(
         const replacement =
           focusedControl === followSelector &&
           next.querySelector<HTMLButtonElement>(`${followSelector}:enabled`);
-        (
-          replacement || popupElement.querySelector<HTMLElement>(closeSelector)
-        )?.focus({ preventScroll: true });
+        focusInDetails(
+          replacement || popupElement.querySelector<HTMLElement>(closeSelector),
+        );
       }
     }
+  }
+
+  // Focus a control in the details without scrolling, so the map doesn't
+  // move. Where the stylesheet shows the details as a sheet fixed to the
+  // screen, the sheet scrolls instead, so the control and its focus outline
+  // are in view.
+  function focusInDetails(control: HTMLElement | null | undefined) {
+    if (!control) return;
+    control.focus({ preventScroll: true });
+    if (!popupElement || getComputedStyle(popupElement).position !== "fixed")
+      return;
+    const sheet = control.closest<HTMLElement>(".mapboxgl-popup-content");
+    if (!sheet) return;
+    const { outlineStyle, outlineWidth, outlineOffset } =
+      getComputedStyle(control);
+    const ring =
+      outlineStyle === "none"
+        ? 0
+        : parseFloat(outlineWidth) + Math.max(0, parseFloat(outlineOffset));
+    const top = sheet.getBoundingClientRect().top + sheet.clientTop;
+    const bottom = Math.min(top + sheet.clientHeight, innerHeight);
+    const box = control.getBoundingClientRect();
+    if (box.bottom + ring > bottom)
+      sheet.scrollTop += box.bottom + ring - bottom;
+    else if (box.top - ring < top) sheet.scrollTop -= top - box.top + ring;
   }
 
   function hide() {
@@ -330,10 +355,10 @@ export function createVehicleTooltips(
 
   function focusDetails(opener: HTMLElement) {
     returnFocus = opener;
-    (
+    focusInDetails(
       popupElement?.querySelector<HTMLElement>(`${followSelector}:enabled`) ||
-      popupElement?.querySelector<HTMLElement>(closeSelector)
-    )?.focus({ preventScroll: true });
+        popupElement?.querySelector<HTMLElement>(closeSelector),
+    );
   }
 
   function escape(event: KeyboardEvent) {
