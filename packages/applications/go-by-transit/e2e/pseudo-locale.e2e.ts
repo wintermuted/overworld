@@ -6,6 +6,8 @@ import { expectPseudoLocalized } from "../../../../tools/i18n/pseudo-locale-page
 import { PORTLAND, stubNetwork } from "./network";
 import { PAGES } from "./routes";
 import { isUncovered, openVehicleDetails, overlap } from "./vehicleDetails";
+import { STATES } from "./states";
+import { cutOffText } from "./textSpacing";
 
 const LOCALES = ["en-XA", "en-Arab"] as const;
 
@@ -106,3 +108,20 @@ test.describe("on a phone", () => {
     });
   }
 });
+
+// Longer languages lengthen the Places layer labels. Check they wrap rather
+// than end in an ellipsis.
+for (const locale of LOCALES) {
+  test(`the Places layer labels show in full in ${locale}`, async ({
+    page,
+  }) => {
+    const panels = STATES.find(({ name }) => name === "Nearby places panels")!;
+    await page.goto(`${panels.route}?lng=${locale}`);
+    await ready(page);
+    await panels.open(page);
+    await expect(
+      page.locator(".transit-places-layer-label").first(),
+    ).toBeVisible();
+    expect(await cutOffText(page, ".transit-places-layer-label")).toEqual([]);
+  });
+}

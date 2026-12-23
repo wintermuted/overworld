@@ -150,9 +150,7 @@
 }
 .transit-places-layer-label {
   min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 .transit-place-line-swatch {
   display: inline-block;
