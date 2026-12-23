@@ -141,6 +141,31 @@ function arrivals(stopIds: number[]) {
 }
 
 /**
+ * A TriMet trip planner response from stop 8334 to stop 7787, with two itineraries: a walk, MAX
+ * and a bus, then one bus. TriMet writes the times as English 12-hour text on its own clock and
+ * gives the travel modes in English, so the page checks can see them localized.
+ */
+const TRIP_PLAN = `<?xml version="1.0" encoding="UTF-8"?>
+<response success="true" xmlns="http://maps.trimet.org/maps/model/xml">
+  <from><description>Pioneer Square South MAX Station</description><stopId>8334</stopId></from>
+  <to><description>SW 6th &amp; Madison</description><stopId>7787</stopId></to>
+  <itineraries count="2">
+    <itinerary id="1" viaRoute="MAX">
+      <time-distance><startTime>1:39 PM</startTime><endTime>2:28 PM</endTime><duration>49</duration><distance>13.94</distance><numberOfTransfers>1</numberOfTransfers><walkingTime>2</walkingTime></time-distance>
+      <fare><regular>2.80</regular></fare>
+      <leg id="1.1" mode="Walk" order="start"><time-distance><duration>2</duration><distance>0.06</distance></time-distance><from><description>Pioneer Square South MAX Station</description><stopId>8334</stopId></from><to><description>Pioneer Square North MAX Station</description><stopId>8343</stopId></to></leg>
+      <leg id="1.2" mode="Light Rail" order="start"><time-distance><startTime>1:39 PM</startTime><endTime>2:20 PM</endTime></time-distance><from><description>Pioneer Square North MAX Station</description><stopId>8343</stopId></from><to><description>Union Station</description><stopId>8230</stopId></to><route><number>MAX</number><internalNumber>100</internalNumber><name>MAX Blue Line</name><direction>west</direction></route></leg>
+      <leg id="1.3" mode="Bus" order="end"><time-distance><startTime>2:22 PM</startTime><endTime>2:28 PM</endTime></time-distance><from><description>Union Station</description><stopId>8230</stopId></from><to><description>SW 6th &amp; Madison</description><stopId>7787</stopId></to><route><number>15</number><internalNumber>15</internalNumber><name>15-Belmont/NW 23rd</name></route></leg>
+    </itinerary>
+    <itinerary id="2" viaRoute="15">
+      <time-distance><startTime>1:50 PM</startTime><endTime>2:45 PM</endTime><duration>55</duration><distance>1.2</distance><numberOfTransfers>0</numberOfTransfers></time-distance>
+      <fare><regular>2.80</regular></fare>
+      <leg id="2.1" mode="Bus" order="start"><time-distance><startTime>1:50 PM</startTime><endTime>2:45 PM</endTime></time-distance><from><description>Pioneer Square South MAX Station</description><stopId>8334</stopId></from><to><description>SW 6th &amp; Madison</description><stopId>7787</stopId></to><route><number>15</number><internalNumber>15</internalNumber><name>15-Belmont/NW 23rd</name></route></leg>
+    </itinerary>
+  </itineraries>
+</response>`;
+
+/**
  * Returns the response body for a TriMet API request.
  *
  * @param url - The request URL.
@@ -234,6 +259,12 @@ export async function stubNetwork(page: Page, origin: string) {
       return route.fallback();
     }
     if (url.hostname === "developer.trimet.org") {
+      if (/\/trips\/tripplanner$/i.test(url.pathname)) {
+        return route.fulfill({
+          contentType: "application/xml",
+          body: TRIP_PLAN,
+        });
+      }
       const body = trimetResponse(url);
       if (body) return route.fulfill({ json: body });
     }

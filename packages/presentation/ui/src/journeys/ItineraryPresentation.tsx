@@ -14,8 +14,16 @@ import React from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { ActionDisclosure } from "@wintermuted/ui-react";
 import FontAwesome from "react-fontawesome";
+import { useTimeDisplay } from "../TimeDisplay";
 import type { UiTranslate } from "../timeUtils";
 import { DirectionsStopPair } from "./DirectionsStopPair";
+import {
+  LegTime,
+  LegTimeRange,
+  timeValue,
+  usePlannedTimes,
+} from "./PlannedTime";
+import { modeName, modeRoute } from "./travelModes";
 import "./ItineraryPresentation.scss";
 
 /** A function that returns the CSS color for a transit leg's icon. */
@@ -76,8 +84,8 @@ export function transferCount(itinerary: TripPlannerItinerary): number {
 
 /**
  * Returns a leg's heading: "Walk", the mode and route name such as
- * "Bus · 20", or "Transit" when neither is known. TriMet's mode and route
- * names are marked not to be translated.
+ * "Bus · 20", or "Transit" when neither is known. Modes are translated, and
+ * TriMet's route names are marked not to be translated.
  *
  * @param t - Translates `ui` keys.
  * @param leg - The leg to name.
@@ -86,16 +94,14 @@ function legTitle(t: UiTranslate, leg: TripPlannerLeg): React.ReactNode {
   if (leg.mode === "Walk") {
     return t("journeys.walk");
   }
+  const mode = leg.mode?.trim();
   const routeName = leg.route?.name || leg.route?.number;
-  if (!leg.mode && !routeName) {
-    return t("journeys.transit");
-  }
-  return (
-    <span translate="no">
-      {leg.mode && routeName
-        ? t("journeys.modeRoute", { mode: leg.mode, route: routeName })
-        : leg.mode || routeName}
-    </span>
+  if (mode && routeName) return modeRoute(t, mode, routeName);
+  if (mode) return modeName(t, mode) ?? <bdi translate="no">{mode}</bdi>;
+  return routeName ? (
+    <bdi translate="no">{routeName}</bdi>
+  ) : (
+    t("journeys.transit")
   );
 }
 
@@ -161,7 +167,10 @@ export function JourneyDirections({
   transitColor?: TransitLegColor;
 }) {
   const { t } = useTranslation("ui");
-  const time = <span translate="no" />;
+  const { formatTime } = useTimeDisplay();
+  const times = usePlannedTimes(itinerary);
+  const start = timeValue(formatTime, times.start, itinerary.startTime);
+  const end = timeValue(formatTime, times.end, itinerary.endTime);
   return (
     <>
       <header className="transit-journey-header">
@@ -174,8 +183,8 @@ export function JourneyDirections({
             <Trans
               t={t}
               i18nKey="journeys.plannedTrip"
-              values={{ start: itinerary.startTime, end: itinerary.endTime }}
-              components={{ start: time, end: time }}
+              values={{ start: start.text, end: end.text }}
+              components={{ start: start.element, end: end.element }}
             />
           </p>
         )}
@@ -213,14 +222,17 @@ export function JourneyDirections({
                   </dt>
                   <dd>
                     {formatStop(t, leg.from)}
-                    <LegTime time={leg.startTime} />
+                    <LegTime
+                      time={leg.startTime}
+                      at={times.legs[index].start}
+                    />
                   </dd>
                   <dt>
                     {hasRoute ? t("journeys.getOffAt") : t("journeys.arriveAt")}
                   </dt>
                   <dd>
                     {formatStop(t, leg.to)}
-                    <LegTime time={leg.endTime} />
+                    <LegTime time={leg.endTime} at={times.legs[index].end} />
                   </dd>
                 </dl>
               </li>
@@ -232,49 +244,6 @@ export function JourneyDirections({
       )}
     </>
   );
-}
-
-/**
- * Shows a time TriMet planned, or "Time unavailable" when it gave none.
- */
-function LegTime({ time }: { time?: string }) {
-  const { t } = useTranslation("ui");
-  return time ? (
-    <span translate="no">{time}</span>
-  ) : (
-    <span>{t("time.unavailable")}</span>
-  );
-}
-
-/**
- * Shows the planned start and end times of a leg, such as "10:00 am–10:15 am",
- * using "Time unavailable" for a missing start time and leaving out a missing
- * end time.
- */
-function LegTimeRange({ start, end }: { start?: string; end?: string }) {
-  const { t } = useTranslation("ui");
-  const time = <span translate="no" />;
-  if (start && end) {
-    return (
-      <Trans
-        t={t}
-        i18nKey="journeys.timeRange"
-        values={{ start, end }}
-        components={{ start: time, end: time }}
-      />
-    );
-  }
-  if (end) {
-    return (
-      <Trans
-        t={t}
-        i18nKey="journeys.endOnly"
-        values={{ end }}
-        components={{ end: time }}
-      />
-    );
-  }
-  return start ? <span translate="no">{start}</span> : t("time.unavailable");
 }
 
 /**
@@ -354,6 +323,7 @@ export function ItineraryDetails({
   let transitLegSeen = false;
   const { t } = useTranslation("ui");
   const { formatDistance } = useFormatters();
+  const times = usePlannedTimes(itinerary);
 
   return (
     <div className="transit-planner-itinerary-detail">
@@ -419,7 +389,12 @@ export function ItineraryDetails({
                 />
                 {(leg.startTime || leg.endTime) && (
                   <p className="transit-planner-leg-time">
-                    <LegTimeRange start={leg.startTime} end={leg.endTime} />
+                    <LegTimeRange
+                      start={leg.startTime}
+                      end={leg.endTime}
+                      startAt={times.legs[legIndex].start}
+                      endAt={times.legs[legIndex].end}
+                    />
                   </p>
                 )}
                 {(leg.duration !== undefined || leg.distance !== undefined) && (
@@ -445,7 +420,8 @@ export function ItineraryDetails({
 /**
  * Returns a short label for a leg in a trip option summary, such as "Walk",
  * "MAX Blue Line" or "Bus 20", or a placeholder when details are missing.
- * TriMet's route names and numbers are marked not to be translated.
+ * Modes are translated, and TriMet's route names and numbers are marked not to
+ * be translated.
  *
  * @param t - Translates `ui` keys.
  * @param leg - The leg to label.
@@ -472,9 +448,11 @@ function optionLegLabel(t: UiTranslate, leg: TripPlannerLeg): React.ReactNode {
       />
     );
   }
-  const label = name || [mode, number].filter(Boolean).join(" ");
-  return label ? (
-    <bdi translate="no">{label}</bdi>
+  if (name) return <bdi translate="no">{name}</bdi>;
+  if (mode && number) return modeRoute(t, mode, number);
+  if (mode) return modeName(t, mode) ?? <bdi translate="no">{mode}</bdi>;
+  return number ? (
+    <bdi translate="no">{number}</bdi>
   ) : (
     t("journeys.legUnavailable")
   );
@@ -500,21 +478,24 @@ export function TripOptionSummary({
 }) {
   const { startTime, endTime, duration, numberOfTransfers, legs } = itinerary;
   const { t } = useTranslation("ui");
-  const time = <span translate="no" />;
+  const { formatTime } = useTimeDisplay();
+  const times = usePlannedTimes(itinerary);
+  const start = timeValue(formatTime, times.start, startTime);
+  const end = timeValue(formatTime, times.end, endTime);
   const schedule =
     startTime && endTime ? (
       <Trans
         t={t}
         i18nKey="journeys.schedule"
-        values={{ start: startTime, end: endTime }}
-        components={{ start: time, end: time }}
+        values={{ start: start.text, end: end.text }}
+        components={{ start: start.element, end: end.element }}
       />
     ) : startTime || endTime ? (
       <Trans
         t={t}
         i18nKey={startTime ? "journeys.departs" : "journeys.arrives"}
-        values={{ time: startTime || endTime }}
-        components={{ time }}
+        values={{ time: startTime ? start.text : end.text }}
+        components={{ time: startTime ? start.element : end.element }}
       />
     ) : (
       t("journeys.timesUnavailable")

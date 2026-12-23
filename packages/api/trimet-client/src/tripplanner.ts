@@ -106,6 +106,11 @@ export interface TripPlannerItinerary {
   id?: string;
   /** A summary of the routes the itinerary uses. `undefined` when omitted. */
   viaRoute?: string;
+  /**
+   * The day the itinerary runs, as the text TriMet returns, such as `"12/23/2026"`. Its times are
+   * on this day in TriMet's time zone. `undefined` when omitted.
+   */
+  date?: string;
   /** The departure time, as the text TriMet returns. `undefined` when omitted. */
   startTime?: string;
   /** The arrival time, as the text TriMet returns. `undefined` when omitted. */
@@ -236,6 +241,7 @@ function parseItinerary(element: Element): TripPlannerItinerary {
   return {
     id: element.getAttribute("id") || undefined,
     viaRoute: element.getAttribute("viaRoute") || undefined,
+    date: timeDistance && text(timeDistance, "date"),
     startTime: timeDistance && text(timeDistance, "startTime"),
     endTime: timeDistance && text(timeDistance, "endTime"),
     duration: timeDistance && numberText(timeDistance, "duration"),

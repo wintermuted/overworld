@@ -12,7 +12,7 @@ const response = `<?xml version="1.0" encoding="UTF-8"?>
   <to><description>Wilsonville WES Station</description><stopId>13070</stopId></to>
   <itineraries count="2">
     <itinerary id="1" viaRoute="MAX">
-      <time-distance><startTime>1:39 PM</startTime><endTime>2:28 PM</endTime><duration>51</duration><numberOfTransfers>1</numberOfTransfers><walkingTime>2</walkingTime></time-distance>
+      <time-distance><date>12/23/2026</date><startTime>1:39 PM</startTime><endTime>2:28 PM</endTime><duration>51</duration><numberOfTransfers>1</numberOfTransfers><walkingTime>2</walkingTime></time-distance>
       <leg id="1.1" mode="Walk" order="start"><time-distance><duration>2</duration><distance>0.06</distance></time-distance><from><description>Gresham City Hall</description></from><to><description>Gresham Central Transit Center</description><stopId>8345</stopId></to></leg>
       <leg id="1.2" mode="Light Rail" order="start" xsi:type="ns:TransitLegType" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ns="urn:trimet"><time-distance><startTime>1:39 PM</startTime><endTime>2:20 PM</endTime></time-distance><from><description>Gresham Central Transit Center</description><stopId>8345</stopId><stopSequence>5</stopSequence></from><to><description>Union Station</description><stopId>8230</stopId></to><route><number>MAX</number><internalNumber>100</internalNumber><name>MAX Blue Line</name><direction>west</direction><block>9006</block></route><direction>west</direction></leg>
       <leg id="1.3" mode="Commuter Rail" order="end"><time-distance><startTime>2:30 PM</startTime><endTime>3:12 PM</endTime><duration>42</duration></time-distance><from><description>Union Station</description><stopId>8230</stopId></from><to><description>Wilsonville WES Station</description><stopId>13070</stopId></to><route><number>WES</number><name>WES to Wilsonville</name></route></leg>
@@ -76,6 +76,7 @@ describe("TriMet trip planner response", () => {
     });
     expect(result.itineraries).toHaveLength(2);
     expect(result.itineraries[0]).toMatchObject({
+      date: "12/23/2026",
       startTime: "1:39 PM",
       endTime: "2:28 PM",
       duration: 51,

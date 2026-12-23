@@ -9,6 +9,8 @@ import {
   TripOptionSummary,
   TripOptionPicker,
 } from "../journeys";
+import { TimeDisplayProvider } from "../TimeDisplay";
+import { storeTimeFormat } from "../timePreferences";
 
 const itinerary: TripPlannerItinerary = {
   partial: true,
@@ -241,5 +243,43 @@ describe("router-free journey presentation", () => {
     );
     expect(screen.getByText("Times unavailable")).toBeInTheDocument();
     expect(screen.getByText("Route details unavailable")).toBeInTheDocument();
+  });
+
+  it("formats planned times with the time display settings and translates travel modes", () => {
+    storeTimeFormat("24h");
+    try {
+      const { container } = render(
+        <TimeDisplayProvider deviceTimeZone="America/Los_Angeles">
+          <ItineraryDetails
+            itinerary={{
+              date: "12/23/2026",
+              startTime: "1:39 PM",
+              endTime: "2:20 PM",
+              partial: false,
+              legs: [
+                {
+                  mode: "Light Rail",
+                  route: { number: "MAX", name: "MAX Blue Line" },
+                  startTime: "1:39 PM",
+                  endTime: "2:20 PM",
+                  partial: false,
+                },
+              ],
+            }}
+            index={0}
+          />
+        </TimeDisplayProvider>,
+      );
+      const leg = container.querySelector(".transit-planner-leg");
+      expect(leg).toHaveTextContent("Light rail · MAX Blue Line");
+      expect(leg).toHaveTextContent("13:39–14:20");
+      expect(
+        [...leg.querySelectorAll('[translate="no"]')].map(
+          (element) => element.textContent,
+        ),
+      ).toEqual(["MAX Blue Line"]);
+    } finally {
+      localStorage.clear();
+    }
   });
 });

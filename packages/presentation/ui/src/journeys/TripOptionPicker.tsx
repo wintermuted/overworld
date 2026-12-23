@@ -2,13 +2,14 @@ import type { TripPlannerItinerary } from "@overworld/trimet-client";
 import { METERS_PER_MILE, useFormatters } from "@overworld/i18n";
 import { Button } from "@wintermuted/ui-react";
 import React from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import {
   PlannerDisclosure,
   TripOptionSummary,
   transferCount,
   type TransitLegColor,
 } from "./ItineraryPresentation";
+import { ItineraryTimeRange } from "./PlannedTime";
 import "./TripOptionPicker.scss";
 
 /** Props for {@link TripOptionPicker}. */
@@ -83,7 +84,6 @@ export function TripOptionPicker({
 }: TripOptionPickerProps) {
   const { t } = useTranslation("ui");
   const { formatDistance, formatNumber } = useFormatters();
-  const time = <span translate="no" />;
   const active = itineraries[selectedIndex];
   return (
     <PlannerDisclosure
@@ -147,12 +147,7 @@ export function TripOptionPicker({
             {active.startTime && active.endTime && (
               <>
                 {" · "}
-                <Trans
-                  t={t}
-                  i18nKey="journeys.timeRange"
-                  values={{ start: active.startTime, end: active.endTime }}
-                  components={{ start: time, end: time }}
-                />
+                <ItineraryTimeRange itinerary={active} />
               </>
             )}
           </h4>
