@@ -32,8 +32,10 @@ or a click elsewhere on the map. When the pinned popover would run off the map,
 the map pans just far enough to show it and its vehicle, and on a map shorter
 than the popover its details scroll. On a phone-width screen the pinned popover is
 a sheet along the bottom of the screen, over the map controls, because the map
-can be too short to hold it. Moving focus out of the sheet closes it, so it
-never hides a focused control.
+can be too short to hold it. When the sheet is shorter than its details, as at
+400% zoom, it scrolls to show the control that has focus, such as **Follow
+trip**. Moving focus out of the sheet closes it, so it never hides a focused
+control.
 
 ## Follow a trip
 
