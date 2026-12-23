@@ -22,6 +22,7 @@ export type {
 } from "./places/SourceProvenancePanel";
 export { DetailHeader } from "./DetailHeader";
 export type { DetailHeaderProps, DetailHeaderBackProps } from "./DetailHeader";
+export { UserText } from "./UserText";
 export { WalkingDistance } from "./WalkingDistance";
 export type {
   WalkingDistanceProps,

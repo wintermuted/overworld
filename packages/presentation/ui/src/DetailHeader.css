@@ -24,6 +24,14 @@
   white-space: nowrap;
 }
 
+/* A data title takes its direction from its own text, so it carries the
+   ellipsis itself: on a right-to-left page a Latin name is cut at its end. */
+.transit-detail-header h3.transit-detail-title-truncated > .user-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .transit-detail-header .transit-detail-subtitle {
   margin: var(--wm-space-1) 0 0;
   color: var(--wm-color-text-muted);

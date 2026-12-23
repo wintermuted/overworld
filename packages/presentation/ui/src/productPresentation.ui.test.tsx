@@ -29,6 +29,25 @@ describe("DetailHeader", () => {
     expect(screen.getByRole("button", { name: "Details" })).toBeInTheDocument();
   });
 
+  it("lets a data title take its direction from its own text", () => {
+    const { rerender } = render(
+      <DetailHeader title="Pioneer Square South" truncateTitle titleIsData />,
+    );
+    const heading = screen.getByRole("heading", {
+      name: "Pioneer Square South",
+    });
+    const name = heading.querySelector(".user-text");
+    expect(name).toHaveTextContent("Pioneer Square South");
+    expect(name).toHaveAttribute("dir", "auto");
+    expect(name).toHaveAttribute("translate", "no");
+    expect(heading).toHaveAttribute("translate", "no");
+
+    rerender(<DetailHeader title="Nearby stops" truncateTitle />);
+    expect(
+      screen.getByRole("heading", { name: "Nearby stops" }).children,
+    ).toHaveLength(0);
+  });
+
   it("uses host-supplied navigation without requiring a router or inventing a destination", () => {
     const { rerender } = render(
       <DetailHeader

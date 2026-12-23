@@ -1,0 +1,11 @@
+/* Text from data (UserText.tsx), whose direction comes from its own text
+   rather than the page's. It lines up with its parent, so a short Latin name
+   in a right-to-left list still sits at the right of its row. Chrome and
+   Safari know match-parent only by its -webkit- name, and Firefox only by
+   match-parent, so each keeps the one it knows. Text too long for its box
+   starts at its own start edge whatever the alignment, so the ellipsis cuts
+   off its end. */
+.user-text {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}

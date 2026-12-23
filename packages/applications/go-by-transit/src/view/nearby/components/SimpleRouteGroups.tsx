@@ -9,6 +9,7 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import FontAwesome from "react-fontawesome";
 import { useFormatters } from "@overworld/i18n";
+import { UserText } from "@overworld/ui";
 import type { TFunction } from "i18next";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -161,9 +162,7 @@ export default function SimpleRouteGroups({
             >
               <FontAwesome name="caret-right" aria-hidden="true" />
               <ExploreRouteBadge route={route} />
-              <span title={routeName} translate="no">
-                {routeName}
-              </span>
+              <UserText title={routeName}>{routeName}</UserText>
             </summary>
             {directions.map((direction) => (
               <details
