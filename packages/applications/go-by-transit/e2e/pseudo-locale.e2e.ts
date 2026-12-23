@@ -342,3 +342,37 @@ for (const locale of LOCALES) {
     expect(await cutOffText(page, ".transit-places-layer-label")).toEqual([]);
   });
 }
+
+// The new collection field's label names it in every language. Check it's
+// visible text that shows in full on a phone, not a placeholder that the field
+// cuts off and that goes away once the user types.
+test.describe("the new collection field on a phone", () => {
+  test.use({
+    viewport: { width: 360, height: 740 },
+    isMobile: true,
+    hasTouch: true,
+  });
+
+  for (const locale of ["en", ...LOCALES]) {
+    test(`has a visible label in ${locale}`, async ({ page }) => {
+      await page.goto(`bookmarks?lng=${locale}`);
+      await ready(page);
+      const form = page.locator(".add-bookmark-section-control");
+      const field = form.getByRole("textbox");
+      await expect(field).toBeVisible();
+      expect(await field.getAttribute("placeholder")).toBeNull();
+      const label = form.locator("label");
+      await expect(label).toBeVisible();
+      expect(
+        await field.evaluate((input: HTMLInputElement) =>
+          Array.from(input.labels ?? [], (each) => each.textContent),
+        ),
+      ).toEqual([await label.textContent()]);
+      expect(
+        await cutOffText(page, ".add-bookmark-section-control label"),
+      ).toEqual([]);
+      if (locale === "en")
+        await expect(label).toHaveText("New collection name");
+    });
+  }
+});

@@ -272,13 +272,13 @@ it("creates, renames, groups and removes a collection through the migrated contr
     </MemoryRouter>,
   );
   await user.type(
-    screen.getByRole("textbox", { name: "Bookmark Section Name" }),
+    screen.getByRole("textbox", { name: "New collection name" }),
     "Commute",
   );
   await user.click(screen.getByRole("button", { name: "Create" }));
   expect(screen.getByRole("heading", { name: "Commute" })).toBeInTheDocument();
   expect(
-    screen.getByRole("textbox", { name: "Bookmark Section Name" }),
+    screen.getByRole("textbox", { name: "New collection name" }),
   ).toHaveValue("");
   await user.click(
     screen.getByRole("button", { name: "Edit bookmark section" }),

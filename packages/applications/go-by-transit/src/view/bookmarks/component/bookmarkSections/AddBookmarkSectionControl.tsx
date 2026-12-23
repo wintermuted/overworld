@@ -1,4 +1,4 @@
-import { Button, Input } from "@wintermuted/ui-react";
+import { Button, FieldGroup, Input } from "@wintermuted/ui-react";
 import { isEmpty } from "lodash";
 import React, { Component } from "react";
 import { withTranslation, type WithTranslation } from "react-i18next";
@@ -81,15 +81,18 @@ class AddBookmarkSectionControl extends Component<Props, State> {
           onSubmit={this.onClickAddBookmark}
         >
           <div className="add-bookmark-name-input-flex-container">
-            <div className="transit-field-row" style={{ marginBottom: "1rem" }}>
-              <Input
-                type="text"
-                aria-label={t("bookmarks.sections.newName")}
-                value={this.state.bookmarkSectionName}
-                placeholder={t("bookmarks.sections.newName")}
-                onChange={this.onChange}
-                className="add-bookmark-name-input"
-              />
+            <div
+              className="transit-field-row add-bookmark-name-row"
+              style={{ marginBottom: "1rem" }}
+            >
+              <FieldGroup label={t("bookmarks.sections.newName")}>
+                <Input
+                  type="text"
+                  value={this.state.bookmarkSectionName}
+                  onChange={this.onChange}
+                  className="add-bookmark-name-input"
+                />
+              </FieldGroup>
               <Button
                 id="button-addon2"
                 variant="primary"

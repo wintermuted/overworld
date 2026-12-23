@@ -11,3 +11,13 @@
   flex: 1;
   min-width: 0;
 }
+
+/* The label sits above the field, so line Create up with the field. */
+.transit-field-row.add-bookmark-name-row {
+  align-items: end;
+}
+
+.add-bookmark-name-row > .wm-field {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
