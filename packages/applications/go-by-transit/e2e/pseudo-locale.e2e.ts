@@ -134,6 +134,50 @@ for (const { name, route } of PAGES) {
   }
 }
 
+// A bookmarked stop's heading names the stop, its direction and how far away
+// it is. Check it's one message, so a translator can reorder it as a whole,
+// with the name and direction isolated so right-to-left text keeps them whole.
+for (const locale of ["en", ...LOCALES]) {
+  test(`a bookmarked stop's heading is one message in ${locale}`, async ({
+    page,
+  }) => {
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        "BOOKMARKS",
+        JSON.stringify({
+          8334: {
+            id: 8334,
+            locid: 8334,
+            desc: "Pioneer Square South MAX Station",
+            dir: "Eastbound",
+            lat: 45.5185,
+            lng: -122.6789,
+          },
+        }),
+      ),
+    );
+    await page.goto(`bookmarks?lng=${locale}`);
+    await ready(page);
+    const heading = page.locator(".stop-info-header h3");
+    const message = heading.locator(".stop-info");
+    await expect(message).toContainText(/\d\s*(?:ft|ƒŧ|ḿ)/u);
+    expect(await heading.textContent()).toBe(
+      `8334${await message.textContent()}`,
+    );
+    const names = await message
+      .locator('bdi[translate="no"]')
+      .allTextContents();
+    expect(names.map((name) => name.replace(/[\u2066-\u2069]/g, ""))).toEqual([
+      "Pioneer Square South MAX Station",
+      "Eastbound",
+    ]);
+    if (locale === "en")
+      await expect(message).toHaveText(
+        /^Pioneer Square South MAX Station – Eastbound · \d+ ft away$/,
+      );
+  });
+}
+
 /** Opens a react-select menu and waits for its first option. */
 async function openOptions(page: Page, input: Locator) {
   await input.click();

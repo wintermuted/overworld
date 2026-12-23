@@ -181,10 +181,15 @@ const nearbyStops = {
     loadFailed: "Unable to load arrivals for stop {{id}}. Please try again.",
     showingLast: "Showing the last received arrivals.",
     tryAgain: "Try again",
-    distance: "{{distance}} away",
     routes: "Routes:",
     details: "Details",
-    heading: "<desc>{{desc}}</desc> - <dir>{{dir}}</dir> -",
+    /**
+     * A stop card's heading: TriMet's name and direction for the stop, such
+     * as "Eastbound", and its distance, such as "0.3 mi".
+     */
+    heading: "<desc>{{desc}}</desc> – <dir>{{dir}}</dir> · {{distance}} away",
+    /** A stop card's heading when TriMet gives the stop no direction. */
+    headingNoDirection: "<desc>{{desc}}</desc> · {{distance}} away",
     routeDescription:
       "<desc>{{desc}}</desc><divider>-</divider><dir>{{dir}}</dir>",
   },
