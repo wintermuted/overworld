@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <!DOCTYPE coverage SYSTEM "http://cobertura.sourceforge.net/xml/coverage-04.dtd">
-<coverage lines-valid="6687" lines-covered="6151" line-rate="0.9198000000000001" branches-valid="6226" branches-covered="5346" branch-rate="0.8586" timestamp="1798004717593" complexity="0" version="0.1">
+<coverage lines-valid="6689" lines-covered="6153" line-rate="0.9198000000000001" branches-valid="6226" branches-covered="5346" branch-rate="0.8586" timestamp="1798035669264" complexity="0" version="0.1">
   <sources>
     <source>/home/runner/work/overworld/overworld</source>
   </sources>
@@ -3556,9 +3556,9 @@
         </class>
       </classes>
     </package>
-    <package name="applications.go-by-transit.src.component.time" line-rate="0.9473" branch-rate="0.5">
+    <package name="applications.go-by-transit.src.component.time" line-rate="0.9523" branch-rate="0.5">
       <classes>
-        <class name="TimeDisplayMenu.tsx" filename="packages/applications/go-by-transit/src/component/time/TimeDisplayMenu.tsx" line-rate="0.9473" branch-rate="0.5">
+        <class name="TimeDisplayMenu.tsx" filename="packages/applications/go-by-transit/src/component/time/TimeDisplayMenu.tsx" line-rate="0.9523" branch-rate="0.5">
           <methods>
             <method name="TimeDisplayMenu" hits="30" signature="()V">
               <lines>
@@ -3595,14 +3595,14 @@
                 <line number="31" hits="19"/>
               </lines>
             </method>
-            <method name="closeOnOutsideClick" hits="1" signature="()V">
+            <method name="closeIfOutside" hits="5" signature="()V">
               <lines>
-                <line number="32" hits="1"/>
+                <line number="32" hits="5"/>
               </lines>
             </method>
             <method name="(anonymous_8)" hits="19" signature="()V">
               <lines>
-                <line number="42" hits="19"/>
+                <line number="45" hits="19"/>
               </lines>
             </method>
           </methods>
@@ -3620,12 +3620,14 @@
             <line number="26" hits="20" branch="true" condition-coverage="50% (1/2)"/>
             <line number="27" hits="20" branch="false"/>
             <line number="31" hits="30" branch="false"/>
-            <line number="33" hits="1" branch="true" condition-coverage="50% (1/2)"/>
+            <line number="33" hits="5" branch="true" condition-coverage="50% (1/2)"/>
             <line number="37" hits="0" branch="false"/>
-            <line number="41" hits="19" branch="false"/>
-            <line number="42" hits="19" branch="false"/>
             <line number="43" hits="19" branch="false"/>
-            <line number="46" hits="30" branch="false"/>
+            <line number="44" hits="19" branch="false"/>
+            <line number="45" hits="19" branch="false"/>
+            <line number="46" hits="19" branch="false"/>
+            <line number="47" hits="19" branch="false"/>
+            <line number="51" hits="30" branch="false"/>
           </lines>
         </class>
       </classes>
@@ -8558,9 +8560,9 @@
                 <line number="286" hits="11"/>
               </lines>
             </method>
-            <method name="(anonymous_20)" hits="10" signature="()V">
+            <method name="(anonymous_20)" hits="11" signature="()V">
               <lines>
-                <line number="290" hits="10"/>
+                <line number="290" hits="11"/>
               </lines>
             </method>
             <method name="routeInfoSearch" hits="53" signature="()V">
@@ -17882,9 +17884,9 @@
                 <line number="240" hits="463"/>
               </lines>
             </method>
-            <method name="(anonymous_28)" hits="44" signature="()V">
+            <method name="(anonymous_28)" hits="46" signature="()V">
               <lines>
-                <line number="259" hits="44"/>
+                <line number="259" hits="46"/>
               </lines>
             </method>
             <method name="(anonymous_29)" hits="291" signature="()V">
@@ -18002,7 +18004,7 @@
             <line number="242" hits="463" branch="true" condition-coverage="100% (2/2)"/>
             <line number="243" hits="463" branch="true" condition-coverage="100% (2/2)"/>
             <line number="248" hits="463" branch="false"/>
-            <line number="259" hits="44" branch="false"/>
+            <line number="259" hits="46" branch="false"/>
             <line number="262" hits="291" branch="false"/>
             <line number="263" hits="291" branch="true" condition-coverage="100% (2/2)"/>
             <line number="267" hits="6" branch="false"/>
