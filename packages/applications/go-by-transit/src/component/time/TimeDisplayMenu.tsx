@@ -6,8 +6,8 @@ import { TimeDisplaySettings, useTimeDisplay } from "@overworld/ui";
 
 /**
  * Shows the current time, updated every 30 seconds, as a menu button that
- * opens the time display settings. The menu closes on navigation and on clicks
- * outside it.
+ * opens the time display settings. The menu closes on navigation, on clicks
+ * outside it, and when focus moves outside it.
  */
 export default function TimeDisplayMenu() {
   const { t } = useTranslation();
@@ -29,7 +29,7 @@ export default function TimeDisplayMenu() {
   }, [pathname]);
 
   useEffect(() => {
-    function closeOnOutsideClick(event: PointerEvent) {
+    function closeIfOutside(event: Event) {
       if (
         menuRef.current?.open &&
         !menuRef.current.contains(event.target as Node)
@@ -38,9 +38,14 @@ export default function TimeDisplayMenu() {
       }
     }
 
-    document.addEventListener("pointerdown", closeOnOutsideClick);
-    return () =>
-      document.removeEventListener("pointerdown", closeOnOutsideClick);
+    // Closing on focus too keeps the menu from covering the control that
+    // Tab or Shift+Tab moves to.
+    document.addEventListener("pointerdown", closeIfOutside);
+    document.addEventListener("focusin", closeIfOutside);
+    return () => {
+      document.removeEventListener("pointerdown", closeIfOutside);
+      document.removeEventListener("focusin", closeIfOutside);
+    };
   }, []);
 
   return (
