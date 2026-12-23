@@ -1,4 +1,5 @@
 import { Card, CardBody, CardText, CardTitle } from "@wintermuted/ui-react";
+import { UserText } from "@overworld/ui";
 import cx from "classnames";
 import { get, isEmpty } from "lodash";
 import React from "react";
@@ -114,7 +115,9 @@ export default function RouteListItem({ route }: { route: TrimetRoute }) {
             </NavLink>
             {route.route}
           </CardTitle>
-          <CardText translate="no">{route.desc}</CardText>
+          <CardText>
+            <UserText>{route.desc}</UserText>
+          </CardText>
         </CardBody>
       </Card>
     </div>

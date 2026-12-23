@@ -57,6 +57,11 @@ it("sorts and limits arrivals, expands and collapses, and uses injected presenta
     "Arrival 4",
     "Arrival 5",
   ]);
+  // A sign such as "15 To Gateway TC" keeps its own direction.
+  expect(container.querySelector(".short-sign > .user-text")).toHaveAttribute(
+    "dir",
+    "auto",
+  );
   expect(
     screen.getAllByRole("link", { name: "Test route" })[0],
   ).toHaveAttribute("href", "/routes/15");

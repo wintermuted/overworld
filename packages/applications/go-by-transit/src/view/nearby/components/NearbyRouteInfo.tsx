@@ -1,4 +1,5 @@
 import { Button } from "@wintermuted/ui-react";
+import { UserText } from "@overworld/ui";
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import FontAwesome from "react-fontawesome";
@@ -150,7 +151,7 @@ export default function NearbyRouteInfo({
             >
               <summary>
                 <FontAwesome name="caret-right" aria-hidden="true" />
-                <span translate="no">{direction.desc}</span>
+                <UserText>{direction.desc}</UserText>
               </summary>
               <ol className="transit-route-info-stops">
                 {direction.stop.map((stop) => (

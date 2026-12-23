@@ -1,5 +1,6 @@
 import { Button, FieldGroup } from "@wintermuted/ui-react";
 import React, { useCallback, useEffect, useState } from "react";
+import { UserText } from "@overworld/ui";
 import { Trans, useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
 import { getRouteByIdAndDirection } from "../../../api/trimet/routeConfig";
@@ -311,7 +312,7 @@ export default function NearbyDirections({
               components={{ data: <span translate="no" /> }}
             />
           ) : (
-            <span translate="no">{state.directionName}</span>
+            <UserText>{state.directionName}</UserText>
           )
         }
         backTo={backTo}

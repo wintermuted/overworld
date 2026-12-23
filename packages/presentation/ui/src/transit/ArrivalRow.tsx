@@ -4,6 +4,7 @@ import type { TrimetRoute } from "@overworld/trimet-client";
 import OnTimeIndicator from "../arrivalIndicator/OnTimeIndicator";
 import TimeToArrivalIndicator from "../arrivalIndicator/TimeToArrivalIndicator";
 import { useTimeDisplay } from "../TimeDisplay";
+import { UserText } from "../UserText";
 import "./Arrivals.css";
 
 /** Props for {@link ArrivalRow}. */
@@ -54,8 +55,8 @@ export default function ArrivalRow({
       <td className="route-indicator-column">
         {renderRouteIndicator(routeId, route)}
       </td>
-      <td className="short-sign" translate="no">
-        {shortSign}
+      <td className="short-sign">
+        <UserText>{shortSign}</UserText>
       </td>
       <td>
         <TimeToArrivalIndicator estimated={estimated} now={now} />
