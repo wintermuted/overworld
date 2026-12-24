@@ -34,30 +34,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">97.19% </span>
+                <span class="strong">93.93% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>208/214</span>
+                <span class='fraction'>217/231</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">88.8% </span>
+                <span class="strong">83.78% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>119/134</span>
+                <span class='fraction'>124/148</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>25/25</span>
+                <span class='fraction'>26/26</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">100% </span>
+                <span class="strong">97.11% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>194/194</span>
+                <span class='fraction'>202/208</span>
             </div>
         
             
@@ -488,7 +488,32 @@
 <a name='L412'></a><a href='#L412'>412</a>
 <a name='L413'></a><a href='#L413'>413</a>
 <a name='L414'></a><a href='#L414'>414</a>
-<a name='L415'></a><a href='#L415'>415</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L415'></a><a href='#L415'>415</a>
+<a name='L416'></a><a href='#L416'>416</a>
+<a name='L417'></a><a href='#L417'>417</a>
+<a name='L418'></a><a href='#L418'>418</a>
+<a name='L419'></a><a href='#L419'>419</a>
+<a name='L420'></a><a href='#L420'>420</a>
+<a name='L421'></a><a href='#L421'>421</a>
+<a name='L422'></a><a href='#L422'>422</a>
+<a name='L423'></a><a href='#L423'>423</a>
+<a name='L424'></a><a href='#L424'>424</a>
+<a name='L425'></a><a href='#L425'>425</a>
+<a name='L426'></a><a href='#L426'>426</a>
+<a name='L427'></a><a href='#L427'>427</a>
+<a name='L428'></a><a href='#L428'>428</a>
+<a name='L429'></a><a href='#L429'>429</a>
+<a name='L430'></a><a href='#L430'>430</a>
+<a name='L431'></a><a href='#L431'>431</a>
+<a name='L432'></a><a href='#L432'>432</a>
+<a name='L433'></a><a href='#L433'>433</a>
+<a name='L434'></a><a href='#L434'>434</a>
+<a name='L435'></a><a href='#L435'>435</a>
+<a name='L436'></a><a href='#L436'>436</a>
+<a name='L437'></a><a href='#L437'>437</a>
+<a name='L438'></a><a href='#L438'>438</a>
+<a name='L439'></a><a href='#L439'>439</a>
+<a name='L440'></a><a href='#L440'>440</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -688,6 +713,31 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1097,11 +1147,36 @@ export function createVehicleTooltips(
         const replacement =
           focusedControl === followSelector &amp;&amp;
           next.querySelector&lt;HTMLButtonElement&gt;(`${followSelector}:enabled`);
-        (
-          replacement || popupElement.querySelector&lt;HTMLElement&gt;(closeSelector)
-        )?.focus({ preventScroll: true });
+        focusInDetails(
+          replacement || popupElement.querySelector&lt;HTMLElement&gt;(closeSelector),
+        );
       }
     }
+  }
+&nbsp;
+  // Focus a control in the details without scrolling, so the map doesn't
+  // move. Where the stylesheet shows the details as a sheet fixed to the
+  // screen, the sheet scrolls instead, so the control and its focus outline
+  // are in view.
+  function focusInDetails(control: HTMLElement | null | undefined) {
+    if (!control) return;
+    control.focus({ preventScroll: true });
+    <span class="missing-if-branch" title="else path not taken" >E</span>if (!popupElement || getComputedStyle(popupElement).position !== "fixed")
+      return;
+    const sheet = <span class="cstat-no" title="statement not covered" >control.closest&lt;HTMLElement&gt;(".mapboxgl-popup-content");</span>
+<span class="cstat-no" title="statement not covered" >    if (!sheet) <span class="cstat-no" title="statement not covered" >return;</span></span>
+    const { outlineStyle, outlineWidth, outlineOffset } =
+<span class="cstat-no" title="statement not covered" >      getComputedStyle(control);</span>
+    const ring =
+<span class="cstat-no" title="statement not covered" >      outlineStyle === "none"</span>
+        ? 0
+        : parseFloat(outlineWidth) + Math.max(0, parseFloat(outlineOffset));
+    const top = sheet.getBoundingClientRect().top + sheet.clientTop;
+    const bottom = Math.min(top + sheet.clientHeight, innerHeight);
+    const box = control.getBoundingClientRect();
+    if (box.bottom + ring &gt; bottom)
+<span class="cstat-no" title="statement not covered" >      sheet.scrollTop += box.bottom + ring - bottom;</span>
+    else <span class="cstat-no" title="statement not covered" >if (box.top - ring &lt; top) <span class="cstat-no" title="statement not covered" >sheet.scrollTop -= top - box.top + ring;</span></span>
   }
 &nbsp;
   function hide() {
@@ -1234,10 +1309,10 @@ export function createVehicleTooltips(
 &nbsp;
   function focusDetails(opener: HTMLElement) {
     returnFocus = opener;
-    (
+    focusInDetails(
       popupElement?.querySelector&lt;HTMLElement&gt;(`${followSelector}:enabled`) ||
-      popupElement?.querySelector&lt;HTMLElement&gt;(closeSelector)
-    )?.focus({ preventScroll: true });
+        popupElement?.querySelector&lt;HTMLElement&gt;(closeSelector),
+    );
   }
 &nbsp;
   function escape(event: KeyboardEvent) {
@@ -1323,7 +1398,7 @@ export function createVehicleTooltips(
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-23T21:54:44.815Z
+                at 2026-12-24T02:00:47.362Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
