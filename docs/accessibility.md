@@ -110,6 +110,17 @@ stubs don't load map tiles, so it lays the attribution's box over black and
 over white and checks that its text, and its links before and while hovered,
 are at least 4.5:1 against both, and that the links are underlined.
 
+### Selected and focused tabs
+
+`selected-cues.spec.ts` checks the tab bars outside ui-theme's Tabs, on the
+Lines page, Nearby and the stop page, and the route filters on a Nearby stop.
+The selected tab has a bar along its bottom edge, at least 3:1 against its
+fill at rest and while hovered, and the other tabs have none. A tab with
+keyboard focus has a solid outline at least 2 px wide and 3:1 against the
+tab, drawn inside the tab bar, which clips anything outside it, and focus
+thickens the selected tab's bar. A picked route filter has a check mark at
+least 3:1 against its fill.
+
 ### Short windows
 
 `short-viewport.spec.ts` loads every page at 320×256 CSS pixels, a 1280×1024
