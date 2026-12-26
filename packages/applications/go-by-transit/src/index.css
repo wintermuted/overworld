@@ -135,8 +135,13 @@
   white-space: nowrap;
 }
 
+/*
+ * Map popups sit over the map, so they use the opaque surface: through the
+ * see-through one the map tints them, and muted text such as the vehicle
+ * details' labels falls below 4.5:1 (WCAG 1.4.3).
+ */
 .mapboxgl-popup .mapboxgl-popup-content {
-  background: var(--wm-color-surface);
+  background: var(--wm-color-surface-solid);
   color: var(--wm-color-text);
   border-radius: var(--wm-radius-base);
   box-shadow: 0 2px 8px rgb(0 0 0 / 25%);
@@ -161,7 +166,7 @@
     .mapboxgl-popup-anchor-top-right
   )
   .mapboxgl-popup-tip {
-  border-bottom-color: var(--wm-color-surface);
+  border-bottom-color: var(--wm-color-surface-solid);
 }
 
 .mapboxgl-popup:is(
@@ -170,7 +175,7 @@
     .mapboxgl-popup-anchor-bottom-right
   )
   .mapboxgl-popup-tip {
-  border-top-color: var(--wm-color-surface);
+  border-top-color: var(--wm-color-surface-solid);
 }
 
 /*
@@ -179,12 +184,12 @@
  */
 .mapboxgl-popup.mapboxgl-popup-anchor-left .mapboxgl-popup-tip {
   /* stylelint-disable-next-line property-disallowed-list -- Mapbox's popup tip doesn't mirror. */
-  border-right-color: var(--wm-color-surface);
+  border-right-color: var(--wm-color-surface-solid);
 }
 
 .mapboxgl-popup.mapboxgl-popup-anchor-right .mapboxgl-popup-tip {
   /* stylelint-disable-next-line property-disallowed-list -- Mapbox's popup tip doesn't mirror. */
-  border-left-color: var(--wm-color-surface);
+  border-left-color: var(--wm-color-surface-solid);
 }
 
 @media (min-width: 768px) {

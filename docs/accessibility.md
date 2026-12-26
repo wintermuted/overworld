@@ -112,6 +112,13 @@ scroll sideways, and the Nearby map is at least half the window tall. The
 pseudo-locale check runs the same test on the stop page and Nearby in `en-XA`
 and `en-Arab`, whose longer text makes the header taller.
 
+### Map popups
+
+`map-popups.spec.ts` opens the vehicle details, the Board at popup and a stop
+popup. The stubs don't load map tiles, so it lays each popup's background over
+black and over white, and checks that all of its text, apart from text on a
+background of its own such as a button's, is at least 4.5:1 against both.
+
 ### Narrow windows
 
 `narrow-map.spec.ts` loads each Nearby view on 360×740 and 390×844 phones and

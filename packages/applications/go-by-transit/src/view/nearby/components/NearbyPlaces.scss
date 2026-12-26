@@ -334,7 +334,7 @@
 .transit-place-hover-popup {
   pointer-events: none;
   .mapboxgl-popup-content {
-    background: var(--wm-color-surface);
+    background: var(--wm-color-surface-solid);
     color: var(--wm-color-text);
     padding: var(--wm-space-3);
     font: 0.875rem/1.5 var(--wm-font-family, sans-serif);
@@ -344,20 +344,20 @@
     }
   }
   &.mapboxgl-popup-anchor-top .mapboxgl-popup-tip {
-    border-bottom-color: var(--wm-color-surface);
+    border-bottom-color: var(--wm-color-surface-solid);
   }
   &.mapboxgl-popup-anchor-bottom .mapboxgl-popup-tip {
-    border-top-color: var(--wm-color-surface);
+    border-top-color: var(--wm-color-surface-solid);
   }
   // Mapbox names popup anchors by physical side and draws the tip with that
   // side's border in either text direction, so these recolor the same border.
   &.mapboxgl-popup-anchor-left .mapboxgl-popup-tip {
     // stylelint-disable-next-line property-disallowed-list -- Mapbox's popup tip doesn't mirror.
-    border-right-color: var(--wm-color-surface);
+    border-right-color: var(--wm-color-surface-solid);
   }
   &.mapboxgl-popup-anchor-right .mapboxgl-popup-tip {
     // stylelint-disable-next-line property-disallowed-list -- Mapbox's popup tip doesn't mirror.
-    border-left-color: var(--wm-color-surface);
+    border-left-color: var(--wm-color-surface-solid);
   }
 }
 .transit-place-destination-marker {
