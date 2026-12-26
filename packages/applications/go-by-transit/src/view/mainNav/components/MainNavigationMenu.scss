@@ -106,17 +106,6 @@
   outline-offset: 2px;
 }
 
-// ui-theme 1.0.3's field border is under 3:1 against the menu. These are the
-// values wintermuted/wintermuted-ui#188 gives it; remove them once overworld
-// uses a ui-theme release that includes that change (#1142).
-.transit-time-settings {
-  --wm-color-border-strong: #888;
-}
-
-[data-theme="dark"] .transit-time-settings {
-  --wm-color-border-strong: #6c6c6c;
-}
-
 .transit-time-menu {
   position: relative;
   order: 3;
