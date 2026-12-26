@@ -282,7 +282,21 @@
 <a name='L206'></a><a href='#L206'>206</a>
 <a name='L207'></a><a href='#L207'>207</a>
 <a name='L208'></a><a href='#L208'>208</a>
-<a name='L209'></a><a href='#L209'>209</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L209'></a><a href='#L209'>209</a>
+<a name='L210'></a><a href='#L210'>210</a>
+<a name='L211'></a><a href='#L211'>211</a>
+<a name='L212'></a><a href='#L212'>212</a>
+<a name='L213'></a><a href='#L213'>213</a>
+<a name='L214'></a><a href='#L214'>214</a>
+<a name='L215'></a><a href='#L215'>215</a>
+<a name='L216'></a><a href='#L216'>216</a>
+<a name='L217'></a><a href='#L217'>217</a>
+<a name='L218'></a><a href='#L218'>218</a>
+<a name='L219'></a><a href='#L219'>219</a>
+<a name='L220'></a><a href='#L220'>220</a>
+<a name='L221'></a><a href='#L221'>221</a>
+<a name='L222'></a><a href='#L222'>222</a>
+<a name='L223'></a><a href='#L223'>223</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -323,6 +337,20 @@
 <span class="cline-any cline-yes">214x</span>
 <span class="cline-any cline-yes">214x</span>
 <span class="cline-any cline-yes">214x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -536,7 +564,9 @@ export default function PlaceCategoryNotes({ place }: Props) {
         category,
       ) &amp;&amp; (
         &lt;section aria-label={t("nearbyPlaces.details.amenity.label")}&gt;
-          &lt;h3&gt;{t("nearbyPlaces.details.amenity.title")}&lt;/h3&gt;
+          &lt;h4 className="transit-h3-style"&gt;
+            {t("nearbyPlaces.details.amenity.title")}
+          &lt;/h4&gt;
           &lt;p&gt;
             {place.amenityStyle || place.amenityType ? (
               &lt;span translate="no"&gt;
@@ -560,7 +590,9 @@ export default function PlaceCategoryNotes({ place }: Props) {
       )}
       {category === "reuse-repair" &amp;&amp; (
         &lt;section aria-label={t("nearbyPlaces.details.reuse.label")}&gt;
-          &lt;h3&gt;{t("nearbyPlaces.details.reuse.title")}&lt;/h3&gt;
+          &lt;h4 className="transit-h3-style"&gt;
+            {t("nearbyPlaces.details.reuse.title")}
+          &lt;/h4&gt;
           {place.reuseServices &amp;&amp; &lt;p translate="no"&gt;{place.reuseServices}&lt;/p&gt;}
           {place.reuseItems &amp;&amp; (
             &lt;SourceField label={t("nearbyPlaces.details.reuse.items")}&gt;
@@ -572,7 +604,9 @@ export default function PlaceCategoryNotes({ place }: Props) {
       )}
       {category === "csa-pickup" &amp;&amp; (
         &lt;section aria-label={t("nearbyPlaces.details.csa.label")}&gt;
-          &lt;h3&gt;{t("nearbyPlaces.details.csa.title")}&lt;/h3&gt;
+          &lt;h4 className="transit-h3-style"&gt;
+            {t("nearbyPlaces.details.csa.title")}
+          &lt;/h4&gt;
           {place.pickupSeason &amp;&amp; (
             &lt;SourceField label={t("nearbyPlaces.details.csa.season")}&gt;
               {place.pickupSeason}
@@ -588,7 +622,9 @@ export default function PlaceCategoryNotes({ place }: Props) {
       )}
       {category === "bicycle-parking" &amp;&amp; (
         &lt;section aria-label={t("nearbyPlaces.details.bike.label")}&gt;
-          &lt;h3&gt;{t("nearbyPlaces.details.bike.title")}&lt;/h3&gt;
+          &lt;h4 className="transit-h3-style"&gt;
+            {t("nearbyPlaces.details.bike.title")}
+          &lt;/h4&gt;
           &lt;p&gt;
             &lt;strong&gt;{t("nearbyPlaces.details.bike.capacity")}&lt;/strong&gt;{" "}
             {place.bikeSpaces === undefined
@@ -610,7 +646,9 @@ export default function PlaceCategoryNotes({ place }: Props) {
       )}
       {category === "public-restroom" &amp;&amp; (
         &lt;section aria-label={t("nearbyPlaces.details.restroom.label")}&gt;
-          &lt;h3&gt;{t("nearbyPlaces.details.restroom.title")}&lt;/h3&gt;
+          &lt;h4 className="transit-h3-style"&gt;
+            {t("nearbyPlaces.details.restroom.title")}
+          &lt;/h4&gt;
           &lt;p&gt;
             &lt;strong&gt;{t("nearbyPlaces.details.restroom.status")}&lt;/strong&gt;{" "}
             {place.restroomStatus === "listed-24-7"
@@ -648,7 +686,9 @@ export default function PlaceCategoryNotes({ place }: Props) {
       )}
       {CULTURE_PLACE_CATEGORIES.includes(category) &amp;&amp; (
         &lt;section aria-label={t("nearbyPlaces.details.culture.label")}&gt;
-          &lt;h3&gt;{t("nearbyPlaces.details.culture.title")}&lt;/h3&gt;
+          &lt;h4 className="transit-h3-style"&gt;
+            {t("nearbyPlaces.details.culture.title")}
+          &lt;/h4&gt;
           &lt;p&gt;{t("nearbyPlaces.details.culture.note")}&lt;/p&gt;
         &lt;/section&gt;
       )}
@@ -676,7 +716,9 @@ export default function PlaceCategoryNotes({ place }: Props) {
       )}
       {category === "farmers-market" &amp;&amp; (
         &lt;section aria-label={t("nearbyPlaces.details.market.label")}&gt;
-          &lt;h3&gt;{t("nearbyPlaces.details.market.title")}&lt;/h3&gt;
+          &lt;h4 className="transit-h3-style"&gt;
+            {t("nearbyPlaces.details.market.title")}
+          &lt;/h4&gt;
           &lt;p&gt;{t("nearbyPlaces.details.market.note")}&lt;/p&gt;
           {place.marketDays &amp;&amp; (
             &lt;SourceField label={t("nearbyPlaces.details.market.days")}&gt;
@@ -705,7 +747,7 @@ export default function PlaceCategoryNotes({ place }: Props) {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-26T13:58:15.219Z
+                at 2026-12-26T14:13:40.430Z
             </div>
         <script src="../../../../../../prettify.js"></script>
         <script>
