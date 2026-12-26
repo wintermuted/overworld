@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <!DOCTYPE coverage SYSTEM "http://cobertura.sourceforge.net/xml/coverage-04.dtd">
-<coverage lines-valid="7198" lines-covered="6567" line-rate="0.9123" branches-valid="6717" branches-covered="5694" branch-rate="0.8476" timestamp="1798309878616" complexity="0" version="0.1">
+<coverage lines-valid="7200" lines-covered="6569" line-rate="0.9123" branches-valid="6719" branches-covered="5696" branch-rate="0.8477" timestamp="1798316767199" complexity="0" version="0.1">
   <sources>
     <source>/home/runner/work/overworld/overworld</source>
   </sources>
@@ -12550,7 +12550,7 @@
         </class>
       </classes>
     </package>
-    <package name="applications.go-by-transit.src.view.stop.component" line-rate="0.855" branch-rate="0.5555">
+    <package name="applications.go-by-transit.src.view.stop.component" line-rate="0.8591" branch-rate="0.5789">
       <classes>
         <class name="StopLocationArrivalRow.tsx" filename="packages/applications/go-by-transit/src/view/stop/component/StopLocationArrivalRow.tsx" line-rate="0.75" branch-rate="0.5">
           <methods>
@@ -12625,9 +12625,14 @@
                 <line number="20" hits="3"/>
               </lines>
             </method>
-            <method name="(anonymous_1)" hits="6" signature="()V">
+            <method name="(anonymous_1)" hits="9" signature="()V">
               <lines>
-                <line number="34" hits="6"/>
+                <line number="23" hits="9"/>
+              </lines>
+            </method>
+            <method name="(anonymous_2)" hits="6" signature="()V">
+              <lines>
+                <line number="36" hits="6"/>
               </lines>
             </method>
           </methods>
@@ -12635,7 +12640,9 @@
             <line number="21" hits="3" branch="false"/>
             <line number="22" hits="3" branch="false"/>
             <line number="23" hits="3" branch="false"/>
-            <line number="35" hits="6" branch="false"/>
+            <line number="24" hits="9" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="25" hits="3" branch="false"/>
+            <line number="37" hits="6" branch="false"/>
           </lines>
         </class>
         <class name="StopLocationHeader.tsx" filename="packages/applications/go-by-transit/src/view/stop/component/StopLocationHeader.tsx" line-rate="0.75" branch-rate="0.5">
