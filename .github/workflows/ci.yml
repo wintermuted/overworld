@@ -54,6 +54,17 @@ jobs:
   accessibility:
     name: Page axe checks
     runs-on: ubuntu-latest
+    # The page checks take about 9 minutes; this ends a stalled run instead of GitHub's 6-hour default.
+    timeout-minutes: 30
+    # The browser jobs run in the Playwright image for the lockfile's @playwright/test version, which
+    # already has Chromium and its system libraries, so nothing installs through apt, which has
+    # stalled until the job limit. Update the tag in the pull request that updates Playwright; the
+    # image check below and tools/playwright-image.test.mjs fail until they match. --user 1001 runs
+    # the steps as the runner's user, so the checkout and caches stay writable, and --ipc=host gives
+    # Chromium enough shared memory.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      options: --user 1001 --ipc=host
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -67,8 +78,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Check the image has the lockfile's Playwright
+        run: node scripts/playwright-image.mjs
 
       - name: Check every page against WCAG 2.2 AA with axe
         id: page-scans
@@ -105,6 +116,12 @@ jobs:
   internationalization:
     name: Pseudo-locale page checks
     runs-on: ubuntu-latest
+    # About 3 minutes; this ends a stalled run instead of GitHub's 6-hour default.
+    timeout-minutes: 15
+    # The Playwright image, as in the accessibility job.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      options: --user 1001 --ipc=host
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -118,8 +135,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Check the image has the lockfile's Playwright
+        run: node scripts/playwright-image.mjs
 
       - name: Check every page in the en-XA and en-Arab pseudo-locales
         run: npm run test:pseudo-locale
@@ -146,6 +163,12 @@ jobs:
   storybook:
     name: Storybook
     runs-on: ubuntu-latest
+    # About a minute; this ends a stalled run instead of GitHub's 6-hour default.
+    timeout-minutes: 15
+    # The Playwright image, as in the accessibility job.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      options: --user 1001 --ipc=host
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -158,6 +181,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Check the image has the lockfile's Playwright
+        run: node scripts/playwright-image.mjs
 
       - name: Validate assertion dependency tree
         run: npm ls @testing-library/jest-dom --all
@@ -174,9 +200,6 @@ jobs:
           name: storybook
           path: packages/presentation/storybook/storybook-static/
           if-no-files-found: error
-
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
 
       - name: Test stories (play functions and WCAG 2.2 AA axe checks)
         run: npm run test:storybook
