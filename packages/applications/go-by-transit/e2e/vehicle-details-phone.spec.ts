@@ -19,12 +19,12 @@ test("a phone can see and tap Follow trip in the vehicle details", async ({
   const follow = await openVehicleDetails(page, "en");
 
   await expect(follow).toBeInViewport({ ratio: 1 });
-  expect(await isUncovered(follow)).toBe(true);
+  await expect.poll(() => isUncovered(follow)).toBe(true);
   const close = page.locator(
     ".transit-vehicle-popup .mapboxgl-popup-close-button",
   );
   await expect(close).toBeVisible();
-  expect(await isUncovered(close)).toBe(true);
+  await expect.poll(() => isUncovered(close)).toBe(true);
 
   await follow.tap();
   await expect(

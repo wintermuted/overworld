@@ -372,7 +372,7 @@ test.describe("on a phone", () => {
     }) => {
       const follow = await openVehicleDetails(page, locale);
       await expect(follow).toBeInViewport({ ratio: 1 });
-      expect(await isUncovered(follow)).toBe(true);
+      await expect.poll(() => isUncovered(follow)).toBe(true);
       const popup = page.locator(".transit-vehicle-popup");
       const close = popup.locator(".mapboxgl-popup-close-button");
       await expect(close).toBeVisible();

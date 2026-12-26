@@ -4,6 +4,10 @@ import { STATES } from "./states";
 /**
  * Returns whether the element at the middle of `control` is the control or
  * inside it, so nothing covers it.
+ *
+ * @returns `false` if a vehicle refresh replaces the details between finding
+ *   `control` and measuring it. Check it with `expect.poll`, which finds the
+ *   control again on each try.
  */
 export function isUncovered(control: Locator) {
   return control.evaluate((element) => {
