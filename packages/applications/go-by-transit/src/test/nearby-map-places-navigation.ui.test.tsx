@@ -124,7 +124,6 @@ describe("Nearby Places header navigation and direct links", () => {
       sourceUrl: "https://www.portlandmaps.com/",
       license: "PDDL-1.0",
       licenseUrl: "https://opendatacommons.org/licenses/pddl/1-0/",
-      coverage: "Test",
       places: [place],
     };
     vi.spyOn(placesApi, "usePlaceCatalog").mockReturnValue({
@@ -334,7 +333,6 @@ describe("Nearby Places header navigation and direct links", () => {
         sourceUrl: place.sourceUrl,
         license: "Test",
         licenseUrl: place.sourceUrl,
-        coverage: "Test",
         places: [place],
       };
       vi.spyOn(placesApi, "usePlaceCatalog").mockReturnValue({
@@ -416,7 +414,6 @@ describe("Nearby Places header navigation and direct links", () => {
       sourceUrl: "https://www.portlandmaps.com/",
       license: "Test",
       licenseUrl: "https://www.portlandmaps.com/",
-      coverage: "Test",
       places: [],
     };
     catalog.mockReturnValue({

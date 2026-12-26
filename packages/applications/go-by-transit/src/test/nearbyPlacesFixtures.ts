@@ -141,7 +141,6 @@ export const snapshot: PlaceSnapshot = {
   sourceUrl: "https://www.portlandmaps.com/",
   license: "PDDL-1.0",
   licenseUrl: "https://opendatacommons.org/licenses/pddl/1-0/",
-  coverage: "Test parks",
   places: [park],
 };
 /** A neighborhood boundary snapshot with one area, from the same source as {@link snapshot}. */
@@ -153,7 +152,6 @@ export const neighborhoodSnapshot: NeighborhoodSnapshot = {
   sourceUrl: snapshot.sourceUrl,
   license: snapshot.license,
   licenseUrl: snapshot.licenseUrl,
-  coverage: "Neighborhood bylaw boundaries, including shared areas",
   features: [
     {
       type: "Feature",

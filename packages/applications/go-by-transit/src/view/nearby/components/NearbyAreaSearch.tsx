@@ -12,6 +12,7 @@ import {
   type StopCatalogStop,
 } from "../../../api/trimet/stopCatalog";
 import { placeCategoryName } from "../util/placeLabels";
+import { placeName } from "../util/placeDataLabels";
 import type { Location } from "../../../api/trimet/interfaces/types";
 import PlacesLoadStatus, { placeSourceIssues } from "./PlacesLoadStatus";
 import type { NearbySearchPoint } from "./useNearbyLocation";
@@ -241,10 +242,15 @@ function NearbyAreaSearchForm({
               <button
                 type="button"
                 onClick={() =>
-                  onChoose({ name: place.name, coordinates: place.coordinates })
+                  onChoose({
+                    name: placeName(t, place),
+                    coordinates: place.coordinates,
+                  })
                 }
               >
-                <span translate="no">{place.name}</span>
+                <span translate={place.name ? "no" : undefined}>
+                  {placeName(t, place)}
+                </span>
                 <small>
                   {placeCategoryName(t, place.category)}
                   {place.address && (

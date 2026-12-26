@@ -54,7 +54,6 @@ export type LineOverlaySnapshot = FeatureCollection<
     | "sourceUrl"
     | "license"
     | "licenseUrl"
-    | "coverage"
   > & { category: LineOverlayCategory };
 /** The loading state of a line overlay, returned by {@link useLineOverlay}. */
 export interface LineOverlayState {
@@ -122,7 +121,6 @@ export function parseLineOverlaySnapshot(
     !safePlaceUrl(value.sourceUrl) ||
     typeof value.license !== "string" ||
     !safePlaceUrl(value.licenseUrl) ||
-    typeof value.coverage !== "string" ||
     !Array.isArray(value.features) ||
     !value.features.length ||
     !value.features.every(
@@ -154,7 +152,6 @@ export function parseLineOverlaySnapshot(
     sourceUrl: value.sourceUrl,
     license: value.license,
     licenseUrl: value.licenseUrl,
-    coverage: value.coverage,
     features: value.features as LineOverlaySnapshot["features"],
   };
 }

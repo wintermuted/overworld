@@ -71,6 +71,7 @@ const en = {
     cluster_other: "{{count, number}} places",
     clusterHint: "Click to explore these places.",
     placeHint: "Click for details and trip planning.",
+    ramp: "Ramp:",
     caution: {
       farmersMarket: "Schedules may be outdated; check before visiting.",
       communityGarden: "Plot access may require registration.",

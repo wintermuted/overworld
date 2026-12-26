@@ -7,6 +7,7 @@ import {
   TripOptionPicker,
 } from "@overworld/ui/journeys";
 import { endpointLabel } from "@overworld/journeys";
+import { placeName } from "../nearby/util/placeDataLabels";
 import { Button } from "@wintermuted/ui-react";
 import type { TripPlannerProps } from "./TripPlannerModel";
 import type { TripPlannerState } from "./useTripPlannerState";
@@ -65,8 +66,14 @@ export default function TripPlannerResults({
                   to: <span translate="no" />,
                 }}
                 values={{
-                  from: endpointLabel(plannedSearch.from, response?.from),
-                  to: endpointLabel(plannedSearch.to, response?.to),
+                  from: endpointLabel(
+                    plannedSearch.from,
+                    response?.from,
+                    (place) => placeName(t, place),
+                  ),
+                  to: endpointLabel(plannedSearch.to, response?.to, (place) =>
+                    placeName(t, place),
+                  ),
                 }}
               />
             </p>

@@ -9,6 +9,7 @@ import { savedPlacesErrorText } from "../../../i18n/errorText";
 import PlacesLoadStatus from "../../nearby/components/PlacesLoadStatus";
 import { placeIconDefinition } from "../../nearby/util/mapbox/placeIcons";
 import { placeCategoryName } from "../../nearby/util/placeLabels";
+import { placeName } from "../../nearby/util/placeDataLabels";
 
 /**
  * Shows the places the user has saved, sorted by name, with links to their
@@ -17,10 +18,13 @@ import { placeCategoryName } from "../../nearby/util/placeLabels";
 export default function BookmarkedPlaces() {
   const { t } = useTranslation();
   const { saved, errorCode, remove, retry } = useSavedPlaces();
-  const places = Object.entries(saved).sort(
-    ([aId, aName], [bId, bName]) =>
-      aName.localeCompare(bName) || aId.localeCompare(bId),
-  );
+  const places = Object.entries(saved)
+    .map(([id, place]) => ({
+      id,
+      name: placeName(t, { id, name: place.name }),
+      translatedName: !place.name,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
   const label = t("bookmarks.places.title");
 
   return (
@@ -52,11 +56,12 @@ export default function BookmarkedPlaces() {
           </p>
         )
       }
-      places={places.map<SavedPlaceItem>(([id, name]) => {
+      places={places.map<SavedPlaceItem>(({ id, name, translatedName }) => {
         const category = placeCategoryForId(id);
         return {
           id,
           name,
+          translatedName,
           secondary: category && placeCategoryName(t, category),
           icon: category && (
             <FontAwesomeIcon

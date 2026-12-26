@@ -9,7 +9,10 @@ import {
   parsePlaceSnapshot,
   placeCategoryForId,
   PLACE_CATEGORIES,
+  searchPlaces,
   usePlaceCatalog,
+  type InterestPlace,
+  type PlaceCategory,
 } from "@overworld/places/catalog";
 import { Popup } from "mapbox-gl";
 import NearbyPlaces from "../view/nearby/components/NearbyPlaces";
@@ -104,6 +107,35 @@ describe("Places category data and source recovery", () => {
         "museum",
       ),
     ).toThrow();
+  });
+
+  it("finds unnamed places and source-listed types by the English words shown for them", () => {
+    const unnamed = (
+      category: PlaceCategory,
+      element: string,
+      siteType?: string,
+    ): InterestPlace => ({
+      id: `osm:${category}:${element}`,
+      category,
+      coordinates: pod.coordinates,
+      arrival: "approximate",
+      sourceUrl: pod.sourceUrl,
+      ...(siteType ? { siteType } : {}),
+    });
+    const playground = unnamed("playground", "way:1");
+    const court = unnamed("sports-court", "way:2", "tennis;beachvolleyball");
+    const art = unnamed("public-art", "node:10299693088", "street_art");
+    const cafe = unnamed("cafe", "node:3");
+    const places = [playground, court, art, cafe];
+    const filter = (search: string) =>
+      filterPlaces(places, { ...DEFAULT_PLACE_FILTERS, cafe: true, search });
+    expect(filter("playground")).toEqual([playground]);
+    expect(filter("tennis court")).toEqual([court]);
+    expect(filter("street art")).toEqual([art]);
+    expect(filter("OSM node 10299693088")).toEqual([art]);
+    expect(filter("cafe")).toEqual([cafe]);
+    expect(searchPlaces(places, "osm 10299693088")).toEqual([art]);
+    expect(searchPlaces(places, "beachvolleyball court")).toEqual([court]);
   });
 
   it("validates and searches every outing category while leaving cafes and bakeries opt-in", () => {

@@ -21,8 +21,8 @@ import { untranslated } from "../i18n/untranslated";
 type PlaceProperties = {
   /** The place's id. */
   id: string;
-  /** The place's display name. */
-  name: string;
+  /** The place's name from its source, if the source names it. */
+  name?: string;
 };
 /** Returns the id of the Mapbox source for a place category. */
 const sourceId = (category: PlaceCategory) => `nearby-places-${category}`;
@@ -136,6 +136,14 @@ function englishCategoryName(
 }
 
 /**
+ * Returns a place's name from its source or, for a place its source doesn't
+ * name, its category's English name for one place, from {@link PLACE_INFO}.
+ */
+function defaultPlaceName(place: InterestPlace): string {
+  return place.name ?? englishCategoryName(place.category, "singular");
+}
+
+/**
  * Returns the title of a cluster of places, such as "3 places", from the
  * `maps` catalog. It doesn't name the category.
  */
@@ -189,6 +197,13 @@ export interface PlacesMapProps {
    * category.
    */
   clusterTitle?: (category: PlaceCategory, count: number) => string;
+  /**
+   * Returns the name in the current language of a place its source doesn't
+   * name, for the preview popup. Not called for a place with a `name`.
+   * Defaults to its category's English name for one place, from
+   * {@link PLACE_INFO}.
+   */
+  placeName?: (place: InterestPlace) => string;
 }
 
 /**
@@ -206,6 +221,7 @@ export default function PlacesMap({
   createIconImage = createPlaceIconImage,
   categoryName = englishCategoryName,
   clusterTitle = genericClusterTitle,
+  placeName = defaultPlaceName,
 }: PlacesMapProps) {
   const latest = useRef({
     places,
@@ -217,6 +233,7 @@ export default function PlacesMap({
     createIconImage,
     categoryName,
     clusterTitle,
+    placeName,
   });
   latest.current = {
     places,
@@ -228,6 +245,7 @@ export default function PlacesMap({
     createIconImage,
     categoryName,
     clusterTitle,
+    placeName,
   };
   const update = useRef<() => void>(undefined);
   useEffect(() => {
@@ -489,8 +507,10 @@ export default function PlacesMap({
           hidePreview();
           return;
         }
-        title.setAttribute("translate", "no");
-        title.textContent = place.name;
+        if (place.name) {
+          title.setAttribute("translate", "no");
+          title.textContent = place.name;
+        } else title.textContent = latest.current.placeName(place);
         description.textContent = latest.current.categoryName(
           place.category,
           "singular",

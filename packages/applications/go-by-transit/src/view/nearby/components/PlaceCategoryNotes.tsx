@@ -1,26 +1,37 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { useFormatters } from "@overworld/i18n";
 import {
   CULTURE_PLACE_CATEGORIES,
   OUTING_PLACE_CATEGORIES,
   type InterestPlace,
 } from "@overworld/places/catalog";
 import { placeCategorySingular } from "../util/placeLabels";
+import { placeSiteType } from "../util/placeDataLabels";
 
 /**
  * Shows a labeled value from a place's source data, such as "Season: Summer".
- * The value comes from the data source and is marked as not to be translated.
+ * The value comes from the data source and is marked as not to be translated,
+ * unless it's `translated`.
  */
 function SourceField({
   label,
+  translated = false,
   children,
 }: {
   label: string;
+  /**
+   * Whether the value is the app's own text from its catalog, such as a
+   * source code's name, so translation tools translate it. Defaults to
+   * `false`.
+   */
+  translated?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <p>
-      <strong>{label}</strong> <span translate="no">{children}</span>
+      <strong>{label}</strong>{" "}
+      <span translate={translated ? undefined : "no"}>{children}</span>
     </p>
   );
 }
@@ -37,7 +48,9 @@ interface Props {
  */
 export default function PlaceCategoryNotes({ place }: Props) {
   const { t } = useTranslation();
+  const { formatList } = useFormatters();
   const category = place.category;
+  const siteType = placeSiteType(t, formatList, place);
   return (
     <>
       {["drinking-fountain", "picnic-seating", "park-artwork"].includes(
@@ -174,9 +187,12 @@ export default function PlaceCategoryNotes({ place }: Props) {
       )}
       {OUTING_PLACE_CATEGORIES.includes(category) && (
         <section aria-label={t("nearbyPlaces.details.outing.label")}>
-          {place.siteType && (
-            <SourceField label={t("nearbyPlaces.details.outing.siteType")}>
-              {place.siteType}
+          {siteType && (
+            <SourceField
+              label={t("nearbyPlaces.details.outing.siteType")}
+              translated={!siteType.data}
+            >
+              {siteType.text}
             </SourceField>
           )}
           <p>{t("nearbyPlaces.details.outing.note")}</p>

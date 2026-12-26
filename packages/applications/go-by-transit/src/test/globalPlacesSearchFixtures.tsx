@@ -50,7 +50,6 @@ export function loadedSources(records: places.InterestPlace[]) {
         sourceUrl: cafe.sourceUrl,
         license: "ODbL-1.0",
         licenseUrl: "https://opendatacommons.org/licenses/odbl/1-0/",
-        coverage: "Test",
         places: records.filter((place) => place.category === category),
       },
     };

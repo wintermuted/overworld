@@ -87,7 +87,9 @@ describe("Places discovery tools", () => {
     saved.push({ id: "osm:node:1", name: "Existing food carts" });
     localStorage.setItem(SAVED_PLACES_KEY, JSON.stringify(saved));
     expect(readSavedPlaces()).toEqual(
-      Object.fromEntries(saved.map((place) => [place.id, place.name])),
+      Object.fromEntries(
+        saved.map((place) => [place.id, { name: place.name }]),
+      ),
     );
   });
 
@@ -103,7 +105,9 @@ describe("Places discovery tools", () => {
     }));
     localStorage.setItem(SAVED_PLACES_KEY, JSON.stringify(saved));
     expect(readSavedPlaces()).toEqual(
-      Object.fromEntries(saved.map((place) => [place.id, place.name])),
+      Object.fromEntries(
+        saved.map((place) => [place.id, { name: place.name }]),
+      ),
     );
   });
 
@@ -193,14 +197,14 @@ describe("Places discovery tools", () => {
   it("persists saves and removals, and incorporates another tab before writing", async () => {
     await act(async () => root.render(<SavedHarness />));
     await act(async () => container.querySelector("button").click());
-    expect(readSavedPlaces()).toEqual({ [park.id]: park.name });
+    expect(readSavedPlaces()).toEqual({ [park.id]: { name: park.name } });
     const other = { id: "portland:park:2", name: "Other Park" };
     localStorage.setItem(
       SAVED_PLACES_KEY,
       JSON.stringify([{ id: park.id, name: park.name }, other]),
     );
     await act(async () => container.querySelector("button").click());
-    expect(readSavedPlaces()).toEqual({ [other.id]: other.name });
+    expect(readSavedPlaces()).toEqual({ [other.id]: { name: other.name } });
     act(() =>
       window.dispatchEvent(
         new StorageEvent("storage", { key: SAVED_PLACES_KEY }),

@@ -11,8 +11,6 @@ export const CONTEXT_SOURCES = {
     metadataId: 61079,
     fields: "OBJECTID,SPECIES",
     bureau: "Bureau of Parks and Recreation",
-    coverage:
-      "Street Tree Inventory active records, not just heritage trees. Points show inventory locations, not verified living trees, shade coverage, public entrances or permission to enter property.",
   },
   sidewalks: {
     url: `${transportation}/77`,
@@ -20,24 +18,18 @@ export const CONTEXT_SOURCES = {
     fields: "OBJECTID,SidewalkType,Material,RampStyle",
     maxAllowableOffset: 0.000002,
     bureau: "Bureau of Transportation",
-    coverage:
-      "Mapped sidewalk asset polygons, including ramps, driveways, pads and mixed surface types. Display geometry is source-generalized with a 0.000002-degree tolerance, roughly 0.2 m, with original geometry retained for tiny assets that collapse under generalization; not survey boundaries. Gaps in this inventory do not prove a sidewalk is absent. Not a current condition, obstruction or accessibility assessment.",
   },
   crossings: {
     url: `${transportation}/1400`,
     metadataId: 61072,
     fields: "OBJECTID,TranPlanID",
     bureau: "Bureau of Transportation",
-    coverage:
-      "PedPDX planning points from the April 2023 data update where crossings meet the Pedestrian Priority Network. Includes unpainted hardscape crossings; not every city crossing and not a live safety or accessibility assessment.",
   },
   "crossing-deficiencies": {
     url: `${transportation}/1411`,
     metadataId: 61070,
     fields: "OBJECTID,StreetName,CrossStreet",
     bureau: "Bureau of Transportation",
-    coverage:
-      "PedPDX arterial-crossing planning deficiencies. These are historical analysis findings, not live closures, a declaration that all other crossings are safe, or routing instructions.",
   },
 };
 const text = (value) => (typeof value === "string" ? value.trim() : "");
@@ -114,32 +106,25 @@ export function buildContextSnapshots(features, category) {
       type: "Feature",
       id: `portland:${category}:${p.OBJECTID}`,
       geometry: feature.geometry,
-      properties: {
-        name:
-          category === "street-trees"
-            ? text(p.SPECIES) || "Unidentified street tree"
-            : category === "sidewalks"
-              ? "Mapped sidewalk asset"
-              : category === "crossings"
-                ? "PedPDX mapped crossing"
-                : [text(p.StreetName), text(p.CrossStreet)]
-                    .filter(Boolean)
-                    .join(" / ") || "PedPDX crossing deficiency",
-        detail:
-          category === "sidewalks"
-            ? [
-                text(p.SidewalkType),
-                text(p.Material),
-                text(p.RampStyle) && `Ramp: ${text(p.RampStyle)}`,
-              ]
-                .filter(Boolean)
-                .join(" / ")
-            : category === "street-trees"
-              ? "Source inventory record; not a shade or access guarantee."
-              : category === "crossings"
-                ? "2023 planning inventory; not a safety guarantee."
-                : "Planning deficiency; not a live closure.",
-      },
+      // Source values only, each left out when blank. The app writes the
+      // layer's own text, such as its notes, from its catalog.
+      properties:
+        category === "street-trees"
+          ? { name: text(p.SPECIES) || undefined }
+          : category === "sidewalks"
+            ? {
+                sidewalkType: text(p.SidewalkType) || undefined,
+                material: text(p.Material) || undefined,
+                rampStyle: text(p.RampStyle) || undefined,
+              }
+            : category === "crossings"
+              ? {}
+              : {
+                  name:
+                    [text(p.StreetName), text(p.CrossStreet)]
+                      .filter(Boolean)
+                      .join(" / ") || undefined,
+                },
     });
   }
   if (omitted)
@@ -165,7 +150,6 @@ export function buildContextSnapshots(features, category) {
     sourceUrl: `https://www.portlandmaps.com/metadata/index.cfm?action=DisplayLayer&LayerID=${source.metadataId}`,
     license: "PDDL-1.0",
     licenseUrl: "https://www.portlandmaps.com/bps/arpa/tos.pdf",
-    coverage: `${source.coverage} Unmapped records are omitted with refresh warnings.`,
     count: index.reduce((sum, tile) => sum + tile.count, 0),
     tiles: index,
   };

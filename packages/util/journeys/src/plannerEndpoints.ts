@@ -26,17 +26,23 @@ export type EndpointField = "from" | "to";
  * @param endpoint - The endpoint to describe.
  * @param resolved - The location the trip planner resolved a `place` endpoint
  *   to. When left out, the place's own value is shown.
+ * @param placeName - Returns the name to show for a catalog place that its
+ *   source doesn't name, in the user's language. Without it, such a place
+ *   shows the endpoint's value.
  * @returns The stop's name and location ID, the catalog place's name, the
  *   resolved description or the endpoint's value.
  */
 export function endpointLabel(
   endpoint: PlannerEndpoint,
   resolved?: TripPlannerLocation,
+  placeName?: (place: InterestPlace) => string,
 ) {
   if (endpoint.kind === "stop")
     return `${endpoint.stop.desc} (${endpoint.stop.locid})`;
-  if (endpoint.kind === "coord")
-    return endpoint.interestPlace?.name || endpoint.value;
+  if (endpoint.kind === "coord") {
+    const place = endpoint.interestPlace;
+    return place?.name || (place && placeName?.(place)) || endpoint.value;
+  }
   return resolved?.description || endpoint.value;
 }
 

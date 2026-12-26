@@ -32,7 +32,7 @@ const feature = (
 ): ContextFeatures["features"][number] => ({
   type: "Feature",
   id: `portland:${category}:${id}`,
-  properties: { name: "Inventory item", detail: "Source context" },
+  properties: { name: "Inventory item" },
   geometry:
     category === "sidewalks"
       ? {
@@ -56,7 +56,6 @@ const indexFor = (category: ContextCategory): ContextIndex => ({
   sourceUrl: "https://www.portlandmaps.com/",
   license: "PDDL-1.0",
   licenseUrl: "https://www.portlandmaps.com/license",
-  coverage: "Inventory, not current access.",
   count: 1,
   tiles: [
     {
@@ -127,6 +126,69 @@ describe("Viewport-loaded walking and street-tree context", () => {
       ).toThrow();
     },
   );
+  it("reads only source values from tiles written before the source-values format", () => {
+    const legacy = (category: ContextCategory, name: string, detail: string) =>
+      parseContextTile(
+        {
+          type: "FeatureCollection",
+          features: [{ ...feature(category), properties: { name, detail } }],
+        },
+        category,
+        indexFor(category).tiles[0],
+      ).features[0].properties;
+    expect(
+      legacy(
+        "sidewalks",
+        "Mapped sidewalk asset",
+        "SW / CONC / Ramp: Parallel",
+      ),
+    ).toEqual({ sidewalkType: "SW", material: "CONC", rampStyle: "Parallel" });
+    expect(legacy("sidewalks", "Mapped sidewalk asset", "UNK / SURF")).toEqual({
+      sidewalkType: "UNK",
+      material: "SURF",
+    });
+    expect(
+      legacy(
+        "crossing-deficiencies",
+        "PedPDX crossing deficiency",
+        "Planning deficiency; not a live closure.",
+      ),
+    ).toEqual({});
+    expect(
+      legacy(
+        "crossing-deficiencies",
+        "SE Foster Rd / SE 82nd Ave",
+        "Planning deficiency; not a live closure.",
+      ),
+    ).toEqual({ name: "SE Foster Rd / SE 82nd Ave" });
+    expect(
+      legacy(
+        "street-trees",
+        "Unidentified street tree",
+        "Source inventory record; not a shade or access guarantee.",
+      ),
+    ).toEqual({});
+    expect(legacy("crossings", "PedPDX mapped crossing", "Anything")).toEqual(
+      {},
+    );
+    for (const category of CONTEXT_CATEGORIES) {
+      const index = parseContextIndex(
+        require(`../../../../../public/data/places/${category}.json`),
+        category,
+      );
+      const tile = parseContextTile(
+        require(`../../../../../public/data/places/${index.tiles[0].file}`),
+        category,
+        index.tiles[0],
+      );
+      for (const { properties } of tile.features) {
+        expect(properties).not.toHaveProperty("detail");
+        expect(properties.name ?? "").not.toMatch(
+          /^(Unidentified street tree|Mapped sidewalk asset|PedPDX mapped crossing|PedPDX crossing deficiency)$/,
+        );
+      }
+    }
+  });
   it("explains zoom thresholds and independent loading/retry without changing point filters", () => {
     const source = {
       loading: false,
@@ -321,6 +383,10 @@ describe("Viewport-loaded walking and street-tree context", () => {
   it("orders mixed geometry below line overlays and POIs, restores on style reload and cleans up only its own sources", () => {
     const base = ["nearby-lines-park-trails-halo", "nearby-places-park-points"];
     let layers = [...base];
+    let hovered: { source: string; properties: Record<string, string> } = {
+      source: contextSource("street-trees"),
+      properties: { name: "<not-markup>" },
+    };
     const sources = new Map<string, { setData: Mock }>();
     const listeners = new Map<string, Set<(...args: unknown[]) => void>>();
     const map = {
@@ -342,15 +408,7 @@ describe("Viewport-loaded walking and street-tree context", () => {
         layers = layers.filter((layer) => layer !== id);
       }),
       removeSource: vi.fn((id) => sources.delete(id)),
-      queryRenderedFeatures: vi.fn(() => [
-        {
-          source: contextSource("street-trees"),
-          properties: {
-            name: "<not-markup>",
-            detail: "Source-listed inventory",
-          },
-        },
-      ]),
+      queryRenderedFeatures: vi.fn(() => [hovered]),
     };
     const onError = vi.fn();
     act(() =>
@@ -394,7 +452,40 @@ describe("Viewport-loaded walking and street-tree context", () => {
     const popup = vi.mocked(Popup).mock.results[0].value;
     const content = popup.setDOMContent.mock.calls[0][0];
     expect(content.querySelector("not-markup")).toBeNull();
-    expect(content.textContent).toContain("<not-markup>");
+    expect(content.querySelector("strong").textContent).toBe("<not-markup>");
+    expect(content.querySelector("strong").getAttribute("translate")).toBe(
+      "no",
+    );
+    // The overlay's note comes from the catalog, so it's translated.
+    expect(content.querySelector("p").textContent).toBe(
+      "Source inventory record; not a shade or access guarantee.",
+    );
+    expect(content.querySelector("p").hasAttribute("translate")).toBe(false);
+    const popups = vi.mocked(Popup).mock.results.map(({ value }) => value);
+    for (const each of popups) each.setDOMContent.mockClear();
+    hovered = {
+      source: contextSource("sidewalks"),
+      properties: {
+        sidewalkType: "SW",
+        material: "CONC",
+        rampStyle: "Parallel",
+      },
+    };
+    for (const listener of listeners.get(
+      `mousemove:${contextSource("sidewalks")}-features`,
+    ))
+      listener({ point: { x: 1, y: 1 }, lngLat: { lng: -122.67, lat: 45.52 } });
+    const sidewalk = popups.find((each) => each.setDOMContent.mock.calls.length)
+      .setDOMContent.mock.calls[0][0] as HTMLElement;
+    const [title, codes, ramp] = sidewalk.children;
+    expect(title.textContent).toBe("Mapped sidewalk asset");
+    expect(title.hasAttribute("translate")).toBe(false);
+    expect(codes.textContent).toBe("SW / CONC");
+    expect(codes.getAttribute("translate")).toBe("no");
+    expect(ramp.textContent).toBe("Ramp: Parallel");
+    expect(ramp.hasAttribute("translate")).toBe(false);
+    expect(ramp.querySelector('[translate="no"]').textContent).toBe("Parallel");
+    expect(sidewalk.children).toHaveLength(3);
     sources.clear();
     layers = [...base];
     for (const listener of listeners.get("style.load")) listener();

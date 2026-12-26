@@ -16,6 +16,7 @@ import NearbyPlacesMap from "./NearbyPlacesMap";
 import NearbyDiscoveryControls from "./NearbyDiscoveryControls";
 import NearbyTripCorridorMap from "./NearbyTripCorridorMap";
 import { placesScopeName } from "../util/placeLabels";
+import { placeName } from "../util/placeDataLabels";
 
 /**
  * Shows the places sidebar: the places list and discovery tools, or the
@@ -98,9 +99,9 @@ export function NearbyPlacesSidebar({
                 key={place.id}
                 className="wm-btn wm-btn-secondary"
                 to={placeDetailLink(place.id, retainedViewSearch)}
-                translate="no"
+                translate={place.name ? "no" : undefined}
               >
-                {place.name}
+                {placeName(t, place)}
               </Link>
             ))}
           <Button variant="ghost" onClick={() => setCoincidentIds([])}>

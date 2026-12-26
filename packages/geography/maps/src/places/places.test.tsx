@@ -90,7 +90,6 @@ const metadata = {
   sourceUrl: "https://www.portlandmaps.com/",
   license: "PDDL-1.0",
   licenseUrl: "https://www.portlandmaps.com/license",
-  coverage: "Reference inventory",
 };
 
 describe("package-owned place and reference overlays", () => {
@@ -227,7 +226,7 @@ describe("package-owned place and reference overlays", () => {
           type: "Feature",
           id: "tree-1",
           geometry: { type: "Point", coordinates: park.coordinates },
-          properties: { name: "Tree", detail: "Reference inventory" },
+          properties: { name: "Tree" },
         },
       ],
     };

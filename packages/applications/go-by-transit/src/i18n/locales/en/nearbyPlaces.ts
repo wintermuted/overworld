@@ -1,3 +1,5 @@
+import placeData from "./placeData";
+
 /** The English text for the nearby map, its controls and the nearby places pages. */
 const nearbyPlaces = {
   categories: {
@@ -145,6 +147,7 @@ const nearbyPlaces = {
     crossings: "PedPDX crossings",
     crossingDeficiencies: "Crossing deficiencies",
   },
+  ...placeData,
   presets: {
     parks: "Park day",
     errands: "Errands",
@@ -455,9 +458,9 @@ const nearbyPlaces = {
         "Zoom in to level {{zoom}} or closer to see crossing deficiencies.",
     },
     contextCoverage_one:
-      "{{total}} mapped feature; only tiles intersecting this map area load at the required zoom. <data>{{coverage}}</data>",
+      "{{total}} mapped feature; only tiles intersecting this map area load at the required zoom. {{coverage}}",
     contextCoverage_other:
-      "{{total}} mapped features; only tiles intersecting this map area load at the required zoom. <data>{{coverage}}</data>",
+      "{{total}} mapped features; only tiles intersecting this map area load at the required zoom. {{coverage}}",
   },
   sources: {
     description:

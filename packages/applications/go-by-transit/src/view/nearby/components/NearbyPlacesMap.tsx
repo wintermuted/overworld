@@ -7,17 +7,18 @@ import {
   placeCategorySingular,
   placeClusterTitle,
 } from "../util/placeLabels";
+import { placeName } from "../util/placeDataLabels";
 
 export { placeFeatures } from "@overworld/maps/places";
 
 /**
  * Shows {@link PlacesMap} with the app's place category icons, and category
- * names and cluster titles from the catalog.
+ * names, cluster titles and names of unnamed places from the catalog.
  */
 export default function NearbyPlacesMap(
   props: Omit<
     PlacesMapProps,
-    "createIconImage" | "categoryName" | "clusterTitle"
+    "createIconImage" | "categoryName" | "clusterTitle" | "placeName"
   >,
 ) {
   const { t } = useTranslation();
@@ -31,6 +32,7 @@ export default function NearbyPlacesMap(
           : placeCategorySingular(t, category)
       }
       clusterTitle={(category, count) => placeClusterTitle(t, category, count)}
+      placeName={(place) => placeName(t, place)}
     />
   );
 }

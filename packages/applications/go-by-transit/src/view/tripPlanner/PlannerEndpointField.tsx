@@ -5,6 +5,7 @@ import FontAwesome from "react-fontawesome";
 import { resolveStopReference, type EndpointField } from "@overworld/journeys";
 import PlannerStopSelect, { type SavedPlannerStop } from "./PlannerStopSelect";
 import { EMPTY_STOPS } from "./TripPlannerModel";
+import { placeName } from "../nearby/util/placeDataLabels";
 import type { TripPlannerState } from "./useTripPlannerState";
 
 /** Props for {@link PlannerEndpointField}. */
@@ -135,7 +136,9 @@ export default function PlannerEndpointField({
         <div className="transit-planner-location-field">
           {interestPlace && (
             <p>
-              <strong translate="no">{interestPlace.name}</strong>
+              <strong translate={interestPlace.name ? "no" : undefined}>
+                {placeName(t, interestPlace)}
+              </strong>
               <br />
               {t("planner.endpoint.approximatePoint")}
             </p>
