@@ -5,6 +5,17 @@ import { expect, type Page } from "@playwright/test";
 /** One of the two pseudo-locale codes that `pseudo-locale.ts` generates. */
 export type PseudoLocale = "en-XA" | "en-Arab";
 
+/** A live region that a third-party component fills with plain text from the app's catalog messages. */
+export interface PseudoLocaleLiveRegion {
+  /**
+   * A CSS selector for the region, or for the elements that hold its text, such as react-select's
+   * `#aria-selection, #aria-focused, #aria-results, #aria-guidance`.
+   */
+  selector: string;
+  /** Why the app can't mark the user data in it `translate="no"`, such as the component that renders it. */
+  reason: string;
+}
+
 /** Options for {@link findPseudoLocaleProblems}. */
 export interface PseudoLocaleCheckOptions {
   /** The pseudo-locale the page should be showing. */
@@ -16,6 +27,14 @@ export interface PseudoLocaleCheckOptions {
    * document title doesn't need an entry.
    */
   allow?: (string | RegExp)[];
+  /**
+   * Live regions that a third-party component fills with plain strings built from the app's catalog
+   * messages, such as the announcements react-select builds from `ariaLiveMessages`. The app can't
+   * mark a value in them, such as a typed query, with `translate="no"`, so in these regions the check
+   * skips the values that a catalog message interpolates, as it does in attributes. The rest of the
+   * text is still checked, so the component's own English fails. Each entry needs a reason.
+   */
+  liveRegions?: PseudoLocaleLiveRegion[];
 }
 
 /** Options for {@link expectPseudoLocalized}. */
@@ -48,25 +67,31 @@ const ATTRIBUTES = [
  * - the document title, or visible text, or a visible element's user-facing attribute such as
  *   `aria-label` or `placeholder`, has ASCII letters, so it wasn't pseudo-localized. Text inside
  *   `translate="no"`, including a `<title translate="no">`, and the `allow` strings and patterns, are skipped. So are values that a
- *   catalog message interpolates into an attribute or the title, such as the name in
+ *   catalog message interpolates into an attribute, the title or one of the `liveRegions`, such as the name in
  *   `"Edit {{name}}"`, because `translate="no"` can't mark them there;
  * - any of that text has a number or date that's formatted for `en-US`, such as `1,234` or
  *   `12/20/2026`, so it doesn't follow the active locale. This needs the generator's
- *   `installPseudoFormats()`. A value that a message interpolates into an attribute or the title is
- *   reported only when all of it is such a number, date or time, such as `Dec 20, 2026`;
+ *   `installPseudoFormats()`. A value that a message interpolates into an attribute, the title or a
+ *   live region is reported only when all of it is such a number, date or time, such as `Dec 20, 2026`;
  * - the page scrolls sideways, with up to five elements that stick out of the viewport.
  * @param page - The Playwright page.
- * @param options - The pseudo-locale and the text that may stay unlocalized.
+ * @param options - The pseudo-locale, the text that may stay unlocalized, and the live regions whose
+ *   interpolated values are skipped.
  * @returns The problems. Empty when the page passes.
+ * @throws `Error` if a live region has no reason.
  */
 export async function findPseudoLocaleProblems(page: Page, options: PseudoLocaleCheckOptions): Promise<string[]> {
+  const liveRegions = (options.liveRegions ?? []).map(({ selector, reason }) => {
+    if (!reason?.trim()) throw new Error(`The live region "${selector}" needs a reason, such as the component that renders it`);
+    return selector;
+  });
   const allow = (options.allow ?? []).map((item) =>
     typeof item === "string"
       ? { source: item.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), flags: "g" }
       : { source: item.source, flags: item.flags.includes("g") ? item.flags : `${item.flags}g` },
   );
   return page.evaluate(
-    ({ locale, direction, attributes, allow }) => {
+    ({ locale, direction, attributes, allow, liveRegions }) => {
       const problems: string[] = [];
       const html = document.documentElement;
       if (html.lang.toLowerCase() !== locale.toLowerCase()) problems.push(`<html lang> is "${html.lang}", not "${locale}"`);
@@ -112,6 +137,8 @@ export async function findPseudoLocaleProblems(page: Page, options: PseudoLocale
         return `${element.tagName.toLowerCase()}${id}${classes}`;
       };
       const skipped = (element: Element) => element.closest('[translate="no"], script, style, noscript, template') !== null;
+      // A component renders each message in a live region as one string, so it's one text node.
+      const inLiveRegion = (element: Element) => liveRegions.some((selector) => element.closest(selector) !== null);
       // Newer browsers name the options opacityProperty and visibilityProperty; older ones the others.
       const visible = (element: Element) =>
         element.checkVisibility({
@@ -134,7 +161,7 @@ export async function findPseudoLocaleProblems(page: Page, options: PseudoLocale
         const range = document.createRange();
         range.selectNodeContents(node);
         if (![...range.getClientRects()].some((rect) => rect.width > 0 && rect.height > 0)) continue;
-        const problem = visibleProblem(text);
+        const problem = inLiveRegion(parent) ? attributeProblem(text) : visibleProblem(text);
         if (problem) problems.push(`text ${quote(text)} in ${describe(parent)} ${problem}`);
       }
 
@@ -160,7 +187,7 @@ export async function findPseudoLocaleProblems(page: Page, options: PseudoLocale
       }
       return problems;
     },
-    { locale: options.locale, direction: DIRECTION[options.locale], attributes: ATTRIBUTES, allow },
+    { locale: options.locale, direction: DIRECTION[options.locale], attributes: ATTRIBUTES, allow, liveRegions },
   );
 }
 
@@ -191,8 +218,8 @@ function withLanguage(route: string, locale: PseudoLocale): string {
  *   `baseURL` and keeps its path, such as Vite's `base` or a GitHub Pages subpath, so give
  *   `baseURL` a trailing slash. A route that starts with `/` starts at the origin, as in
  *   `page.goto`.
- * @param options - The pseudo-locale, the text that may stay unlocalized, the status to expect and how
- *   to wait for the page.
+ * @param options - The pseudo-locale, the text that may stay unlocalized, the live regions whose
+ *   interpolated values are skipped, the status to expect and how to wait for the page.
  * @example
  * for (const route of ["./", "about"]) {
  *   for (const locale of ["en-XA", "en-Arab"] as const) {

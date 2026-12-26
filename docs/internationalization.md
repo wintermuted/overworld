@@ -367,6 +367,13 @@ Current exceptions:
 - The page check allows `@wintermuted/ui-react`'s `Dialog` close text, "Close"
   and "Close dialog", which can't be changed in 1.2.0
   ([wintermuted/wintermuted-ui#166](https://github.com/wintermuted/wintermuted-ui/issues/166)).
+- The typed search check names react-select's live region
+  (`#aria-selection, #aria-focused, #aria-results, #aria-guidance`) in the page
+  helper's `liveRegions`. react-select renders the announcements `MultiSelect`
+  builds with `t()` as plain strings, so a typed query or an option's name in
+  them can't be marked `translate="no"`. The helper skips only the values the
+  messages interpolate there, so English in the messages themselves still
+  fails.
 - Stylelint allows the physical sides of Mapbox's controls and popups on seven
   lines, in `App.css`, `index.css`, `NearbyPlaces.scss` and
   `NearbyViewComponent.scss`, because the map doesn't mirror. See
@@ -407,8 +414,9 @@ Current exceptions:
 - **States the page check doesn't reach:** open menus and dialogs, search
   results, selected map features and trip-planner results.
   `pseudo-locale.e2e.ts` opens a few of them: the place search results, the
-  Nearby route filters, recent trips, a bookmark section's routes and the
-  Board at marker popup. `sidewalk-popup.e2e.ts` hovers a sidewalk.
+  Nearby route filters, a search typed into a route filter, recent trips, a
+  bookmark section's routes and the Board at marker popup.
+  `sidewalk-popup.e2e.ts` hovers a sidewalk.
 - **The map canvas.** Labels drawn by Mapbox aren't checked.
 - **Real languages.** The pseudo-locales don't show real lengths, fonts, line
   breaking or plural rules.
