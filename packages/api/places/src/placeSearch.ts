@@ -62,11 +62,17 @@ function siteTypeWords({ category, siteType }: InterestPlace) {
 }
 
 /**
- * Returns the text that searches and filters match a place against: its source values, its
- * source-listed type as words, its category's English names and, for a place its source doesn't
- * name, its OpenStreetMap element, such as "OSM node 123".
+ * Returns text in the user's language that searches should match a place against as well as its
+ * English text, such as its category's translated names, or `""` for none.
  */
-function placeSearchText(place: InterestPlace) {
+export type PlaceSearchWords = (place: InterestPlace) => string;
+
+/**
+ * Returns the text that searches and filters match a place against: its source values, its
+ * source-listed type as words, its category's English names, for a place its source doesn't name
+ * its OpenStreetMap element, such as "OSM node 123", and any `localWords` for it.
+ */
+function placeSearchText(place: InterestPlace, localWords?: PlaceSearchWords) {
   const osm = place.name ? undefined : osmElementForId(place.id);
   return [
     place.name,
@@ -81,35 +87,42 @@ function placeSearchText(place: InterestPlace) {
     siteTypeWords(place),
     PLACE_INFO[place.category].label,
     PLACE_INFO[place.category].singular,
+    localWords?.(place),
   ]
     .filter(Boolean)
     .join(" ");
 }
 
-/** Returns text in lowercase with accents removed, for matching searches. */
+/**
+ * Returns text in lowercase with accents and bidirectional formatting characters, such as the
+ * isolates around a translated message's values, removed, for matching searches.
+ */
 export const normalizePlaceSearch = (text: string) =>
   text
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\u0300-\u036f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "")
     .toLocaleLowerCase();
 
 /**
  * Returns the places that match a search, best matches first.
  *
- * Every word of the search must appear in the place's details or category name, ignoring case and
- * accents. Places whose name equals the search come first, then names that start with it, then
- * names that contain it, then other matches. Ties are broken by distance from `origin`, then by
- * name and id.
+ * Every word of the search must appear in the place's details or category name, in English or in
+ * `localWords`, ignoring case and accents. Places whose name equals the search come first, then
+ * names that start with it, then names that contain it, then other matches. Ties are broken by
+ * distance from `origin`, then by name and id.
  *
  * @param places - The places to search.
  * @param search - The search text. Returns no places when blank.
  * @param origin - The `[longitude, latitude]` to sort equally good matches by distance from. When
  * left out, they are sorted by name.
+ * @param localWords - Returns each place's text in the user's language to match as well, such as
+ * its translated category names. Defaults to none.
  */
 export function searchPlaces(
   places: InterestPlace[],
   search: string,
   origin?: readonly [number, number],
+  localWords?: PlaceSearchWords,
 ) {
   const query = normalizePlaceSearch(search.trim());
   if (!query) return [];
@@ -127,7 +140,7 @@ export function searchPlaces(
   };
   return places
     .filter((place) => {
-      const text = normalizePlaceSearch(placeSearchText(place));
+      const text = normalizePlaceSearch(placeSearchText(place, localWords));
       return terms.every((term) => text.includes(term));
     })
     .map((place) => ({
@@ -150,20 +163,23 @@ export function searchPlaces(
 /**
  * Returns the places that match a set of filters, in their original order.
  *
- * A place matches when its category is shown and its details or category name contain the search
- * text, ignoring case and accents. Parks named as community gardens are left out when the
- * community garden itself is listed.
+ * A place matches when its category is shown and its details or category name, in English or in
+ * `localWords`, contain the search text, ignoring case and accents. Parks named as community
+ * gardens are left out when the community garden itself is listed.
  *
  * @param places - The places to filter.
  * @param filters - The categories to show and the search text.
  * @param deduplicate - Whether to leave out OpenStreetMap places that duplicate a city place with
  * the same name within about 120 meters: public art that duplicates park artwork, and visitor
  * gardens and nature reserves that duplicate parks or community gardens. Defaults to `true`.
+ * @param localWords - Returns each place's text in the user's language to match as well, such as
+ * its translated category names. Defaults to none.
  */
 export function filterPlaces(
   places: InterestPlace[],
   filters: PlaceFilters,
   deduplicate = true,
+  localWords?: PlaceSearchWords,
 ) {
   const query = normalizePlaceSearch(filters.search.trim());
   const gardenProperties = new Set(
@@ -180,7 +196,7 @@ export function filterPlaces(
         gardenProperties.has(Number(place.id.replace("portland:park:", "")))
       ) &&
       filters[place.category] &&
-      normalizePlaceSearch(placeSearchText(place)).includes(query),
+      normalizePlaceSearch(placeSearchText(place, localWords)).includes(query),
   );
   if (!deduplicate) return matches;
   const existing = matches.filter((place) =>

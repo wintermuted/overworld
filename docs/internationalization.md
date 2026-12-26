@@ -104,7 +104,10 @@ The app uses [i18next](https://www.i18next.com/) with
    pseudo-locales.
    Place category names, such as "Parks", are catalog text: use
    `placeCategoryName(t, category)` from `view/nearby/util/placeLabels.ts`. The
-   English labels in `@overworld/places` are only used for search. Don't
+   English labels in `@overworld/places` are only used for search, which also
+   matches the text a place shows in the current language: pass
+   `placeSearchWords(t, formatList)` from `view/nearby/util/placeDataLabels.ts`
+   to `searchPlaces` and `filterPlaces`. Don't
    lowercase a name to fit it into a sentence, which isn't right in every
    language. Give the sentence its own message instead: map cluster titles,
    such as "3 parks", use `placeClusterTitle(t, category, count)`, which has a

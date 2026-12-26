@@ -6,13 +6,14 @@ import {
   type InterestPlace,
   type OsmElement,
   type PlaceCategory,
+  type PlaceSearchWords,
 } from "@overworld/places/catalog";
 import type { LineOverlayCategory } from "@overworld/places/lineOverlays";
 import type {
   ContextCategory,
   ContextProperties,
 } from "@overworld/places/contextOverlays";
-import { placeCategorySingular } from "./placeLabels";
+import { placeCategoryName, placeCategorySingular } from "./placeLabels";
 
 /**
  * Returns an OpenStreetMap element shown to the user, such as "OSM node 123".
@@ -180,6 +181,45 @@ export function placeSiteType(
         data: false,
       }
     : { text: codes.join(", ").replaceAll("_", " "), data: true };
+}
+
+/**
+ * Returns the function that gives searches a place's text in the user's
+ * language: its category's names, its source-listed type when the catalog
+ * names it and, for a place its source doesn't name, the name {@link placeName}
+ * gives it. The English text and the source's own values are matched anyway.
+ *
+ * The function remembers each place's text, so make a new one when the
+ * language changes.
+ *
+ * @param t - The app's translate function.
+ * @param formatList - Joins several types, such as a court's sports.
+ */
+export function placeSearchWords(
+  t: TFunction,
+  formatList: Formatters["formatList"],
+): PlaceSearchWords {
+  const categories = new Map<PlaceCategory, string>();
+  const words = new WeakMap<InterestPlace, string>();
+  return (place) => {
+    const known = words.get(place);
+    if (known !== undefined) return known;
+    let category = categories.get(place.category);
+    if (category === undefined) {
+      category = `${placeCategoryName(t, place.category)} ${placeCategorySingular(t, place.category)}`;
+      categories.set(place.category, category);
+    }
+    const type = placeSiteType(t, formatList, place);
+    const text = [
+      category,
+      type?.data ? "" : type?.text,
+      place.name ? "" : placeName(t, place),
+    ]
+      .filter(Boolean)
+      .join(" ");
+    words.set(place, text);
+    return text;
+  };
 }
 
 /** When the PedPDX crossings data was last updated: April 2023. */
