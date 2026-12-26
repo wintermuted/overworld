@@ -346,6 +346,42 @@ for (const { name, route, setup, open } of NAMES_IN_MENUS) {
   }
 }
 
+// react-select announces a typed search in its live region with the messages
+// MultiSelect builds with t(), but renders each one as a plain string, so the
+// query and option names in it can't be marked translate="no". The check skips
+// only the values the messages interpolate there; their own text still has to
+// come from the catalog.
+const REACT_SELECT_LIVE_REGION = {
+  selector: "#aria-selection, #aria-focused, #aria-results, #aria-guidance",
+  reason: "react-select renders ariaLiveMessages as plain strings",
+};
+
+for (const locale of LOCALES) {
+  test(`a typed search's announcements come from the catalog in ${locale}`, async ({
+    page,
+  }) => {
+    await page.goto(`nearby/simple-routes?lng=${locale}`);
+    await ready(page);
+    await page.locator(".transit-route-control-button").first().click();
+    const input = page
+      .locator(".transit-route-control-popover:not([hidden])")
+      .getByRole("combobox");
+    await input.pressSequentially("Blue");
+    const menu = page.locator(
+      `[id="${await input.getAttribute("aria-controls")}"]`,
+    );
+    await expect(menu.getByRole("option").first()).toBeVisible();
+    await expect(page.locator("#aria-results")).toContainText("Blue");
+    expect(
+      await findPseudoLocaleProblems(page, {
+        locale,
+        allow: ALLOW,
+        liveRegions: [REACT_SELECT_LIVE_REGION],
+      }),
+    ).toEqual([]);
+  });
+}
+
 // The page check doesn't open map popups. A marker popup's close button takes
 // focus when it opens, so check it's exposed with a name from the catalog: no
 // ASCII letters, as the page check judges text.
