@@ -102,6 +102,13 @@ checks that the map is at least 40% of the window tall, that the list, map,
 map controls and vehicle status don't overlap, that the controls and vehicle
 status can be scrolled to, and that the page doesn't scroll sideways.
 
+### Motion
+
+`location-dot-motion.spec.ts` checks the red dot on the stop page's map. It
+compares screenshots of the map half a second apart: with reduced motion the
+dot doesn't move at all, and without it the dot stops pulsing within the 5
+seconds WCAG 2.2.2 allows.
+
 ## Run the checks locally
 
 ```powershell

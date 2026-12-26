@@ -1,11 +1,26 @@
 import { LatLngCoords } from "../components/NearbyMapV2";
 
 /**
- * Creates an animated Mapbox image of a pulsing red dot that repaints the map
- * on every frame.
+ * How long the dot pulses after the map first draws it, in milliseconds. It
+ * then stays still, so the movement stops within the 5 seconds WCAG 2.2.2
+ * allows.
+ */
+export const PULSE_DURATION_MS = 3000;
+
+/** How long one pulse of the dot takes, in milliseconds. */
+const PULSE_PERIOD_MS = 1000;
+
+/**
+ * Creates a Mapbox image of a red dot that pulses for
+ * {@link PULSE_DURATION_MS} and then stays still. With
+ * `prefers-reduced-motion` it's still from the start. While it pulses it
+ * repaints the map on every frame.
  */
 function getPulsingDot(map: unknown) {
   const size = 200;
+  const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  let start: number | undefined;
+  let still = false;
 
   return {
     data: new Uint8Array(size * size * 4),
@@ -22,8 +37,12 @@ function getPulsingDot(map: unknown) {
 
     // Call once before every frame where the icon will be used.
     render() {
-      const duration = 1000;
-      const t = (performance.now() % duration) / duration;
+      if (still) return false;
+      const now = performance.now();
+      start ??= now;
+      const elapsed = now - start;
+      still = !!motion?.matches || elapsed >= PULSE_DURATION_MS;
+      const t = still ? 0 : (elapsed % PULSE_PERIOD_MS) / PULSE_PERIOD_MS;
 
       const radius = (size / 2) * 0.3;
       const outerRadius = (size / 2) * 0.7 * t + radius;
@@ -48,10 +67,10 @@ function getPulsingDot(map: unknown) {
       // Update this image's data with data from the canvas.
       this.data = context.getImageData(0, 0, this.width, this.height).data;
 
-      // Continuously repaint the map, resulting
-      // in the smooth animation of the dot.
+      // Repaint the map on every frame while the dot pulses. Once it's still,
+      // this was its last change.
       // @ts-ignore
-      map.triggerRepaint();
+      if (!still) map.triggerRepaint();
 
       // Return `true` to let the map know that the image was updated.
       return true;
@@ -60,7 +79,8 @@ function getPulsingDot(map: unknown) {
 }
 
 /**
- * Adds a pulsing dot to a Mapbox map at the user's location. Does nothing if
+ * Adds a dot to a Mapbox map at the user's location. It pulses for a few
+ * seconds, or not at all with `prefers-reduced-motion`. Does nothing if
  * `currentLocation` is not set.
  *
  * @param map - The Mapbox map to add the dot to.
