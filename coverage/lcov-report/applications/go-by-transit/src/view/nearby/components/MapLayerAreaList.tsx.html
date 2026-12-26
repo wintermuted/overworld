@@ -36,28 +36,28 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>16/16</span>
+                <span class='fraction'>14/14</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">93.33% </span>
+                <span class="strong">80.64% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>28/30</span>
+                <span class='fraction'>25/31</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>6/6</span>
+                <span class='fraction'>5/5</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>13/13</span>
+                <span class='fraction'>12/12</span>
             </div>
         
             
@@ -177,10 +177,14 @@
 <a name='L101'></a><a href='#L101'>101</a>
 <a name='L102'></a><a href='#L102'>102</a>
 <a name='L103'></a><a href='#L103'>103</a>
-<a name='L104'></a><a href='#L104'>104</a>
-<a name='L105'></a><a href='#L105'>105</a>
-<a name='L106'></a><a href='#L106'>106</a>
-<a name='L107'></a><a href='#L107'>107</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L104'></a><a href='#L104'>104</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -234,20 +238,14 @@
 <span class="cline-any cline-yes">31x</span>
 <span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">55x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">9x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">55x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">6x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -282,10 +280,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useFormatters } from "@overworld/i18n";
@@ -295,10 +289,11 @@ import type { MapBounds } from "@overworld/places/contextOverlays";
 export interface AreaListItem {
   /** A key that's unique in the list. */
   key: string;
-  /** The feature's name from the data, which isn't translated. */
-  name: string;
-  /** Detail text from the data, which isn't translated. */
-  detail?: string;
+  /**
+   * The feature's name from the data, which isn't translated. Leave it out
+   * for a feature its source doesn't name.
+   */
+  name?: string;
   /** Whether the map draws the feature as a difficult connection. */
   caution?: boolean;
   /**
@@ -311,15 +306,17 @@ export interface AreaListItem {
 /**
  * Lists the features of a map layer that are in the current map area, as the
  * text alternative to the layer's drawing. The list is built when the user
- * opens it, and follows the map as it moves. A detail that every feature
- * shares is shown once, above the list. Shows nothing until the layer's data
- * and the map area are known.
+ * opens it, and follows the map as it moves. A note about every feature is
+ * shown once, above the list. Shows nothing until the layer's data and the map
+ * area are known.
  */
 export default function MapLayerAreaList&lt;Data&gt;({
   label,
   data,
   bounds,
   list,
+  note,
+  unnamed,
 }: {
   /** The layer's name, as it's shown beside its checkbox. */
   label: string;
@@ -332,6 +329,10 @@ export default function MapLayerAreaList&lt;Data&gt;({
    * change between renders.
    */
   list: (data: Data, bounds: MapBounds) =&gt; AreaListItem[];
+  /** A note about every feature in the layer, shown above the list. */
+  note?: string;
+  /** The name shown for a feature the data doesn't name. */
+  unnamed?: string;
 }) {
   const { t } = useTranslation();
   const { language } = useFormatters();
@@ -339,25 +340,19 @@ export default function MapLayerAreaList&lt;Data&gt;({
   const items = useMemo(() =&gt; {
     if (!open || !data || !bounds) return [];
     const collator = new Intl.Collator(language);
-    return list(data, bounds).sort((a, b) =&gt; collator.compare(a.name, b.name));
-  }, [open, data, bounds, list, language]);
+    return list(data, bounds).sort((a, b) =&gt;
+      collator.compare(a.name ?? <span class="branch-1 cbranch-no" title="branch not covered" >unnamed ?? <span class="branch-2 cbranch-no" title="branch not covered" >"</span>", b</span>.name ?? <span class="branch-1 cbranch-no" title="branch not covered" >unnamed ?? <span class="branch-2 cbranch-no" title="branch not covered" >"</span>")</span>,
+    );
+  }, [open, data, bounds, list, language, unnamed]);
   if (!data || !bounds) return null;
-  const sharedDetail =
-    items.length &gt; 1 &amp;&amp;
-    items[0].detail &amp;&amp;
-    items.every((item) =&gt; item.detail === items[0].detail)
-      ? items[0].detail
-      : undefined;
   return (
     &lt;details
       className="transit-places-layer-area"
       onToggle={(event) =&gt; setOpen(event.currentTarget.open)}
     &gt;
       &lt;summary&gt;{t("nearbyPlaces.layers.inArea", { name: label })}&lt;/summary&gt;
-      {open &amp;&amp; sharedDetail &amp;&amp; (
-        &lt;p className="transit-places-layer-area-note" translate="no"&gt;
-          {sharedDetail}
-        &lt;/p&gt;
+      {open &amp;&amp; note &amp;&amp; items.length &gt; 0 &amp;&amp; (
+        &lt;p className="transit-places-layer-area-note"&gt;{note}&lt;/p&gt;
       )}
       {open &amp;&amp;
         (items.length === 0 ? (
@@ -366,7 +361,11 @@ export default function MapLayerAreaList&lt;Data&gt;({
           &lt;ul&gt;
             {items.map((item) =&gt; (
               &lt;li key={item.key}&gt;
-                &lt;span translate="no"&gt;{item.name}&lt;/span&gt;
+                {item.name ? (
+                  &lt;span translate="no"&gt;{item.name}&lt;/span&gt;
+                ) : (
+<span class="branch-1 cbranch-no" title="branch not covered" >                  &lt;span&gt;{unnamed}&lt;/span&gt;</span>
+                )}
                 {item.caution &amp;&amp; (
                   &lt;span className="transit-places-layer-area-note"&gt;
                     {t("nearbyPlaces.layers.cautionLine")}
@@ -375,14 +374,6 @@ export default function MapLayerAreaList&lt;Data&gt;({
                 {(item.count ?? 1) &gt; 1 &amp;&amp; (
                   &lt;span className="transit-places-layer-area-note"&gt;
                     {t("nearbyPlaces.layers.pointCount", { count: item.count })}
-                  &lt;/span&gt;
-                )}
-                {item.detail &amp;&amp; !sharedDetail &amp;&amp; (
-<span class="branch-2 cbranch-no" title="branch not covered" >                  &lt;span</span>
-                    className="transit-places-layer-area-note"
-                    translate="no"
-                  &gt;
-                    {item.detail}
                   &lt;/span&gt;
                 )}
               &lt;/li&gt;
@@ -399,7 +390,7 @@ export default function MapLayerAreaList&lt;Data&gt;({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-26T14:22:05.440Z
+                at 2026-12-26T14:52:30.609Z
             </div>
         <script src="../../../../../../prettify.js"></script>
         <script>

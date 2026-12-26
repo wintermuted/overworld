@@ -41,9 +41,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">88.23% </span>
+                <span class="strong">86.11% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>60/68</span>
+                <span class='fraction'>62/72</span>
             </div>
         
             
@@ -55,9 +55,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">92.59% </span>
+                <span class="strong">92.72% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>50/54</span>
+                <span class='fraction'>51/55</span>
             </div>
         
             
@@ -576,7 +576,25 @@
 <a name='L500'></a><a href='#L500'>500</a>
 <a name='L501'></a><a href='#L501'>501</a>
 <a name='L502'></a><a href='#L502'>502</a>
-<a name='L503'></a><a href='#L503'>503</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L503'></a><a href='#L503'>503</a>
+<a name='L504'></a><a href='#L504'>504</a>
+<a name='L505'></a><a href='#L505'>505</a>
+<a name='L506'></a><a href='#L506'>506</a>
+<a name='L507'></a><a href='#L507'>507</a>
+<a name='L508'></a><a href='#L508'>508</a>
+<a name='L509'></a><a href='#L509'>509</a>
+<a name='L510'></a><a href='#L510'>510</a>
+<a name='L511'></a><a href='#L511'>511</a>
+<a name='L512'></a><a href='#L512'>512</a>
+<a name='L513'></a><a href='#L513'>513</a>
+<a name='L514'></a><a href='#L514'>514</a>
+<a name='L515'></a><a href='#L515'>515</a>
+<a name='L516'></a><a href='#L516'>516</a>
+<a name='L517'></a><a href='#L517'>517</a>
+<a name='L518'></a><a href='#L518'>518</a>
+<a name='L519'></a><a href='#L519'>519</a>
+<a name='L520'></a><a href='#L520'>520</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -739,7 +757,10 @@
 <span class="cline-any cline-yes">131x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">448x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">205x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">448x</span>
@@ -1001,6 +1022,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">119x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1027,6 +1049,18 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1116,6 +1150,7 @@ import { SavedPlaceControls } from "@overworld/places/savedPlaces";
 import LoadStatus, { LoadIssue, placeSourceIssues } from "./PlacesLoadStatus";
 import { savedPlacesErrorText } from "../../../i18n/errorText";
 import { placeCategoryName, placeCategorySingular } from "../util/placeLabels";
+import { placeName } from "../util/placeDataLabels";
 import { CATEGORY_GROUPS, categoryGroupName } from "./placeCategoryGroups";
 &nbsp;
 /** Props for {@link NearbyPlaces}. */
@@ -1241,8 +1276,11 @@ export default function NearbyPlaces({
     previousSelection.current = selected?.id;
   }, [selected?.id]);
   const sorted = useMemo(
-    () =&gt; [...visiblePlaces].sort((a, b) =&gt; a.name.localeCompare(b.name)),
-    [visiblePlaces],
+    () =&gt;
+      [...visiblePlaces].sort((a, b) =&gt;
+        placeName(t, a).localeCompare(placeName(t, b)),
+      ),
+    [visiblePlaces, t],
   );
   useEffect(() =&gt; setLimit(40), [filters]);
   const loading = PLACE_CATEGORIES.some(
@@ -1486,7 +1524,8 @@ export default function NearbyPlaces({
             {sorted.slice(0, limit).map((place) =&gt; (
               &lt;PlaceResultRow
                 key={place.id}
-                name={place.name}
+                name={placeName(t, place)}
+                translatedName={!place.name}
                 secondary={
                   place.address ? (
 <span class="branch-0 cbranch-no" title="branch not covered" >                    &lt;span translate="no"&gt;{place.address}&lt;/span&gt;</span>
@@ -1543,15 +1582,27 @@ export default function NearbyPlaces({
                           &lt;Trans
                             t={t}
                             i18nKey="nearbyPlaces.list.unsave"
-                            values={{ name: place.name }}
-                            components={{ name: &lt;span translate="no" /&gt; }}
+                            values={{ name: placeName(t, place) }}
+                            components={{
+                              name: (
+                                &lt;span
+                                  translate={place.name ? "no" : <span class="branch-1 cbranch-no" title="branch not covered" >undefined}</span>
+                                /&gt;
+                              ),
+                            }}
                           /&gt;
                         ) : (
                           &lt;Trans
                             t={t}
                             i18nKey="nearbyPlaces.list.save"
-                            values={{ name: place.name }}
-                            components={{ name: &lt;span translate="no" /&gt; }}
+                            values={{ name: placeName(t, place) }}
+                            components={{
+                              name: (
+                                &lt;span
+                                  translate={place.name ? "no" : <span class="branch-1 cbranch-no" title="branch not covered" >undefined}</span>
+                                /&gt;
+                              ),
+                            }}
                           /&gt;
                         )}
                       &lt;/span&gt;
@@ -1587,7 +1638,7 @@ export default function NearbyPlaces({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-26T14:22:05.440Z
+                at 2026-12-26T14:52:30.609Z
             </div>
         <script src="../../../../../../prettify.js"></script>
         <script>

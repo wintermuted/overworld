@@ -41,9 +41,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">95.72% </span>
+                <span class="strong">95.83% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>112/117</span>
+                <span class='fraction'>115/120</span>
             </div>
         
             
@@ -331,7 +331,10 @@
 <a name='L255'></a><a href='#L255'>255</a>
 <a name='L256'></a><a href='#L256'>256</a>
 <a name='L257'></a><a href='#L257'>257</a>
-<a name='L258'></a><a href='#L258'>258</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L258'></a><a href='#L258'>258</a>
+<a name='L259'></a><a href='#L259'>259</a>
+<a name='L260'></a><a href='#L260'>260</a>
+<a name='L261'></a><a href='#L261'>261</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -348,19 +351,21 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">38x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">38x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">39x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">39x</span>
 <span class="cline-any cline-yes">15933x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">38x</span>
-<span class="cline-any cline-yes">17094x</span>
+<span class="cline-any cline-yes">39x</span>
+<span class="cline-any cline-yes">17102x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">38x</span>
-<span class="cline-any cline-yes">235861x</span>
+<span class="cline-any cline-yes">39x</span>
+<span class="cline-any cline-yes">237592x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -377,6 +382,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">15865x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -475,7 +483,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">15865x</span>
 <span class="cline-any cline-yes">15849x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -483,7 +490,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">51x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -593,8 +599,10 @@ import {
   OUTING_PLACE_CATEGORIES,
   PLACE_CATEGORIES,
   PLACE_INFO,
+  UNNAMED_PLACE_CATEGORIES,
   categoryName,
   emptyPlaceSources,
+  osmElementForId,
   placeCategoryForId,
 } from "./placeCategories";
 import type {
@@ -638,8 +646,11 @@ function isPlace(
     typeof value.id === "string" &amp;&amp;
     Boolean(value.id) &amp;&amp;
     placeCategoryForId(value.id) === category &amp;&amp;
-    typeof value.name === "string" &amp;&amp;
-    Boolean(value.name.trim()) &amp;&amp;
+    (typeof value.name === "string"
+      ? Boolean(value.name.trim())
+      : value.name === undefined &amp;&amp;
+        UNNAMED_PLACE_CATEGORIES.includes(category) &amp;&amp;
+        osmElementForId(value.id) !== undefined) &amp;&amp;
     value.category === category &amp;&amp;
     validPlacePoint(value.coordinates) &amp;&amp;
     value.arrival === "approximate" &amp;&amp;
@@ -730,7 +741,6 @@ export function parsePlaceSnapshot(
     !safePlaceUrl(value.sourceUrl) ||
     typeof value.license !== "string" ||
     !safePlaceUrl(value.licenseUrl) ||
-    typeof value.coverage !== "string" ||
     !Array.isArray(value.places) ||
     !value.places.length ||
     !value.places.every((place) =&gt; isPlace(place, category)) ||
@@ -748,7 +758,6 @@ export function parsePlaceSnapshot(
     sourceUrl: value.sourceUrl,
     license: value.license,
     licenseUrl: value.licenseUrl,
-    coverage: value.coverage,
     places: value.places as InterestPlace[],
   };
 }
@@ -852,7 +861,7 @@ export function usePlaceCatalog(enabled: boolean) {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-26T14:22:05.340Z
+                at 2026-12-26T14:52:30.500Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

@@ -34,30 +34,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">85.78% </span>
+                <span class="strong">85% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>169/197</span>
+                <span class='fraction'>170/200</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">64.64% </span>
+                <span class="strong">63.46% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>64/99</span>
+                <span class='fraction'>66/104</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">94.11% </span>
+                <span class="strong">91.42% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>32/34</span>
+                <span class='fraction'>32/35</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">88.95% </span>
+                <span class="strong">88.04% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>161/181</span>
+                <span class='fraction'>162/184</span>
             </div>
         
             
@@ -633,7 +633,27 @@
 <a name='L557'></a><a href='#L557'>557</a>
 <a name='L558'></a><a href='#L558'>558</a>
 <a name='L559'></a><a href='#L559'>559</a>
-<a name='L560'></a><a href='#L560'>560</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L560'></a><a href='#L560'>560</a>
+<a name='L561'></a><a href='#L561'>561</a>
+<a name='L562'></a><a href='#L562'>562</a>
+<a name='L563'></a><a href='#L563'>563</a>
+<a name='L564'></a><a href='#L564'>564</a>
+<a name='L565'></a><a href='#L565'>565</a>
+<a name='L566'></a><a href='#L566'>566</a>
+<a name='L567'></a><a href='#L567'>567</a>
+<a name='L568'></a><a href='#L568'>568</a>
+<a name='L569'></a><a href='#L569'>569</a>
+<a name='L570'></a><a href='#L570'>570</a>
+<a name='L571'></a><a href='#L571'>571</a>
+<a name='L572'></a><a href='#L572'>572</a>
+<a name='L573'></a><a href='#L573'>573</a>
+<a name='L574'></a><a href='#L574'>574</a>
+<a name='L575'></a><a href='#L575'>575</a>
+<a name='L576'></a><a href='#L576'>576</a>
+<a name='L577'></a><a href='#L577'>577</a>
+<a name='L578'></a><a href='#L578'>578</a>
+<a name='L579'></a><a href='#L579'>579</a>
+<a name='L580'></a><a href='#L580'>580</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -783,6 +803,22 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -853,7 +889,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">31x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1127,6 +1165,8 @@
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1215,8 +1255,8 @@ import { untranslated } from "../i18n/untranslated";
 type PlaceProperties = {
   /** The place's id. */
   id: string;
-  /** The place's display name. */
-  name: string;
+  /** The place's name from its source, if the source names it. */
+  name?: string;
 };
 /** Returns the id of the Mapbox source for a place category. */
 const sourceId = (category: PlaceCategory) =&gt; `nearby-places-${category}`;
@@ -1330,6 +1370,14 @@ function <span class="fstat-no" title="function not covered" >englishCategoryNam
 }
 &nbsp;
 /**
+ * Returns a place's name from its source or, for a place its source doesn't
+ * name, its category's English name for one place, from {@link PLACE_INFO}.
+ */
+function <span class="fstat-no" title="function not covered" >defaultPlaceName(p</span>lace: InterestPlace): string {
+<span class="cstat-no" title="statement not covered" >  return place.name ?? englishCategoryName(place.category, "singular");</span>
+}
+&nbsp;
+/**
  * Returns the title of a cluster of places, such as "3 places", from the
  * `maps` catalog. It doesn't name the category.
  */
@@ -1383,6 +1431,13 @@ export interface PlacesMapProps {
    * category.
    */
   clusterTitle?: (category: PlaceCategory, count: number) =&gt; string;
+  /**
+   * Returns the name in the current language of a place its source doesn't
+   * name, for the preview popup. Not called for a place with a `name`.
+   * Defaults to its category's English name for one place, from
+   * {@link PLACE_INFO}.
+   */
+  placeName?: (place: InterestPlace) =&gt; string;
 }
 &nbsp;
 /**
@@ -1400,6 +1455,7 @@ export default function PlacesMap({
   createIconImage = createPlaceIconImage,
   categoryName = englishCategoryName,
   clusterTitle = genericClusterTitle,
+  placeName = defaultPlaceName,
 }: PlacesMapProps) {
   const latest = useRef({
     places,
@@ -1411,6 +1467,7 @@ export default function PlacesMap({
     createIconImage,
     categoryName,
     clusterTitle,
+    placeName,
   });
   latest.current = {
     places,
@@ -1422,6 +1479,7 @@ export default function PlacesMap({
     createIconImage,
     categoryName,
     clusterTitle,
+    placeName,
   };
   const update = useRef&lt;() =&gt; void&gt;(undefined);
   useEffect(() =&gt; {
@@ -1683,8 +1741,10 @@ export default function PlacesMap({
 <span class="cstat-no" title="statement not covered" >          hidePreview();</span>
 <span class="cstat-no" title="statement not covered" >          return;</span>
         }
-        title.setAttribute("translate", "no");
-        title.textContent = place.name;
+        if (place.name) {
+          title.setAttribute("translate", "no");
+          title.textContent = place.name;
+        } else <span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span>title.textContent = latest.current.placeName(place);</span>
         description.textContent = latest.current.categoryName(
           place.category,
           "singular",
@@ -1758,7 +1818,7 @@ export default function PlacesMap({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-26T14:22:05.340Z
+                at 2026-12-26T14:52:30.500Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>
