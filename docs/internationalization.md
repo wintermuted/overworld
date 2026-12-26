@@ -118,7 +118,11 @@ The app uses [i18next](https://www.i18next.com/) with
    "Playground with no name (OSM node 123)", `placeSiteType` names known
    OpenStreetMap type values and shows others as data, `dataCoverage` gives
    each data set's coverage note, and `contextFeatureName` and
-   `contextFeatureNote` title and note the context layers' features. Mark a
+   `contextFeatureNote` title and note the context layers' features. A
+   sidewalk's popup names the PortlandMaps codes it knows, such as `CONC`,
+   with `places.sidewalk` in the `maps` catalog and shows others as data:
+   see `sidewalkDetails` in `packages/geography/maps/src/places/sidewalkPopup.ts`.
+   Mark a
    place's name as data only when the source gave it: pass `translatedName` to
    `PlaceResultRow`, `SavedPlacesList` and `PlaceDetailsPanel` for a name from
    the catalog.
@@ -401,7 +405,7 @@ Current exceptions:
   results, selected map features and trip-planner results.
   `pseudo-locale.e2e.ts` opens a few of them: the place search results, the
   Nearby route filters, recent trips, a bookmark section's routes and the
-  Board at marker popup.
+  Board at marker popup. `sidewalk-popup.e2e.ts` hovers a sidewalk.
 - **The map canvas.** Labels drawn by Mapbox aren't checked.
 - **Real languages.** The pseudo-locales don't show real lengths, fonts, line
   breaking or plural rules.
