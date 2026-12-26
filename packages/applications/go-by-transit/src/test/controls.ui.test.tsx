@@ -423,6 +423,36 @@ describe("Wintermuted control integration", () => {
     ).toBe("false");
   });
 
+  it.each([
+    ["en", true],
+    ["en-XA", false],
+    ["en-Arab", false],
+  ])(
+    "links the footer to the English accessibility statement in %s",
+    async (language, english) => {
+      await i18n.changeLanguage(language);
+      try {
+        act(() =>
+          root.render(
+            <ThemeProvider>
+              <FeatureFlagsProvider>
+                <AppFooter />
+              </FeatureFlagsProvider>
+            </ThemeProvider>,
+          ),
+        );
+        const link = container.querySelector<HTMLAnchorElement>(
+          'footer a[href="https://github.com/wintermuted/overworld/blob/master/docs/accessibility.md"]',
+        );
+        expect(link.hreflang).toBe("en");
+        expect(link.textContent).toBe(i18n.t("footer.accessibility"));
+        expect(link.textContent === "Accessibility").toBe(english);
+      } finally {
+        await i18n.changeLanguage("en");
+      }
+    },
+  );
+
   it("toggles from the resolved system theme rather than the system preference", () => {
     const matchMedia = window.matchMedia;
     window.matchMedia = (media) => ({ ...matchMedia(media), matches: true });

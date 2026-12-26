@@ -4,9 +4,13 @@ import FontAwesome from "react-fontawesome";
 import { Trans, useTranslation } from "react-i18next";
 import { useFeatureFlags } from "../feature-flags/FeatureFlags";
 
+/** The accessibility statement, an English document in the repository. */
+const ACCESSIBILITY_STATEMENT_URL =
+  "https://github.com/wintermuted/overworld/blob/master/docs/accessibility.md";
+
 /**
- * Shows the app footer, with source links, a light and dark theme toggle, and a
- * dialog for turning feature flags on and off.
+ * Shows the app footer, with source links, the accessibility statement, a light
+ * and dark theme toggle, and a dialog for turning feature flags on and off.
  */
 export default function AppFooter() {
   const { t } = useTranslation();
@@ -45,6 +49,14 @@ export default function AppFooter() {
             rel="noopener noreferrer"
           >
             {t("footer.releases")}
+          </a>
+          <a
+            href={ACCESSIBILITY_STATEMENT_URL}
+            hrefLang="en"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t("footer.accessibility")}
           </a>
         </div>
         <div className="transit-footer-theme">

@@ -10,9 +10,11 @@ Here, a tenant is an independently scoped application workspace. The term does
 not imply runtime account tenancy, shared authentication, or a tenant-routing
 service.
 
-[![Production CI/deploy](https://github.com/wintermuted/overworld/actions/workflows/deploy-pages.yml/badge.svg?branch=master)](https://github.com/wintermuted/overworld/actions/workflows/deploy-pages.yml) [![PR preview CI](https://github.com/wintermuted/overworld/actions/workflows/deploy-pr-preview.yml/badge.svg?event=pull_request)](https://github.com/wintermuted/overworld/actions/workflows/deploy-pr-preview.yml)
+[![Production CI/deploy](https://github.com/wintermuted/overworld/actions/workflows/ci.yml/badge.svg?branch=master&event=push)](https://github.com/wintermuted/overworld/actions/workflows/ci.yml?query=branch%3Amaster) [![PR preview CI](https://github.com/wintermuted/overworld/actions/workflows/deploy-pr-preview.yml/badge.svg?event=pull_request)](https://github.com/wintermuted/overworld/actions/workflows/deploy-pr-preview.yml)
 [![Line coverage](https://wintermuted.github.io/overworld/coverage/badge.svg)](https://wintermuted.github.io/overworld/coverage/)
 [![Initial app download (gzip)](https://wintermuted.github.io/overworld/app-size/badge.svg)](docs/development.md#browser-download-size)
+[![WCAG 2.2 AA checks](https://img.shields.io/endpoint?url=https%3A%2F%2Fwintermuted.github.io%2Foverworld%2Fbadges%2Faccessibility.json)](docs/accessibility.md)
+[![Manual accessibility check: not yet](https://img.shields.io/badge/manual_check-not_yet-6e7781)](docs/accessibility.md#manual-checks)
 
 ## Application tenants
 
@@ -78,13 +80,20 @@ npm run storybook
 See the [Storybook guide](packages/presentation/storybook/README.md) for authoring
 examples and the [design system](docs/design-system.md) for component ownership.
 
+## Accessibility
+
+Go By Transit aims to meet [WCAG 2.2 Level AA](https://www.w3.org/TR/WCAG22/),
+following the wintermuted accessibility standard. The
+[accessibility statement](docs/accessibility.md) says what's checked, what isn't,
+what doesn't work yet and how to report a barrier.
+
 ## Documentation
 
 - [Documentation index](docs/README.md): workspace guidance and tenant-specific guides.
 - [Go By Transit](packages/applications/go-by-transit/README.md): features, screenshots,
   data limitations, and user guides.
 - [Development](docs/development.md): shared tooling and current tenant deployment.
-- [Accessibility](docs/accessibility.md): WCAG 2.2 AA checks, how to run them, and known gaps.
+- [Accessibility statement](docs/accessibility.md): WCAG 2.2 AA checks, known limitations, how to report a barrier and how to run the checks.
 - [Report a bug](https://github.com/wintermuted/overworld/issues/new?template=bug_report.md):
   identify the affected tenant or library.
 
