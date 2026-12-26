@@ -198,6 +198,23 @@ site:
   and one skips itself when its commit is no longer `master`'s head or its run
   has a later attempt. To deploy again, re-run the latest CI run on `master`.
 
+The three jobs that start Chromium, the page axe checks, the pseudo-locale page
+checks and Storybook, run in the
+[Playwright image](https://playwright.dev/docs/docker) for the lockfile's
+`@playwright/test` version, such as `mcr.microsoft.com/playwright:v1.66.0-noble`,
+following the wintermuted accessibility standard. The image already has
+Chromium and its system libraries, so no workflow runs
+`npx playwright install --with-deps`, which installs them through apt and has
+stalled until the job limit. Each job has a `timeout-minutes`, so a step that
+stalls still ends. Change the three image tags in the pull request that updates
+Playwright: `scripts/playwright-image.mjs` fails each job before its first
+browser starts, and `tools/playwright-image.test.mjs` fails `npm test`, until
+they match the lockfile. The image doesn't have the theme's fonts either, and
+its fallback font is narrower than the one on a Windows machine or a GitHub
+runner, so a test that needs text to overflow its box should first make the
+box narrower than the text, as `e2e/truncated-names.e2e.ts` does with
+`overflow`.
+
 Its last job,
 `CI`, needs every other job and fails unless each one succeeded or was skipped,
 following the wintermuted

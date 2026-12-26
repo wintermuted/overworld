@@ -20,6 +20,32 @@ test.beforeEach(async ({ page, baseURL }) => {
 });
 
 /**
+ * Narrows an element that cuts off its text, so its text overflows by about
+ * two characters whatever fonts the machine has. The checks below are about
+ * which end an ellipsis cuts, and a narrower default font, such as the one in
+ * CI's Playwright image, can otherwise fit a name with nothing cut off.
+ */
+async function overflow(box: Locator) {
+  await box.evaluate((element) => {
+    const range = document.createRange();
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    let left = Infinity;
+    let right = -Infinity;
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      range.selectNodeContents(node);
+      const rect = range.getBoundingClientRect();
+      if (rect.width > 0) {
+        left = Math.min(left, rect.left);
+        right = Math.max(right, rect.right);
+      }
+    }
+    const em = parseFloat(getComputedStyle(element).fontSize);
+    const width = element.getBoundingClientRect().width;
+    element.style.maxWidth = `${Math.min(width, right - left - 2 * em)}px`;
+  });
+}
+
+/**
  * Returns whether the first and last characters of an element's text are cut
  * off by its box: -1 at its left edge, 1 at its right edge, 0 not at all.
  *
@@ -69,6 +95,7 @@ for (const locale of ["en", ...LOCALES]) {
       await ready(page);
       const heading = page.locator(".transit-detail-header h2");
       await expect(heading).toHaveText("Pioneer Square South MAX Station");
+      await overflow(heading);
       expect(await textEnds(heading)).toEqual({ first: 0, last: 1 });
     });
 
@@ -78,6 +105,7 @@ for (const locale of ["en", ...LOCALES]) {
       const name = page.locator(
         '.transit-simple-route-heading [title="Portland Streetcar - NS Line"]',
       );
+      await overflow(name);
       expect(await textEnds(name)).toEqual({ first: 0, last: 1 });
     });
 
@@ -117,11 +145,13 @@ for (const locale of ["en", ...LOCALES]) {
         const name = results.locator("strong", {
           hasText: "Cedar Mill Community Library at Bethany",
         });
+        await overflow(name);
         expect(await textEnds(name)).toEqual({ first: 0, last: 1 });
         // The address ends a line that starts with the place's category.
         const line = results.locator("small", {
           hasText: "10723 SW Capitol Highway 97219",
         });
+        await overflow(line);
         expect(await textEnds(line.locator('[translate="no"]'), line)).toEqual({
           first: 0,
           last: 1,
@@ -144,6 +174,7 @@ for (const locale of ["en", ...LOCALES]) {
         await ready(page);
         const name = page.locator(".bookmark-places-list strong");
         await expect(name).toHaveText(saved);
+        await overflow(name);
         expect(await textEnds(name)).toEqual({ first: 0, last: 1 });
       });
     });
