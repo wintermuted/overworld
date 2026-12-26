@@ -133,6 +133,19 @@
 }
 
 /*
+ * Mapbox's attribution box is half-white and colours only its links, so its
+ * plain text took the page's colour: light grey on the light box in dark
+ * (WCAG 1.4.3). Keep the box light in both themes, opaque enough that dark
+ * text stays at least 4.5:1 over any map tiles, and make the text dark.
+ * Mapbox's hovered links inherit that colour, and the underline above keeps
+ * the links apart from the text.
+ */
+.mapboxgl-map .mapboxgl-ctrl.mapboxgl-ctrl-attrib {
+  background-color: rgb(255 255 255 / 80%);
+  color: rgb(0 0 0 / 87%);
+}
+
+/*
  * Keep the attribution, however long it wraps, at least 24px from Mapbox's
  * logo (WCAG 2.5.8): the logo's 10px margin and 88px width, plus 24px.
  * Mapbox puts its logo in the bottom-left corner whatever the text direction,

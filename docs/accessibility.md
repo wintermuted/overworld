@@ -102,6 +102,14 @@ another control covers one at 360 px wide. They use the same network stubs,
 run in the same three projects, skipping the projects a check doesn't apply
 to, and run with `npm run test:a11y`.
 
+### Map attribution
+
+`map-attribution.spec.ts` checks the attribution Mapbox shows over the Nearby
+map, with the Places map layers on so it lists the app's own sources. The
+stubs don't load map tiles, so it lays the attribution's box over black and
+over white and checks that its text, and its links before and while hovered,
+are at least 4.5:1 against both, and that the links are underlined.
+
 ### Short windows
 
 `short-viewport.spec.ts` loads every page at 320×256 CSS pixels, a 1280×1024
