@@ -61,11 +61,25 @@ function getFrequentServiceIndicator(routeId: number) {
   );
 }
 
+/** Props for {@link RouteListItem}. */
+interface RouteListItemProps {
+  /** The route to show. */
+  route: TrimetRoute;
+  /**
+   * The level of the card's heading, which follows the headings before it on
+   * the page. Defaults to 2.
+   */
+  headingLevel?: 2 | 3;
+}
+
 /**
  * Shows a card for a route with its badge, number and description, linked to
  * its line page. Shows nothing when the route is empty.
  */
-export default function RouteListItem({ route }: { route: TrimetRoute }) {
+export default function RouteListItem({
+  route,
+  headingLevel = 2,
+}: RouteListItemProps) {
   if (isEmpty(route)) {
     return null;
   }
@@ -103,7 +117,10 @@ export default function RouteListItem({ route }: { route: TrimetRoute }) {
     <div className="transit-column">
       <Card>
         <CardBody>
-          <CardTitle>
+          <CardTitle
+            as={headingLevel === 2 ? "h2" : "h3"}
+            className="transit-h3-style"
+          >
             <NavLink to={`/lines/${routeId}`}>
               <RouteIndicator
                 routeId={routeId}

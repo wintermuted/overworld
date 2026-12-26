@@ -86,7 +86,7 @@ export function DetailHeader({
         ? renderBack(backProps)
         : onBack && <button type="button" {...backProps} onClick={onBack} />}
       <div className="transit-detail-heading">
-        <h3
+        <h2
           className={
             truncateTitle ? "transit-detail-title-truncated" : undefined
           }
@@ -94,7 +94,7 @@ export function DetailHeader({
           translate={titleIsData ? "no" : undefined}
         >
           {titleIsData ? <UserText>{title}</UserText> : title}
-        </h3>
+        </h2>
         {subtitle && <p className="transit-detail-subtitle">{subtitle}</p>}
       </div>
       {action}

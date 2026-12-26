@@ -38,7 +38,8 @@ export interface PlaceDetailsPanelProps {
 
 /**
  * Shows the details of a place, with its address, nearby arrivals, actions
- * for saving it and planning a trip, and links to its source data.
+ * for saving it and planning a trip, and links to its source data. The
+ * place's name is an h3, under the h2 of the panel it's shown in.
  */
 export function PlaceDetailsPanel({
   name,
@@ -63,9 +64,15 @@ export function PlaceDetailsPanel({
   return (
     <section className="transit-place-detail" aria-labelledby={titleId}>
       <div className="transit-place-detail-heading">
-        <h2 id={titleId} ref={headingRef} tabIndex={-1} translate="no">
+        <h3
+          id={titleId}
+          ref={headingRef}
+          className="transit-place-detail-title"
+          tabIndex={-1}
+          translate="no"
+        >
           {name}
-        </h2>
+        </h3>
         {status}
       </div>
       <p>{category}</p>

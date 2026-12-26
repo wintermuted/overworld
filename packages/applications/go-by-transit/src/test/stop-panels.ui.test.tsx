@@ -243,7 +243,7 @@ it("groups filtered departures by route without changing chronological order wit
     const groups = () =>
       Array.from(container.querySelectorAll(".transit-stop-departures-group"));
     expect(
-      groups().map((group) => group.querySelector("h4").textContent),
+      groups().map((group) => group.querySelector("h3").textContent),
     ).toEqual(["Route 8", "Route 54"]);
     expect(
       Array.from(groups()[1].querySelectorAll("li a")).map(
@@ -255,7 +255,7 @@ it("groups filtered departures by route without changing chronological order wit
     ]);
     await render([54]);
     expect(
-      groups().map((group) => group.querySelector("h4").textContent),
+      groups().map((group) => group.querySelector("h3").textContent),
     ).toEqual(["Route 54"]);
     act(() => panel.querySelector("summary").click());
     await render([8]);
@@ -263,7 +263,7 @@ it("groups filtered departures by route without changing chronological order wit
     expect(select.value).toBe("route");
     act(() => panel.querySelector("summary").click());
     expect(
-      groups().map((group) => group.querySelector("h4").textContent),
+      groups().map((group) => group.querySelector("h3").textContent),
     ).toEqual(["Route 8"]);
     act(() => {
       select.value = "none";

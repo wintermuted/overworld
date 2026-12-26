@@ -33,7 +33,7 @@ for (const { name, route, readyHeading } of [...PAGES, NEARBY_WITH_ROUTE]) {
     await expect(page.locator("main.main-view")).toBeVisible();
     if (readyHeading) {
       await expect(
-        page.getByRole("heading", { name: readyHeading }),
+        page.getByRole("heading", { level: 1, name: readyHeading }),
       ).toBeVisible();
     }
     await expectContentGetsWindow(page);

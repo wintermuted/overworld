@@ -18,7 +18,9 @@ export function StopsCard({ route, alertsData }: StopsCardParams) {
   const { t } = useTranslation();
   return (
     <Card>
-      <CardHeader as="h5">{t("lines.stopsCard.title")}</CardHeader>
+      <CardHeader as="h2" className="transit-h5-style">
+        {t("lines.stopsCard.title")}
+      </CardHeader>
       <CardBody>
         <LineDetailViewStops route={route} alertsData={alertsData} />
       </CardBody>

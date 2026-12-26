@@ -75,6 +75,24 @@ entry when the issue is fixed. There are none at the moment.
 There are no other rule or element exclusions. The map canvases are checked
 like the rest of the page.
 
+### Headings
+
+Each page has one level-one heading, its name, which is also the first part of
+its title. `PageTitle.tsx` renders it at the start of `main`, visually hidden,
+because each page's visible layout starts with its panels and cards. The app's
+name in the header isn't a heading. The page's other headings start at level 2
+and go down one level at a time. A component shown at different depths, such as
+`RouteListItem` or `SystemAlertsCard`, takes a `headingLevel`. ui-theme styles
+headings by level, and makes an `h2` a small capitalized label, so a heading
+keeps the look it was designed with through a class instead, such as
+`transit-h5-style` in `index.css`.
+
+`headings.spec.ts` loads every page and state on desktop and on a phone. It
+checks that there's one level-one heading, that it matches the title, and that
+the app's name isn't a heading. It also runs axe's `page-has-heading-one`,
+`heading-order`, `empty-heading` and `landmark-unique` rules, which are best
+practices outside the WCAG tags above.
+
 ### Keyboard checks
 
 The other `*.spec.ts` files in `packages/applications/go-by-transit/e2e/`

@@ -67,7 +67,7 @@ for (const locale of ["en", ...LOCALES]) {
     test("the stop header keeps the name's start", async ({ page }) => {
       await page.goto(`nearby/stops/8334?lng=${locale}`);
       await ready(page);
-      const heading = page.locator(".transit-detail-header h3");
+      const heading = page.locator(".transit-detail-header h2");
       await expect(heading).toHaveText("Pioneer Square South MAX Station");
       expect(await textEnds(heading)).toEqual({ first: 0, last: 1 });
     });

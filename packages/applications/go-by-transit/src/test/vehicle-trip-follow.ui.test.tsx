@@ -96,7 +96,7 @@ describe("following a vehicle's current run", () => {
     vi.mocked(getVehicleTrip).mockImplementation(() => new Promise(() => {}));
     await render();
     const header = container.querySelector("header.transit-detail-header");
-    expect(header.querySelector("h3").textContent).toBe("Following Route 15");
+    expect(header.querySelector("h2").textContent).toBe("Following Route 15");
     const back = header.querySelector<HTMLAnchorElement>(
       'a[aria-label="Back"]',
     );

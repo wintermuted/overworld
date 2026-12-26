@@ -44,7 +44,9 @@ export default function PlaceCategoryNotes({ place }: Props) {
         category,
       ) && (
         <section aria-label={t("nearbyPlaces.details.amenity.label")}>
-          <h3>{t("nearbyPlaces.details.amenity.title")}</h3>
+          <h4 className="transit-h3-style">
+            {t("nearbyPlaces.details.amenity.title")}
+          </h4>
           <p>
             {place.amenityStyle || place.amenityType ? (
               <span translate="no">
@@ -68,7 +70,9 @@ export default function PlaceCategoryNotes({ place }: Props) {
       )}
       {category === "reuse-repair" && (
         <section aria-label={t("nearbyPlaces.details.reuse.label")}>
-          <h3>{t("nearbyPlaces.details.reuse.title")}</h3>
+          <h4 className="transit-h3-style">
+            {t("nearbyPlaces.details.reuse.title")}
+          </h4>
           {place.reuseServices && <p translate="no">{place.reuseServices}</p>}
           {place.reuseItems && (
             <SourceField label={t("nearbyPlaces.details.reuse.items")}>
@@ -80,7 +84,9 @@ export default function PlaceCategoryNotes({ place }: Props) {
       )}
       {category === "csa-pickup" && (
         <section aria-label={t("nearbyPlaces.details.csa.label")}>
-          <h3>{t("nearbyPlaces.details.csa.title")}</h3>
+          <h4 className="transit-h3-style">
+            {t("nearbyPlaces.details.csa.title")}
+          </h4>
           {place.pickupSeason && (
             <SourceField label={t("nearbyPlaces.details.csa.season")}>
               {place.pickupSeason}
@@ -96,7 +102,9 @@ export default function PlaceCategoryNotes({ place }: Props) {
       )}
       {category === "bicycle-parking" && (
         <section aria-label={t("nearbyPlaces.details.bike.label")}>
-          <h3>{t("nearbyPlaces.details.bike.title")}</h3>
+          <h4 className="transit-h3-style">
+            {t("nearbyPlaces.details.bike.title")}
+          </h4>
           <p>
             <strong>{t("nearbyPlaces.details.bike.capacity")}</strong>{" "}
             {place.bikeSpaces === undefined
@@ -118,7 +126,9 @@ export default function PlaceCategoryNotes({ place }: Props) {
       )}
       {category === "public-restroom" && (
         <section aria-label={t("nearbyPlaces.details.restroom.label")}>
-          <h3>{t("nearbyPlaces.details.restroom.title")}</h3>
+          <h4 className="transit-h3-style">
+            {t("nearbyPlaces.details.restroom.title")}
+          </h4>
           <p>
             <strong>{t("nearbyPlaces.details.restroom.status")}</strong>{" "}
             {place.restroomStatus === "listed-24-7"
@@ -156,7 +166,9 @@ export default function PlaceCategoryNotes({ place }: Props) {
       )}
       {CULTURE_PLACE_CATEGORIES.includes(category) && (
         <section aria-label={t("nearbyPlaces.details.culture.label")}>
-          <h3>{t("nearbyPlaces.details.culture.title")}</h3>
+          <h4 className="transit-h3-style">
+            {t("nearbyPlaces.details.culture.title")}
+          </h4>
           <p>{t("nearbyPlaces.details.culture.note")}</p>
         </section>
       )}
@@ -184,7 +196,9 @@ export default function PlaceCategoryNotes({ place }: Props) {
       )}
       {category === "farmers-market" && (
         <section aria-label={t("nearbyPlaces.details.market.label")}>
-          <h3>{t("nearbyPlaces.details.market.title")}</h3>
+          <h4 className="transit-h3-style">
+            {t("nearbyPlaces.details.market.title")}
+          </h4>
           <p>{t("nearbyPlaces.details.market.note")}</p>
           {place.marketDays && (
             <SourceField label={t("nearbyPlaces.details.market.days")}>

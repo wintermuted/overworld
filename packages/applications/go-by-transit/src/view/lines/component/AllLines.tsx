@@ -107,10 +107,16 @@ export function getWesCommuterRail(routes: RouteDataDictionary): TrimetRoute[] {
   });
 }
 
-/** Returns a {@link RouteListItem} for each route. */
-export function getRoutes(routes: TrimetRoute[]) {
+/**
+ * Returns a {@link RouteListItem} for each route.
+ *
+ * @param routes - The routes to show.
+ * @param headingLevel - The level of each card's heading: 3 under a heading
+ *   for the group, or 2 when the routes are the whole page. Defaults to 2.
+ */
+export function getRoutes(routes: TrimetRoute[], headingLevel: 2 | 3 = 2) {
   return map(routes, (route: TrimetRoute) => {
-    return <RouteListItem route={route} />;
+    return <RouteListItem route={route} headingLevel={headingLevel} />;
   });
 }
 
@@ -150,11 +156,13 @@ export function AllLines() {
             components={{ brand: <span translate="no" /> }}
           />
         </h2>
-        <div className="transit-grid transit-grid-4">{getRoutes(maxLines)}</div>
+        <div className="transit-grid transit-grid-4">
+          {getRoutes(maxLines, 3)}
+        </div>
         <br />
         <h2 translate="no">{SERVICE_BRANDS.portlandStreetcar}</h2>
         <div className="transit-grid transit-grid-4">
-          {getRoutes(streetCarLines)}
+          {getRoutes(streetCarLines, 3)}
         </div>
         <br />
         <h2>
@@ -166,11 +174,13 @@ export function AllLines() {
           />
         </h2>
         <div className="transit-grid transit-grid-4">
-          {getRoutes(wesCommuterRail)}
+          {getRoutes(wesCommuterRail, 3)}
         </div>
         <br />
         <h2>{t("lines.allLines.bus")}</h2>
-        <div className="transit-grid transit-grid-4">{getRoutes(busLines)}</div>
+        <div className="transit-grid transit-grid-4">
+          {getRoutes(busLines, 3)}
+        </div>
       </div>
     </div>
   );

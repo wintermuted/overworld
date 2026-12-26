@@ -93,7 +93,7 @@ export default function NearbyRouteInfo({
       }}
     >
       <div className="transit-destination-panel-header">
-        <h4>
+        <h2 className="transit-h4-style">
           {route?.desc ? (
             <Trans
               t={t}
@@ -104,7 +104,7 @@ export default function NearbyRouteInfo({
           ) : (
             t("nearbyStops.routeInfo.title", { id: routeId })
           )}
-        </h4>
+        </h2>
         <Button ref={closeButton} variant="ghost" onClick={onClose}>
           {t("nearbyStops.routeInfo.close")}
         </Button>

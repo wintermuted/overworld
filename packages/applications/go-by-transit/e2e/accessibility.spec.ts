@@ -12,8 +12,8 @@ test.use({ geolocation: PORTLAND, permissions: ["geolocation"] });
 /**
  * Loads a route with the network stubbed and waits until the app has rendered.
  *
- * @param readyHeading - A heading to wait for, for a page whose content
- *   changes once its data loads.
+ * @param readyHeading - The page's level-one heading to wait for, for a page
+ *   whose content changes once its data loads.
  */
 async function load(page: Page, route: string, readyHeading?: string) {
   await page.goto(route);
@@ -23,7 +23,7 @@ async function load(page: Page, route: string, readyHeading?: string) {
   await expect(page.locator("main.main-view")).toBeVisible();
   if (readyHeading) {
     await expect(
-      page.getByRole("heading", { name: readyHeading }),
+      page.getByRole("heading", { level: 1, name: readyHeading }),
     ).toBeVisible();
   }
 }

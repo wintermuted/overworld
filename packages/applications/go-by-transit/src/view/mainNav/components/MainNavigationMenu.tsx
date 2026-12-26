@@ -85,7 +85,7 @@ export default function MainNavigationMenu(props: Props) {
             width={32}
             height={32}
           />
-          <h1>{t("app.name")}</h1>
+          <span className="transit-brand-name">{t("app.name")}</span>
         </Link>
         <Button
           ref={menuButton}

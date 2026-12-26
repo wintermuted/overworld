@@ -18,8 +18,13 @@
   overflow-wrap: anywhere;
 }
 
-.transit-search-section h3 {
+/* Each section's heading comes after the page's h1. It keeps the look of the
+   h3 it used to be, where ui-theme makes an h2 a small capitalized label. */
+.transit-search-section h2 {
   margin: 0 0 var(--wm-space-2);
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  text-transform: none;
 }
 
 .transit-search-home p {

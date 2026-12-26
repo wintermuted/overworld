@@ -6,3 +6,18 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+// An alert card's heading takes the level that follows the headings before it
+// on the page, and keeps the look of the h5 it was designed as. ui-theme makes
+// an h2 a small capitalized label and an h3 larger.
+.transit-alerts-card-heading {
+  font-size: 0.83em;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+// An alert's own heading, and an alert card's subheadings, one level below the
+// card's heading, keep the look of the h3 they were designed as.
+.transit-alert-title {
+  font-size: 1.05rem;
+}

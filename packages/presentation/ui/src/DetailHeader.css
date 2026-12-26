@@ -13,12 +13,17 @@
   overflow-wrap: anywhere;
 }
 
-.transit-detail-header h3 {
+/* The panel's main heading, under the page's own h1. It keeps the look of the
+   h3 it used to be, where ui-theme makes an h2 a small capitalized label. */
+.transit-detail-header h2 {
   margin: 0;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  text-transform: none;
   overflow-wrap: anywhere;
 }
 
-.transit-detail-header h3.transit-detail-title-truncated {
+.transit-detail-header h2.transit-detail-title-truncated {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -26,7 +31,7 @@
 
 /* A data title takes its direction from its own text, so it carries the
    ellipsis itself: on a right-to-left page a Latin name is cut at its end. */
-.transit-detail-header h3.transit-detail-title-truncated > .user-text {
+.transit-detail-header h2.transit-detail-title-truncated > .user-text {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;

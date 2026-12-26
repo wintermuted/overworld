@@ -149,7 +149,7 @@ describe("route origin selection", () => {
     );
     act(() => departures[1].click());
     const title = container.querySelector<HTMLHeadingElement>(
-      ".transit-detail-header h3",
+      ".transit-detail-header h2",
     );
     expect(title.textContent).toBe("54 to Example");
     expect(title.title).toBe("54 to Example");

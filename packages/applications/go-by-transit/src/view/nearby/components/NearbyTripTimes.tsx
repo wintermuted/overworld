@@ -183,7 +183,9 @@ export default function NearbyTripTimes({
       }
     >
       {inline ? (
-        <h4>{t("nearbyDirections.tripTimes.heading")}</h4>
+        <h3 className="transit-h4-style">
+          {t("nearbyDirections.tripTimes.heading")}
+        </h3>
       ) : (
         <>
           <TopNavBar
@@ -204,7 +206,9 @@ export default function NearbyTripTimes({
           />
           {selectedTrip ? (
             <div>
-              <h4>{t("nearbyDirections.shared.tripDetails")}</h4>
+              <h3 className="transit-h4-style">
+                {t("nearbyDirections.shared.tripDetails")}
+              </h3>
               <p className="transit-trip-note">
                 {selectedTrip.tripId ? (
                   <Trans
@@ -220,9 +224,9 @@ export default function NearbyTripTimes({
             </div>
           ) : (
             <div>
-              <h4>
+              <h3 className="transit-h4-style">
                 <UserText>{routeName}</UserText>
-              </h4>
+              </h3>
               <p>
                 <UserText>{directionName}</UserText>
               </p>

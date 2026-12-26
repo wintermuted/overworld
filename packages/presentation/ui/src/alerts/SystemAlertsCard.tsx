@@ -11,11 +11,17 @@ import { useTranslation } from "react-i18next";
 import type { Alert as IAlert } from "@overworld/trimet-client";
 import type { UiTranslate } from "../timeUtils";
 import type { AlertFeedState } from "./types";
+import "./Alerts.scss";
 
 /** Props for {@link SystemAlertsCard}. */
 export interface SystemAlertsCardProps extends AlertFeedState {
   /** The system-wide alerts to show, or `undefined` if none have loaded. */
   systemAlertsData: IAlert[] | undefined;
+  /**
+   * The level of the card's heading, which follows the headings before it on
+   * the page. Each alert's heading is one level lower. Defaults to 2.
+   */
+  headingLevel?: 2 | 3;
 }
 
 /**
@@ -29,9 +35,11 @@ function getSystemAlerts(
     error,
     onRefresh,
     loadingContent,
+    headingLevel = 2,
   }: SystemAlertsCardProps,
   t: UiTranslate,
 ) {
+  const AlertHeading = headingLevel === 2 ? "h3" : "h4";
   if (loading && !systemAlertsData) {
     return loadingContent;
   }
@@ -48,7 +56,9 @@ function getSystemAlerts(
       {systemAlertsData?.length ? (
         systemAlertsData.map((alert) => (
           <Alert key={alert.id} tone="warning">
-            <h3 translate="no">{alert.header_text}</h3>
+            <AlertHeading className="transit-alert-title" translate="no">
+              {alert.header_text}
+            </AlertHeading>
             {alert.desc && <p translate="no">{alert.desc}</p>}
             {alert.info_link_url && (
               <p style={{ marginBottom: 0 }}>
@@ -80,7 +90,10 @@ export function SystemAlertsCard(props: SystemAlertsCardProps) {
   const { t } = useTranslation("ui");
   return (
     <Card>
-      <CardHeader as="h5">
+      <CardHeader
+        as={props.headingLevel === 3 ? "h3" : "h2"}
+        className="transit-alerts-card-heading"
+      >
         <FontAwesome name="bell" />
         {t("alerts.systemAlerts")}
       </CardHeader>

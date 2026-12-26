@@ -1,8 +1,12 @@
 .transit-place-detail {
   overflow-wrap: anywhere;
-  h2 {
+  // The place's name, under the panel's h2. It keeps the look of the h2 it
+  // used to be: ui-theme's small capitalized label, at 1.25rem.
+  .transit-place-detail-title {
     margin: var(--wm-space-4) 0 0;
     font-size: 1.25rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
   }
   p {
     margin-block: var(--wm-space-3);

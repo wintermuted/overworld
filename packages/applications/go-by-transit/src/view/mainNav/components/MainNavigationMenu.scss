@@ -12,6 +12,16 @@
   gap: var(--wm-space-2);
 }
 
+/* The app's name isn't a heading: each page's own name is its level-one
+   heading. It keeps the look ui-theme gives a brand's h1. */
+.transit-brand-name {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+
 .transit-brand-icon {
   display: block;
   width: 2rem;

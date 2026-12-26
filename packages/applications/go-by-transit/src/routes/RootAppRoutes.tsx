@@ -38,9 +38,10 @@ function PageTitleWithId({ page }: { page: PageTitleKey }) {
 }
 
 /**
- * Titles the current page. The routes are flat, unlike the pages' nested
- * routes, so exactly one title matches and a parent page's title can't
- * replace its child's. An unknown URL is titled "Page not found".
+ * Titles the current page and gives it its level-one heading. The routes are
+ * flat, unlike the pages' nested routes, so exactly one title matches and a
+ * parent page's title can't replace its child's. An unknown URL is titled
+ * "Page not found".
  */
 function PageTitles() {
   return (
@@ -133,9 +134,9 @@ export default function RootAppRoutes() {
   return (
     <Router basename={process.env.PUBLIC_URL}>
       <PageTitleProvider>
-        <PageTitles />
         <MainNavigationContainer />
         <main className="main-view" tabIndex={0}>
+          <PageTitles />
           <Routes>
             <Route path="/" element={<SearchHome />} />
             <Route path="stops" element={<StopCatalogView />} />

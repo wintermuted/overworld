@@ -262,7 +262,7 @@ describe("Directions trip times, deep links and recovery", () => {
     );
     expect(container.textContent).toContain("Trip details");
     expect(container.textContent).toContain("Trip selected-trip");
-    expect(container.querySelector("header h3").textContent).toBe(
+    expect(container.querySelector("header h2").textContent).toBe(
       "54 Example route",
     );
     const details = container.querySelector(".transit-selected-trip");

@@ -212,20 +212,20 @@ export default function NearbyPlaces({
   return (
     <section
       className="transit-places"
-      aria-labelledby={
-        selected ? "selected-place-heading" : "nearby-places-heading"
-      }
+      // A selected place's details are a region of their own, named by the
+      // place, so this one is only named while it lists the places.
+      aria-labelledby={selected ? undefined : "nearby-places-heading"}
     >
       {!selected && (
         <>
-          <h2
+          <h3
             id="nearby-places-heading"
             className="wm-sr-only"
             ref={browseHeading}
             tabIndex={-1}
           >
             {t("nearbyPlaces.list.heading")}
-          </h2>
+          </h3>
           {discovery && (
             <details
               className="transit-places-section"

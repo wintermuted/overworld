@@ -6,7 +6,9 @@ export function MapCard() {
   const { t } = useTranslation();
   return (
     <Card>
-      <CardHeader as="h5">{t("lines.mapCard.title")}</CardHeader>
+      <CardHeader as="h2" className="transit-h5-style">
+        {t("lines.mapCard.title")}
+      </CardHeader>
       <CardBody>
         <CardText>
           <p>{t("lines.mapCard.placeholder")}</p>

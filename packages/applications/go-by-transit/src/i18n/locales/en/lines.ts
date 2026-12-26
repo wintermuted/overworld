@@ -37,7 +37,9 @@ const lines = {
     direction: "Direction",
     alerts: "Alerts",
     hasAlerts: "Alerts",
-    scrollableTable: "Scrollable table",
+    // Names the scrolling table of one direction's stops. The direction is
+    // TriMet's, such as "MAX Blue Line to City Center".
+    directionTable: "Stops: {{direction}}",
   },
 };
 
