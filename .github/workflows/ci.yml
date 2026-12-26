@@ -71,7 +71,26 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Check every page against WCAG 2.2 AA with axe
+        id: page-scans
         run: npm run test:a11y
+
+      # Every spec that test:a11y runs is an accessibility check, so the badge counts every test,
+      # and the step's outcome counts too. It fails the job whenever the badge says failing, even
+      # for a scan that failed and was then skipped on retry, which Playwright itself passes.
+      - name: Write the WCAG checks badge
+        if: ${{ !cancelled() }}
+        run: >-
+          node scripts/a11y-badge.mjs --report a11y-report.json
+          --outcome '${{ steps.page-scans.outcome }}'
+          --out badge/accessibility.json --exit-code
+
+      - name: Keep the badge for the site
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: wcag-checks-badge
+          path: badge/accessibility.json
+          retention-days: 7
 
       - name: Retain Playwright report
         if: ${{ failure() }}
@@ -162,13 +181,235 @@ jobs:
       - name: Test stories (play functions and WCAG 2.2 AA axe checks)
         run: npm run test:storybook
 
+  # Builds the GitHub Pages site: the app, its coverage report and its download size badge. The
+  # `site` job adds Storybook and the WCAG checks badge, and the `deploy` job publishes it, so the
+  # badge always describes the site that's live. Lint and typecheck run in `checks`.
+  pages-build:
+    name: Build the Pages site
+    runs-on: ubuntu-latest
+    env:
+      # Let Vite load its own mode-specific environment files.
+      NX_LOAD_DOT_ENV_FILES: "false"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test tarball bootstrap safety
+        run: npm run test:bootstrap-ui
+
+      - name: Test app and workspace packages with coverage
+        id: coverage
+        run: npm run test:coverage -- --maxWorkers=1
+
+      - name: Generate coverage badge and job summary
+        run: npm run coverage:report
+
+      - name: Capture coverage artifact
+        if: ${{ always() && !cancelled() && steps.coverage.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/
+          if-no-files-found: error
+
+      - name: Test place data refresh and coverage reporting
+        run: npx nx run-many -t test:places-data,test:coverage-report
+
+      - name: Test app download size reporting
+        run: node --test scripts/report-app-size.test.mjs
+
+      - name: Build
+        env:
+          PUBLIC_URL: /${{ github.event.repository.name }}
+        run: npx nx run-many -t build
+
+      - name: Generate app download size badge and job summary
+        run: node scripts/report-app-size.mjs
+
+      - name: Verify the production artifact
+        env:
+          PUBLIC_URL: /${{ github.event.repository.name }}
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const html = fs.readFileSync('build/index.html', 'utf8');
+          const base = `${process.env.PUBLIC_URL}/`;
+          const paths = [...html.matchAll(/(?:src|href)="(\/[^"]+)"/g)].map((match) => match[1]);
+          assert(paths.some((path) => path.startsWith(`${base}assets/`) && path.endsWith('.js')), 'Missing production JS URL');
+          assert(paths.some((path) => path.startsWith(`${base}assets/`) && path.endsWith('.css')), 'Missing production CSS URL');
+          for (const path of paths) {
+            assert(path.startsWith(base), `Wrong production base path: ${path}`);
+            assert(fs.statSync(`build/${path.slice(base.length)}`).isFile(), `Missing artifact for ${path}`);
+          }
+          for (const file of ['404.html', '.nojekyll', 'manifest.json', 'favicon.ico', 'link-preview.png', 'data/places/cafes.json']) {
+            assert(fs.statSync(`build/${file}`).isFile(), `Missing Pages file: ${file}`);
+          }
+          for (const [attribute, key] of [['property', 'og:image'], ['name', 'twitter:image']]) {
+            const image = html.match(new RegExp(`<meta\\s+${attribute}="${key}"\\s+content="([^"]+)"`))?.[1];
+            assert(image, `Missing ${key}`);
+            const { pathname } = new URL(image);
+            assert(pathname.startsWith(base), `${key} is outside ${base}: ${image}`);
+            assert(fs.statSync(`build/${pathname.slice(base.length)}`).isFile(), `Missing artifact for ${key}: ${image}`);
+          }
+          console.log(`Verified production artifact for ${base}`);
+          NODE
+
+      - name: Include coverage in production artifact
+        run: mkdir -p build/coverage && cp -R coverage/. build/coverage/
+
+      - name: Keep the built site
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-build
+          path: build/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  # Adds Storybook and the WCAG checks badge to the built site and keeps the result as the site
+  # artifact. It runs on pull requests too, so the failing badge can be checked, and when the
+  # scans failed, so the site deploys with a failing badge. Without the badge artifact, it writes
+  # `failing · no scans ran`. Without Storybook, because its build failed, nothing deploys.
+  site:
+    name: Add Storybook and the WCAG checks badge to the site
+    needs: [pages-build, accessibility, storybook]
+    if: ${{ !cancelled() && needs.pages-build.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download the built site
+        uses: actions/download-artifact@v4
+        with:
+          name: site-build
+          path: build
+
+      - name: Download Storybook
+        uses: actions/download-artifact@v4
+        with:
+          name: storybook
+          path: build/storybook
+
+      - name: Verify Storybook production files
+        run: test -s build/storybook/index.html && test -s build/storybook/iframe.html && test -s build/storybook/index.json
+
+      - name: Download the WCAG checks badge
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: wcag-checks-badge
+          path: badge
+
+      - name: Put the badge in the site
+        run: |
+          mkdir -p build/badges
+          if [ -f badge/accessibility.json ]; then
+            cp badge/accessibility.json build/badges/accessibility.json
+          else
+            node scripts/a11y-badge.mjs --report no-scans-ran.json --out build/badges/accessibility.json
+          fi
+          cat build/badges/accessibility.json
+
+      - name: Keep the site
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: build/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  # Publishes the site from pushes to master only, after `checks` passed, as the separate deploy
+  # workflow did after its own lint and typecheck. Deploys queue in order, and each skips itself
+  # when its commit is no longer master's head or its run has a later attempt. To deploy again,
+  # re-run the latest CI run on master. It copies over gh-pages' root and keeps the PR previews.
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: [checks, site]
+    if: ${{ !cancelled() && needs.checks.result == 'success' && needs.site.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - name: Check this is master's head and the run's latest attempt
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          SHA: ${{ github.sha }}
+        run: |
+          head="$(gh api "repos/$REPO/commits/master" --jq .sha)"
+          attempt="$(gh run view "$RUN_ID" --repo "$REPO" --json attempt --jq .attempt)"
+          if [ "$head" != "$SHA" ]; then
+            echo "::notice::Not deploying: master is now at $head."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          elif [ "$attempt" != "$RUN_ATTEMPT" ]; then
+            echo "::notice::Not deploying: attempt $attempt of this run replaces attempt $RUN_ATTEMPT."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        if: steps.current.outputs.current == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        if: steps.current.outputs.current == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Download the site
+        if: steps.current.outputs.current == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: build
+
+      - name: Deploy to gh-pages
+        if: steps.current.outputs.current == 'true'
+        # Keeps the PR previews and retries on the new gh-pages tip when a preview pushed first (#1084).
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          node scripts/publish-gh-pages.mjs
+          --source build
+          --target .
+          --message "deploy: ${{ github.sha }}"
+
   # The one check to require on the default branch. List every other job in `needs`; a job
   # skipped by path still passes. It checks the results with the runner's jq, so it needs no
   # checkout or Node setup.
   ci:
     name: CI
     if: always()
-    needs: [checks, accessibility, internationalization, storybook]
+    needs:
+      - checks
+      - accessibility
+      - internationalization
+      - storybook
+      - pages-build
+      - site
+      - deploy
     runs-on: ubuntu-latest
     steps:
       - name: Require every job to succeed or be skipped

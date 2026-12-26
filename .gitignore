@@ -11,6 +11,8 @@
 /coverage
 /test-results
 /playwright-report
+/a11y-report.json
+/badge
 
 # production
 /build

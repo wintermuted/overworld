@@ -316,7 +316,7 @@ follows the map as it moves. Recommended bike routes mark their difficult
 connections. Crossing deficiencies at the same intersection are listed once
 with their count, and the layer's note is shown once above the list.
 These lists are the keyboard and screen-reader alternative to the
-drawn layers; see [accessibility](accessibility.md#known-gaps). Street trees,
+drawn layers; see [accessibility](accessibility.md#map-content). Street trees,
 sidewalks and PedPDX crossings aren't listed, and their help text says so.
 
 For source attribution, licenses, snapshot dates, spatial tiles, and refresh procedures, see [place-data maintenance](place-data.md).

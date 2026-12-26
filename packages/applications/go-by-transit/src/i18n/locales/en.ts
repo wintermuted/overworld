@@ -99,6 +99,7 @@ const en = {
     label: "Footer navigation",
     source: "Source",
     releases: "Releases",
+    accessibility: "Accessibility",
     useLightTheme: "Use light theme",
     useDarkTheme: "Use dark theme",
     lightTheme: "<hidden>Use </hidden>Light<hidden> theme</hidden>",

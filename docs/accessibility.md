@@ -1,22 +1,143 @@
-# Accessibility
+# Accessibility statement for Go By Transit
 
-Overworld follows the wintermuted accessibility standard: **WCAG 2.2 Level AA**,
-described in `accessibility/STANDARD.md` in
-[wintermuted/corpo](https://github.com/wintermuted/corpo). Three automated
-checks run in pull-request CI. Each one fails the build on a new problem.
+[![WCAG 2.2 AA checks](https://img.shields.io/endpoint?url=https%3A%2F%2Fwintermuted.github.io%2Foverworld%2Fbadges%2Faccessibility.json)](https://github.com/wintermuted/overworld/actions/workflows/ci.yml?query=branch%3Amaster)
+[![Manual accessibility check: not yet](https://img.shields.io/badge/manual_check-not_yet-6e7781)](#manual-checks)
 
-## What's checked
+Go By Transit should be usable by everyone, including people who use a
+keyboard, a screen reader, zoom or reduced motion. This statement says what we
+check, what we know doesn't work yet and how to tell us about a barrier.
 
-| Check       | What it covers                                                                                                                                                                                            | Where it runs                                                 |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Static lint | The 27 jsx-a11y rules in the shared `.oxlintrc.a11y.json`, on every TypeScript and TSX file under `packages/`                                                                                             | `npm run lint`, the pre-commit hook, and the CI workflow      |
-| Storybook   | Every story in `packages/presentation/storybook` renders in Chromium, runs its play function, and is checked with axe against WCAG 2.2 AA (`parameters.a11y.test: "error"`)                               | `npm run test:storybook`, in the CI workflow's Storybook job  |
-| Pages       | Every Go By Transit route, checked with `@axe-core/playwright` against the `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` and `wcag22aa` tags, in light and dark desktop themes and on a phone-sized viewport | `npm run test:a11y`, in the CI workflow's Page axe checks job |
+Last updated: December 26, 2026.
+
+## Target
+
+Go By Transit aims to meet the
+[Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/)
+at Level AA, following the wintermuted accessibility standard
+(`accessibility/STANDARD.md` in
+[wintermuted/corpo](https://github.com/wintermuted/corpo)). That means every
+Level A and Level AA success criterion, on every page and in every state you
+can reach, in the light and dark themes, on a desktop and on a phone.
+
+## Conformance status
+
+Go By Transit hasn't been evaluated against every WCAG 2.2 Level A and AA
+success criterion, so we don't claim that it conforms. Its checks are below.
+Passing them doesn't mean it conforms.
+
+## Automated checks
+
+These checks run on every pull request and every push to `master`, and any
+violation fails the run. The checks badge at the top shows whether the page
+checks passed on `master`, and
+[the latest results](https://github.com/wintermuted/overworld/actions/workflows/ci.yml?query=branch%3Amaster)
+list each check.
+
+| Check       | What it covers                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Static lint | The standard's 27 jsx-a11y rules, in the shared `.oxlintrc.a11y.json`, on every TypeScript and TSX file under `packages/`.                                                                                                                                                                                                                                                                                                                                                                 |
+| Components  | Every story in the component catalog, `packages/presentation/storybook`, rendered in Chromium, run through its play function and checked with axe against WCAG 2.2 Level AA.                                                                                                                                                                                                                                                                                                               |
+| Pages       | Every Go By Transit route, and the states you reach by opening a menu, dialog, panel or popup: 26 routes and 29 states, 55 in all. Each is checked with axe against WCAG 2.2 Level AA in the light and dark themes on a desktop, and in the light theme on an emulated phone. More page checks cover what axe can't see: headings and page titles, keyboard focus, popups, the contrast of map popups and attribution, pressed buttons, short and narrow windows, text spacing and motion. |
+
+Automated checks find only some barriers. They don't check:
+
+- keyboard-only use beyond the controls the keyboard checks test, including
+  focus order and visible focus on the map controls, popovers and dialogs;
+- what a screen reader announces, especially live arrival updates and map
+  announcements;
+- 200% zoom, 320 CSS pixel reflow, text spacing and reduced motion beyond the
+  pages and states their checks load;
+- contrast in states axe doesn't reach, such as hover, focus and error
+  messages, apart from the map popups, map attribution and pressed buttons the
+  checks measure;
+- contrast over the page's background gradient. axe reports text over it, in
+  the header, navigation, footer and nearby tiles, as incomplete instead of
+  passing it. Measured by hand against the gradient's worst point, the lowest
+  is 4.81:1, for the nearby tiles' time in the dark theme, so recheck it by hand
+  when those colors change;
+- whether names, labels and text alternatives make sense, only that they
+  exist;
+- states the network stubs can't reach: trip planner results and itineraries,
+  most map feature popups, and most failed requests;
+- a select menu that's still loading. No page shows one: the trip planner's
+  stop picker is disabled until its stops load. The `MultiSelect` unit tests
+  check that its menu isn't an empty list box;
+- live TriMet and Mapbox data. Tiles, map labels and real alerts aren't
+  loaded, so the text, lines and markers drawn on the map aren't checked.
+  Assistive technology can't read the map either: the Nearby lists are its
+  alternative, as [Map content](#map-content) shows;
+- Mapbox's own controls, from a third party, beyond what axe reaches;
+- browsers other than Chromium.
+
+## Manual checks
+
+In December 2026, a session went through the manual checklist on every page and
+state, 67 in all, in the light and dark themes, in Chromium, at desktop width,
+at 200% and 400% zoom and with a Pixel 7 phone emulated. It's recorded in
+[corpo#264](https://github.com/wintermuted/corpo/issues/264#issuecomment-7993802178),
+with the issues it opened. All of them are fixed apart from the two under
+[Known limitations](#known-limitations). It reviewed the browser's
+accessibility tree instead of using a screen reader, so it isn't a whole pass
+yet: someone still needs to try the main tasks with NVDA and VoiceOver and on a
+real phone. It also didn't cover the component catalog, real map tiles, live
+TriMet data, the operating system's zoom, reduced motion and high contrast
+settings, or the Nearby route details at 200% zoom and 320 CSS pixels wide.
+
+## Known limitations
+
+- **Form field borders are hard to see.** The borders of text fields and
+  selects, such as "Search all places", the trip planner's From and To, and
+  the Nearby and Places fields, are 1.43:1 against the page in the light theme
+  and under 1.7:1 in the dark theme, so people with low vision may not see
+  where a field is. Each field's label or placeholder still names it. It fails
+  WCAG 1.4.11 Non-text Contrast.
+  [#1142](https://github.com/wintermuted/overworld/issues/1142)
+- **Primary buttons fade on hover in the dark theme.** While the pointer is
+  over a primary button, such as the map's Vehicles toggle when it's on, its
+  text drops to 2.08:1 against its background. Moving the pointer off the
+  button brings it back to 5.95:1. It fails WCAG 1.4.3 Contrast (Minimum).
+  [#1143](https://github.com/wintermuted/overworld/issues/1143)
+
+## Tested with
+
+- **Browsers:** Chromium, in the automated checks and the session pass.
+- **Themes and modes:** light and dark.
+- **Viewports:** 1280 by 720 CSS pixels and an emulated Pixel 7 phone, 412 by
+  839, in the automated checks, whose layout checks also use 320 by 256, 360 by
+  740, 390 by 844 and 640 by 512. The session pass used 1280 by 900, 640 by
+  450, 320 by 256 and the Pixel 7 in portrait and landscape.
+- **Assistive technology:** none yet; the manual checks will use NVDA with
+  Firefox and VoiceOver with Safari.
+
+Go By Transit relies on HTML, CSS, JavaScript, WAI-ARIA and SVG to work with
+your browser and assistive technology. Its maps are drawn with WebGL, through
+Mapbox GL JS.
+
+## Report a barrier
+
+If something in Go By Transit stops you from using it, please tell us:
+
+- [Open an issue](https://github.com/wintermuted/overworld/issues/new?labels=a11y&title=Accessibility%20barrier%3A%20).
+  Say what you were trying to do, on which page, and which browser and
+  assistive technology you use.
+
+We'll add it to Known limitations and track the fix there.
+
+## For contributors
+
+| Check       | Command                                     | In CI                                                                                                    |
+| ----------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Static lint | `npm run lint`, also in the pre-commit hook | The CI workflow's `checks` job                                                                           |
+| Components  | `npm run test:storybook`                    | The CI workflow's Storybook job                                                                          |
+| Pages       | `npm run test:a11y`                         | The CI workflow's Page axe checks job, which also writes the [WCAG checks badge](#the-wcag-checks-badge) |
 
 `.oxlintrc.a11y.json` is a byte-for-byte copy of the corpo file. Don't edit it
 here. `.oxlintrc.json` extends it, and repository-specific rule options and
 `settings.jsx-a11y` belong in `.oxlintrc.json`. The repo config leaves the
 `correctness` category off, so no jsx-a11y rules run beyond the shared 27.
+
+Storybook stories set `parameters.a11y.test: "error"`, so an axe violation
+fails the story's test.
 
 ### Page checks
 
@@ -25,6 +146,11 @@ The Go By Transit app has no sign-in, so every route in
 The list is in `packages/applications/go-by-transit/e2e/routes.ts`, which the
 [pseudo-locale page check](internationalization.md) shares.
 **Add new routes to it.**
+
+The checks use `@axe-core/playwright` with the `wcag2a`, `wcag2aa`, `wcag21a`,
+`wcag21aa` and `wcag22aa` tags, in three Playwright projects: `light` and
+`dark`, at the Desktop Chrome size, and `mobile`, an emulated Pixel 7 in the
+light theme.
 
 Playwright builds the app and serves it with `vite preview` on
 `127.0.0.1:4317`. To make the pages deterministic, `e2e/network.ts`:
@@ -51,7 +177,7 @@ covers:
 
 - the header menu on a phone, the time display menu, Places search results,
   the feature flags dialog, the map preview and alert details on Home,
-- the stop catalog's notes,
+- the stop catalog's notes, and a stop whose arrivals fail to load,
 - the trip planner's stop suggestions, a stop search with no matches, and
   recent trips,
 - the Nearby route filters, sorting, route groups, route details, stop
@@ -142,7 +268,55 @@ compares screenshots of the map half a second apart: with reduced motion the
 dot doesn't move at all, and without it the dot stops pulsing within the 5
 seconds WCAG 2.2.2 allows.
 
-## Run the checks locally
+### The WCAG checks badge
+
+In CI, `playwright.config.ts` adds Playwright's JSON reporter, which writes
+`a11y-report.json`. After the page checks, the Page axe checks job runs
+`scripts/a11y-badge.mjs` on it, which writes a
+[Shields.io endpoint](https://shields.io/badges/endpoint-badge) file,
+`badge/accessibility.json`: `passing · {N} tests` when every test passed on its
+last attempt, or `failing · {failed} of {N} tests`. Every spec that
+`npm run test:a11y` runs is an accessibility check, so the badge counts every
+test in all three projects, and the step fails the job whenever the badge says
+failing. The script is an unchanged copy of
+`accessibility/tools/a11y-badge.mjs` in corpo. Don't edit it here; change it in
+corpo and copy it again.
+
+The CI workflow's `site` job puts the file at `badges/accessibility.json` in
+the built site, on pull requests too, and its `deploy` job publishes the site
+from pushes to `master`, so the badge at
+<https://wintermuted.github.io/overworld/badges/accessibility.json> always
+describes the live site. When the page checks fail, the site still deploys,
+with a failing badge. When the page checks didn't run, the badge says
+`failing · no scans ran`. See [development](development.md#focused-ui-tests-and-ci)
+for the jobs.
+
+### Map content
+
+The map is a canvas, so assistive technology can't read what's drawn on it.
+The Nearby lists are the keyboard and screen-reader alternative, and the map's
+accessible name says so: Mapbox's "Map" label is replaced with one that names
+the Nearby transit or Nearby places list (see `NearbyMapV2`). This is what the
+map shows and where the same information and actions are without it:
+
+| On the map                                                                                                                                        | Without the map                                                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nearby stops. Hover shows the stop ID and routes; click opens the stop.                                                                           | The stops list: each stop's name, ID badge and route directions, linked to the stop. Focusing a stop highlights it on the map.                                                                                                                                                            |
+| A route's line and stops. Hover shows the stop name, ID and route; click opens the stop.                                                          | The route's stop list, with each stop's name and ID linked to the stop.                                                                                                                                                                                                                   |
+| Directions: the boarding and destination stops, and candidate destinations with "Set as destination".                                             | The directions panel and its destination picker, which lists, searches and selects the same stops.                                                                                                                                                                                        |
+| Vehicles. Hover shows the route, direction, trip, destination sign and report time; click adds "Follow trip".                                     | The Vehicle picker under the map. "Vehicle details" opens the same details with "Follow trip" and moves focus into them.                                                                                                                                                                  |
+| Trip planner paths and stops.                                                                                                                     | The itinerary list. The stops on the map are buttons that open their actions.                                                                                                                                                                                                             |
+| Places and clusters. Hover shows the name, category, address and notes; click selects a place or lists overlapping places.                        | The places list (name, and address or category) with its count. Each place links to its details, which have the address, notes and actions. Overlapping places are listed as links.                                                                                                       |
+| Current location, search radius, map center and dropped pin.                                                                                      | The location status beside the map, which names the stop nearest the map center or pin, and the radius, search, pin and location buttons. "Search around a stop or place", at the top of the Nearby list, searches around a stop found by name or ID or a place found by name or address. |
+| Places map layers: neighborhoods, trails, bike lines and crossing deficiencies. Hover shows a crossing deficiency's streets and the layer's note. | Under each shown layer in Map layers, "… in this map area" lists its neighborhoods, trails, routes (noting difficult connections) or crossing deficiencies by their streets, with the layer's note.                                                                                       |
+
+Three Places map layers are visual context only, and their help text in Map
+layers says so. Every sidewalk and every PedPDX crossing has the same generic
+name, so a list would only repeat it, and an area at the zoom where street
+trees show holds thousands of them. Their hover popups have nothing a list
+could usefully add.
+
+### Run the checks locally
 
 ```powershell
 npm ci
@@ -157,62 +331,3 @@ npm run test:a11y
 server that's already listening, so it can't check some other app by mistake.
 Run one route or project with, for example,
 `npx playwright test --project=dark -g "Stop catalog"`.
-
-## What isn't covered
-
-Automated checks find only part of WCAG. They don't prove a page is
-accessible. Before a public release, still check by hand:
-
-- keyboard-only use, including focus order and visible focus on the map
-  controls, popovers and dialogs,
-- a screen reader, especially live arrival updates and map announcements,
-- 200% zoom and 320 px reflow,
-- reduced motion,
-- contrast in every theme, including states axe doesn't reach, such as hover,
-  focus and error messages.
-
-The page checks also don't cover:
-
-- states the network stubs can't reach: trip-planner results and itineraries,
-  selected map features and their popups, and failed requests,
-- a select menu that's still loading. No page shows one: the trip planner's
-  stop picker is disabled until its stops load. The `MultiSelect` unit tests
-  check that its menu isn't an empty list box,
-- live TriMet and Mapbox data. Tiles, map labels and real alerts aren't loaded,
-  so text drawn on the map canvas isn't checked,
-- other browsers than Chromium.
-
-## Known gaps
-
-- **Contrast over the page gradient.** axe reports text over the body's
-  background gradient as "incomplete" rather than passing it. This covers the
-  header, navigation, footer and nearby tiles. Measured against the worst point
-  of the gradient, the lowest ratio is 4.81:1, for the nearby tiles' time in
-  the dark theme. The checks don't catch a regression here, so recheck
-  contrast by hand when you change those colors.
-- **Map content.** The map is a canvas, so assistive technology can't read
-  what's drawn on it. The Nearby lists are the keyboard and screen-reader
-  alternative, and the map's accessible name says so: Mapbox's "Map" label is
-  replaced with one that names the Nearby transit or Nearby places list (see
-  `NearbyMapV2`). This is what the map shows and where the same information
-  and actions are without it:
-
-  | On the map                                                                                                                                        | Without the map                                                                                                                                                                                                                                                                           |
-  | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | Nearby stops. Hover shows the stop ID and routes; click opens the stop.                                                                           | The stops list: each stop's name, ID badge and route directions, linked to the stop. Focusing a stop highlights it on the map.                                                                                                                                                            |
-  | A route's line and stops. Hover shows the stop name, ID and route; click opens the stop.                                                          | The route's stop list, with each stop's name and ID linked to the stop.                                                                                                                                                                                                                   |
-  | Directions: the boarding and destination stops, and candidate destinations with "Set as destination".                                             | The directions panel and its destination picker, which lists, searches and selects the same stops.                                                                                                                                                                                        |
-  | Vehicles. Hover shows the route, direction, trip, destination sign and report time; click adds "Follow trip".                                     | The Vehicle picker under the map. "Vehicle details" opens the same details with "Follow trip" and moves focus into them.                                                                                                                                                                  |
-  | Trip planner paths and stops.                                                                                                                     | The itinerary list. The stops on the map are buttons that open their actions.                                                                                                                                                                                                             |
-  | Places and clusters. Hover shows the name, category, address and notes; click selects a place or lists overlapping places.                        | The places list (name, and address or category) with its count. Each place links to its details, which have the address, notes and actions. Overlapping places are listed as links.                                                                                                       |
-  | Current location, search radius, map center and dropped pin.                                                                                      | The location status beside the map, which names the stop nearest the map center or pin, and the radius, search, pin and location buttons. "Search around a stop or place", at the top of the Nearby list, searches around a stop found by name or ID or a place found by name or address. |
-  | Places map layers: neighborhoods, trails, bike lines and crossing deficiencies. Hover shows a crossing deficiency's streets and the layer's note. | Under each shown layer in Map layers, "… in this map area" lists its neighborhoods, trails, routes (noting difficult connections) or crossing deficiencies by their streets, with the layer's note.                                                                                       |
-
-  Three Places map layers are visual context only, and their help text in Map
-  layers says so. Every sidewalk and every PedPDX crossing has the same
-  generic name, so a list would only repeat it, and an area at the zoom where
-  street trees show holds thousands of them. Their hover popups have nothing a
-  list could usefully add.
-
-  Mapbox's own controls come from a third party and are only checked as far as
-  axe reaches them.

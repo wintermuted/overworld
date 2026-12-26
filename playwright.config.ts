@@ -9,11 +9,13 @@ export default defineConfig({
   outputDir: "test-results/playwright",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
+  // CI's WCAG checks badge reads the JSON report: see docs/accessibility.md.
   reporter: process.env.CI
     ? [
         ["github"],
         ["list"],
         ["html", { open: "never", outputFolder: "playwright-report" }],
+        ["json", { outputFile: "a11y-report.json" }],
       ]
     : [["list"]],
   use: {
