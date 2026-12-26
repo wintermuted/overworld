@@ -48,8 +48,8 @@ Automated checks find only some barriers. They don't check:
 - 200% zoom, 320 CSS pixel reflow, text spacing and reduced motion beyond the
   pages and states their checks load;
 - contrast in states axe doesn't reach, such as hover, focus and error
-  messages, apart from the map popups, map attribution and pressed buttons the
-  checks measure;
+  messages, apart from the map popups, map attribution, pressed buttons and
+  hovered primary buttons the checks measure;
 - contrast over the page's background gradient. axe reports text over it, in
   the header, navigation, footer and nearby tiles, as incomplete instead of
   passing it. Measured by hand against the gradient's worst point, the lowest
@@ -75,10 +75,7 @@ In December 2026, a session went through the manual checklist on every page and
 state, 67 in all, in the light and dark themes, in Chromium, at desktop width,
 at 200% and 400% zoom and with a Pixel 7 phone emulated. It's recorded in
 [corpo#264](https://github.com/wintermuted/corpo/issues/264#issuecomment-7993802178),
-with the issues it opened. All of them are fixed apart from
-[#1142](https://github.com/wintermuted/overworld/issues/1142) and
-[#1143](https://github.com/wintermuted/overworld/issues/1143), under
-[Known limitations](#known-limitations). It reviewed the browser's
+with the issues it opened. All of them are fixed. It reviewed the browser's
 accessibility tree instead of using a screen reader, so it isn't a whole pass
 yet: someone still needs to try the main tasks with NVDA and VoiceOver and on a
 real phone. It also didn't cover the component catalog, real map tiles, live
@@ -87,18 +84,6 @@ settings, or the Nearby route details at 200% zoom and 320 CSS pixels wide.
 
 ## Known limitations
 
-- **Form field borders are hard to see.** The borders of text fields and
-  selects, such as "Search all places", the trip planner's From and To, and
-  the Nearby and Places fields, are 1.43:1 against the page in the light theme
-  and under 1.7:1 in the dark theme, so people with low vision may not see
-  where a field is. Each field's label or placeholder still names it. It fails
-  WCAG 1.4.11 Non-text Contrast.
-  [#1142](https://github.com/wintermuted/overworld/issues/1142)
-- **Primary buttons fade on hover in the dark theme.** While the pointer is
-  over a primary button, such as the map's Vehicles toggle when it's on, its
-  text drops to 2.08:1 against its background. Moving the pointer off the
-  button brings it back to 5.95:1. It fails WCAG 1.4.3 Contrast (Minimum).
-  [#1143](https://github.com/wintermuted/overworld/issues/1143)
 - **Keyboard focus on some tabs is cut off.** The tab bar hides most of the
   focus outline: on the Lines page's service tabs (All, Max, Streetcar, Bus
   and WES) and the Nearby Routes and Stops tabs only a sliver of it shows, and
@@ -261,6 +246,19 @@ keyboard focus has a solid outline at least 2 px wide and 3:1 against the
 tab, drawn inside the tab bar, which clips anything outside it, and focus
 thickens the selected tab's bar. A picked route filter has a check mark at
 least 3:1 against its fill.
+
+### Field borders and primary buttons
+
+`field-borders.spec.ts` loads the pages with text fields and selects: the
+home page, the stop catalog, the trip planner, Nearby, Places and Bookmarks.
+It checks that the border of every field it can see, including the trip
+planner's From and To `MultiSelect` controls, is solid and at least 3:1
+against both the surface behind the field and the field's own fill.
+`primary-hover.spec.ts` hovers the map's Vehicles toggle and a followed
+vehicle's North-up button, both primary buttons, and checks that their label
+is at least 4.5:1 against their fill at rest and while hovered. Until a
+ui-theme release has wintermuted/wintermuted-ui#188 and #87, `App.css` sets
+the field border colour and the primary hover fill those changes give.
 
 ### Short windows
 

@@ -250,6 +250,36 @@
   box-shadow: inset 0 -4px 0 var(--wm-color-accent);
 }
 
+/*
+ * ui-theme 1.0.3's --wm-color-border-strong, the border of text fields,
+ * selects and MultiSelect's control, is #d8d8d8 in light and #3a3a3a in dark:
+ * 1.43:1 to 1.62:1 against the page, under the 3:1 a field's edge needs
+ * (WCAG 1.4.11). These are the values wintermuted/wintermuted-ui#188 gives it.
+ * Remove them once overworld uses a ui-theme release that includes #188.
+ */
+:root {
+  --wm-color-border-strong: #888;
+}
+
+:root[data-theme="dark"] {
+  --wm-color-border-strong: #6c6c6c;
+}
+
+/*
+ * ui-theme 1.0.3 lightens a hovered primary button towards white, so in dark
+ * its light text drops to 2.08:1 (WCAG 1.4.3). Mix towards the page instead,
+ * as wintermuted/wintermuted-ui#87 does; ui-theme 2.3.0 and later have it.
+ * Remove this once overworld uses one of those releases.
+ */
+.btn-primary:hover,
+.wm-btn-primary:hover {
+  background: color-mix(
+    in srgb,
+    var(--wm-color-accent-soft) 68%,
+    var(--wm-color-bg)
+  );
+}
+
 .transit-breadcrumbs {
   display: flex;
   flex-wrap: wrap;
