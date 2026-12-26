@@ -33,11 +33,11 @@ checks passed on `master`, and
 [the latest results](https://github.com/wintermuted/overworld/actions/workflows/ci.yml?query=branch%3Amaster)
 list each check.
 
-| Check       | What it covers                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Static lint | The standard's 27 jsx-a11y rules, in the shared `.oxlintrc.a11y.json`, on every TypeScript and TSX file under `packages/`.                                                                                                                                                                                                                                                                                                                                                                 |
-| Components  | Every story in the component catalog, `packages/presentation/storybook`, rendered in Chromium, run through its play function and checked with axe against WCAG 2.2 Level AA.                                                                                                                                                                                                                                                                                                               |
-| Pages       | Every Go By Transit route, and the states you reach by opening a menu, dialog, panel or popup: 26 routes and 29 states, 55 in all. Each is checked with axe against WCAG 2.2 Level AA in the light and dark themes on a desktop, and in the light theme on an emulated phone. More page checks cover what axe can't see: headings and page titles, keyboard focus, popups, the contrast of map popups and attribution, pressed buttons, short and narrow windows, text spacing and motion. |
+| Check       | What it covers                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Static lint | The standard's 27 jsx-a11y rules, in the shared `.oxlintrc.a11y.json`, on every TypeScript and TSX file under `packages/`.                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Components  | Every story in the component catalog, `packages/presentation/storybook`, rendered in Chromium, run through its play function and checked with axe against WCAG 2.2 Level AA.                                                                                                                                                                                                                                                                                                                                                                      |
+| Pages       | Every Go By Transit route, and the states you reach by opening a menu, dialog, panel or popup: 26 routes and 29 states, 55 in all. Each is checked with axe against WCAG 2.2 Level AA in the light and dark themes on a desktop, and in the light theme on an emulated phone. More page checks cover what axe can't see: headings and page titles, keyboard focus, popups, the contrast of map popups, attribution, field borders and hovered primary buttons, pressed buttons, selected tabs, short and narrow windows, text spacing and motion. |
 
 Automated checks find only some barriers. They don't check:
 
@@ -84,19 +84,7 @@ settings, or the Nearby route details at 200% zoom and 320 CSS pixels wide.
 
 ## Known limitations
 
-- **Keyboard focus on some tabs is cut off.** The tab bar hides most of the
-  focus outline: on the Lines page's service tabs (All, Max, Streetcar, Bus
-  and WES) and the Nearby Routes and Stops tabs only a sliver of it shows, and
-  on the route tabs on a stop's arrivals only its sides. Keyboard users may
-  not see which tab has focus. It fails WCAG 2.4.7 Focus Visible.
-  [#1203](https://github.com/wintermuted/overworld/issues/1203)
-- **Selected tabs are shown by color alone.** On the Lines page's service tabs
-  and the Nearby Routes and Stops tabs, the selected tab differs from the
-  others only in its text and background color, so people who can't tell those
-  colors apart can't see which tab is selected. On a stop's arrivals, the
-  selected route tab is also only slightly bolder. Screen readers announce the
-  selected tab as the current page. It fails WCAG 1.4.1 Use of Color.
-  [#1204](https://github.com/wintermuted/overworld/issues/1204)
+None known.
 
 ## Tested with
 
