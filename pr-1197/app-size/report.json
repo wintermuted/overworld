@@ -1,21 +1,21 @@
 {
-  "rawBytes": 2729180,
-  "gzipBytes": 749908,
+  "rawBytes": 2731766,
+  "gzipBytes": 750422,
   "files": [
     {
-      "file": "assets/index-CkZboZvU.css",
-      "rawBytes": 171786,
-      "gzipBytes": 29283
+      "file": "assets/index-U8dxLNgy.js",
+      "rawBytes": 2555163,
+      "gzipBytes": 719604
     },
     {
-      "file": "assets/index-D-8cHcG8.js",
-      "rawBytes": 2553422,
-      "gzipBytes": 719269
+      "file": "assets/index-VWsqLRBY.css",
+      "rawBytes": 172631,
+      "gzipBytes": 29460
     },
     {
       "file": "index.html",
       "rawBytes": 3972,
-      "gzipBytes": 1356
+      "gzipBytes": 1358
     }
   ]
 }

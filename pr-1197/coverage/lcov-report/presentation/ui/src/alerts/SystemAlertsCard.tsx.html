@@ -36,14 +36,14 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>6/6</span>
+                <span class='fraction'>7/7</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">87.5% </span>
+                <span class="strong">90.47% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>14/16</span>
+                <span class='fraction'>19/21</span>
             </div>
         
             
@@ -57,7 +57,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>6/6</span>
+                <span class='fraction'>7/7</span>
             </div>
         
             
@@ -164,7 +164,20 @@
 <a name='L88'></a><a href='#L88'>88</a>
 <a name='L89'></a><a href='#L89'>89</a>
 <a name='L90'></a><a href='#L90'>90</a>
-<a name='L91'></a><a href='#L91'>91</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L91'></a><a href='#L91'>91</a>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -198,6 +211,14 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">18x</span>
 <span class="cline-any cline-yes">18x</span>
 <span class="cline-any cline-yes">11x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -243,8 +264,13 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">18x</span>
 <span class="cline-any cline-yes">18x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -267,11 +293,17 @@ import { useTranslation } from "react-i18next";
 import type { Alert as IAlert } from "@overworld/trimet-client";
 import type { UiTranslate } from "../timeUtils";
 import type { AlertFeedState } from "./types";
+import "./Alerts.scss";
 &nbsp;
 /** Props for {@link SystemAlertsCard}. */
 export interface SystemAlertsCardProps extends AlertFeedState {
   /** The system-wide alerts to show, or `undefined` if none have loaded. */
   systemAlertsData: IAlert[] | undefined;
+  /**
+   * The level of the card's heading, which follows the headings before it on
+   * the page. Each alert's heading is one level lower. Defaults to 2.
+   */
+  headingLevel?: 2 | 3;
 }
 &nbsp;
 /**
@@ -285,9 +317,11 @@ function getSystemAlerts(
     error,
     onRefresh,
     loadingContent,
+    headingLevel = 2,
   }: SystemAlertsCardProps,
   t: UiTranslate,
 ) {
+  const AlertHeading = headingLevel === 2 ? "h3" : "h4";
   if (loading &amp;&amp; !systemAlertsData) {
     return loadingContent;
   }
@@ -304,7 +338,9 @@ function getSystemAlerts(
       {systemAlertsData?.length ? (
         systemAlertsData.map((alert) =&gt; (
           &lt;Alert key={alert.id} tone="warning"&gt;
-            &lt;h3 translate="no"&gt;{alert.header_text}&lt;/h3&gt;
+            &lt;AlertHeading className="transit-alert-title" translate="no"&gt;
+              {alert.header_text}
+            &lt;/AlertHeading&gt;
             {alert.desc &amp;&amp; &lt;p translate="no"&gt;{alert.desc}&lt;/p&gt;}
             {alert.info_link_url &amp;&amp; (
               &lt;p style={{ marginBottom: 0 }}&gt;
@@ -336,7 +372,10 @@ export function SystemAlertsCard(props: SystemAlertsCardProps) {
   const { t } = useTranslation("ui");
   return (
     &lt;Card&gt;
-      &lt;CardHeader as="h5"&gt;
+      &lt;CardHeader
+        as={props.headingLevel === 3 ? "h3" : "h2"}
+        className="transit-alerts-card-heading"
+      &gt;
         &lt;FontAwesome name="bell" /&gt;
         {t("alerts.systemAlerts")}
       &lt;/CardHeader&gt;
@@ -351,7 +390,7 @@ export function SystemAlertsCard(props: SystemAlertsCardProps) {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-26T14:05:05.359Z
+                at 2026-12-26T14:30:19.304Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>
