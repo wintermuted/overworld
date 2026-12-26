@@ -20,13 +20,15 @@ interface Props {
 function StopLocationArrivalsTableNav({ routes, locationId }: Props) {
   const { t } = useTranslation();
   const stopPath = `/stop/${locationId}`;
+  const linkClass = ({ isActive }: { isActive: boolean }) =>
+    `wm-tab-btn${isActive ? " wm-tab-btn-active" : ""}`;
   return (
     <Nav
       className="wm-tab-bar transit-service-nav"
       aria-label={t("stops.stop.routesNav")}
     >
       <span>
-        <NavLink to={stopPath} end className="wm-tab-btn">
+        <NavLink to={stopPath} end className={linkClass}>
           <FontAwesome name="route" className="route" />
           {t("stops.stop.allRoutes")}
         </NavLink>
@@ -34,7 +36,7 @@ function StopLocationArrivalsTableNav({ routes, locationId }: Props) {
       {routes.map((route) => {
         return (
           <span key={route}>
-            <NavLink to={`${stopPath}/route/${route}`} className="wm-tab-btn">
+            <NavLink to={`${stopPath}/route/${route}`} className={linkClass}>
               <RouteIndicator routeId={route} linked={false} />
             </NavLink>
           </span>
