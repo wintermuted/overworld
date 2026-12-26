@@ -16,7 +16,7 @@ import PlacesLoadStatus, {
 } from "../../nearby/components/PlacesLoadStatus";
 import { placeIconDefinition } from "../../nearby/util/mapbox/placeIcons";
 import { placeCategoryName } from "../../nearby/util/placeLabels";
-import { placeName } from "../../nearby/util/placeDataLabels";
+import { placeName, placeSearchWords } from "../../nearby/util/placeDataLabels";
 import { useSharedDeviceLocation } from "../../../api/geolocation/geoLocateCurrentPosition";
 import { getDistance } from "../../nearby/util/turfUtils";
 import { METERS_PER_MILE, useFormatters } from "@overworld/i18n";
@@ -106,7 +106,7 @@ function Highlighted({ text, query }: HighlightedProps) {
  */
 export default function GlobalPlacesSearch() {
   const { t } = useTranslation();
-  const { formatDistance } = useFormatters();
+  const { formatDistance, formatList } = useFormatters();
   const [activated, setActivated] = useState(false);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -114,9 +114,13 @@ export default function GlobalPlacesSearch() {
   const catalog = usePlaceCatalog(activated);
   const deviceLocation = useSharedDeviceLocation();
   const location = useLocation();
+  const searchWords = useMemo(
+    () => placeSearchWords(t, formatList),
+    [t, formatList],
+  );
   const matches = useMemo(
-    () => searchPlaces(catalog.places, query, deviceLocation),
-    [catalog.places, query, deviceLocation],
+    () => searchPlaces(catalog.places, query, deviceLocation, searchWords),
+    [catalog.places, query, deviceLocation, searchWords],
   );
   const issues = placeSourceIssues(catalog.sources, catalog.retry, t);
   const loading =

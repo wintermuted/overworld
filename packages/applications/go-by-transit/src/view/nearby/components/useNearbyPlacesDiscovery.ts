@@ -9,6 +9,8 @@ import {
 } from "react";
 import { LngLatBounds, Map } from "mapbox-gl";
 import { useLocation, useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
+import { useFormatters } from "@overworld/i18n";
 import {
   DEFAULT_PLACE_FILTERS,
   filterPlaces,
@@ -40,6 +42,7 @@ import {
 import { useSavedPlaces } from "@overworld/places/savedPlaces";
 import { SERVICE_AREA_CENTER } from "./nearbyViewSettings";
 import type { PlacesScope } from "../util/placeLabels";
+import { placeSearchWords } from "../util/placeDataLabels";
 import {
   nearestChoice,
   TRIP_DISTANCE_CHOICES,
@@ -86,6 +89,12 @@ export default function useNearbyPlacesDiscovery(
     sharedPlacesView.view?.filters ?? DEFAULT_PLACE_FILTERS,
   );
   const savedPlaces = useSavedPlaces();
+  const { t } = useTranslation();
+  const { formatList } = useFormatters();
+  const searchWords = useMemo(
+    () => placeSearchWords(t, formatList),
+    [t, formatList],
+  );
   const [savedOnly, setSavedOnly] = useState(false);
   const [tripCorridor, setTripCorridor] = useState<TripCorridor>();
   const [alongTrip, setAlongTrip] = useState(false);
@@ -201,7 +210,12 @@ export default function useNearbyPlacesDiscovery(
   );
   const filteredPlaces = useMemo(
     () =>
-      filterPlaces(placeCatalog.places, placeFilters, !savedOnly).filter(
+      filterPlaces(
+        placeCatalog.places,
+        placeFilters,
+        !savedOnly,
+        searchWords,
+      ).filter(
         (place) =>
           (!savedOnly || Boolean(savedPlaces.saved[place.id])) &&
           (!nearTrip || nearTrip(place.coordinates)),
@@ -212,6 +226,7 @@ export default function useNearbyPlacesDiscovery(
       savedOnly,
       savedPlaces.saved,
       nearTrip,
+      searchWords,
     ],
   );
   const visiblePlaces = useMemo(

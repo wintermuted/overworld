@@ -7,12 +7,13 @@ import {
   usePlaceCatalog,
 } from "@overworld/places/catalog";
 import { useStopCatalog } from "@overworld/trimet-client/react";
+import { useFormatters } from "@overworld/i18n";
 import {
   getStopCatalog,
   type StopCatalogStop,
 } from "../../../api/trimet/stopCatalog";
 import { placeCategoryName } from "../util/placeLabels";
-import { placeName } from "../util/placeDataLabels";
+import { placeName, placeSearchWords } from "../util/placeDataLabels";
 import type { Location } from "../../../api/trimet/interfaces/types";
 import PlacesLoadStatus, { placeSourceIssues } from "./PlacesLoadStatus";
 import type { NearbySearchPoint } from "./useNearbyLocation";
@@ -133,6 +134,7 @@ function NearbyAreaSearchForm({
   location,
 }: Pick<NearbyAreaSearchProps, "onChoose" | "location">) {
   const { t } = useTranslation();
+  const { formatList } = useFormatters();
   const id = useId();
   const [query, setQuery] = useState("");
   const stopCatalog = useStopCatalog(getStopCatalog);
@@ -143,6 +145,10 @@ function NearbyAreaSearchForm({
   );
   const longitude = location?.coords.longitude;
   const latitude = location?.coords.latitude;
+  const searchWords = useMemo(
+    () => placeSearchWords(t, formatList),
+    [t, formatList],
+  );
   const places = useMemo(
     () =>
       searchPlaces(
@@ -151,8 +157,9 @@ function NearbyAreaSearchForm({
         longitude === undefined || latitude === undefined
           ? undefined
           : [longitude, latitude],
+        searchWords,
       ),
-    [placeCatalog.places, query, longitude, latitude],
+    [placeCatalog.places, query, longitude, latitude, searchWords],
   );
   const placeIssues = placeSourceIssues(
     placeCatalog.sources,

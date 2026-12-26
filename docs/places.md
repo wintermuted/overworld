@@ -21,8 +21,9 @@ categories so dense inventories and commercial listings do not obscure other pla
 visible map area after a pan or zoom, independently of transit's search radius.
 Category toggles and a search filter both the map and list. The search matches
 names, addresses, source-listed types and category names, and an unnamed place's
-OpenStreetMap element, such as "OSM node 123", ignoring accents. Category names
-and types match in English. Numbered
+OpenStreetMap element, such as "OSM node 123", ignoring accents. Category names,
+types and unnamed places' names match in the app's language as well as in
+English. Numbered
 clusters pair the category icon with a count and expand when selected; green
 tree, orange food, purple community, blue book, olive leaf, berry basket,
 teal restroom, brown seedling, brick shopping cart, forest-green recycle,
@@ -44,7 +45,8 @@ The navigation bar's **Search all places** searches every published category acr
 Portland, including disabled categories and places outside the current map, saved
 view or trip corridor. It matches names, category labels, addresses, source-listed
 types and an unnamed place's OpenStreetMap element, ignores accents and supports
-multiple search terms. Category labels and types match in English. Exact and prefix name
+multiple search terms. Category labels, types and unnamed places' names match in
+the app's language as well as in English. Exact and prefix name
 matches appear first; results use the same category icons and theme-aware colors
 as Places, with matching text highlighted in names and descriptions.
 **Show more places** exposes additional matches. Search
