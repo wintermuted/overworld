@@ -5,7 +5,8 @@ import React, {
   useState,
   type ReactNode,
 } from "react";
-import { useTranslation } from "react-i18next";
+import { UserText } from "@overworld/ui";
+import { Trans, useTranslation } from "react-i18next";
 
 /** The pages with a title of their own, by their key under `pageTitle.pages`. */
 export type PageTitleKey =
@@ -96,18 +97,41 @@ interface PageTitleProps {
 
 /**
  * Titles the document with the page's name and then the app's, in the active
- * language, and again whenever either changes. Renders nothing.
+ * language, and again whenever either changes. Shows the page's name as its
+ * only level-one heading, which only screen readers announce, so every page
+ * has one main heading however its visible headings start.
  */
 export function PageTitle({ page, id, brand }: PageTitleProps) {
   const { t } = useTranslation();
   const name = useContext(PageNameContext);
   let pageName: string;
+  let heading: ReactNode;
   if (page === "stop" && name) {
     pageName = t("pageTitle.pages.namedStop", { name, id });
+    heading = (
+      <Trans
+        t={t}
+        i18nKey="pageTitle.headings.namedStop"
+        values={{ name, id }}
+        components={{ name: <UserText /> }}
+      />
+    );
   } else if (NAMED_PAGES.has(page) && name) {
     pageName = name;
+    heading = <UserText>{name}</UserText>;
+  } else if (page === "maxLines" || page === "wes") {
+    pageName = t(`pageTitle.pages.${page}`, { brand });
+    heading = (
+      <Trans
+        t={t}
+        i18nKey={`pageTitle.headings.${page}`}
+        values={{ brand }}
+        components={{ brand: <span translate="no" /> }}
+      />
+    );
   } else {
     pageName = t(`pageTitle.pages.${page}`, { id, brand });
+    heading = pageName;
   }
   const title = t("pageTitle.format", { page: pageName });
 
@@ -115,5 +139,5 @@ export function PageTitle({ page, id, brand }: PageTitleProps) {
     document.title = title;
   }, [title]);
 
-  return null;
+  return <h1 className="wm-sr-only">{heading}</h1>;
 }

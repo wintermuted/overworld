@@ -51,6 +51,13 @@ const en = {
       bookmarks: "Bookmarks",
       notFound: "Page not found",
     },
+    // A page's name as its main heading, where part of it isn't translated:
+    // a stop's name in <name>, or a service's brand in <brand>.
+    headings: {
+      namedStop: "<name>{{name}}</name> ({{id}})",
+      maxLines: "<brand>{{brand}}</brand> Light Rail",
+      wes: "<brand>{{brand}}</brand> Commuter Rail",
+    },
   },
   nav: {
     label: "Primary navigation",

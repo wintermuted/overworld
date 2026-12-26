@@ -18,7 +18,7 @@ it("keeps the route and destination together in the header", async () => {
       ),
     );
     const heading = container.querySelector("header .transit-detail-heading");
-    expect(heading.querySelector("h3").textContent).toBe("54 Example Route");
+    expect(heading.querySelector("h2").textContent).toBe("54 Example Route");
     expect(heading.querySelector("p").textContent).toBe(
       "To Example Destination",
     );
@@ -61,7 +61,7 @@ it.each([undefined, "/nearby/stops"])(
         back.querySelector('.fa-caret-left[aria-hidden="true"]'),
       ).not.toBeNull();
       expect(back.textContent).toBe("");
-      expect(header.querySelector("h3").textContent).toBe("54 to Portland");
+      expect(header.querySelector("h2").textContent).toBe("54 to Portland");
       await act(async () => back.click());
       expect(container.textContent).toBe("Returned");
     } finally {

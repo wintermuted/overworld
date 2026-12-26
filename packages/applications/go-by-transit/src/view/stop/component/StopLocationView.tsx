@@ -76,7 +76,9 @@ function MapCard({ coordinates }: MapCardParams) {
   const { t } = useTranslation();
   return (
     <Card>
-      <CardHeader as="h5">{t("stops.stop.map")}</CardHeader>
+      <CardHeader as="h3" className="transit-h5-style">
+        {t("stops.stop.map")}
+      </CardHeader>
       <CardBody>
         <CardText>
           <Map currentLocation={coordinates} />

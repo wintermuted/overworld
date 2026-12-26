@@ -273,7 +273,10 @@ export default function NearbyRoutes({
         <div className="transit-route-groups">
           {filteredGroups.map((group) => (
             <Card key={group.routeId}>
-              <CardHeader as="h5" className="transit-route-card-header">
+              <CardHeader
+                as="h2"
+                className="transit-route-card-header transit-h5-style"
+              >
                 <Link to={`/lines/${group.routeId}`}>
                   <RouteIndicator routeId={group.routeId} linked={false} />
                   <UserText>{group.description}</UserText>

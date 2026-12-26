@@ -294,7 +294,7 @@ describe("selected-stop trip times view", () => {
       response([departure, atDestination, later, laterDestination]),
     );
     await render(destination, { departureId: later.id, tripId: later.tripID });
-    expect(container.querySelector("header h3").textContent).toBe(
+    expect(container.querySelector("header h2").textContent).toBe(
       "54 Example Route",
     );
     expect(

@@ -95,6 +95,36 @@
   padding-inline: 0;
 }
 
+/*
+ * A heading's level follows the headings before it on the page, and these
+ * keep the look it was designed with at another level. ui-theme makes an h2 a
+ * small capitalized label and an h3 1.05rem, and browsers size an h4 at 1em,
+ * an h5 at 0.83em and an h6 at 0.67em.
+ */
+.transit-h3-style,
+.transit-h4-style,
+.transit-h5-style,
+.transit-h6-style {
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+.transit-h3-style {
+  font-size: 1.05rem;
+}
+
+.transit-h4-style {
+  font-size: 1em;
+}
+
+.transit-h5-style {
+  font-size: 0.83em;
+}
+
+.transit-h6-style {
+  font-size: 0.67em;
+}
+
 .transit-sr-only {
   position: absolute;
   width: 1px;

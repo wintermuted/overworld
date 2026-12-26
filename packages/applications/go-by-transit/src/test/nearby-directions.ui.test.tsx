@@ -35,7 +35,7 @@ describe("Route-aware destination selection and connecting routes", () => {
     });
     await render();
     const title =
-      fixture.container.querySelector<HTMLHeadingElement>("header h3");
+      fixture.container.querySelector<HTMLHeadingElement>("header h2");
     expect(title.textContent).toBe(name);
     expect(title.title).toBe(name);
     expect(title.classList.contains("transit-detail-title-truncated")).toBe(
@@ -60,7 +60,7 @@ describe("Route-aware destination selection and connecting routes", () => {
   it("orders downstream choices and keeps destination, map focus and arrivals in sync", async () => {
     await render();
     expect(loadRoute).toHaveBeenCalledWith(54, 1);
-    expect(fixture.container.querySelector("header h3").textContent).toBe(
+    expect(fixture.container.querySelector("header h2").textContent).toBe(
       "54 Example route",
     );
     expect(
@@ -68,7 +68,7 @@ describe("Route-aware destination selection and connecting routes", () => {
         .textContent,
     ).toBe("To Example Terminal");
     expect(
-      fixture.container.querySelector(".transit-directions > div > h4"),
+      fixture.container.querySelector(".transit-directions > div > h3"),
     ).toBeNull();
     expect(fixture.container.querySelector("#trip-origin")).toBeNull();
     expect(

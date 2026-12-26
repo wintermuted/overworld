@@ -108,7 +108,7 @@ export default function WalkingAccess({
   const heading = title ?? t("nearbyStops.walkingAccess.title");
   return (
     <section className="transit-walking-access" aria-label={heading}>
-      <h4>{heading}</h4>
+      <h3 className="transit-h4-style">{heading}</h3>
       <WalkingDistance
         enabled
         estimate={route}

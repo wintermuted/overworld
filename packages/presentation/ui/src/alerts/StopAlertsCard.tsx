@@ -14,6 +14,7 @@ import type { Alert } from "@overworld/trimet-client";
 import { useTimeDisplay } from "../TimeDisplay";
 import type { UiTranslate } from "../timeUtils";
 import type { AlertFeedState } from "./types";
+import "./Alerts.scss";
 
 /** Returns a link to an alert's info page, or `null` if it has none. */
 function getLink(alert: Alert) {
@@ -127,7 +128,9 @@ function getAlertsContent(
             </CardBody>
             {alert.route && (
               <CardBody>
-                <CardTitle>{t("alerts.impactedRoutes")}</CardTitle>
+                <CardTitle as="h4" className="transit-alert-title">
+                  {t("alerts.impactedRoutes")}
+                </CardTitle>
                 {alert.route.map((route) => (
                   <React.Fragment key={route.route}>
                     {renderRouteIndicator(route.route)}
@@ -137,7 +140,9 @@ function getAlertsContent(
             )}
             {alert.location && (
               <CardBody>
-                <CardTitle>{t("alerts.impactedStops")}</CardTitle>
+                <CardTitle as="h4" className="transit-alert-title">
+                  {t("alerts.impactedStops")}
+                </CardTitle>
                 {alert.location.map((location) => (
                   <span key={location.id}>
                     <Badge tone="info" translate="no">
@@ -188,7 +193,7 @@ export function StopAlertsCard(props: StopAlertsCardProps) {
   const { formatDate } = useTimeDisplay();
   return (
     <div>
-      <h5>{t("alerts.alerts")}</h5>
+      <h3 className="transit-alerts-card-heading">{t("alerts.alerts")}</h3>
       <div>{getAlertsContent(props, formatDate, t)}</div>
     </div>
   );

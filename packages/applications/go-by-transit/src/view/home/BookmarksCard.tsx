@@ -137,7 +137,7 @@ function BookmarksCard({ bookmarks }: Props) {
   const { t } = useTranslation();
   return (
     <Card>
-      <CardHeader as="h5">
+      <CardHeader as="h2" className="transit-h5-style">
         <FontAwesome name="bell" />
         {t("home.bookmarksCard.title")}
       </CardHeader>

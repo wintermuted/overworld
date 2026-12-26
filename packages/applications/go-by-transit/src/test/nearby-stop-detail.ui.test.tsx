@@ -267,7 +267,7 @@ describe("general Nearby stop walking access", () => {
   it("shows the full stop name in a truncatable header without repeating it in the card", async () => {
     await render();
     const heading = container.querySelector<HTMLHeadingElement>(
-      ".transit-detail-header h3",
+      ".transit-detail-header h2",
     );
     expect(heading.textContent).toBe("Example stop 340");
     expect(heading.title).toBe("Example stop 340");

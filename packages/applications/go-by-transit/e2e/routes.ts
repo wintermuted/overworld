@@ -8,8 +8,9 @@ export interface AppPage {
    */
   route: string;
   /**
-   * A heading to wait for before checking, for a page that renders different
-   * content once its data loads. Only the English page checks use it.
+   * The page's level-one heading to wait for before checking, for a page that
+   * renders different content and is renamed once its data loads. Only the
+   * English page checks use it.
    */
   readyHeading?: string;
 }

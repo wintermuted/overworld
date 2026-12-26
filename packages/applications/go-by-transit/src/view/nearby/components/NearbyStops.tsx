@@ -189,7 +189,10 @@ export default function NearbyStops({
               }
             }}
           >
-            <CardHeader as="h6" className="transit-nearby-stop-heading">
+            <CardHeader
+              as="h2"
+              className="transit-nearby-stop-heading transit-h6-style"
+            >
               <Link
                 className="transit-nearby-stop-heading-link"
                 to={`/nearby/stops/${stopLocation.locid}`}

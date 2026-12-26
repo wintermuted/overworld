@@ -81,7 +81,9 @@ function getRouteDirections(
           </h3>
           <Table
             responsive={true}
-            aria-label={t("lines.stopsCard.scrollableTable")}
+            aria-label={t("lines.stopsCard.directionTable", {
+              direction: routeDirection.desc,
+            })}
           >
             <thead>
               <tr>

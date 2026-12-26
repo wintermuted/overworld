@@ -54,7 +54,7 @@ function RecentJourneys() {
       className="transit-search-section"
       aria-labelledby="homepage-recent"
     >
-      <h3 id="homepage-recent">{t("home.recent.title")}</h3>
+      <h2 id="homepage-recent">{t("home.recent.title")}</h2>
       {history.error ? (
         <p>{t("home.recent.unavailable")}</p>
       ) : history.journeys.length === 0 ? (
@@ -120,7 +120,7 @@ function BookmarkPreview() {
       className="transit-search-section"
       aria-labelledby="homepage-bookmarks"
     >
-      <h3 id="homepage-bookmarks">{t("home.bookmarks.title")}</h3>
+      <h2 id="homepage-bookmarks">{t("home.bookmarks.title")}</h2>
       {errorCode && <p role="alert">{t("home.bookmarks.shortcutsError")}</p>}
       {quickLinks.length > 0 ||
       stopEntries.length > 0 ||
@@ -240,7 +240,7 @@ function NearbyPreview() {
       className="transit-search-section"
       aria-labelledby="homepage-nearby"
     >
-      <h3 id="homepage-nearby">{t("home.nearby.title")}</h3>
+      <h2 id="homepage-nearby">{t("home.nearby.title")}</h2>
       <p>{t("home.nearby.intro")}</p>
       <div className="transit-search-links">
         <Link to="/nearby">{t("home.nearby.routes")}</Link>
@@ -282,9 +282,13 @@ export default function SearchHome() {
         aria-labelledby="homepage-alerts-title"
         tabIndex={-1}
       >
-        <h3 id="homepage-alerts-title">{t("home.alerts.title")}</h3>
+        <h2 id="homepage-alerts-title">{t("home.alerts.title")}</h2>
         <div className="transit-search-alerts">
-          <SystemAlertsCard systemAlertsData={systemAlerts} {...alertState} />
+          <SystemAlertsCard
+            headingLevel={3}
+            systemAlertsData={systemAlerts}
+            {...alertState}
+          />
           <AllAlertsCard alertsData={alerts} {...alertState} />
         </div>
       </section>

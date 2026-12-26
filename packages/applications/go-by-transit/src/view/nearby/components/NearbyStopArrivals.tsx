@@ -103,7 +103,7 @@ export function ArrivalList({
                 key={route}
                 aria-label={t("nearbyStops.stopArrivals.route", { route })}
               >
-                <h4>{t("nearbyStops.stopArrivals.route", { route })}</h4>
+                <h3>{t("nearbyStops.stopArrivals.route", { route })}</h3>
                 <ul className="transit-stop-departures-list">
                   {arrivalsList(arrivals)}
                 </ul>

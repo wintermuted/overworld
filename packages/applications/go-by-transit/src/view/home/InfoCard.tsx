@@ -8,7 +8,7 @@ export function InfoCard() {
   const { t } = useTranslation();
   return (
     <Card>
-      <CardHeader as="h5">
+      <CardHeader as="h2" className="transit-h5-style">
         <FontAwesome name="circle-info" />
         {t("home.info.title")}
       </CardHeader>

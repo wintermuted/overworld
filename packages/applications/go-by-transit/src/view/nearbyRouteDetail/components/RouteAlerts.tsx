@@ -44,7 +44,9 @@ export default function RouteAlerts({
 
   return (
     <div className="route-alerts-wrapper">
-      <h3>{t("nearbyStops.routeAlerts.title", { id })}</h3>
+      <h2 className="transit-h3-style">
+        {t("nearbyStops.routeAlerts.title", { id })}
+      </h2>
       <RefreshAction
         size="sm"
         onRefresh={onRetry}

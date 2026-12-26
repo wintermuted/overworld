@@ -25,7 +25,9 @@ function LocationInfoPane({ arrivalData }: LocationInfoPaneProps) {
 
   return (
     <Card>
-      <CardHeader as="h5">{t("stops.stop.info.title")}</CardHeader>
+      <CardHeader as="h3" className="transit-h5-style">
+        {t("stops.stop.info.title")}
+      </CardHeader>
       <ListGroup>
         <ListItem>
           <strong>{t("stops.stop.info.id")}</strong>

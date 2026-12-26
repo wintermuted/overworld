@@ -24,7 +24,9 @@ export function ScheduleCard({ routeSchedule }: ScheduleCardParams) {
   }
   return (
     <Card>
-      <CardHeader as="h5">{t("lines.scheduleCard.title")}</CardHeader>
+      <CardHeader as="h2" className="transit-h5-style">
+        {t("lines.scheduleCard.title")}
+      </CardHeader>
       <CardBody>
         <FrequentServiceIndicator
           frequentService={routeSchedule.frequentService}
