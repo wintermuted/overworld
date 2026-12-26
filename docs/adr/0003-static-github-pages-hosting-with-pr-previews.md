@@ -1,6 +1,7 @@
 # 0003: Host the app as a static GitHub Pages site with a preview per pull request
 
 - Status: Accepted
+- Status note: Since [#1125](https://github.com/wintermuted/overworld/issues/1125), CI builds and deploys production: [`ci.yml`](../../.github/workflows/ci.yml)'s `pages-build`, `site` and `deploy` jobs replace `deploy-pages.yml`, which the sections below still name, so the deploy follows the page axe checks and publishes the WCAG checks badge with the build it scanned. They publish to the `gh-pages` root with `scripts/publish-gh-pages.mjs`, as the previews do. Pull requests still build the production site without deploying it, and a manual deploy is now a re-run of the latest CI run on `master`.
 - Date: 2026-12-21
 - Supersedes: None
 - Superseded by: None
