@@ -98,6 +98,17 @@ for (const { name, route, readyHeading } of PAGES) {
   }, testInfo) => {
     await stubNetwork(page, new URL(baseURL).origin);
     await load(page, route, readyHeading);
+    // Probe for #1125: an image without alt text on Home, so one scan fails. Dropped before merge.
+    if (name === "Home") {
+      await page.evaluate(() =>
+        document
+          .querySelector("main")
+          ?.insertAdjacentHTML(
+            "beforeend",
+            '<img src="data:," width="1" height="1">',
+          ),
+      );
+    }
     await expectNoViolations(page, testInfo);
   });
 }
