@@ -135,8 +135,8 @@ can skip it. See [design-system package distribution](design-system.md#layout-an
 for the approved-source requirements and upgrade procedure.
 Repository agent guidance lives in `.github/copilot-instructions.md`; the
 `npm-mirror-install` skill covers diagnosis, approval boundaries, cache reuse,
-and verification. Both deployment workflows run the bootstrap's focused tests
-without activating alternate-source downloads.
+and verification. CI's Pages build and the PR preview workflow run the
+bootstrap's focused tests without activating alternate-source downloads.
 
 ```powershell
 npm ci
@@ -166,7 +166,8 @@ Lazy chunks, images/fonts, public datasets, API responses, map tiles and
 third-party resources (including the external Mapbox stylesheet) are excluded.
 Coverage and Storybook are separate downloads and are also excluded.
 
-Both deployment workflows generate the badge after building, append the result
+CI's Pages build and the PR preview workflow generate the badge after building,
+append the result
 to the job summary, and publish `app-size/report.json` with per-file compressed
 and uncompressed measurements. The README always references production, not a
 PR preview. Run the focused reporter tests without building:
@@ -180,8 +181,24 @@ node --test scripts/report-app-size.test.mjs
 The **CI** workflow (`.github/workflows/ci.yml`) runs on every pull request, with
 no `paths` filter, and on pushes to `master`. Its jobs check the lockfile
 registry URLs and run `npm run lint`, `npm run format:check`,
-`npm run typecheck`, `npm test` and `npm run build`; run the page axe checks;
-run the pseudo-locale page checks; and build and test Storybook. Its last job,
+`npm run typecheck`, `npm test` and `npm run build`; run the page axe checks and
+write the WCAG checks badge from them; run the pseudo-locale page checks; and
+build and test Storybook. Three more jobs build and publish the GitHub Pages
+site:
+
+- **`pages-build`** tests with coverage and builds the app with `PUBLIC_URL`
+  set to the repository name, checks the production artifact and adds the
+  coverage report and the download size badge.
+- **`site`** adds the Storybook build and the WCAG checks badge, and keeps the
+  result as the `site` artifact. It runs on pull requests too, and whenever the
+  build succeeded, so a site whose page checks failed deploys with a failing
+  badge. See [accessibility](accessibility.md#for-contributors).
+- **`deploy`** publishes the `site` artifact to the root of `gh-pages`, on
+  pushes to `master` only and once `checks` has passed. Deploys queue in order,
+  and one skips itself when its commit is no longer `master`'s head or its run
+  has a later attempt. To deploy again, re-run the latest CI run on `master`.
+
+Its last job,
 `CI`, needs every other job and fails unless each one succeeded or was skipped,
 following the wintermuted
 [green builds standard](https://github.com/wintermuted/corpo/blob/main/docs/adr/0003-keep-pull-requests-and-default-branches-green.md).
@@ -206,9 +223,10 @@ output as an artifact, and runs every story as a Chromium test with
 PR preview comment for the published component library at
 `https://wintermuted.github.io/overworld/pr-<number>/storybook/`; it is built and
 deployed with the test app, and removed by the same PR cleanup workflow.
-Production deployments also validate/build the catalog and publish it at
+Production deployments also publish the catalog, from the Storybook job's
+build, at
 [overworld/storybook/](https://wintermuted.github.io/overworld/storybook/).
-Manual validation-only runs include its staged files without publishing.
+Pull request CI runs keep it in the `site` artifact without publishing.
 See the [catalog contributor guide](../packages/presentation/storybook/README.md)
 for story conventions, provider setup, sample data, and interaction examples.
 
@@ -219,9 +237,10 @@ dialogs, and theme preferences:
 npx nx run-many -t test:ui
 ```
 
-GitHub Pages production and preview workflows run the app component and unit
-tests, place-data tests, shared-package tests, and TypeScript checks before the
-Vite build. To run the app test targets used by both workflows:
+CI's Pages build and the PR preview workflow run the app component and unit
+tests, place-data tests and shared-package tests before the Vite build; CI's
+`checks` job and the preview run the TypeScript checks. To run the app test
+targets they use:
 
 ```powershell
 npx nx run-many -t test:ui,test:unit --outputStyle=stream
@@ -299,7 +318,8 @@ numbers formatted without the active locale, through the local
 `.scss` files; see [internationalization](internationalization.md).
 
 Use `npm run lint` (or the Nx `lint` target) for checks and `npm run lint:fix`
-for fixes. Both Pages workflows run lint before tests. Agent-run local
+for fixes. CI's `checks` job and the PR preview workflow run lint, and the
+production deploy waits for `checks`. Agent-run local
 lint/typecheck/build validation remains CI-owned.
 
 ### File length
@@ -373,7 +393,7 @@ the repository's Node 26 target and React Testing Library dependencies. Node
 ambient types likewise track Node 26.
 
 All app `*.test.tsx` files run in the `ui` Vitest project, including the migrated
-Enzyme coverage, so the deployment workflows run them. Non-React app tests run
+Enzyme coverage, so CI and the PR preview workflow run them. Non-React app tests run
 in the `unit` project through `npm run test:unit`; both app projects run in CI.
 Shared package tests keep their existing projects.
 The routing package also runs its React hook tests in JSDOM. TriMet's optional
@@ -386,7 +406,8 @@ were retired rather than retained as passing coverage.
 
 ## Coverage reports and badge
 
-Both deployment workflows run all Vitest projects once with V8 coverage, instead of
+CI's Pages build and the PR preview workflow run all Vitest projects once with
+V8 coverage, instead of
 running separate app and shared-package test commands. Place-data tests and the
 coverage-report script tests still run separately through Nx. Typecheck and
 build steps remain unchanged.
@@ -410,7 +431,7 @@ app; the README badge links there. The badge represents the latest successful
 production deployment, not an individual PR. PR previews publish their own
 report under `pr-<number>/coverage/` without overwriting production coverage.
 The production badge becomes available after the first deployment with this
-configuration. Validation-only manual runs retain artifacts but do not publish.
+configuration. Pull request CI runs retain artifacts but do not publish.
 
 GitHub's [official coverage setup guide](https://docs.github.com/en/code-security/how-tos/maintain-quality-code/set-up-code-coverage)
 requires Code Quality, which GitHub's API reports is unavailable for this
@@ -420,10 +441,10 @@ native Code Quality PR comparisons or third-party coverage uploads.
 The Cobertura report is ready for the official uploader if Code Quality becomes
 available later.
 
-To test a production build without publishing, run **Deploy to GitHub Pages**
-manually from your branch with **Publish to the live site** unchecked. It runs
-the production build and checks its asset paths and Pages files without changing
-the live site. Pushes to `main` or `master` still publish automatically.
+To check a production build without publishing it, download the `site` artifact
+from any pull request's CI run, or run CI manually from your branch. It holds
+the production build, coverage, Storybook and the WCAG checks badge, as the
+`deploy` job would publish them. Only pushes to `master` publish.
 
 PR previews, preview cleanup and the production deploy all push to the
 `gh-pages` branch through `scripts/publish-gh-pages.mjs`. When another workflow
@@ -501,8 +522,8 @@ npx nx show projects --affected --base=origin/master --head=HEAD
 ```
 
 Changing a shared package affects that package, the app, and the root project
-that runs the app's tasks, not the other shared packages. Both Pages workflows
-still run the full deployment checks.
+that runs the app's tasks, not the other shared packages. CI and the PR preview
+workflow still run the full deployment checks.
 
 ## Place-data tests
 
