@@ -468,7 +468,7 @@ describe("Viewport-loaded walking and street-tree context", () => {
       properties: {
         sidewalkType: "SW",
         material: "CONC",
-        rampStyle: "Parallel",
+        rampStyle: "NONE",
       },
     };
     for (const listener of listeners.get(
@@ -477,15 +477,17 @@ describe("Viewport-loaded walking and street-tree context", () => {
       listener({ point: { x: 1, y: 1 }, lngLat: { lng: -122.67, lat: 45.52 } });
     const sidewalk = popups.find((each) => each.setDOMContent.mock.calls.length)
       .setDOMContent.mock.calls[0][0] as HTMLElement;
-    const [title, codes, ramp] = sidewalk.children;
+    const [title, type, material, ramp] = sidewalk.children;
     expect(title.textContent).toBe("Mapped sidewalk asset");
     expect(title.hasAttribute("translate")).toBe(false);
-    expect(codes.textContent).toBe("SW / CONC");
-    expect(codes.getAttribute("translate")).toBe("no");
-    expect(ramp.textContent).toBe("Ramp: Parallel");
-    expect(ramp.hasAttribute("translate")).toBe(false);
-    expect(ramp.querySelector('[translate="no"]').textContent).toBe("Parallel");
-    expect(sidewalk.children).toHaveLength(3);
+    expect(type.textContent).toBe("Type: SW");
+    expect(type.hasAttribute("translate")).toBe(false);
+    expect(type.querySelector('[translate="no"]').textContent).toBe("SW");
+    expect(material.textContent).toBe("Material: Concrete");
+    expect(material.querySelector("[translate]")).toBeNull();
+    expect(ramp.textContent).toBe("Ramp style: No ramps");
+    expect(ramp.querySelector("[translate]")).toBeNull();
+    expect(sidewalk.children).toHaveLength(4);
     sources.clear();
     layers = [...base];
     for (const listener of listeners.get("style.load")) listener();

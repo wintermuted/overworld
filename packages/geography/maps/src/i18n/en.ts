@@ -71,7 +71,49 @@ const en = {
     cluster_other: "{{count, number}} places",
     clusterHint: "Click to explore these places.",
     placeHint: "Click for details and trip planning.",
-    ramp: "Ramp:",
+    // A sidewalk's source codes, with the labels from the coded-value domains
+    // of the PortlandMaps Sidewalks layer:
+    // https://www.portlandmaps.com/od/rest/services/COP_OpenData_Transportation/MapServer/77
+    // Codes not listed here are shown as data.
+    sidewalk: {
+      type: "Type: {{value}}",
+      material: "Material: {{value}}",
+      rampStyle: "Ramp style: {{value}}",
+      types: {
+        BIKE: "Cycle track",
+        CWLK: "Carriage walk",
+        DOCK: "Dock",
+        DVWY: "Driveway",
+        ELEV: "Elevated",
+        ERMP: "End ramp",
+        LOO: "Loo foundation",
+        MRMP: "Mid-block ramp",
+        SURF: "Surface",
+        TPAD: "Transit pad",
+        UNK: "Unknown",
+        VALT: "Vaulted",
+      },
+      materials: {
+        AC: "Asphaltic concrete",
+        BRIK: "Brick",
+        CONC: "Concrete",
+        GRVL: "Gravel",
+        PAVR: "Pavers",
+        UNK: "Unknown",
+        WOOD: "Wood",
+      },
+      rampStyles: {
+        DIAGONAL: "One ramp, two directions",
+        DOUBLE: "Two ramps, two directions",
+        ENDA: "End ramp, asphalt",
+        ENDC: "End ramp, concrete",
+        LANDING: "Dropped landing, two directions",
+        MIDBLOCK: "Mid-block ramp",
+        NONE: "No ramps",
+        SINGLE: "One ramp, one direction",
+        UNKNOWN: "Unknown",
+      },
+    },
     caution: {
       farmersMarket: "Schedules may be outdated; check before visiting.",
       communityGarden: "Plot access may require registration.",

@@ -68,7 +68,7 @@ export interface ContextProperties {
   sidewalkType?: string;
   /** For sidewalks, the source's material code, such as `CONC`. */
   material?: string;
-  /** For sidewalks, the source's ramp style. */
+  /** For sidewalks, the source's ramp style code, such as `NONE`. */
   rampStyle?: string;
 }
 /** The features of a context overlay, each with its source values. */

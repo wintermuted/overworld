@@ -4,7 +4,6 @@ import {
   MapLayerMouseEvent,
   Popup,
 } from "mapbox-gl";
-import i18next from "i18next";
 import { useEffect, useRef } from "react";
 import {
   CONTEXT_OVERLAY_INFO,
@@ -12,6 +11,7 @@ import {
   ContextSnapshot,
 } from "@overworld/places/contextOverlays";
 import { untranslated } from "../i18n/untranslated";
+import { sidewalkDetails } from "./sidewalkPopup";
 
 /** Returns the id of the Mapbox source for a context overlay category. */
 export const contextSource = (category: ContextCategory) =>
@@ -160,23 +160,7 @@ export default function ContextOverlayMap({
       if (name) title.setAttribute("translate", "no");
       title.textContent = name || latestText.current.featureName(category);
       content.append(title);
-      const codes = [properties.sidewalkType, properties.material].filter(
-        Boolean,
-      );
-      if (codes.length) {
-        const data = document.createElement("p");
-        data.setAttribute("translate", "no");
-        data.textContent = codes.join(" / ");
-        content.append(data);
-      }
-      if (properties.rampStyle) {
-        const ramp = document.createElement("p");
-        const value = document.createElement("span");
-        value.setAttribute("translate", "no");
-        value.textContent = properties.rampStyle;
-        ramp.append(i18next.getFixedT(null, "maps")("places.ramp"), " ", value);
-        content.append(ramp);
-      }
+      content.append(...sidewalkDetails(properties));
       const note = latestText.current.featureNote(category);
       if (note) {
         const paragraph = document.createElement("p");
