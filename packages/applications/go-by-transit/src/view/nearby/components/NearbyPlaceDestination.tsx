@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { InterestPlace } from "@overworld/places/catalog";
 import { createPlaceIconElement } from "../util/mapbox/placeIcons";
+import { placeName } from "../util/placeDataLabels";
 
 /**
  * Marks a place's approximate arrival point on the map with its icon and a
@@ -19,21 +20,20 @@ export default function NearbyPlaceDestination({
   const { t } = useTranslation();
   useEffect(() => {
     if (!map || !place) return;
+    const name = placeName(t, place);
     const element = document.createElement("div");
     element.className = "transit-place-destination-marker";
     element.appendChild(createPlaceIconElement(place.category));
     element.setAttribute("role", "img");
     element.setAttribute(
       "aria-label",
-      t("nearbyDirections.placeDestination.label", { name: place.name }),
+      t("nearbyDirections.placeDestination.label", { name }),
     );
     const popup = new Popup({
       closeButton: false,
       closeOnClick: false,
       offset: 18,
-    }).setText(
-      t("nearbyDirections.placeDestination.popup", { name: place.name }),
-    );
+    }).setText(t("nearbyDirections.placeDestination.popup", { name }));
     const marker = new Marker({ element })
       .setLngLat(place.coordinates)
       .setPopup(popup)

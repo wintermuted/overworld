@@ -19,7 +19,10 @@ Sports courts, Skateparks, Visitor gardens and Nature reserves enabled.
 **Bicycle parking**, **Picnic & seating**, **Cafés** and **Bakeries** are opt-in
 categories so dense inventories and commercial listings do not obscure other places. Its list follows the
 visible map area after a pan or zoom, independently of transit's search radius.
-Category toggles and name/address search filter both the map and list. Numbered
+Category toggles and a search filter both the map and list. The search matches
+names, addresses, source-listed types and category names, and an unnamed place's
+OpenStreetMap element, such as "OSM node 123", ignoring accents. Category names
+and types match in English. Numbered
 clusters pair the category icon with a count and expand when selected; green
 tree, orange food, purple community, blue book, olive leaf, berry basket,
 teal restroom, brown seedling, brick shopping cart, forest-green recycle,
@@ -39,8 +42,9 @@ panning or zooming; use the inline retry indicator to restore markers.
 
 The navigation bar's **Search all places** searches every published category across
 Portland, including disabled categories and places outside the current map, saved
-view or trip corridor. It matches names, category labels, addresses and source-listed
-types, ignores accents and supports multiple search terms. Exact and prefix name
+view or trip corridor. It matches names, category labels, addresses, source-listed
+types and an unnamed place's OpenStreetMap element, ignores accents and supports
+multiple search terms. Category labels and types match in English. Exact and prefix name
 matches appear first; results use the same category icons and theme-aware colors
 as Places, with matching text highlighted in names and descriptions.
 **Show more places** exposes additional matches. Search
@@ -307,10 +311,10 @@ any zoom. The UI explains when to zoom in.
 Neighborhoods, the three line layers and crossing deficiencies each have a
 collapsed **… in this map area** list under their checkbox while shown. It
 lists the neighborhoods, the named trails or routes, or the crossing
-deficiencies and their detail, that are inside the map's current area, and it
+deficiencies by their streets, that are inside the map's current area, and it
 follows the map as it moves. Recommended bike routes mark their difficult
 connections. Crossing deficiencies at the same intersection are listed once
-with their count, and a detail they all share is shown once above the list.
+with their count, and the layer's note is shown once above the list.
 These lists are the keyboard and screen-reader alternative to the
 drawn layers; see [accessibility](accessibility.md#known-gaps). Street trees,
 sidewalks and PedPDX crossings aren't listed, and their help text says so.

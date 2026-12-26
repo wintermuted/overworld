@@ -10,6 +10,11 @@ export interface SavedPlaceItem {
   id: string;
   /** The place's name. */
   name: string;
+  /**
+   * Whether the name is the app's own text from its catalog rather than
+   * data. See {@link PlaceResultRow}. Defaults to `false`.
+   */
+  translatedName?: boolean;
   /** Smaller text shown under the name, such as the address. */
   secondary?: React.ReactNode;
   /** An icon shown before the name. */
@@ -75,6 +80,7 @@ export function SavedPlacesList({
                 key={place.id}
                 variant="saved"
                 name={place.name}
+                translatedName={place.translatedName}
                 secondary={place.secondary}
                 icon={place.icon}
                 renderLink={place.renderLink}

@@ -36,7 +36,7 @@ export const lineItems = (
 
 /**
  * Returns a context overlay's features in a map area, for a
- * `MapLayerAreaList`. Features with the same name and detail, such as several
+ * `MapLayerAreaList`. Features with the same name, such as several
  * deficiencies at one intersection, are listed once with their count.
  */
 export const contextItems = (
@@ -45,16 +45,10 @@ export const contextItems = (
 ): AreaListItem[] => {
   const items = new Map<string, AreaListItem & { count: number }>();
   for (const { properties } of contextFeaturesInArea(snapshot, bounds)) {
-    const key = JSON.stringify([properties.name, properties.detail]);
+    const key = JSON.stringify([properties.name ?? null]);
     const item = items.get(key);
     if (item) item.count += 1;
-    else
-      items.set(key, {
-        key,
-        name: properties.name,
-        detail: properties.detail,
-        count: 1,
-      });
+    else items.set(key, { key, name: properties.name, count: 1 });
   }
   return [...items.values()];
 };

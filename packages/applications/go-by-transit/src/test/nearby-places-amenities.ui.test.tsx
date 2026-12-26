@@ -234,7 +234,16 @@ describe("Nearby places amenities", () => {
         expect(container.textContent).toContain(
           "not live opening or availability information",
         );
-        expect(container.textContent).toContain(place.siteType);
+        // Only these categories' source types say more than the category.
+        if (
+          ["sports-court", "historic-site", "public-art"].includes(
+            place.category,
+          )
+        )
+          expect(container.textContent).toContain(
+            "Source-listed type: Example source type",
+          );
+        else expect(container.textContent).not.toContain("Source-listed type");
         if (place.category === "splash-pad")
           expect(container.textContent).toContain(
             "not a drinking-water source",

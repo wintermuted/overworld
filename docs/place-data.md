@@ -125,7 +125,7 @@ Missing geometry and out-of-coverage segments are omitted with explicit warnings
 other invalid geometry, unknown status/connection codes, duplicate identities,
 and truncated pages fail without partially replacing snapshots.
 `park-trails.json`, `bicycle-network.json`, and `recommended-bike-routes.json`
-carry City bureau attribution, metadata, coverage, retrieval dates and PDDL terms.
+carry City bureau attribution, metadata, retrieval dates and PDDL terms.
 
 ## Cultural venues
 
@@ -163,10 +163,13 @@ nature reserves, cafés and bakeries. `OUTING_OSM_QUERY` and the explicit source
 whitelists are in `scripts\refresh-places.mjs`. Generic private/residential gardens,
 explicit access restrictions and known inactive/proposed features are excluded.
 Visitor gardens require public/visitor access or botanical/arboretum tagging.
-Unnamed mapped play, court and artwork assets retain honest category-and-OSM-ID
-labels, not invented park names. Adjacent courts and separate café branches remain
+Unnamed mapped play, court and artwork assets are published without a name, not
+with an invented park name; the app names them from its catalog with their category
+and OSM element. Adjacent courts and separate café branches remain
 distinct; only nearby same-name node/footprint duplicates without conflicting
-addresses are combined. Source-listed activity/artwork types are searchable.
+addresses are combined. Source-listed activity/artwork types are published as the
+OSM `sport`, `historic` and `artwork_type` values, and are searchable. The app
+names the values its catalog knows and shows others as they are.
 
 All eleven snapshots retain ODbL attribution, source dates and category-qualified
 identities. When both sources are enabled, same-name nearby OSM art/garden/reserve
@@ -213,6 +216,24 @@ cover the complete geometry. Display geometry is source-generalized at
 0.000002 degrees (roughly 0.2 m); tiny assets that collapse under generalization
 are re-queried without it. Client tile caching is bounded. Load/draw failures have
 independent retry controls; a retained older area is explicitly identified.
+
+## Coverage notes and other app text
+
+Snapshots and tiles hold only source values: names, codes and dates as the
+source gives them. What each data set includes and its limits is the app's own
+text, in the `nearbyPlaces.coverage` catalog messages in
+`packages\applications\go-by-transit\src\i18n\locales\en\placeData.ts`, so it
+can be translated. When a refresh changes what a source includes, or a dated note
+such as the crossings' data update, update its message and the dates in
+`dataCoverage` in `packages\applications\go-by-transit\src\view\nearby\util\placeDataLabels.ts`
+in the same change. Unnamed context features, such as a street tree without a
+species, and each context layer's note also come from the catalog.
+
+Index files written before this keep a `coverage` field, which the app ignores and
+the next refresh drops. The context tiles written before it give every feature an
+English `name` and `detail`; `legacyContextProperties` in
+`packages\api\places\src\contextOverlays.ts` reads only the source values from them
+until `npm run places:refresh` rewrites the tiles, and can then be removed.
 
 ## Refresh review and failure behavior
 

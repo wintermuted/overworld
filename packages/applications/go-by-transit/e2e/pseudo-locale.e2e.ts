@@ -193,6 +193,43 @@ for (const locale of ["en", ...LOCALES]) {
   });
 }
 
+// OpenStreetMap leaves some places unnamed. Their names, their source-listed
+// types and the data sources' coverage notes are the app's own text, so check
+// they're translated, not marked as data like a real place's name.
+for (const locale of LOCALES) {
+  test(`an unnamed place's name, type and data coverage are translated in ${locale}`, async ({
+    page,
+  }) => {
+    const heading = page.locator("#selected-place-heading");
+    await expectPseudoLocalized(
+      page,
+      "nearby/places/osm%3Apublic-art%3Anode%3A10299693088",
+      {
+        locale,
+        allow: ALLOW,
+        ready: async (page) => {
+          await ready(page);
+          await expect(heading).toContainText("10299693088");
+          const sources = page.locator("details.transit-places-notices");
+          await sources.locator(":scope > summary").click();
+          await expect(sources).toHaveAttribute("open");
+        },
+      },
+    );
+    await expect(heading).not.toHaveAttribute("translate", "no");
+    const data = await page
+      .locator('main.main-view [translate="no"]')
+      .allTextContents();
+    expect(
+      data.filter((text) =>
+        /\bOSM\b|^\s*sculpture\s*$|OpenStreetMap outing destinations/i.test(
+          text.replace(/[\u2066-\u2069]/g, ""),
+        ),
+      ),
+    ).toEqual([]);
+  });
+}
+
 /** Opens a react-select menu and waits for its first option. */
 async function openOptions(page: Page, input: Locator) {
   await input.click();

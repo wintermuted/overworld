@@ -36,6 +36,7 @@ import { SavedPlaceControls } from "@overworld/places/savedPlaces";
 import LoadStatus, { LoadIssue, placeSourceIssues } from "./PlacesLoadStatus";
 import { savedPlacesErrorText } from "../../../i18n/errorText";
 import { placeCategoryName, placeCategorySingular } from "../util/placeLabels";
+import { placeName } from "../util/placeDataLabels";
 import { CATEGORY_GROUPS, categoryGroupName } from "./placeCategoryGroups";
 
 /** Props for {@link NearbyPlaces}. */
@@ -161,8 +162,11 @@ export default function NearbyPlaces({
     previousSelection.current = selected?.id;
   }, [selected?.id]);
   const sorted = useMemo(
-    () => [...visiblePlaces].sort((a, b) => a.name.localeCompare(b.name)),
-    [visiblePlaces],
+    () =>
+      [...visiblePlaces].sort((a, b) =>
+        placeName(t, a).localeCompare(placeName(t, b)),
+      ),
+    [visiblePlaces, t],
   );
   useEffect(() => setLimit(40), [filters]);
   const loading = PLACE_CATEGORIES.some(
@@ -406,7 +410,8 @@ export default function NearbyPlaces({
             {sorted.slice(0, limit).map((place) => (
               <PlaceResultRow
                 key={place.id}
-                name={place.name}
+                name={placeName(t, place)}
+                translatedName={!place.name}
                 secondary={
                   place.address ? (
                     <span translate="no">{place.address}</span>
@@ -463,15 +468,27 @@ export default function NearbyPlaces({
                           <Trans
                             t={t}
                             i18nKey="nearbyPlaces.list.unsave"
-                            values={{ name: place.name }}
-                            components={{ name: <span translate="no" /> }}
+                            values={{ name: placeName(t, place) }}
+                            components={{
+                              name: (
+                                <span
+                                  translate={place.name ? "no" : undefined}
+                                />
+                              ),
+                            }}
                           />
                         ) : (
                           <Trans
                             t={t}
                             i18nKey="nearbyPlaces.list.save"
-                            values={{ name: place.name }}
-                            components={{ name: <span translate="no" /> }}
+                            values={{ name: placeName(t, place) }}
+                            components={{
+                              name: (
+                                <span
+                                  translate={place.name ? "no" : undefined}
+                                />
+                              ),
+                            }}
                           />
                         )}
                       </span>

@@ -3,8 +3,10 @@ import {
   OUTING_PLACE_CATEGORIES,
   PLACE_CATEGORIES,
   PLACE_INFO,
+  UNNAMED_PLACE_CATEGORIES,
   categoryName,
   emptyPlaceSources,
+  osmElementForId,
   placeCategoryForId,
 } from "./placeCategories";
 import type {
@@ -48,8 +50,11 @@ function isPlace(
     typeof value.id === "string" &&
     Boolean(value.id) &&
     placeCategoryForId(value.id) === category &&
-    typeof value.name === "string" &&
-    Boolean(value.name.trim()) &&
+    (typeof value.name === "string"
+      ? Boolean(value.name.trim())
+      : value.name === undefined &&
+        UNNAMED_PLACE_CATEGORIES.includes(category) &&
+        osmElementForId(value.id) !== undefined) &&
     value.category === category &&
     validPlacePoint(value.coordinates) &&
     value.arrival === "approximate" &&
@@ -140,7 +145,6 @@ export function parsePlaceSnapshot(
     !safePlaceUrl(value.sourceUrl) ||
     typeof value.license !== "string" ||
     !safePlaceUrl(value.licenseUrl) ||
-    typeof value.coverage !== "string" ||
     !Array.isArray(value.places) ||
     !value.places.length ||
     !value.places.every((place) => isPlace(place, category)) ||
@@ -158,7 +162,6 @@ export function parsePlaceSnapshot(
     sourceUrl: value.sourceUrl,
     license: value.license,
     licenseUrl: value.licenseUrl,
-    coverage: value.coverage,
     places: value.places as InterestPlace[],
   };
 }

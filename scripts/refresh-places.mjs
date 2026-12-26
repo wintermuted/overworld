@@ -27,8 +27,6 @@ export const CITY_PLACE_SOURCES = {
     file: "public-restrooms.json",
     bureau: "Bureau of Parks and Recreation",
     fields: "OBJECTID,Property,Building,Room,Status,ADA",
-    coverage:
-      "Parks-system restroom rooms, not a citywide directory. Source-closed rooms and records without mapped coordinates are excluded; unknown status is retained. Co-located rooms remain distinct. Listed hours and ADA information are not live or verified; seasonal closures, fees and building access restrictions may apply.",
   },
   "heritage-tree": {
     url: "https://www.portlandmaps.com/od/rest/services/COP_OpenData_Environment/MapServer/26",
@@ -37,8 +35,6 @@ export const CITY_PLACE_SOURCES = {
     bureau: "Bureau of Parks and Recreation",
     fields:
       "OBJECTID,TREEID,STATUS,COMMON,SCIENTIFIC,SITE_ADDRESS,Ownership,Delist_Date",
-    coverage:
-      "Source-designated Heritage trees only; removed, merit and delisted records are excluded. Points mark trunks, not public entrances. Some trees are on private land or not visible from public paths. View only from lawful public access; do not enter private property.",
   },
   "grocery-store": {
     url: "https://www.portlandmaps.com/od/rest/services/COP_OpenData_ImportantPlaces/MapServer/40",
@@ -46,8 +42,6 @@ export const CITY_PLACE_SOURCES = {
     file: "grocery-stores.json",
     bureau: "Bureau of Planning and Sustainability",
     fields: "OBJECTID,NAME,ADDRESS,STATUS",
-    coverage:
-      "City full-service grocery inventory, including nearby locations. Source-closed stores are excluded. Existing status does not verify current operation, hours, stock or entrances.",
   },
   "reuse-repair": {
     url: "https://www.portlandmaps.com/od/rest/services/COP_OpenData_ImportantPlaces/MapServer/1426",
@@ -57,8 +51,6 @@ export const CITY_PLACE_SOURCES = {
     bureau: "Bureau of Planning and Sustainability",
     fields:
       "OBJECTID,Organization,Address,Website,Service,Additional_service,What_they_offer_accept,What_they_offer_accept_2,What_they_offer_accept_3",
-    coverage:
-      "Mapped Resourceful PDX reuse, repair, donation, swap and lending organizations within the app's Portland-area coverage. Unmapped records are omitted with refresh warnings. Not a complete or live directory. Confirm hours, eligibility, appointments, accepted items and fees before visiting or donating.",
   },
   "csa-pickup": {
     url: "https://www.portlandmaps.com/od/rest/services/COP_OpenData_ImportantPlaces/MapServer/188",
@@ -66,8 +58,6 @@ export const CITY_PLACE_SOURCES = {
     file: "csa-pickups.json",
     bureau: "Bureau of Planning and Sustainability",
     fields: "OBJECTID,Farm_Name,Location,Status,Website,Season,Main_Products",
-    coverage:
-      "Source-active CSA drop-offs with numbered site addresses within the app's Portland-area coverage. City-only, street-only and out-of-coverage records are omitted with refresh warnings. Separate farm offerings at the same site remain distinct. Membership, scheduled pickup and permission may be required; not a public market or live schedule.",
   },
   "bicycle-parking": {
     url: "https://www.portlandmaps.com/od/rest/services/COP_OpenData_Transportation/MapServer/62",
@@ -75,8 +65,6 @@ export const CITY_PLACE_SOURCES = {
     file: "bicycle-parking.json",
     bureau: "Bureau of Transportation",
     fields: "OBJECTID,AssetID,NumSpaces,Covered",
-    coverage:
-      "Mapped bicycle-rack assets in the public right-of-way, not all bicycle parking. Each marker and cluster count represents racks, not spaces or parking areas. Separate racks at one location remain distinct. Capacity and cover are source-listed, not live availability, condition or security.",
   },
 };
 export const AMENITY_TYPES = {
@@ -92,8 +80,6 @@ for (const [category, types] of Object.entries(AMENITY_TYPES)) {
     bureau: "Bureau of Parks and Recreation",
     fields: "OBJECTID,Park,Asset,Style,Status",
     where: `Asset IN (${types.map((type) => `'${type}'`).join(",")})`,
-    coverage:
-      "Source-active Portland Parks amenities, not a citywide directory. Each point represents an individual asset, not a park entrance. Removed and closed assets are excluded. Water service, potability, seasonal operation, availability, reservations, condition and accessible approaches are not verified.",
   };
 }
 const citySourceUrl = (source) =>
@@ -113,8 +99,6 @@ export const LINE_OVERLAY_SOURCES = {
     bureau: "Bureau of Parks and Recreation",
     fields: "OBJECTID,Local_Name,TYPE,STATUS,SURFACE",
     where: "1=1",
-    coverage:
-      "Existing mapped park trail centerlines in the Portland area. Excludes proposed, informal, closed, water, maintenance and retired CAT roads. Unspecified trail types are retained. Not verified current access, accessibility or permission to cycle.",
   },
   "bicycle-network": {
     url: "https://www.portlandmaps.com/od/rest/services/COP_OpenData_Transportation/MapServer/75",
@@ -123,8 +107,6 @@ export const LINE_OVERLAY_SOURCES = {
     bureau: "Bureau of Transportation",
     fields: "OBJECTID,SegmentName,Status,Facility,YearRetired",
     where: "Status = 'ACTIVE' AND YearRetired IS NULL",
-    coverage:
-      "Source-active bicycle network segments without a retirement year. Includes mixed facility types, not only protected lanes. Planned, future-development recommendations, retired and undefined-status segments are excluded. Not live condition, direction or safety information.",
   },
   "recommended-bike-routes": {
     url: "https://www.portlandmaps.com/od/rest/services/COP_OpenData_Transportation/MapServer/183",
@@ -133,8 +115,6 @@ export const LINE_OVERLAY_SOURCES = {
     bureau: "Bureau of Transportation",
     fields: "OBJECTID,StreetName,ConnectionType",
     where: "1=1",
-    coverage:
-      "The City's recommended cycling map, distinct from future-development recommendations in the Bicycle Network layer. Includes difficult and higher-traffic connections and direction-dependent facilities. Difficult, moderate/high-traffic and unclassified connections are marked for caution. Not a guarantee of low stress, protection, legal direction, current access or safety.",
   },
 };
 export const OSM_QUERY =
@@ -171,7 +151,6 @@ const COURT_SPORTS = [
 export const OUTING_SOURCES = {
   viewpoint: {
     file: "viewpoints.json",
-    label: "Viewpoint / observation deck",
     selectors: [
       { tourism: "viewpoint" },
       { man_made: "tower", "tower:type": "observation" },
@@ -179,7 +158,6 @@ export const OUTING_SOURCES = {
   },
   "splash-pad": {
     file: "splash-pads.json",
-    label: "Splash pad",
     unnamed: true,
     selectors: [
       { playground: "splash_pad" },
@@ -189,13 +167,11 @@ export const OUTING_SOURCES = {
   },
   playground: {
     file: "playgrounds.json",
-    label: "Playground",
     unnamed: true,
     selectors: [{ leisure: "playground" }],
   },
   "historic-site": {
     file: "historic-sites.json",
-    label: "Historic landmark",
     selectors: [
       {
         historic: [
@@ -212,13 +188,11 @@ export const OUTING_SOURCES = {
   },
   "public-art": {
     file: "public-art.json",
-    label: "Artwork / mural",
     unnamed: true,
     selectors: [{ tourism: "artwork" }],
   },
   skatepark: {
     file: "skateparks.json",
-    label: "Skatepark",
     unnamed: true,
     selectors: [
       { leisure: "skate_park" },
@@ -227,13 +201,11 @@ export const OUTING_SOURCES = {
   },
   "sports-court": {
     file: "sports-courts.json",
-    label: "Sports court",
     unnamed: true,
     selectors: [{ leisure: "pitch", sport: COURT_SPORTS }],
   },
   "public-garden": {
     file: "public-gardens.json",
-    label: "Visitor garden",
     selectors: [
       { leisure: "garden", access: ["yes", "permissive", "customers"] },
       { leisure: "garden", "garden:type": ["botanical", "arboretum"] },
@@ -241,13 +213,11 @@ export const OUTING_SOURCES = {
   },
   "nature-reserve": {
     file: "nature-reserves.json",
-    label: "Nature reserve",
     selectors: [{ leisure: "nature_reserve" }],
   },
-  cafe: { file: "cafes.json", label: "Cafe", selectors: [{ amenity: "cafe" }] },
+  cafe: { file: "cafes.json", selectors: [{ amenity: "cafe" }] },
   bakery: {
     file: "bakeries.json",
-    label: "Bakery",
     selectors: [{ shop: "bakery" }],
   },
 };
@@ -522,9 +492,6 @@ function normalizeOsmDestinations(elements, sources, classify) {
       throw new Error("Invalid OSM destination identity");
     }
     const sourceId = `${element.type}:${element.id}`;
-    const name =
-      mappedName ||
-      `${sources[category].label} (OSM ${element.type} ${element.id})`;
     if (ids.has(sourceId))
       throw new Error(`Duplicate OSM destination ${sourceId}`);
     ids.add(sourceId);
@@ -545,7 +512,7 @@ function normalizeOsmDestinations(elements, sources, classify) {
       places.find(
         (place) =>
           place.category === category &&
-          place.name.toLowerCase() === name.toLowerCase() &&
+          place.name?.toLowerCase() === mappedName.toLowerCase() &&
           (sources !== OUTING_SOURCES ||
             ((!place.address ||
               !address ||
@@ -563,62 +530,41 @@ function normalizeOsmDestinations(elements, sources, classify) {
     }
     places.push({
       id: `osm:${category}:${sourceId}`,
-      name,
+      name: mappedName || undefined,
       category,
       coordinates: point,
       sourceUrl: `https://www.openstreetmap.org/${element.type}/${element.id}`,
       website,
       address,
       arrival: "approximate",
-      ...(sources === OUTING_SOURCES
-        ? {
-            siteType:
-              category === "sports-court"
-                ? (tags.sport || "")
-                    .split(";")
-                    .filter((sport) => COURT_SPORTS.includes(sport))
-                    .join(", ")
-                    .replace(/_/g, " ") + " court"
-                : category === "historic-site"
-                  ? tags.historic.replace(/_/g, " ")
-                  : category === "public-art"
-                    ? (tags.artwork_type || "artwork").replace(/_/g, " ")
-                    : sources[category].label,
-          }
-        : {}),
+      siteType:
+        sources !== OUTING_SOURCES
+          ? undefined
+          : category === "sports-court"
+            ? (tags.sport || "")
+                .split(";")
+                .map((sport) => sport.trim())
+                .filter((sport) => COURT_SPORTS.includes(sport))
+                .join(";") || undefined
+            : category === "historic-site"
+              ? tags.historic.trim() || undefined
+              : category === "public-art"
+                ? tags.artwork_type?.trim() || undefined
+                : undefined,
     });
   }
   return places.sort((a, b) => a.id.localeCompare(b.id));
 }
 
 export function buildCultureSnapshots(osm) {
-  return buildOsmSnapshots(
-    osm,
-    CULTURE_SOURCES,
-    normalizeCulturePlaces,
-    "Named museums, galleries, theatres and arts centres within Portland's OSM administrative boundary, classified by mapped tourism/amenity tags. " +
-      "Incomplete, community-maintained listings; unnamed, explicitly private and lifecycle-tagged inactive venues are excluded. " +
-      "Nearby same-name representations in the same category are combined. Points and footprint centres are approximate, not verified public entrances. " +
-      "Operation, hours, admission, reservations, accessibility and public access are not verified; confirm with the venue.",
-  );
+  return buildOsmSnapshots(osm, CULTURE_SOURCES, normalizeCulturePlaces);
 }
 
 export function buildOutingSnapshots(osm) {
-  return buildOsmSnapshots(
-    osm,
-    OUTING_SOURCES,
-    normalizeOutingPlaces,
-    "OpenStreetMap outing destinations within Portland's administrative boundary. Incomplete community-maintained listings; " +
-      "explicitly restricted and lifecycle-tagged inactive sites are excluded. Gardens require visitor/public access tags or a botanical/arboretum classification; community/residential gardens are excluded. " +
-      "Courts include mapped basketball, tennis, pickleball, volleyball, badminton and netball pitches, not all sports fields. " +
-      "Unnamed playgrounds, splash pads, courts, skateparks and artwork have descriptive OSM identity labels, not invented venue names. " +
-      "Nearby same-name node/footprint representations in each category are combined when addresses do not conflict; separate assets remain distinct. " +
-      "Equivalent existing parks/gardens/artwork are preferred in discovery when their categories are enabled; direct source links remain available. " +
-      "Approximate points, not verified public entrances. Access, opening hours, admission, reservations, accessibility and seasonal water operation are not verified.",
-  );
+  return buildOsmSnapshots(osm, OUTING_SOURCES, normalizeOutingPlaces);
 }
 
-function buildOsmSnapshots(osm, sources, normalize, coverage) {
+function buildOsmSnapshots(osm, sources, normalize) {
   if (!osm || osm.remark || osm.error || !Array.isArray(osm.elements)) {
     throw new Error("Overpass destination response is incomplete or failed");
   }
@@ -645,7 +591,6 @@ function buildOsmSnapshots(osm, sources, normalize, coverage) {
       sourceUrl: "https://www.openstreetmap.org/copyright",
       license: "ODbL-1.0",
       licenseUrl: "https://opendatacommons.org/licenses/odbl/1-0/",
-      coverage,
       places: records,
     };
   }
@@ -1183,7 +1128,6 @@ export async function fetchCityPlaces(category, request = json) {
       sourceUrl: citySourceUrl(source),
       license: "PDDL-1.0",
       licenseUrl: "https://www.portlandmaps.com/bps/arpa/tos.pdf",
-      coverage: source.coverage,
       places: normalizeAmenities(
         await fetchArcgisFeatures(source, request),
         category,
@@ -1230,11 +1174,6 @@ export async function fetchCityPlaces(category, request = json) {
     sourceUrl: citySourceUrl(source),
     license: "PDDL-1.0",
     licenseUrl: "https://www.portlandmaps.com/bps/arpa/tos.pdf",
-    coverage:
-      source.coverage ||
-      (category === "community-garden"
-        ? "City-managed community garden areas listed active in the source. Plots may require registration or have restricted access. Display points are not verified entrances."
-        : "Farmers markets listed active in the City source, not a complete or live directory. Seasonal dates and hours may be old; confirm the current schedule and location on the market website."),
     places: normalizeCityPlaces(features, category),
   };
 }
@@ -1417,7 +1356,6 @@ export async function fetchLineOverlay(category, request = json) {
     sourceUrl: citySourceUrl(source),
     license: "PDDL-1.0",
     licenseUrl: "https://www.portlandmaps.com/bps/arpa/tos.pdf",
-    coverage: `${source.coverage} Unmapped and out-of-coverage segments are omitted with refresh warnings.`,
     features: normalizeLineOverlay(features, category),
   };
 }
@@ -1518,8 +1456,6 @@ export async function fetchNeighborhoods(request = json) {
       "https://www.portlandmaps.com/metadata/index.cfm?action=DisplayLayer&LayerID=53509",
     license: "PDDL-1.0",
     licenseUrl: "https://www.portlandmaps.com/bps/arpa/tos.pdf",
-    coverage:
-      "Neighborhood association bylaw boundaries, including shared areas. For map context, not legal boundaries, entrances, or routing destinations.",
     features: normalizeNeighborhoods(features),
   };
 }
@@ -1760,8 +1696,6 @@ async function main() {
       sourceUrl: "https://gis-pdx.opendata.arcgis.com/datasets/parks/about",
       license: "PDDL-1.0",
       licenseUrl: "https://www.portlandmaps.com/bps/arpa/tos.pdf",
-      coverage:
-        "City parks system, including some properties outside city limits. Boundaries do not establish public access or entrances.",
       places: parks,
     },
     "food-cart-pods.json": {
@@ -1773,8 +1707,6 @@ async function main() {
       sourceUrl: "https://www.openstreetmap.org/copyright",
       license: "ODbL-1.0",
       licenseUrl: "https://opendatacommons.org/licenses/odbl/1-0/",
-      coverage:
-        "Named cart pods mapped as food courts within Portland's OSM administrative boundary. Incomplete; not live opening or closure information.",
       places: pods,
     },
   };
@@ -1804,11 +1736,6 @@ async function main() {
       license: "RLIS Open Database End User License Agreement",
       licenseUrl:
         "https://rlisdiscovery.oregonmetro.gov/pages/open-database-license",
-      coverage:
-        "Portland-addressed records, including nearby unincorporated areas. " +
-        (category === "library"
-          ? "Older public-library points; Albina and Northwest relocations corrected against the official directory on 2026-11-18. Hillsdale omitted while listed closed for construction. Verify current location and hours with the library."
-          : "Public-serving community facilities, not only city-operated centers. Programs may have eligibility requirements or fees. Verify access with the center."),
       places: data.places,
     };
   }

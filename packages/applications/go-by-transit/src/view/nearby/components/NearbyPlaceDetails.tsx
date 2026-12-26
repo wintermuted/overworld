@@ -15,6 +15,7 @@ import {
 import { type SavedPlaceControls } from "@overworld/places/savedPlaces";
 import { placeIconDefinition } from "../util/mapbox/placeIcons";
 import { placeCategoryName, placeCategorySingular } from "../util/placeLabels";
+import { placeName } from "../util/placeDataLabels";
 import LoadStatus, { type LoadIssue } from "./PlacesLoadStatus";
 import PlaceCategoryNotes from "./PlaceCategoryNotes";
 import { usePageName } from "../../../routes/PageTitle";
@@ -70,12 +71,14 @@ export default function NearbyPlaceDetails({
 }: Props) {
   const { t } = useTranslation();
   const { formatDate } = useFormatters();
-  usePageName(selected.name);
+  const name = placeName(t, selected);
+  usePageName(name);
   const categoryLabel = placeCategoryName(t, selected.category);
   const sourceUpdatedAt = sources[selected.category].snapshot?.sourceUpdatedAt;
   return (
     <PlaceDetailsPanel
-      name={selected.name}
+      name={name}
+      translatedName={!selected.name}
       headingId="selected-place-heading"
       headingRef={heading}
       status={

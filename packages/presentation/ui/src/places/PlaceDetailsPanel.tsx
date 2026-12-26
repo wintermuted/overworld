@@ -6,6 +6,12 @@ import "./PlaceDetailsPanel.scss";
 export interface PlaceDetailsPanelProps {
   /** The place's name, shown as the panel heading. */
   name: string;
+  /**
+   * Whether the name is the app's own text from its catalog, such as
+   * "Playground with no name", rather than data, so translation tools
+   * translate it. Defaults to `false`.
+   */
+  translatedName?: boolean;
   /** The place's category, shown under the heading. */
   category: React.ReactNode;
   /** The heading's ID. Defaults to a generated ID. */
@@ -43,6 +49,7 @@ export interface PlaceDetailsPanelProps {
  */
 export function PlaceDetailsPanel({
   name,
+  translatedName = false,
   category,
   headingId,
   headingRef,
@@ -69,7 +76,7 @@ export function PlaceDetailsPanel({
           ref={headingRef}
           className="transit-place-detail-title"
           tabIndex={-1}
-          translate="no"
+          translate={translatedName ? undefined : "no"}
         >
           {name}
         </h3>

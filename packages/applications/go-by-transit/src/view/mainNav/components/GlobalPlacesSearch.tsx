@@ -16,6 +16,7 @@ import PlacesLoadStatus, {
 } from "../../nearby/components/PlacesLoadStatus";
 import { placeIconDefinition } from "../../nearby/util/mapbox/placeIcons";
 import { placeCategoryName } from "../../nearby/util/placeLabels";
+import { placeName } from "../../nearby/util/placeDataLabels";
 import { useSharedDeviceLocation } from "../../../api/geolocation/geoLocateCurrentPosition";
 import { getDistance } from "../../nearby/util/turfUtils";
 import { METERS_PER_MILE, useFormatters } from "@overworld/i18n";
@@ -185,7 +186,8 @@ export default function GlobalPlacesSearch() {
             <PlaceResultRow
               key={place.id}
               variant="search"
-              name={highlightMatches(place.name, query)}
+              name={highlightMatches(placeName(t, place), query)}
+              translatedName={!place.name}
               secondary={
                 place.address ? (
                   <span className="transit-global-search-place-line">

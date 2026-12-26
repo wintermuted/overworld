@@ -2,6 +2,7 @@ import React from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { PlannerDisclosure } from "@overworld/ui/journeys";
 import { endpointLabel } from "@overworld/journeys";
+import { placeName } from "../nearby/util/placeDataLabels";
 import { Button, FieldGroup } from "@wintermuted/ui-react";
 import { MultiSelect } from "@overworld/ui/select";
 import FontAwesome from "react-fontawesome";
@@ -89,7 +90,11 @@ export default function TripPlannerForm({
                 : t("planner.form.origin")}
             </dt>
             <dd translate="no">
-              {endpointLabel(stopSummary.from, stopSummary.response.from)}
+              {endpointLabel(
+                stopSummary.from,
+                stopSummary.response.from,
+                (place) => placeName(t, place),
+              )}
             </dd>
           </div>
           <div className="transit-planner-endpoint">
@@ -100,7 +105,9 @@ export default function TripPlannerForm({
                 : t("planner.form.destination")}
             </dt>
             <dd translate="no">
-              {endpointLabel(stopSummary.to, stopSummary.response.to)}
+              {endpointLabel(stopSummary.to, stopSummary.response.to, (place) =>
+                placeName(t, place),
+              )}
             </dd>
           </div>
         </dl>

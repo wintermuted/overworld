@@ -33,6 +33,11 @@ import {
   lineOverlayName,
   placeCategoryName,
 } from "../util/placeLabels";
+import {
+  contextFeatureName,
+  contextFeatureNote,
+  dataCoverage,
+} from "../util/placeDataLabels";
 import MapLayerAreaList from "./MapLayerAreaList";
 import {
   contextItems,
@@ -111,9 +116,9 @@ const SHORT_DATE: Intl.DateTimeFormatOptions = {
  * @param formatDate - Formats a date for the user's locale.
  * @param id - A unique id for the record.
  * @param label - The name of the data set shown to the user.
- * @param snapshot - The snapshot's source, license, ISO dates and coverage.
- *   The coverage text comes from the data source and is marked as not to be
- *   translated.
+ * @param snapshot - The snapshot's source, license and ISO dates.
+ * @param coverage - What the data set includes and its limits, from the
+ *   catalog.
  */
 function provenanceRecord(
   formatDate: Formatters["formatDate"],
@@ -126,8 +131,8 @@ function provenanceRecord(
     licenseUrl: string;
     retrievedAt: string;
     sourceUpdatedAt?: string;
-    coverage: string;
   },
+  coverage: React.ReactNode,
 ): SourceProvenanceRecord {
   return {
     id,
@@ -140,7 +145,7 @@ function provenanceRecord(
     updatedDate: snapshot.sourceUpdatedAt
       ? formatDate(new Date(snapshot.sourceUpdatedAt), SHORT_DATE)
       : undefined,
-    coverage: <span translate="no">{snapshot.coverage}</span>,
+    coverage,
   };
 }
 
@@ -386,6 +391,8 @@ export function getPlaceLayerPresentation({
                   data={contextOverlays.sources[category].snapshot}
                   bounds={bounds}
                   list={contextItems}
+                  note={contextFeatureNote(t, formatDate, category)}
+                  unnamed={contextFeatureName(t, category, {}).text}
                 />
               ),
             }))
@@ -397,26 +404,17 @@ export function getPlaceLayerPresentation({
         const index = contextOverlays.sources[category].index;
         return index
           ? [
-              {
-                ...provenanceRecord(
-                  formatDate,
-                  category,
-                  contextOverlayName(t, category),
-                  index,
-                ),
-                coverage: (
-                  <Trans
-                    t={t}
-                    i18nKey="nearbyPlaces.layers.contextCoverage"
-                    count={index.count}
-                    values={{
-                      total: formatNumber(index.count),
-                      coverage: index.coverage,
-                    }}
-                    components={{ data: <span translate="no" /> }}
-                  />
-                ),
-              },
+              provenanceRecord(
+                formatDate,
+                category,
+                contextOverlayName(t, category),
+                index,
+                t("nearbyPlaces.layers.contextCoverage", {
+                  count: index.count,
+                  total: formatNumber(index.count),
+                  coverage: dataCoverage(t, formatters, category),
+                }),
+              ),
             ]
           : [];
       })
@@ -432,6 +430,7 @@ export function getPlaceLayerPresentation({
               category,
               placeCategoryName(t, category),
               snapshot,
+              dataCoverage(t, formatters, category),
             ),
           ]
         : [];
@@ -443,6 +442,7 @@ export function getPlaceLayerPresentation({
             "neighborhoods",
             neighborhoodsLabel,
             neighborhoods.snapshot,
+            dataCoverage(t, formatters, "neighborhoods"),
           ),
         ]
       : []),
@@ -456,6 +456,7 @@ export function getPlaceLayerPresentation({
                   category,
                   lineOverlayName(t, category),
                   snapshot,
+                  dataCoverage(t, formatters, category),
                 ),
               ]
             : [];

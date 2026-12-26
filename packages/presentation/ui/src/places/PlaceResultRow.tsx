@@ -17,6 +17,12 @@ export interface PlaceResultRowProps {
    * as it is and it takes its direction from its own text.
    */
   name: React.ReactNode;
+  /**
+   * Whether the name is the app's own text from its catalog, such as
+   * "Playground with no name", rather than data. Translation tools then
+   * translate it, and it takes the page's direction. Defaults to `false`.
+   */
+  translatedName?: boolean;
   /** Smaller text shown under the name, such as the address. */
   secondary?: React.ReactNode;
   /** An icon shown before the name. */
@@ -45,6 +51,7 @@ export interface PlaceResultRowProps {
 /** Shows a place as a list item with a link to it and an optional action. */
 export function PlaceResultRow({
   name,
+  translatedName = false,
   secondary,
   icon,
   trailing,
@@ -70,7 +77,7 @@ export function PlaceResultRow({
             {icon}
             <span className={labelClass}>
               <strong>
-                <UserText>{name}</UserText>
+                {translatedName ? name : <UserText>{name}</UserText>}
               </strong>
               {secondary && <small>{secondary}</small>}
             </span>

@@ -102,7 +102,9 @@ describe("saved places on Bookmarks", () => {
         )
         .click(),
     );
-    expect(readSavedPlaces()).toEqual({ [skatepark.id]: skatepark.name });
+    expect(readSavedPlaces()).toEqual({
+      [skatepark.id]: { name: skatepark.name },
+    });
     expect(container.querySelectorAll(".bookmark-places-list li")).toHaveLength(
       1,
     );

@@ -10,8 +10,12 @@ import {
   PlacesView,
   TripCorridor,
 } from "@overworld/places/discovery";
-import { SavedPlaceControls } from "@overworld/places/savedPlaces";
+import {
+  SavedPlaceControls,
+  type SavedPlace,
+} from "@overworld/places/savedPlaces";
 import { placePresetName } from "../util/placeLabels";
+import { placeName } from "../util/placeDataLabels";
 import {
   TRIP_DISTANCE_CHOICES,
   useDistanceChoices,
@@ -45,7 +49,7 @@ export default function NearbyDiscoveryControls({
   savedPlaces: SavedPlaceControls;
   savedOnly: boolean;
   onSavedOnly: (value: boolean) => void;
-  unavailable: [string, string][];
+  unavailable: [string, SavedPlace][];
   trip?: TripCorridor;
   alongTrip: boolean;
   onAlongTrip: (value: boolean) => void;
@@ -135,9 +139,11 @@ export default function NearbyDiscoveryControls({
         <section aria-label={t("nearbyPlaces.discovery.unavailableLabel")}>
           <p>{t("nearbyPlaces.discovery.unavailableIntro")}</p>
           <ul>
-            {unavailable.map(([id, name]) => (
+            {unavailable.map(([id, place]) => (
               <li key={id}>
-                <span translate="no">{name}</span>{" "}
+                <span translate={place.name ? "no" : undefined}>
+                  {placeName(t, { id, name: place.name })}
+                </span>{" "}
                 <Button
                   size="sm"
                   variant="ghost"
@@ -146,8 +152,10 @@ export default function NearbyDiscoveryControls({
                   <Trans
                     t={t}
                     i18nKey="nearbyPlaces.discovery.remove"
-                    values={{ name }}
-                    components={{ name: <span translate="no" /> }}
+                    values={{ name: placeName(t, { id, name: place.name }) }}
+                    components={{
+                      name: <span translate={place.name ? "no" : undefined} />,
+                    }}
                   />
                 </Button>
               </li>

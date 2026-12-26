@@ -112,6 +112,16 @@ The app uses [i18next](https://www.i18next.com/) with
    `contextOverlayZoomWarning(t, category, zoom)`. Short names built from a
    label, such as "Retry {{name}}" or "About {{name}}", take the label as it
    is in the catalog.
+   The place data holds only what its sources say. Text the app writes about
+   it is catalog text from `view/nearby/util/placeDataLabels.ts`:
+   `placeName(t, place)` names a place its source doesn't name, such as
+   "Playground with no name (OSM node 123)", `placeSiteType` names known
+   OpenStreetMap type values and shows others as data, `dataCoverage` gives
+   each data set's coverage note, and `contextFeatureName` and
+   `contextFeatureNote` title and note the context layers' features. Mark a
+   place's name as data only when the source gave it: pass `translatedName` to
+   `PlaceResultRow`, `SavedPlacesList` and `PlaceDetailsPanel` for a name from
+   the catalog.
 7. Use CSS logical properties, such as `margin-inline-start`, and mirror
    directional icons when `dir` is `rtl`. See
    [Right-to-left layouts](#right-to-left-layouts).

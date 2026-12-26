@@ -1,17 +1,40 @@
 import { useEffect, useState } from "react";
-import { InterestPlace, placeCategoryForId } from "./places";
+import { InterestPlace, osmElementForId, placeCategoryForId } from "./places";
 
-/** The `localStorage` key that saved places are stored under, as a JSON array of `{ id, name }`. */
+/**
+ * The `localStorage` key that saved places are stored under, as a JSON array of `{ id, name }`,
+ * where `name` is left out for a place the source doesn't name.
+ */
 export const SAVED_PLACES_KEY = "SAVED_PLACES_V1";
-/** The user's saved places, mapping each place id to the place's name when it was saved. */
-export type SavedPlaces = Record<string, string>;
+/** A place the user has saved. */
+export interface SavedPlace {
+  /**
+   * The place's name in its source when it was saved. Never empty. Left out for a place the
+   * source doesn't name, which the app names from its id.
+   */
+  name?: string;
+}
+/** The user's saved places, by place id. */
+export type SavedPlaces = Record<string, SavedPlace>;
+/**
+ * Returns whether a stored name is the English name that saved places got before the app named
+ * places that their source doesn't, such as `Playground (OSM node 123)` for
+ * `osm:playground:node:123`. Such names are dropped when read, so the app names the place in the
+ * current language.
+ */
+function legacyGeneratedName(id: string, name: string) {
+  const element = osmElementForId(id);
+  return Boolean(
+    element && name.endsWith(` (OSM ${element.type} ${element.id})`),
+  );
+}
 /**
  * Reads the saved places from `localStorage`.
  *
  * @returns The saved places, or an empty object if none have been stored.
  * @throws `SyntaxError` if the stored value is not valid JSON.
- * @throws `Error` if the stored value is not a list of places with known, unique ids and non-empty
- * names.
+ * @throws `Error` if the stored value is not a list of places with known, unique ids and names
+ * that are left out or not empty.
  */
 export function readSavedPlaces(): SavedPlaces {
   const value: unknown = JSON.parse(
@@ -26,14 +49,20 @@ export function readSavedPlaces(): SavedPlaces {
         typeof entry.id === "string" &&
         entry.id.length <= 200 &&
         placeCategoryForId(entry.id) &&
-        typeof entry.name === "string" &&
-        entry.name.trim() &&
-        entry.name.length <= 500,
+        (entry.name === undefined ||
+          (typeof entry.name === "string" &&
+            entry.name.trim() &&
+            entry.name.length <= 500)),
     ) ||
     new Set(value.map((entry) => entry.id)).size !== value.length
   )
     throw new Error("Invalid saved places");
-  return Object.fromEntries(value.map((entry) => [entry.id, entry.name]));
+  return Object.fromEntries(
+    value.map(({ id, name }: { id: string; name?: string }) => [
+      id,
+      name === undefined || legacyGeneratedName(id, name) ? {} : { name },
+    ]),
+  );
 }
 /**
  * Why saved places failed: `readFailed` if they couldn't be read, so changes are blocked until a
@@ -95,12 +124,13 @@ export function useSavedPlaces(): SavedPlaceControls {
     try {
       // Re-read before writing so changes from another tab are not overwritten.
       const saved = readSavedPlaces();
-      if (place && !saved[id]) saved[id] = place.name;
+      if (place && !saved[id])
+        saved[id] = place.name ? { name: place.name } : {};
       else delete saved[id];
       localStorage.setItem(
         SAVED_PLACES_KEY,
         JSON.stringify(
-          Object.entries(saved).map(([key, name]) => ({ id: key, name })),
+          Object.entries(saved).map(([key, { name }]) => ({ id: key, name })),
         ),
       );
       setState({ saved });

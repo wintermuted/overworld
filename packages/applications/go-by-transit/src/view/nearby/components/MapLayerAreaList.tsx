@@ -7,10 +7,11 @@ import type { MapBounds } from "@overworld/places/contextOverlays";
 export interface AreaListItem {
   /** A key that's unique in the list. */
   key: string;
-  /** The feature's name from the data, which isn't translated. */
-  name: string;
-  /** Detail text from the data, which isn't translated. */
-  detail?: string;
+  /**
+   * The feature's name from the data, which isn't translated. Leave it out
+   * for a feature its source doesn't name.
+   */
+  name?: string;
   /** Whether the map draws the feature as a difficult connection. */
   caution?: boolean;
   /**
@@ -23,15 +24,17 @@ export interface AreaListItem {
 /**
  * Lists the features of a map layer that are in the current map area, as the
  * text alternative to the layer's drawing. The list is built when the user
- * opens it, and follows the map as it moves. A detail that every feature
- * shares is shown once, above the list. Shows nothing until the layer's data
- * and the map area are known.
+ * opens it, and follows the map as it moves. A note about every feature is
+ * shown once, above the list. Shows nothing until the layer's data and the map
+ * area are known.
  */
 export default function MapLayerAreaList<Data>({
   label,
   data,
   bounds,
   list,
+  note,
+  unnamed,
 }: {
   /** The layer's name, as it's shown beside its checkbox. */
   label: string;
@@ -44,6 +47,10 @@ export default function MapLayerAreaList<Data>({
    * change between renders.
    */
   list: (data: Data, bounds: MapBounds) => AreaListItem[];
+  /** A note about every feature in the layer, shown above the list. */
+  note?: string;
+  /** The name shown for a feature the data doesn't name. */
+  unnamed?: string;
 }) {
   const { t } = useTranslation();
   const { language } = useFormatters();
@@ -51,25 +58,19 @@ export default function MapLayerAreaList<Data>({
   const items = useMemo(() => {
     if (!open || !data || !bounds) return [];
     const collator = new Intl.Collator(language);
-    return list(data, bounds).sort((a, b) => collator.compare(a.name, b.name));
-  }, [open, data, bounds, list, language]);
+    return list(data, bounds).sort((a, b) =>
+      collator.compare(a.name ?? unnamed ?? "", b.name ?? unnamed ?? ""),
+    );
+  }, [open, data, bounds, list, language, unnamed]);
   if (!data || !bounds) return null;
-  const sharedDetail =
-    items.length > 1 &&
-    items[0].detail &&
-    items.every((item) => item.detail === items[0].detail)
-      ? items[0].detail
-      : undefined;
   return (
     <details
       className="transit-places-layer-area"
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
       <summary>{t("nearbyPlaces.layers.inArea", { name: label })}</summary>
-      {open && sharedDetail && (
-        <p className="transit-places-layer-area-note" translate="no">
-          {sharedDetail}
-        </p>
+      {open && note && items.length > 0 && (
+        <p className="transit-places-layer-area-note">{note}</p>
       )}
       {open &&
         (items.length === 0 ? (
@@ -78,7 +79,11 @@ export default function MapLayerAreaList<Data>({
           <ul>
             {items.map((item) => (
               <li key={item.key}>
-                <span translate="no">{item.name}</span>
+                {item.name ? (
+                  <span translate="no">{item.name}</span>
+                ) : (
+                  <span>{unnamed}</span>
+                )}
                 {item.caution && (
                   <span className="transit-places-layer-area-note">
                     {t("nearbyPlaces.layers.cautionLine")}
@@ -87,14 +92,6 @@ export default function MapLayerAreaList<Data>({
                 {(item.count ?? 1) > 1 && (
                   <span className="transit-places-layer-area-note">
                     {t("nearbyPlaces.layers.pointCount", { count: item.count })}
-                  </span>
-                )}
-                {item.detail && !sharedDetail && (
-                  <span
-                    className="transit-places-layer-area-note"
-                    translate="no"
-                  >
-                    {item.detail}
                   </span>
                 )}
               </li>

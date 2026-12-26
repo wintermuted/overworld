@@ -44,13 +44,7 @@ interface ContextTile {
 /** The index file of a context overlay, which lists its tiles and source details. */
 export interface ContextIndex extends Pick<
   PlaceSnapshot,
-  | "version"
-  | "retrievedAt"
-  | "source"
-  | "sourceUrl"
-  | "license"
-  | "licenseUrl"
-  | "coverage"
+  "version" | "retrievedAt" | "source" | "sourceUrl" | "license" | "licenseUrl"
 > {
   /** The overlay the index belongs to. */
   category: ContextCategory;
@@ -59,10 +53,28 @@ export interface ContextIndex extends Pick<
   /** The overlay's tiles, each with a unique file name. */
   tiles: ContextTile[];
 }
-/** The features of a context overlay, each with a display name and detail text. */
+/**
+ * The source values of a context overlay feature. Each is left out when the source has none, and
+ * is never empty. The app writes the rest of the text about a feature, such as its layer's note,
+ * from its catalog.
+ */
+export interface ContextProperties {
+  /**
+   * For street trees, the tree's species; for crossing deficiencies, the street and cross street,
+   * such as `N MARINE DR / MIDBLOCK`.
+   */
+  name?: string;
+  /** For sidewalks, the source's sidewalk type code, such as `SURF`. */
+  sidewalkType?: string;
+  /** For sidewalks, the source's material code, such as `CONC`. */
+  material?: string;
+  /** For sidewalks, the source's ramp style. */
+  rampStyle?: string;
+}
+/** The features of a context overlay, each with its source values. */
 export type ContextFeatures = FeatureCollection<
   Point | Polygon | MultiPolygon,
-  { name: string; detail: string }
+  ContextProperties
 >;
 /**
  * The loaded features of a context overlay, combined from the tiles that cover the map area.
@@ -140,6 +152,72 @@ function validGeometry(
         value.coordinates.every(validPolygon)
     : value.type === "Point" && validPlacePoint(value.coordinates);
 }
+/** The source values that each context overlay's features may have. */
+const CONTEXT_FIELDS: Record<ContextCategory, (keyof ContextProperties)[]> = {
+  "street-trees": ["name"],
+  sidewalks: ["sidewalkType", "material", "rampStyle"],
+  crossings: [],
+  "crossing-deficiencies": ["name"],
+};
+/**
+ * The name that tiles written before the source-values format give a feature whose source has no
+ * name, for each overlay.
+ */
+const LEGACY_FALLBACK_NAMES: Record<ContextCategory, string> = {
+  "street-trees": "Unidentified street tree",
+  sidewalks: "Mapped sidewalk asset",
+  crossings: "PedPDX mapped crossing",
+  "crossing-deficiencies": "PedPDX crossing deficiency",
+};
+/**
+ * Returns the source values in the properties of a feature from a context tile written before the
+ * source-values format, or `undefined` if they are malformed.
+ *
+ * Those tiles give every feature an English `name` and `detail`. The name is the source's species
+ * or streets, or else the overlay's own name. The detail is the overlay's own note, except for
+ * sidewalks, where it's the type and material codes and `Ramp: <style>` joined with ` / `. Only the
+ * source values are kept, so the app can write the rest from its catalog.
+ *
+ * Remove this once `npm run places:refresh` has rewritten the context tiles, which then hold only
+ * source values.
+ */
+function legacyContextProperties(
+  properties: Record<string, unknown>,
+  category: ContextCategory,
+): Record<string, unknown> | undefined {
+  const { name, detail } = properties;
+  if (typeof name !== "string" || !name.trim() || typeof detail !== "string")
+    return undefined;
+  if (category === "sidewalks") {
+    const parts = detail.split(" / ").filter(Boolean);
+    const ramp = parts[parts.length - 1]?.startsWith("Ramp: ")
+      ? parts.pop()?.slice("Ramp: ".length)
+      : undefined;
+    return { sidewalkType: parts[0], material: parts[1], rampStyle: ramp };
+  }
+  return name === LEGACY_FALLBACK_NAMES[category] ? {} : { name };
+}
+/**
+ * Returns the source values of a context feature's properties, in either tile format, or
+ * `undefined` if they are malformed. Values the overlay doesn't use are left out.
+ */
+function contextProperties(
+  value: unknown,
+  category: ContextCategory,
+): ContextProperties | undefined {
+  if (!record(value)) return undefined;
+  const source =
+    "detail" in value ? legacyContextProperties(value, category) : value;
+  if (!source) return undefined;
+  const properties: ContextProperties = {};
+  for (const key of CONTEXT_FIELDS[category]) {
+    const text = source[key];
+    if (text === undefined) continue;
+    if (typeof text !== "string" || !text.trim()) return undefined;
+    properties[key] = text;
+  }
+  return properties;
+}
 /**
  * Checks and returns the index file of a context overlay.
  *
@@ -163,7 +241,6 @@ export function parseContextIndex(
     !safePlaceUrl(value.sourceUrl) ||
     typeof value.license !== "string" ||
     !safePlaceUrl(value.licenseUrl) ||
-    typeof value.coverage !== "string" ||
     !Number.isInteger(value.count) ||
     Number(value.count) <= 0 ||
     !Array.isArray(value.tiles) ||
@@ -191,7 +268,6 @@ export function parseContextIndex(
     sourceUrl: value.sourceUrl,
     license: value.license,
     licenseUrl: value.licenseUrl,
-    coverage: value.coverage,
     count: Number(value.count),
     tiles: value.tiles as ContextTile[],
   };
@@ -199,10 +275,13 @@ export function parseContextIndex(
 /**
  * Checks and returns the features in one tile of a context overlay.
  *
+ * Reads both the current tile format, which holds only source values, and the format written
+ * before it; see `legacyContextProperties`.
+ *
  * @param value - The parsed JSON of the tile file.
  * @param category - The overlay the tile belongs to.
  * @param tile - The tile's entry in the overlay's index.
- * @returns The tile's features.
+ * @returns The tile's features, each with only the source values its overlay uses.
  * @throws `Error` if the tile is malformed, its feature count doesn't match `tile.count`, it has
  * duplicate feature ids, or any feature lies outside `tile.bounds`.
  */
@@ -211,6 +290,7 @@ export function parseContextTile(
   category: ContextCategory,
   tile: ContextTile,
 ): ContextFeatures {
+  const features: ContextFeatures["features"] = [];
   if (
     !record(value) ||
     value.type !== "FeatureCollection" ||
@@ -222,21 +302,24 @@ export function parseContextTile(
         feature.type !== "Feature" ||
         typeof feature.id !== "string" ||
         !new RegExp(`^portland:${category}:[1-9]\\d*$`).test(feature.id) ||
-        !record(feature.properties) ||
-        typeof feature.properties.name !== "string" ||
-        !feature.properties.name.trim() ||
-        typeof feature.properties.detail !== "string" ||
         !record(feature.geometry)
       )
         return false;
+      const properties = contextProperties(feature.properties, category);
       const g = feature.geometry;
-      if (!validGeometry(g, category)) return false;
+      if (!properties || !validGeometry(g, category)) return false;
       const points: number[][] =
         g.type === "Point"
           ? [g.coordinates]
           : g.type === "Polygon"
             ? g.coordinates.flat()
             : g.coordinates.flat(2);
+      features.push({
+        type: "Feature",
+        id: feature.id,
+        geometry: g,
+        properties,
+      });
       return points.every(
         ([lng, lat]) =>
           lng >= tile.bounds[0] &&
@@ -250,10 +333,7 @@ export function parseContextTile(
   ) {
     throw new Error(`Invalid ${category} tile`);
   }
-  return {
-    type: "FeatureCollection",
-    features: value.features as ContextFeatures["features"],
-  };
+  return { type: "FeatureCollection", features };
 }
 /** Returns whether a tile's bounds overlap a map area, including areas that only touch it. */
 export const contextTileIntersects = (tile: ContextTile, bounds: MapBounds) =>

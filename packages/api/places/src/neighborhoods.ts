@@ -22,7 +22,6 @@ export type NeighborhoodSnapshot = FeatureCollection<
     | "sourceUrl"
     | "license"
     | "licenseUrl"
-    | "coverage"
   >;
 /** The loading state of the neighborhoods layer, returned by {@link useNeighborhoods}. */
 export interface NeighborhoodState {
@@ -84,7 +83,6 @@ export function parseNeighborhoodSnapshot(
     !safePlaceUrl(value.sourceUrl) ||
     typeof value.license !== "string" ||
     !safePlaceUrl(value.licenseUrl) ||
-    typeof value.coverage !== "string" ||
     !Array.isArray(value.features) ||
     !value.features.length ||
     !value.features.every(
@@ -113,7 +111,6 @@ export function parseNeighborhoodSnapshot(
     sourceUrl: value.sourceUrl,
     license: value.license,
     licenseUrl: value.licenseUrl,
-    coverage: value.coverage,
     features: value.features as NeighborhoodSnapshot["features"],
   };
 }

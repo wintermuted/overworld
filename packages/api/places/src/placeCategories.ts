@@ -229,8 +229,12 @@ export interface InterestPlace {
    * {@link placeCategoryForId}.
    */
   id: string;
-  /** The place's display name. Never empty. */
-  name: string;
+  /**
+   * The place's name in its source. Never empty. Left out only for a place in
+   * {@link UNNAMED_PLACE_CATEGORIES} that the source doesn't name, which the app names from its
+   * category and {@link osmElementForId}.
+   */
+  name?: string;
   /** The kind of place. */
   category: PlaceCategory;
   /** The place's position. */
@@ -283,7 +287,12 @@ export interface InterestPlace {
   amenityType?: "Drinking Fountain" | "Picnic Table" | "Bench" | "Art Work";
   /** For park amenities, the amenity's style, as named in the source. */
   amenityStyle?: string;
-  /** For {@link OUTING_PLACE_CATEGORIES}, a more specific kind of site. Never empty. */
+  /**
+   * For {@link OUTING_PLACE_CATEGORIES}, the source's code for a more specific kind of site. Never
+   * empty. It's an OpenStreetMap tag value: for sports courts, the `sport` values separated by `;`,
+   * such as `tennis;pickleball`; for historic sites, the `historic` value, such as `memorial`; and
+   * for public art, the `artwork_type` value, such as `mural`. Other categories don't have one.
+   */
   siteType?: string;
 }
 /** The data file of a place category: its places with source details. */
@@ -304,8 +313,6 @@ export interface PlaceSnapshot {
   license: string;
   /** The URL of the data's license. */
   licenseUrl: string;
-  /** A description of what the data includes and its limits, for showing to the user. */
-  coverage: string;
   /** The places, with unique ids. Never empty. */
   places: InterestPlace[];
 }
@@ -347,6 +354,33 @@ export const OSM_PLACE_CATEGORIES: PlaceCategory[] = [
   ...CULTURE_PLACE_CATEGORIES,
   ...OUTING_PLACE_CATEGORIES,
 ];
+/** The outing categories that include places with no name in the source, such as playgrounds. */
+export const UNNAMED_PLACE_CATEGORIES: PlaceCategory[] = [
+  "splash-pad",
+  "playground",
+  "public-art",
+  "skatepark",
+  "sports-court",
+];
+/** An OpenStreetMap element that a place comes from. */
+export interface OsmElement {
+  /** The element's type. */
+  type: "node" | "way" | "relation";
+  /** The element's number, as digits. */
+  id: string;
+}
+/**
+ * Returns the OpenStreetMap element of an arts, culture or outing place from its id, such as
+ * `{ type: "node", id: "10299693088" }` for `osm:public-art:node:10299693088`.
+ *
+ * @returns The element, or `undefined` for other places.
+ */
+export function osmElementForId(id: string): OsmElement | undefined {
+  const match = /^osm:[a-z-]+:(node|way|relation):([1-9]\d*)$/.exec(id || "");
+  return match
+    ? { type: match[1] as OsmElement["type"], id: match[2] }
+    : undefined;
+}
 /** Returns the plural display name of a place category, such as `Parks`. */
 export const categoryName = (category: PlaceCategory) =>
   PLACE_INFO[category].label;

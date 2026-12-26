@@ -1,5 +1,5 @@
 import distance from "@turf/distance";
-import { PLACE_INFO } from "./placeCategories";
+import { osmElementForId, PLACE_INFO } from "./placeCategories";
 import type { InterestPlace, PlaceCategory } from "./placeCategories";
 
 /**
@@ -46,9 +46,45 @@ export const DEFAULT_PLACE_FILTERS: PlaceFilters = {
   bakery: false,
   search: "",
 };
-/** Returns the text of a place's fields that searches and filters match against. */
-const placeSearchText = (place: InterestPlace) =>
-  `${place.name} ${place.address || ""} ${place.scientificName || ""} ${place.reuseServices || ""} ${place.reuseItems || ""} ${place.pickupProducts || ""} ${place.amenityType || ""} ${place.amenityStyle || ""} ${place.siteType || ""}`;
+/**
+ * Returns a place's source-listed type as English words, such as "tennis court" for a sports
+ * court's `tennis`, with "_" in a value as a space.
+ */
+function siteTypeWords({ category, siteType }: InterestPlace) {
+  if (!siteType) return "";
+  const words = siteType.replace(/_/g, " ");
+  return category === "sports-court"
+    ? words
+        .split(";")
+        .map((sport) => `${sport} court`)
+        .join(" ")
+    : words;
+}
+
+/**
+ * Returns the text that searches and filters match a place against: its source values, its
+ * source-listed type as words, its category's English names and, for a place its source doesn't
+ * name, its OpenStreetMap element, such as "OSM node 123".
+ */
+function placeSearchText(place: InterestPlace) {
+  const osm = place.name ? undefined : osmElementForId(place.id);
+  return [
+    place.name,
+    osm && `OSM ${osm.type} ${osm.id}`,
+    place.address,
+    place.scientificName,
+    place.reuseServices,
+    place.reuseItems,
+    place.pickupProducts,
+    place.amenityType,
+    place.amenityStyle,
+    siteTypeWords(place),
+    PLACE_INFO[place.category].label,
+    PLACE_INFO[place.category].singular,
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
 
 /** Returns text in lowercase with accents removed, for matching searches. */
 export const normalizePlaceSearch = (text: string) =>
@@ -79,6 +115,7 @@ export function searchPlaces(
   if (!query) return [];
   const terms = query.split(/\s+/);
   const rank = (place: InterestPlace) => {
+    if (!place.name) return 3;
     const name = normalizePlaceSearch(place.name);
     return name === query
       ? 0
@@ -90,9 +127,7 @@ export function searchPlaces(
   };
   return places
     .filter((place) => {
-      const text = normalizePlaceSearch(
-        `${placeSearchText(place)} ${PLACE_INFO[place.category].label} ${PLACE_INFO[place.category].singular}`,
-      );
+      const text = normalizePlaceSearch(placeSearchText(place));
       return terms.every((term) => text.includes(term));
     })
     .map((place) => ({
@@ -106,7 +141,7 @@ export function searchPlaces(
       (a, b) =>
         a.rank - b.rank ||
         a.distance - b.distance ||
-        a.place.name.localeCompare(b.place.name) ||
+        (a.place.name || "").localeCompare(b.place.name || "") ||
         a.place.id.localeCompare(b.place.id),
     )
     .map((match) => match.place);
@@ -115,8 +150,9 @@ export function searchPlaces(
 /**
  * Returns the places that match a set of filters, in their original order.
  *
- * A place matches when its category is shown and its details contain the search text, ignoring
- * case. Parks named as community gardens are left out when the community garden itself is listed.
+ * A place matches when its category is shown and its details or category name contain the search
+ * text, ignoring case and accents. Parks named as community gardens are left out when the
+ * community garden itself is listed.
  *
  * @param places - The places to filter.
  * @param filters - The categories to show and the search text.
@@ -129,7 +165,7 @@ export function filterPlaces(
   filters: PlaceFilters,
   deduplicate = true,
 ) {
-  const query = filters.search.trim().toLocaleLowerCase();
+  const query = normalizePlaceSearch(filters.search.trim());
   const gardenProperties = new Set(
     places
       .filter((place) => place.category === "community-garden")
@@ -140,17 +176,17 @@ export function filterPlaces(
     (place) =>
       !(
         place.category === "park" &&
-        /\bcommunity garden\b/i.test(place.name) &&
+        /\bcommunity garden\b/i.test(place.name || "") &&
         gardenProperties.has(Number(place.id.replace("portland:park:", "")))
       ) &&
       filters[place.category] &&
-      placeSearchText(place).toLocaleLowerCase().includes(query),
+      normalizePlaceSearch(placeSearchText(place)).includes(query),
   );
   if (!deduplicate) return matches;
   const existing = matches.filter((place) =>
     ["park", "community-garden", "park-artwork"].includes(place.category),
   );
-  const normalizedName = (name: string) =>
+  const normalizedName = (name = "") =>
     name
       .toLocaleLowerCase()
       .replace(/&/g, "and")
@@ -162,7 +198,7 @@ export function filterPlaces(
         : ["public-garden", "nature-reserve"].includes(place.category)
           ? ["park", "community-garden"]
           : [];
-    if (!equivalents.length) return true;
+    if (!equivalents.length || !place.name) return true;
     return !existing.some(
       (other) =>
         equivalents.includes(other.category) &&

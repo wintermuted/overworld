@@ -350,7 +350,6 @@ export function setupNearbyMapTest() {
       sourceUrl: "https://www.portlandmaps.com/",
       license: "PDDL-1.0",
       licenseUrl: "https://opendatacommons.org/licenses/pddl/1-0/",
-      coverage: "Test",
       places,
     };
     vi.spyOn(placesApi, "usePlaceCatalog").mockReturnValue({

@@ -4,6 +4,7 @@ import {
   MapLayerMouseEvent,
   Popup,
 } from "mapbox-gl";
+import i18next from "i18next";
 import { useEffect, useRef } from "react";
 import {
   CONTEXT_OVERLAY_INFO,
@@ -23,7 +24,8 @@ export default function ContextOverlayMap({
   map,
   snapshot,
   onError,
-  overlayName = (category) => CONTEXT_OVERLAY_INFO[category].label,
+  featureName = (category) => CONTEXT_OVERLAY_INFO[category].label,
+  featureNote = () => undefined,
 }: {
   /** The map to draw on. Nothing is drawn until it is set. */
   map?: MapboxMap;
@@ -35,16 +37,22 @@ export default function ContextOverlayMap({
    */
   onError: (category: ContextCategory, error: boolean) => void;
   /**
-   * Returns the overlay's name in the current language, shown in the popup of
-   * a feature that has no name of its own. Defaults to the English name in
-   * {@link CONTEXT_OVERLAY_INFO}.
+   * Returns the name in the current language shown in the popup of a feature
+   * that has no name of its own, such as "Mapped sidewalk asset". Defaults to
+   * the overlay's English name in {@link CONTEXT_OVERLAY_INFO}.
    */
-  overlayName?: (category: ContextCategory) => string;
+  featureName?: (category: ContextCategory) => string;
+  /**
+   * Returns a note in the current language shown in the popup of every
+   * feature of the overlay, such as "Planning deficiency; not a live
+   * closure.", or `undefined` for none. Defaults to none.
+   */
+  featureNote?: (category: ContextCategory) => string | undefined;
 }) {
   const latest = useRef(snapshot);
   latest.current = snapshot;
-  const latestName = useRef(overlayName);
-  latestName.current = overlayName;
+  const latestText = useRef({ featureName, featureNote });
+  latestText.current = { featureName, featureNote };
   const category = snapshot.category;
   useEffect(() => {
     if (!map) return;
@@ -145,15 +153,36 @@ export default function ContextOverlayMap({
         hide();
         return;
       }
+      const properties = feature.properties ?? {};
       const content = document.createElement("div");
       const title = document.createElement("strong");
-      const name = feature.properties?.name;
+      const name = properties.name;
       if (name) title.setAttribute("translate", "no");
-      title.textContent = name || latestName.current(category);
-      const detail = document.createElement("p");
-      detail.setAttribute("translate", "no");
-      detail.textContent = feature.properties?.detail || "";
-      content.append(title, detail);
+      title.textContent = name || latestText.current.featureName(category);
+      content.append(title);
+      const codes = [properties.sidewalkType, properties.material].filter(
+        Boolean,
+      );
+      if (codes.length) {
+        const data = document.createElement("p");
+        data.setAttribute("translate", "no");
+        data.textContent = codes.join(" / ");
+        content.append(data);
+      }
+      if (properties.rampStyle) {
+        const ramp = document.createElement("p");
+        const value = document.createElement("span");
+        value.setAttribute("translate", "no");
+        value.textContent = properties.rampStyle;
+        ramp.append(i18next.getFixedT(null, "maps")("places.ramp"), " ", value);
+        content.append(ramp);
+      }
+      const note = latestText.current.featureNote(category);
+      if (note) {
+        const paragraph = document.createElement("p");
+        paragraph.textContent = note;
+        content.append(paragraph);
+      }
       popup.setLngLat(event.lngLat).setDOMContent(content).addTo(map);
     }
     function sourceError(event: { error: Error; sourceId?: string }) {

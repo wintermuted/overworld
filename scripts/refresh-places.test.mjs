@@ -235,6 +235,46 @@ test("partitions complete context inventories into bounded content-addressed til
     /ID/,
   );
 });
+test("writes only source values into context features and indexes, leaving the app's text to its catalog", () => {
+  const unnamed = {
+    ...contextPoint(2),
+    properties: { OBJECTID: 2, SPECIES: " ", StreetName: "", CrossStreet: "" },
+  };
+  const properties = (category, features) => {
+    const snapshots = buildContextSnapshots(features, category);
+    const index = snapshots[`${category}.json`];
+    assert.ok(!("coverage" in index));
+    return index.tiles.flatMap((tile) =>
+      JSON.parse(JSON.stringify(snapshots[tile.file].features)).map(
+        (feature) => feature.properties,
+      ),
+    );
+  };
+  assert.deepEqual(properties("street-trees", [contextPoint(1), unnamed]), [
+    { name: "Acer" },
+    {},
+  ]);
+  assert.deepEqual(properties("crossings", [contextPoint(1)]), [{}]);
+  assert.deepEqual(
+    properties("crossing-deficiencies", [contextPoint(1), unnamed]),
+    [{ name: "Example Street / Other Street" }, {}],
+  );
+  const sidewalk = (id, values) => ({
+    type: "Feature",
+    geometry,
+    properties: { OBJECTID: id, ...values },
+  });
+  assert.deepEqual(
+    properties("sidewalks", [
+      sidewalk(1, { SidewalkType: "SURF", Material: "CONC", RampStyle: "TS" }),
+      sidewalk(2, { SidewalkType: "UNK", Material: " ", RampStyle: null }),
+    ]),
+    [
+      { sidewalkType: "SURF", material: "CONC", rampStyle: "TS" },
+      { sidewalkType: "UNK" },
+    ],
+  );
+});
 test("retains tiny sidewalk assets when source display generalization collapses their polygon", async () => {
   const original = { ...contextPoint(1), geometry };
   const request = async (url) => {
@@ -476,7 +516,7 @@ test("classifies all outing sources with deterministic splash/art/skate preceden
   );
   assert.equal(
     places.find((place) => place.id.endsWith(":103")).siteType,
-    "tennis, pickleball court",
+    "tennis;pickleball",
   );
   assert.equal(
     places.find((place) => place.id.endsWith(":104")).category,
@@ -493,7 +533,18 @@ test("classifies all outing sources with deterministic splash/art/skate preceden
     assert.ok(
       places.some((place) => place.id === `osm:${category}:node:${i + 1}`),
     );
+    assert.equal(
+      places.find((place) => place.id === `osm:${category}:node:${i + 1}`)
+        .siteType,
+      { "historic-site": "monument", "sports-court": "basketball" }[category],
+    );
   }
+  assert.equal(
+    normalizeOutingPlaces([
+      outing(1, "public-art", { artwork_type: "street_art" }),
+    ])[0].siteType,
+    "street_art",
+  );
 });
 
 test("excludes restricted/inactive outings, private gardens, non-court fields and nonspecific unnamed venues", () => {
@@ -522,7 +573,9 @@ test("excludes restricted/inactive outings, private gardens, non-court fields an
     ),
   );
   assert.equal(unnamed.length, 5);
-  assert.ok(unnamed.every((place) => place.name.includes("(OSM node ")));
+  assert.ok(
+    unnamed.every((place) => !("name" in JSON.parse(JSON.stringify(place)))),
+  );
   assert.throws(
     () => normalizeOutingPlaces([{ ...outing(1, "cafe"), type: "building" }]),
     /identity/,
