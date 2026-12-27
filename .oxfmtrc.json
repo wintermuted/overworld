@@ -12,6 +12,7 @@
     ".oxlintrc.i18n.json",
     ".oxlintrc.jsdoc.json",
     ".stylelintrc.i18n.json",
+    "packages/util/i18n/src/isolate.ts",
     "packages/util/i18n/src/pseudo-locale.ts",
     "scripts/a11y-badge.mjs",
     "scripts/lockfile-registry.mjs",

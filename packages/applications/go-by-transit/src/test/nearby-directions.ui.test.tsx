@@ -302,7 +302,9 @@ describe("Route-aware destination selection and connecting routes", () => {
     const terminal = document.querySelector('[data-stop-id="103"]');
     const connection = middle.querySelector(".wm-badge");
     expect(connection.textContent).toBe("12");
-    expect(connection.getAttribute("title")).toBe("12 Example Crosstown");
+    expect(connection.getAttribute("title")).toBe(
+      "\u206812 Example Crosstown\u2069",
+    );
     expect(connection.getAttribute("aria-label")).toBe("12 Example Crosstown");
     expect(middle.querySelectorAll(".wm-badge")).toHaveLength(1);
     expect(middle.textContent).not.toContain("54 Example route");
@@ -414,7 +416,7 @@ describe("Route-aware destination selection and connecting routes", () => {
         document
           .querySelector('[data-stop-id="102"] .wm-badge')
           .getAttribute("title"),
-      ).toBe("12 Example Crosstown");
+      ).toBe("\u206812 Example Crosstown\u2069");
       chooseDestination("102");
       expect(fixture.container.querySelector("output").textContent).toContain(
         "from=101&to=102",

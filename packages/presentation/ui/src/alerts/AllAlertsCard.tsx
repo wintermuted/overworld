@@ -202,7 +202,7 @@ function getAlertsAccordion(
                 </span>
               }
             >
-              <span translate="no">{alert.desc}</span>
+              <UserText>{alert.desc}</UserText>
               <br />
               {alert.location &&
                 getStopClosureTable(alert.location, renderStopLink, t)}
