@@ -65,27 +65,47 @@ function publish(remote, ...args) {
 }
 
 /**
- * Starts a stand-in for GitHub's pull request API that answers with each number's state in
- * `states`, and with 502 Bad Gateway for any other number.
+ * Starts a stand-in for GitHub's list of open pull requests. `pages` holds each page's open
+ * pull request numbers, or `null` for a page GitHub fails with 502 Bad Gateway; each page but the
+ * last links to the next. Like GitHub for a pull request hidden from the token, it answers
+ * 404 Not Found when asked for a single pull request.
  */
-async function pullRequestApi(t, states) {
+async function openPullsApi(t, pages) {
   const requests = [];
+  let origin;
   const server = createServer((request, response) => {
     requests.push(request);
-    const number = /^\/repos\/owner\/repo\/pulls\/(\d+)$/.exec(
-      request.url,
-    )?.[1];
-    const state = number && states[number];
-    response.writeHead(state ? 200 : 502, {
+    const url = new URL(request.url, origin);
+    const page = Number(url.searchParams.get("page") ?? 1);
+    const pulls = pages[page - 1];
+    if (
+      url.pathname !== "/repos/owner/repo/pulls" ||
+      url.searchParams.get("state") !== "open" ||
+      pulls === undefined
+    ) {
+      response.writeHead(404, { "content-type": "application/json" });
+      response.end(JSON.stringify({ message: "Not Found" }));
+      return;
+    }
+    if (pulls === null) {
+      response.writeHead(502, { "content-type": "application/json" });
+      response.end("{}");
+      return;
+    }
+    const next = new URL(url);
+    next.searchParams.set("page", String(page + 1));
+    response.writeHead(200, {
       "content-type": "application/json",
+      ...(page < pages.length && { link: `<${next.href}>; rel="next"` }),
     });
     response.end(
-      JSON.stringify(state ? { number: Number(number), state } : {}),
+      JSON.stringify(pulls.map((number) => ({ number, state: "open" }))),
     );
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   t.after(() => server.close());
-  return { url: `http://127.0.0.1:${server.address().port}`, requests };
+  origin = `http://127.0.0.1:${server.address().port}`;
+  return { url: origin, requests };
 }
 
 /** Publishes with --prune-closed-previews, reading pull requests from `api`. */
@@ -240,9 +260,9 @@ test("a root deploy removes what the previous build left behind and keeps the pr
   assert.match(stdout, /gh-pages is [\d.]+ MB, with 1 PR previews\./);
 });
 
-test("pruning removes the previews of closed pull requests and keeps the rest", async (t) => {
-  const { root, remote } = fixture(t);
-  for (const number of [11, 12, 13, 14])
+/** Publishes previews of pull requests `numbers` to `remote`, one after another. */
+async function publishPreviews(root, remote, numbers) {
+  for (const number of numbers)
     await publish(
       remote,
       "--source",
@@ -252,14 +272,15 @@ test("pruning removes the previews of closed pull requests and keeps the rest", 
       "--message",
       `preview ${number}`,
     );
-  // pr-1 and pr-12 belong to closed pull requests, pr-11 to an open one, and
-  // GitHub doesn't answer for pr-13.
-  const api = await pullRequestApi(t, {
-    1: "closed",
-    11: "open",
-    12: "closed",
-    14: "closed",
-  });
+}
+
+test("pruning keeps only the previews of open pull requests", async (t) => {
+  const { root, remote } = fixture(t);
+  await publishPreviews(root, remote, [11, 12, 13, 14]);
+  // pr-11 and pr-13 are open, on two pages of the list. pr-1 and pr-12 aren't
+  // in it, and GitHub would answer 404 for them, as it does for a closed
+  // pull request hidden from the token.
+  const api = await openPullsApi(t, [[11, 20], [13]]);
 
   const { stdout } = await publishPruning(
     remote,
@@ -283,7 +304,13 @@ test("pruning removes the previews of closed pull requests and keeps the rest", 
     readFileSync(path.join(pages, "index.html"), "utf8"),
     "production",
   );
-  assert.match(stdout, /Keeping pr-13: GitHub answered 502\./);
+  assert.match(stdout, /Removed pr-12: pull request #12 isn't open\./);
+  assert.deepEqual(
+    api.requests.map(({ url }) =>
+      new URL(url, api.url).searchParams.get("page"),
+    ),
+    [null, "2"],
+  );
   assert.deepEqual(
     [...new Set(api.requests.map(({ headers }) => headers.authorization))],
     ["Bearer test-token"],
@@ -291,6 +318,32 @@ test("pruning removes the previews of closed pull requests and keeps the rest", 
   assert.equal(
     git(pages, "log", "-1", "--format=%s"),
     "Clean up preview for PR #14",
+  );
+});
+
+test("pruning keeps every preview when the open pull requests can't be read to the end", async (t) => {
+  const { root, remote } = fixture(t);
+  await publishPreviews(root, remote, [11, 12, 13]);
+  // The first page lists only pr-11; the second fails.
+  const api = await openPullsApi(t, [[11], null]);
+
+  const { stdout } = await publishPruning(
+    remote,
+    api,
+    "--remove",
+    "--target",
+    "pr-13",
+    "--message",
+    "Clean up preview for PR #13",
+  );
+
+  const pages = checkout(root, remote);
+  assert.equal(existsSync(path.join(pages, "pr-13")), false);
+  for (const number of [1, 11, 12])
+    assert.equal(existsSync(path.join(pages, `pr-${number}`)), true);
+  assert.match(
+    stdout,
+    /Keeping every preview: GitHub answered 502 for the open pull requests\./,
   );
 });
 

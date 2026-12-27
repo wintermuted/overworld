@@ -14,11 +14,11 @@
 //
 // A subdirectory target is replaced. The root target (".") replaces the site and keeps only the
 // PR previews, the `pr-<number>` directories, so files an earlier build left behind don't stay
-// published. --prune-closed-previews also removes each preview whose pull request GitHub says is
-// closed, so a preview whose cleanup didn't run goes at the next cleanup or deploy; a preview
-// whose state can't be read is kept. The remote is GH_PAGES_REMOTE, or the current GitHub
-// repository authenticated with GITHUB_TOKEN. Pull requests are read from GITHUB_API_URL's
-// GITHUB_REPOSITORY.
+// published. --prune-closed-previews also removes each preview whose pull request isn't in
+// GitHub's list of open pull requests, so a preview whose cleanup didn't run goes at the next
+// cleanup or deploy. It keeps every preview when the list can't be read to the end. The remote
+// is GH_PAGES_REMOTE, or the current GitHub repository authenticated with GITHUB_TOKEN. Pull
+// requests are read from GITHUB_API_URL's GITHUB_REPOSITORY.
 
 import { spawnSync } from "node:child_process";
 import {
@@ -107,41 +107,53 @@ function previews() {
   );
 }
 
-const states = new Map();
+/** The most pages of open pull requests to read, 100 at a time, before keeping every preview. */
+const MAX_PAGES = 50;
 
 /**
- * Returns a pull request's state, `"open"` or `"closed"`, from GitHub. Returns `undefined`
- * when GitHub doesn't answer, so the caller keeps the preview. Asks once per number.
+ * Returns the numbers of the repository's open pull requests, read page by page from GitHub's
+ * list. Returns `undefined` when a page can't be read, so the caller keeps every preview.
+ *
+ * The list, rather than each preview's pull request, because GitHub answers 404 for a closed
+ * pull request it hides from the token, such as some closed Dependabot ones, so their previews
+ * stayed (#1104). An open pull request hidden from the token would lose its preview instead.
  */
-async function pullState(number) {
-  if (!states.has(number)) {
-    const {
-      GITHUB_API_URL = "https://api.github.com",
-      GITHUB_REPOSITORY,
-      GITHUB_TOKEN,
-    } = process.env;
-    let state;
-    try {
-      const response = await fetch(
-        `${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/pulls/${number}`,
-        {
-          headers: {
-            accept: "application/vnd.github+json",
-            ...(GITHUB_TOKEN && { authorization: `Bearer ${GITHUB_TOKEN}` }),
-          },
+async function openPulls() {
+  const {
+    GITHUB_API_URL = "https://api.github.com",
+    GITHUB_REPOSITORY,
+    GITHUB_TOKEN,
+  } = process.env;
+  const origin = new URL(GITHUB_API_URL).origin;
+  const open = new Set();
+  let next = `${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/pulls?state=open&per_page=100`;
+  try {
+    for (let page = 1; next; page++) {
+      if (page > MAX_PAGES || new URL(next).origin !== origin)
+        throw new Error("the list of open pull requests didn't end");
+      const response = await fetch(next, {
+        headers: {
+          accept: "application/vnd.github+json",
+          ...(GITHUB_TOKEN && { authorization: `Bearer ${GITHUB_TOKEN}` }),
         },
-      );
-      if (response.ok) ({ state } = await response.json());
-      else
-        console.log(
-          `Keeping pr-${number}: GitHub answered ${response.status}.`,
+      });
+      if (!response.ok)
+        throw new Error(
+          `GitHub answered ${response.status} for the open pull requests`,
         );
-    } catch (error) {
-      console.log(`Keeping pr-${number}: ${error.message}`);
+      const pulls = await response.json();
+      if (!Array.isArray(pulls))
+        throw new Error("GitHub's list of open pull requests isn't a list");
+      for (const { number } of pulls) open.add(number);
+      next = /<([^>]+)>;\s*rel="next"/.exec(
+        response.headers.get("link") ?? "",
+      )?.[1];
     }
-    states.set(number, state);
+  } catch (error) {
+    console.log(`Keeping every preview: ${error.message}.`);
+    return undefined;
   }
-  return states.get(number);
+  return open;
 }
 
 async function applyChange() {
@@ -158,10 +170,15 @@ async function applyChange() {
     if (source) cpSync(source, destination, { recursive: true });
   }
   if (!prune) return;
+  // Read on each attempt, after fetching the tip, so every preview on the tip belongs to a pull
+  // request that was already open when the list was read.
+  const open = await openPulls();
+  if (!open) return;
   for (const name of previews()) {
-    if ((await pullState(Number(PREVIEW.exec(name)[1]))) === "closed") {
+    const number = Number(PREVIEW.exec(name)[1]);
+    if (name !== target && !open.has(number)) {
       rmSync(path.join(work, name), { recursive: true, force: true });
-      console.log(`Removed ${name}: its pull request is closed.`);
+      console.log(`Removed ${name}: pull request #${number} isn't open.`);
     }
   }
 }

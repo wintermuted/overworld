@@ -198,7 +198,7 @@ site:
   and one skips itself when its commit is no longer `master`'s head or its run
   has a later attempt. To deploy again, re-run the latest CI run on `master`.
   Each deploy replaces the site, so files an earlier build left behind don't
-  stay published, and removes the previews of closed pull requests.
+  stay published, and removes the previews of pull requests that aren't open.
 
 The three jobs that start Chromium, the page axe checks, the pseudo-locale page
 checks and Storybook, run in the
@@ -477,14 +477,19 @@ different PRs still run in parallel.
 
 A preview replaces its `pr-<number>/` directory and cleanup removes it. The
 production deploy replaces the rest of the site and keeps the previews. Both the
-cleanup and the deploy also remove the preview of any pull request GitHub says
-is closed, so a preview whose cleanup didn't run goes at the next cleanup or
-deploy. That happens when Dependabot closes its own pull request, because its
-cleanup gets a read-only token. The cleanup runs on `pull_request_target`,
-because GitHub doesn't run `pull_request` workflows for a pull request with
-merge conflicts. It checks out only the default branch. `npm run test:gh-pages`
-publishes five previews at once to a local repository and checks the deploy
-and the pruning.
+cleanup and the deploy also remove the preview of any pull request that isn't
+in GitHub's list of open pull requests, so a preview whose cleanup didn't run
+goes at the next cleanup or deploy. That happens when Dependabot closes its own
+pull request, because its cleanup gets a read-only token. They read the whole
+list, rather than asking about each preview's pull request, because GitHub
+answers 404 for some closed Dependabot pull requests it hides from the
+workflow's token. An open pull request hidden from the token would lose its
+preview the same way; the only hidden ones seen so far were closed. When the
+list can't be read to the end, every preview is kept. The cleanup runs on
+`pull_request_target`, because GitHub doesn't run `pull_request` workflows for
+a pull request with merge conflicts. It checks out only the default branch.
+`npm run test:gh-pages` publishes five previews at once to a local repository
+and checks the deploy and the pruning.
 
 GitHub Pages publishes sites up to 1 GB. The site is about 130 MB, and each
 preview adds about as much, most of it the place and route data. The script
