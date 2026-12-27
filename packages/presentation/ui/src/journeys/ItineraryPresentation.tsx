@@ -67,20 +67,28 @@ function formatStop(
 }
 
 /**
- * Returns the number of transfers in an itinerary, never less than `0`. Uses
- * TriMet's count when given, otherwise one less than the number of non-walking
- * legs.
+ * Returns whether a leg is ridden rather than walked. A leg TriMet gives no
+ * mode counts as transit, as its "Transit" heading in the directions shows.
  */
-export function transferCount(itinerary: TripPlannerItinerary): number {
-  return Math.max(
-    0,
-    itinerary.numberOfTransfers ??
-      Math.max(
-        0,
-        itinerary.legs.filter((leg) => leg.mode && leg.mode !== "Walk").length -
-          1,
-      ),
-  );
+function isTransitLeg(leg: TripPlannerLeg): boolean {
+  return leg.mode !== "Walk";
+}
+
+/**
+ * Returns the number of transfers in an itinerary, never less than `0`. Uses
+ * TriMet's count when given, otherwise one less than the number of transit
+ * legs, which is how many "Transfer" marks the directions show.
+ *
+ * @returns The number of transfers, or `undefined` when TriMet gives no count
+ * and the itinerary has no legs.
+ */
+export function transferCount(
+  itinerary: TripPlannerItinerary,
+): number | undefined {
+  if (itinerary.numberOfTransfers !== undefined)
+    return Math.max(0, itinerary.numberOfTransfers);
+  if (!itinerary.legs.length) return undefined;
+  return Math.max(0, itinerary.legs.filter(isTransitLeg).length - 1);
 }
 
 /**
@@ -345,7 +353,7 @@ export function ItineraryDetails({
         )}
         <ol aria-label={t("journeys.itinerarySteps", { number: index + 1 })}>
           {itinerary.legs.map((leg, legIndex) => {
-            const isTransit = leg.mode !== "Walk";
+            const isTransit = isTransitLeg(leg);
             const showTransfer = isTransit && transitLegSeen;
             if (isTransit) {
               transitLegSeen = true;
@@ -481,7 +489,8 @@ export function TripOptionSummary({
   current: boolean;
   transitColor?: TransitLegColor;
 }) {
-  const { startTime, endTime, duration, numberOfTransfers, legs } = itinerary;
+  const { startTime, endTime, duration, legs } = itinerary;
+  const transfers = transferCount(itinerary);
   const { t } = useTranslation("ui");
   const { formatTime } = useTimeDisplay();
   const times = usePlannedTimes(itinerary);
@@ -507,8 +516,7 @@ export function TripOptionSummary({
     );
   const meta = [
     t("journeys.option", { number: index + 1 }),
-    numberOfTransfers !== undefined &&
-      t("journeys.transfers", { count: numberOfTransfers }),
+    transfers !== undefined && t("journeys.transfers", { count: transfers }),
     current && t("journeys.currentTrip"),
   ].filter(Boolean);
   return (

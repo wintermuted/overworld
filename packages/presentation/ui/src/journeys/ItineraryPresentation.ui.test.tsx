@@ -8,6 +8,7 @@ import {
   PlannerDisclosure,
   TripOptionSummary,
   TripOptionPicker,
+  transferCount,
 } from "../journeys";
 import { TimeDisplayProvider } from "../TimeDisplay";
 import { storeTimeFormat } from "../timePreferences";
@@ -243,6 +244,39 @@ describe("router-free journey presentation", () => {
     );
     expect(screen.getByText("Times unavailable")).toBeInTheDocument();
     expect(screen.getByText("Route details unavailable")).toBeInTheDocument();
+    expect(screen.getByText("Option 1")).toBeInTheDocument();
+  });
+
+  it("counts transfers the same way in the trip options, the chosen trip and the directions", () => {
+    // TriMet gives no count, and one leg has no mode.
+    const trip: TripPlannerItinerary = {
+      partial: false,
+      legs: [
+        { mode: "Walk", partial: false },
+        { mode: "Bus", route: { number: "15" }, partial: false },
+        { route: { number: "20" }, partial: false },
+        { mode: "Walk", partial: false },
+      ],
+    };
+    expect(transferCount(trip)).toBe(1);
+    const { unmount } = render(
+      <TripOptionSummary itinerary={trip} index={0} current={false} />,
+    );
+    expect(screen.getByText(/Option 1/)).toHaveTextContent(
+      "Option 1 · 1 transfer",
+    );
+    unmount();
+    render(
+      <TripOptionPicker
+        itineraries={[trip]}
+        selectedIndex={0}
+        onSelect={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(/transfer/)).toHaveTextContent("1 transfer");
+    render(<ItineraryDetails itinerary={trip} index={0} />);
+    expect(screen.getAllByText("Transfer")).toHaveLength(1);
+    expect(transferCount({ partial: true, legs: [] })).toBeUndefined();
   });
 
   it("formats planned times with the time display settings and translates travel modes", () => {

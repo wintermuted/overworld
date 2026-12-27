@@ -123,7 +123,8 @@ describe("TripPlannerView: itinerary results", () => {
     expect(walk.querySelector(".transit-planner-option-chevron")).toBeNull();
     expect(walk.textContent).toContain("Arrives 2:50 PM");
     expect(walk.textContent).toContain("Duration unavailable");
-    expect(walk.textContent).not.toContain("transfer");
+    // TriMet gave no count, so it's worked out from the legs, as for the chosen trip.
+    expect(walk.textContent).toContain("0 transfers");
     expect(partial.textContent).toContain("Times unavailable");
     expect(partial.textContent).toContain("Route details unavailable");
   });

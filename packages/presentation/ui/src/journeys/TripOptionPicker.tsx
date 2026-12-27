@@ -85,6 +85,7 @@ export function TripOptionPicker({
   const { t } = useTranslation("ui");
   const { formatDistance, formatNumber } = useFormatters();
   const active = itineraries[selectedIndex];
+  const transfers = active && transferCount(active);
   return (
     <PlannerDisclosure
       title={t("journeys.chooseTrip")}
@@ -155,7 +156,8 @@ export function TripOptionPicker({
             {[
               active.duration !== undefined &&
                 t("time.minutes", { count: active.duration }),
-              t("journeys.transfers", { count: transferCount(active) }),
+              transfers !== undefined &&
+                t("journeys.transfers", { count: transfers }),
               active.distance !== undefined &&
                 formatDistance(active.distance * METERS_PER_MILE),
               active.fare !== undefined &&

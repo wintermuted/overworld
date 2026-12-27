@@ -20,7 +20,7 @@ export interface VehicleTripProgressState {
   data?: VehicleTripSnapshot;
   /**
    * When `data` was received, in milliseconds since the epoch. Used to tell
-   * whether the progress is stale.
+   * whether the progress is stale. Left out or `0` when nothing has arrived.
    */
   receivedAt?: number;
   /** Whether a request is in progress. */
@@ -353,7 +353,7 @@ export default function VehicleTripProgress({
       )}
       {data && !trip && <p role="status">{t("vehicles.noTrip")}</p>}
       {data?.partial && <p role="status">{t("vehicles.partial")}</p>}
-      {result.receivedAt && (
+      {!!result.receivedAt && (
         <p className="transit-trip-note">
           {t("vehicles.updated", {
             time: formatTime(result.receivedAt, timeZone, true),

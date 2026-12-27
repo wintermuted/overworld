@@ -268,13 +268,14 @@ describe("Wintermuted control integration", () => {
     );
     const details = container.querySelector("details");
     const summary = details.querySelector("summary");
-    expect(details.open).toBe(false);
-    act(() => summary.click());
+    // The first alert starts open.
     expect(details.open).toBe(true);
     expect(details.textContent).toContain("Use the next stop.");
     expect(details.querySelector("a").getAttribute("href")).toBe("/stop/368");
     act(() => summary.click());
     expect(details.open).toBe(false);
+    act(() => summary.click());
+    expect(details.open).toBe(true);
   });
 
   it("marks Nearby current on deep links while preserving the Home destination", () => {

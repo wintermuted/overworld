@@ -7,7 +7,7 @@ import {
   RefreshAction,
   Table,
 } from "@wintermuted/ui-react";
-import React from "react";
+import React, { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import type {
   Alert,
@@ -124,7 +124,8 @@ export interface AllAlertsCardProps extends AlertFeedState {
 
 /**
  * Returns the card's content: the loading content, an empty or error
- * message, or one accordion per alert, along with a refresh button.
+ * message, or one accordion per alert, along with a refresh button. Only the
+ * alert whose ID is `openId` starts open.
  */
 function getAlertsAccordion(
   {
@@ -136,6 +137,7 @@ function getAlertsAccordion(
     renderStopLink,
     renderRouteLink,
   }: AllAlertsCardProps,
+  openId: Alert["id"] | undefined,
   formatDate: (timestamp: number) => string,
   t: UiTranslate,
 ) {
@@ -184,7 +186,7 @@ function getAlertsAccordion(
           return (
             <Accordion
               key={alert.id}
-              open={String(alert.id) === "0"}
+              open={alert.id === openId}
               title={
                 <span className="transit-alert-heading">
                   {alert.location && (
@@ -221,15 +223,21 @@ function getAlertsAccordion(
 
 /**
  * Shows every route and stop alert as an accordion, with the affected routes
- * and closed stops, and lets the user refresh the list.
+ * and closed stops, and lets the user refresh the list. The first alert starts
+ * open.
  */
 function AllAlertsCard(props: AllAlertsCardProps) {
   const { t } = useTranslation("ui");
   const { formatDate } = useTimeDisplay();
+  // Remember which alert was first, so a refresh that adds or reorders alerts
+  // neither closes it nor opens another.
+  const [openId, setOpenId] = useState<Alert["id"]>();
+  const first = props.alertsData?.[0];
+  if (openId === undefined && first) setOpenId(first.id);
   return (
     <Card>
       <CardHeader>{t("alerts.routeAndStopAlerts")}</CardHeader>
-      <CardBody>{getAlertsAccordion(props, formatDate, t)}</CardBody>
+      <CardBody>{getAlertsAccordion(props, openId, formatDate, t)}</CardBody>
     </Card>
   );
 }

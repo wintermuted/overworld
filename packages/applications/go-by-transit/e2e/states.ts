@@ -240,7 +240,13 @@ export const STATES: AppState[] = [
     route: "./",
     setup: stubAlert,
     async open(page) {
-      await toggleAll(page.locator("#homepage-alerts"));
+      // The first route or stop alert starts open, so open the rest rather
+      // than toggling it shut.
+      const alerts = page.locator("#homepage-alerts details");
+      await expect(alerts.first()).toHaveAttribute("open");
+      for (const details of await alerts.all())
+        if ((await details.getAttribute("open")) === null)
+          await toggle(details, true);
     },
   },
   {

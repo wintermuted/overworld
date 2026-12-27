@@ -91,6 +91,27 @@ describe("injected alert presentation", () => {
     ).toBeInTheDocument();
   });
 
+  it("opens the first alert, and keeps it open when a refresh adds one before it", () => {
+    const props = {
+      ...state,
+      renderStopLink: (id: number) => <span>Stop {id}</span>,
+      renderRouteLink: (id: number) => <span>Route {id}</span>,
+    };
+    const first = { ...alert, id: 7, header_text: "First notice" };
+    const second = { ...alert, id: 8, header_text: "Second notice" };
+    const details = (text: string) => screen.getByText(text).closest("details");
+    const { rerender } = render(
+      <AllAlertsCard {...props} loading alertsData={undefined} />,
+    );
+    rerender(<AllAlertsCard {...props} alertsData={[first, second]} />);
+    expect(details("First notice")).toHaveAttribute("open");
+    expect(details("Second notice")).not.toHaveAttribute("open");
+    const added = { ...alert, id: 9, header_text: "Added notice" };
+    rerender(<AllAlertsCard {...props} alertsData={[added, first, second]} />);
+    expect(details("Added notice")).not.toHaveAttribute("open");
+    expect(details("First notice")).toHaveAttribute("open");
+  });
+
   it("renders supplied scoped alerts and route indicators while distinguishing empty receipt from initial failure", () => {
     const { rerender } = render(
       <StopAlertsCard
