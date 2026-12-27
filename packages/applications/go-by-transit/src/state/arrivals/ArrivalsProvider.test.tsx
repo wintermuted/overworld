@@ -19,7 +19,7 @@ function data(id: number, desc = `Stop ${id}`): ArrivalData {
   return {
     arrival: [{ ...arrival1, locid: id }],
     detour: [],
-    queryTime: "",
+    queryTime: 0,
     location: [
       { id, desc, dir: "N", lat: 45.5, lng: -122.6, passengerCode: "E" },
     ],

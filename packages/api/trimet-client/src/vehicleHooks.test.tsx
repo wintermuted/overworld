@@ -199,6 +199,21 @@ describe("injected trip progress requests", () => {
     expect(trip.errorCode).toBeUndefined();
   });
 
+  it("reports loading only while a request for the trip is running or about to start", async () => {
+    request.mockReturnValueOnce(new Promise(() => {}));
+    const { rerender } = render(<Harness enabled={false} />);
+    expect(trip.loading).toBe(false);
+    rerender(<Harness tripId="next" enabled={false} />);
+    expect(trip.loading).toBe(false);
+    expect(request).not.toHaveBeenCalled();
+    rerender(<Harness tripId="next" />);
+    expect(trip.loading).toBe(true);
+    expect(request).toHaveBeenCalledTimes(1);
+    rerender(<Harness tripId="next" enabled={false} />);
+    expect(request.mock.calls[0][2].aborted).toBe(true);
+    expect(trip.loading).toBe(false);
+  });
+
   it("aborts a changed trip and paused work, ignoring results from old requests", async () => {
     let finish: (value: VehicleTripSnapshot) => void;
     request.mockImplementationOnce(

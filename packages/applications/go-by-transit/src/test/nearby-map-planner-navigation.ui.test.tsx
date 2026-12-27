@@ -125,7 +125,7 @@ describe("Nearby stop and planner navigation without geolocation", () => {
     vi.mocked(getArrivals).mockResolvedValue({
       arrival: [],
       detour: [],
-      queryTime: "",
+      queryTime: 0,
       location: [stop],
     });
     vi.mocked(getStopCatalog).mockResolvedValue({

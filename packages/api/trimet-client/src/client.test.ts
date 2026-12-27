@@ -9,6 +9,7 @@ import {
   getRouteByIdAndDirection,
   getSubsequentRouteStops,
   getSystemAlerts,
+  reportedTime,
 } from "./index";
 import { arrival1 } from "./fixture/arrival";
 
@@ -27,8 +28,11 @@ afterEach(() => {
 });
 
 it("requests arrivals for multiple stops and returns the TriMet result set", async () => {
-  const resultSet = { arrival: [arrival1], location: [], queryTime: "123" };
-  fetchMock.mockResolvedValue({ json: async () => ({ resultSet }) });
+  const resultSet = { arrival: [arrival1], location: [], queryTime: 123 };
+  fetchMock.mockResolvedValue({
+    ok: true,
+    json: async () => ({ resultSet }),
+  });
 
   await expect(getArrivals("123,456", 30, options)).resolves.toEqual(resultSet);
   expect(fetchMock).toHaveBeenCalledWith(
@@ -37,9 +41,40 @@ it("requests arrivals for multiple stops and returns the TriMet result set", asy
   );
 });
 
+it.each([
+  [
+    "a forbidden app ID",
+    403,
+    "Forbidden",
+    async () => {
+      throw new SyntaxError(
+        "Unexpected token 'A', \"A valid ap\"... is not valid JSON",
+      );
+    },
+  ],
+  [
+    "a server error with a JSON body",
+    500,
+    "Internal Server Error",
+    async () => ({ resultSet: { arrival: [], location: [] } }),
+  ],
+] as const)(
+  "rejects arrivals when TriMet answers with %s",
+  async (scope, status, statusText, json) => {
+    fetchMock.mockResolvedValue({ ok: false, status, statusText, json });
+
+    await expect(getArrivals("123", 30, options)).rejects.toThrow(
+      `TriMet request failed (${status} ${statusText}).`,
+    );
+  },
+);
+
 it("requests nearby stops using latitude, longitude and a radius in feet", async () => {
   const resultSet = { location: [], queryTime: "123" };
-  fetchMock.mockResolvedValue({ json: async () => ({ resultSet }) });
+  fetchMock.mockResolvedValue({
+    ok: true,
+    json: async () => ({ resultSet }),
+  });
 
   await expect(getNearbyStops(location, 800, options)).resolves.toEqual(
     resultSet,
@@ -59,6 +94,7 @@ it("returns the existing fixtures without making a network request", async () =>
   ]);
 
   expect(arrivals.arrival).toContainEqual(arrival1);
+  expect(arrivals.arrival.map(reportedTime)).not.toContain(undefined);
   expect(stops.location.length).toBeGreaterThan(0);
   expect(fetchMock).not.toHaveBeenCalled();
 });
@@ -79,7 +115,10 @@ it.each([
   "requests route configuration for %s",
   async (scope, request, path) => {
     const resultSet = { route: [] };
-    fetchMock.mockResolvedValue({ json: async () => ({ resultSet }) });
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({ resultSet }),
+    });
 
     await expect(request()).resolves.toEqual(resultSet);
     expect(fetchMock).toHaveBeenCalledWith(
@@ -93,7 +132,10 @@ it("uses fixtures only for all routes and forwards the signal for a single route
   const fixtureOptions = { ...options, useFixtures: true };
   const { signal } = new AbortController();
   const resultSet = { route: [] };
-  fetchMock.mockResolvedValue({ json: async () => ({ resultSet }) });
+  fetchMock.mockResolvedValue({
+    ok: true,
+    json: async () => ({ resultSet }),
+  });
 
   const fixture = await getAllRoutes(fixtureOptions);
   expect(fixture.route.map((route) => route.route)).toEqual([
@@ -118,7 +160,10 @@ it.each([
   "requests %s alerts and returns the TriMet result set",
   async (scope, request, path) => {
     const resultSet = { alert: [], queryTime: "123" };
-    fetchMock.mockResolvedValue({ json: async () => ({ resultSet }) });
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({ resultSet }),
+    });
 
     await expect(request()).resolves.toEqual(resultSet);
     expect(fetchMock).toHaveBeenCalledWith(

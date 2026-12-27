@@ -45,12 +45,12 @@ export function getAllRoutes() {
  *
  * @param id - The TriMet route number.
  * @param direction - The TriMet direction ID, `0` or `1`.
- * @param locid - Sent to the API as the starting stop sequence number.
+ * @param startSeq - The stop sequence number to start from, not a stop location ID.
  */
 export function getSubsequentRouteStops(
   id: number,
   direction: number,
-  locid: number,
+  startSeq: number,
 ) {
-  return requestSubsequentRouteStops(id, direction, locid, options);
+  return requestSubsequentRouteStops(id, direction, startSeq, options);
 }

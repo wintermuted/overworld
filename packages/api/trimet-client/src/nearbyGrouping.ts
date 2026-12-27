@@ -16,8 +16,8 @@ export type StopLocationsDictionary = Record<number, StopLocation>;
 /**
  * Groups the routes that serve a set of stops by route number.
  *
- * Each route appears once for each distinct first direction, however many of the stops it serves.
- * Stops without a `route` list add no routes.
+ * Each route appears once for each distinct first direction, however many of the stops it serves,
+ * and a route without directions appears once. Stops without a `route` list add no routes.
  */
 export function processRoutes(stopData: StopData): RoutesById {
   const routes = stopData.location.map((location: StopLocation) => {
@@ -25,7 +25,7 @@ export function processRoutes(stopData: StopData): RoutesById {
   });
   const mappedKeys = mapKeys(
     flatten(routes),
-    (item: TrimetRoute) => `${item.route}-${item.dir[0].dir}`,
+    (item: TrimetRoute) => `${item.route}-${item.dir?.[0]?.dir}`,
   );
 
   return groupBy(mappedKeys, (key: TrimetRoute) => key.route);
@@ -52,11 +52,11 @@ export function getNearbyRouteIds(
   });
 }
 
-/** Returns the stops of a stops response keyed by their location ID (`locid`). */
+/** Returns the stops of a stops response keyed by their location ID, `locid` or else `id`. */
 export function getStopLocations(
   nearbyStops: StopData,
 ): StopLocationsDictionary {
   return mapKeys(nearbyStops.location, (location: StopLocation) => {
-    return location.locid;
+    return location.locid ?? location.id;
   });
 }

@@ -50,7 +50,7 @@ const atDestination = arrival({
 function response(arrivals = [departure, atDestination]): ArrivalData {
   return {
     arrival: arrivals,
-    queryTime: String(now),
+    queryTime: now,
     location: [],
     detour: [],
   };

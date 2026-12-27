@@ -45,6 +45,25 @@ describe("injected stop catalog resource", () => {
     });
   });
 
+  it("forces a refresh only for the load that refresh starts", async () => {
+    const first: MockedFunction<StopCatalogRequest<typeof catalog>> = vi
+      .fn()
+      .mockResolvedValue(catalog);
+    const { result, rerender } = renderHook(
+      ({ request }) => useStopCatalog(request),
+      { initialProps: { request: first } },
+    );
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    await act(async () => result.current.refresh());
+    expect(first.mock.calls).toEqual([[false], [true]]);
+
+    const second: MockedFunction<StopCatalogRequest<typeof catalog>> = vi
+      .fn()
+      .mockResolvedValue(catalog);
+    await act(async () => rerender({ request: second }));
+    expect(second.mock.calls).toEqual([[false]]);
+  });
+
   it("ignores superseded results and preserves last-known data during a pending retry", async () => {
     let finish: (value: typeof catalog) => void;
     const request: MockedFunction<StopCatalogRequest<typeof catalog>> = vi

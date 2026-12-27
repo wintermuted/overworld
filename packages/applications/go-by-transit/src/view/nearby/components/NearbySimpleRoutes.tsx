@@ -165,7 +165,7 @@ export default function NearbySimpleRoutes({
           arrival: [],
           detour: [],
           location: [],
-          queryTime: "",
+          queryTime: 0,
         });
         setIsLoading(false);
         return;

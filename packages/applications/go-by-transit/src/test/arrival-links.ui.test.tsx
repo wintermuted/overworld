@@ -79,7 +79,7 @@ describe("accessible transit detail links", () => {
     ],
     location: [],
     detour: [],
-    queryTime: "",
+    queryTime: 0,
   };
 
   it("renders legacy arrival rows and line links from the parent response without Redux or route metadata", () => {

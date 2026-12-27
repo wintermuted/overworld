@@ -123,7 +123,7 @@ describe("Nearby direct stop routes, remounts and map clicks", () => {
     vi.mocked(getArrivals).mockResolvedValue({
       arrival: [],
       detour: [],
-      queryTime: "",
+      queryTime: 0,
       location: [
         {
           desc: "Far stop",
@@ -184,7 +184,7 @@ describe("Nearby direct stop routes, remounts and map clicks", () => {
     vi.mocked(getArrivals).mockResolvedValue({
       arrival: [],
       detour: [],
-      queryTime: "",
+      queryTime: 0,
       location: [
         {
           desc: "Far stop",
@@ -229,7 +229,7 @@ describe("Nearby direct stop routes, remounts and map clicks", () => {
     vi.mocked(getArrivals).mockResolvedValue({
       arrival: [],
       detour: [],
-      queryTime: "",
+      queryTime: 0,
       location: [
         {
           desc: "Far stop",
@@ -298,7 +298,7 @@ describe("Nearby direct stop routes, remounts and map clicks", () => {
     vi.mocked(getArrivals).mockResolvedValue({
       arrival: [],
       detour: [],
-      queryTime: "",
+      queryTime: 0,
       location: [
         {
           desc: "Example stop",
