@@ -96,6 +96,28 @@
 }
 
 /*
+ * The Nearby panel scrolls, so it cuts off anything past its edges, and
+ * ui-theme starts a tooltip at its button's inline-start edge. Keep each
+ * action's tooltip inside the row: no wider than it, and the last button's
+ * lined up with that button's inline end, so it grows back into the panel
+ * instead of past its inline end. Remove these once ui-react opens tooltips
+ * in the top layer (wintermuted/wintermuted-ui#241).
+ */
+.transit-stop-action-buttons {
+  container-type: inline-size;
+}
+
+.transit-stop-action-buttons .wm-tooltip {
+  max-width: 100cqi;
+}
+
+.transit-stop-action-buttons
+  > .wm-tooltip-anchor:last-child:not(:first-child)
+  .wm-tooltip {
+  inset-inline: auto 0;
+}
+
+/*
  * A heading's level follows the headings before it on the page, and these
  * keep the look it was designed with at another level. ui-theme makes an h2 a
  * small capitalized label and an h3 1.05rem, and browsers size an h4 at 1em,

@@ -278,6 +278,18 @@ checks that the map is at least 40% of the window tall, that the list, map,
 map controls and vehicle status don't overlap, that the controls and vehicle
 status can be scrolled to, and that the page doesn't scroll sideways.
 
+### Tooltips
+
+`tooltips.e2e.ts` hovers and then focuses each button in the Stop actions
+group of a Nearby route's arrivals panel, on desktop and on a 360×740 phone,
+in `en`, `en-XA` and `en-Arab`. It checks that each tooltip shows in full:
+inside the window, and inside the panel and every other element that clips its
+overflow. It runs with the pseudo-locale checks, which build the
+pseudo-locales, using `npx nx run @overworld/go-by-transit:pseudo-locale`.
+ui-react's tooltips render inside the panel's scroll area, so `index.css`
+keeps these tooltips inside the actions row until a ui-react release has
+wintermuted/wintermuted-ui#241, which opens them in the top layer.
+
 ### Motion
 
 `location-dot-motion.spec.ts` checks the red dot on the stop page's map. It
