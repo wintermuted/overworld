@@ -1,7 +1,10 @@
 name: Cleanup PR Preview
 
+# pull_request_target, because GitHub doesn't run pull_request workflows for a pull request with
+# merge conflicts, so a conflicting PR's preview stayed published after it closed (#1104). This
+# runs the default branch's workflow and checks out only the default branch, never the PR's code.
 on:
-  pull_request:
+  pull_request_target:
     types: [closed]
 
 permissions:
@@ -10,7 +13,15 @@ permissions:
 
 jobs:
   cleanup:
+    # A PR that Dependabot closes itself gets a read-only token, so the next cleanup or deploy
+    # removes its preview instead.
+    if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
+    # Shared with this PR's preview job, so the cleanup waits for a preview that's still running
+    # and removes what it publishes (#1210).
+    concurrency:
+      group: pages-pr-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -27,13 +38,15 @@ jobs:
           node-version-file: .nvmrc
 
       - name: Remove preview directory
-        # Retries on the new gh-pages tip when another preview or deploy pushed first (#1084).
+        # Also removes any other closed PR's preview that a missed cleanup left behind. Retries on
+        # the new gh-pages tip when another preview or deploy pushed first (#1084).
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: >-
           node scripts/publish-gh-pages.mjs
           --remove
           --target pr-${{ github.event.pull_request.number }}
+          --prune-closed-previews
           --message "Clean up preview for PR #${{ github.event.pull_request.number }}"
 
       - name: Comment PR

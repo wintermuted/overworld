@@ -11,6 +11,12 @@ permissions:
 jobs:
   deploy-preview:
     runs-on: ubuntu-latest
+    # Shared with this PR's cleanup, so a preview that's still building when the PR closes
+    # publishes before the cleanup removes it, not after (#1210). Previews of different PRs
+    # still run in parallel. A newer push replaces a preview that's waiting, not one that's running.
+    concurrency:
+      group: pages-pr-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
     env:
       # Let Vite load its own mode-specific environment files.
       NX_LOAD_DOT_ENV_FILES: "false"
