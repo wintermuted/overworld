@@ -18,6 +18,7 @@ import { ArrivalData } from "../api/trimet/interfaces/arrivals";
 import { RouteDataResultSet } from "../api/trimet/interfaces/routes";
 import { arrival1 } from "../api/trimet/fixture/arrival";
 import NearbySimpleRouteArrivals from "../view/nearby/components/NearbySimpleRouteArrivals";
+import { BookmarksProvider } from "../state/bookmarks/BookmarksProvider";
 
 vi.mock("../api/trimet/arrivals");
 vi.mock("../api/mapbox/walking");
@@ -99,25 +100,27 @@ describe("route origin selection", () => {
   ) {
     await act(async () =>
       root.render(
-        <MemoryRouter initialEntries={[path]}>
-          <Routes>
-            <Route
-              path="/nearby/simple-routes/:id"
-              element={
-                <NearbySimpleRouteArrivals
-                  onSelectionChanged={map}
-                  onRouteInfoChanged={routeInfoMap}
-                  currentLocation={[0, 0]}
-                  walkingEnabled={!!onWalkingRouteChanged}
-                  onWalkingRouteChanged={onWalkingRouteChanged}
-                />
-              }
-            />
-            <Route path="/nearby/directions" element={<p>Directions</p>} />
-          </Routes>
-          <LocationProbe />
-          <HistoryControls />
-        </MemoryRouter>,
+        <BookmarksProvider>
+          <MemoryRouter initialEntries={[path]}>
+            <Routes>
+              <Route
+                path="/nearby/simple-routes/:id"
+                element={
+                  <NearbySimpleRouteArrivals
+                    onSelectionChanged={map}
+                    onRouteInfoChanged={routeInfoMap}
+                    currentLocation={[0, 0]}
+                    walkingEnabled={!!onWalkingRouteChanged}
+                    onWalkingRouteChanged={onWalkingRouteChanged}
+                  />
+                }
+              />
+              <Route path="/nearby/directions" element={<p>Directions</p>} />
+            </Routes>
+            <LocationProbe />
+            <HistoryControls />
+          </MemoryRouter>
+        </BookmarksProvider>,
       ),
     );
   }

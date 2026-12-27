@@ -15,6 +15,7 @@ const nearbyStops = {
     goFromStop: "Go from this stop",
     go: "Go",
     bookmarkRoute: "Bookmark this route",
+    removeRouteBookmark: "Remove this route's bookmark",
   },
   stopInfo: {
     stopId: "StopID: <id>{{id}}</id>",
