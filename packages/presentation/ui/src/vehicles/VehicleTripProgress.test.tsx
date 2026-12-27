@@ -134,3 +134,20 @@ it("labels stops TriMet doesn't name from the catalog", () => {
     "Name unavailable",
   );
 });
+
+it("shows no update time, and no stray 0, when nothing has been received", () => {
+  render(
+    <VehicleTripProgress
+      selection={selection}
+      tracking
+      ended={false}
+      paused={false}
+      result={{ receivedAt: 0, loading: true, retry: vi.fn() }}
+      view="north-up"
+      onViewChange={vi.fn()}
+      header={null}
+    />,
+  );
+  expect(screen.queryByText("0")).not.toBeInTheDocument();
+  expect(screen.queryByText(/Trip progress updated/)).not.toBeInTheDocument();
+});
