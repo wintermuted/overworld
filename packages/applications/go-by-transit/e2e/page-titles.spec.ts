@@ -1,5 +1,7 @@
 // WCAG 2.4.2 Page Titled: each page's title names the page, then the app, and
-// changes as the app moves between pages without reloading.
+// changes as the app moves between pages without reloading. Each value in a
+// title, such as a stop's name and ID, sits between the isolates U+2068 and
+// U+2069, so it keeps its order in a right-to-left language.
 import { expect, test, type Page } from "@playwright/test";
 import { PORTLAND, stubNetwork } from "./network";
 import { PAGES } from "./routes";
@@ -13,26 +15,27 @@ const TITLES: Record<string, string> = {
   "nearby/planner": "Plan a trip nearby | Go By Transit",
   "nearby/places": "Places nearby | Go By Transit",
   "nearby/places/metro:library:albina-library":
-    "Albina Library | Go By Transit",
+    "\u2068Albina Library\u2069 | Go By Transit",
   "nearby/simple-routes": "Routes nearby | Go By Transit",
-  "nearby/simple-routes/100": "Route 100 | Go By Transit",
+  "nearby/simple-routes/100": "Route \u2068100\u2069 | Go By Transit",
   "nearby/directions": "Directions | Go By Transit",
   "nearby/directions/arrivals": "Trip times | Go By Transit",
   "nearby/directions/trip": "Trip details | Go By Transit",
   "nearby/stops": "Stops nearby | Go By Transit",
   "nearby/stops/8334":
-    "Pioneer Square South MAX Station (8334) | Go By Transit",
+    "\u2068Pioneer Square South MAX Station\u2069 (\u20688334\u2069) | Go By Transit",
   "nearby/routes": "Routes nearby | Go By Transit",
-  "nearby/routes/100": "Route 100 | Go By Transit",
+  "nearby/routes/100": "Route \u2068100\u2069 | Go By Transit",
   "homepage-backup": "Previous home page | Go By Transit",
-  "stop/8334": "Pioneer Square South MAX Station (8334) | Go By Transit",
+  "stop/8334":
+    "\u2068Pioneer Square South MAX Station\u2069 (\u20688334\u2069) | Go By Transit",
   lines: "Lines | Go By Transit",
   "lines/all": "All lines | Go By Transit",
-  "lines/max": "MAX Light Rail | Go By Transit",
+  "lines/max": "\u2068MAX\u2069 Light Rail | Go By Transit",
   "lines/streetcar": "Streetcar lines | Go By Transit",
   "lines/bus": "Bus lines | Go By Transit",
-  "lines/wes": "WES Commuter Rail | Go By Transit",
-  "lines/100": "MAX Blue Line | Go By Transit",
+  "lines/wes": "\u2068WES\u2069 Commuter Rail | Go By Transit",
+  "lines/100": "\u2068MAX Blue Line\u2069 | Go By Transit",
   bookmarks: "Bookmarks | Go By Transit",
 };
 

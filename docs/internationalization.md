@@ -42,7 +42,9 @@ The app uses [i18next](https://www.i18next.com/) with
   `pageTitle` in the catalog: the page's name, then the app's, such as
   "Plan a trip | Go By Transit". `RootAppRoutes.tsx` maps each route to its
   title, and a page that shows a stop, line or place passes its name with
-  `usePageName`. `index.html` keeps the English title, descriptions and
+  `usePageName`. Each value in a title, such as a stop's name and ID or a line's
+  name, is isolated with `isolate()`, because the browser draws the title as
+  plain text. `index.html` keeps the English title, descriptions and
   link-preview image, whose text is English, for link previews and crawlers.
 - **Typed keys.** `i18next.d.ts` types `t()` against the English catalog, so
   TypeScript rejects a key that isn't in it.
@@ -264,7 +266,8 @@ page's coordinates in English and both pseudo-locales.
 Isolate a value inside a message the same way: in a `<bdi>`, with
 `translate="no"` for data, including in a `<Trans>` message, or with `isolate()`
 from `@overworld/i18n`, which puts it between U+2068 and U+2069, in a string the
-browser draws as plain text, such as a native `<option>` or a select's label. A
+browser draws as plain text, such as a native `<option>`, a select's label, a
+native `title` or `document.title`. A
 stop's name before its ID in brackets needs this: without it, a right-to-left
 message draws the ID before the name. `e2e/name-order.e2e.ts` checks this in the
 trip planner's stop suggestions and a chosen trip. A value in an `aria-label`,

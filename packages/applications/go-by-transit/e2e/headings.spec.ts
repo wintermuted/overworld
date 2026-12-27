@@ -45,15 +45,17 @@ async function load(page: Page, route: string, readyHeading?: string) {
 
 /**
  * Fails unless the page has exactly one level-one heading, which names the
- * page as its title does, the header's app name isn't a heading, and axe finds
- * no skipped heading levels or landmarks with the same name.
+ * page as its title does, apart from the isolates around the title's values,
+ * the header's app name isn't a heading, and axe finds no skipped heading
+ * levels or landmarks with the same name.
  */
 async function expectOutline(page: Page) {
   const heading = page.getByRole("heading", { level: 1 });
   await expect(heading).toHaveCount(1);
   await expect(async () => {
     const name = (await heading.textContent()).replace(/\s+/g, " ").trim();
-    expect(await page.title()).toBe(`${name} | Go By Transit`);
+    const title = (await page.title()).replace(/[\u2068\u2069]/g, "");
+    expect(title).toBe(`${name} | Go By Transit`);
   }).toPass({ timeout: 5_000 });
   await expect(
     page.getByRole("heading", { name: "Go By Transit", exact: true }),

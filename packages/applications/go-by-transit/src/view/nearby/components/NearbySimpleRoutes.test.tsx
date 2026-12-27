@@ -151,6 +151,7 @@ describe("NearbySimpleRoutes", () => {
       ".transit-simple-route-details-link",
     );
     expect(info?.getAttribute("aria-label")).toBe("View Route 54 details");
+    expect(info?.title).toBe("Route \u206854\u2069 details");
     expect(info?.querySelector(".fa-info-circle")).not.toBeNull();
     expect(info?.closest("details")).toBeNull();
     const routeDisclosure = container.querySelector<HTMLDetailsElement>(

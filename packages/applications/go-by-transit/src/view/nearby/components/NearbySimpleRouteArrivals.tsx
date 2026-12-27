@@ -360,7 +360,9 @@ export default function NearbySimpleRouteArrivals({
                 hash: location.hash,
               }}
               aria-label={t("nearbyStops.routes.viewDetails", { id })}
-              title={t("nearbyStops.routes.details", { id })}
+              title={t("nearbyStops.routes.details", {
+                id: isolate(id ?? ""),
+              })}
             >
               <FontAwesome name="info-circle" aria-hidden="true" />
             </Link>
