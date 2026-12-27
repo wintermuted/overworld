@@ -321,6 +321,7 @@ transit data: it isn't translated and is shown in an element with
 | Types      | `t()` and `<Trans i18nKey>` only take keys in the English catalog                                                                                                                                                                                                                                                                                                                                               | `npm run typecheck`, in the CI workflow                                          |
 | Catalogs   | Every literal key that the app, `@overworld/ui` and `@overworld/maps` use is in English, and every other language has English's keys, plural forms and variables                                                                                                                                                                                                                                                | `npm test` (`src/i18n/catalogs.test.ts`), in the CI workflow                     |
 | Pages      | Every route, in `en-XA` and `en-Arab`: `<html lang>` and `dir`, that the title, visible text and user-facing attributes are pseudo-localized, that no text has a number or date only `en-US` formats that way, such as `1,234.5` or `12/20/2026`, and that the page doesn't scroll sideways. A value a message interpolates into an attribute or the title, such as a stop name in an `aria-label`, is skipped. | `npm run test:pseudo-locale`, in the CI workflow's Pseudo-locale page checks job |
+| States     | Each menu, dialog and panel in `e2e/states.ts`, opened in `en-XA` and `en-Arab`, gets the same checks as a page. A value that react-select's live region announces, such as a typed query, is skipped as one in an attribute is.                                                                                                                                                                                | `npm run test:pseudo-locale`, in the CI workflow's Pseudo-locale page checks job |
 | Mirroring  | The back caret mirrors in `en-Arab` and not in `en-XA`                                                                                                                                                                                                                                                                                                                                                          | `npm run test:pseudo-locale`, in the CI workflow's Pseudo-locale page checks job |
 | Build      | The production build doesn't contain the pseudo-locales or `installPseudoFormats()`                                                                                                                                                                                                                                                                                                                             | The CI workflow's Pseudo-locale page checks job                                  |
 
@@ -440,12 +441,12 @@ Current exceptions:
   variable.
 - **Keys built at runtime**, such as ``t(`status.${code}`)``, aren't checked
   by the catalog check or the types.
-- **States the page check doesn't reach:** open menus and dialogs, search
-  results, selected map features and trip-planner results.
-  `pseudo-locale.e2e.ts` opens a few of them: the place search results, the
-  Nearby route filters, a search typed into a route filter, recent trips, a
-  bookmark section's routes, the feature flags dialog and the Board at marker
-  popup. `sidewalk-popup.e2e.ts` hovers a sidewalk.
+- **States the page check doesn't reach.** The page check also opens each
+  menu, dialog and panel in `e2e/states.ts`, the list the accessibility check
+  uses. `pseudo-locale.e2e.ts` opens a few more: a search typed into a route
+  filter, a bookmark section's routes, planned trips and an unnamed place.
+  `sidewalk-popup.e2e.ts` hovers a sidewalk. Other selected map features
+  aren't checked.
 - **The map canvas.** Labels drawn by Mapbox aren't checked.
 - **Real languages.** The pseudo-locales don't show real lengths, fonts, line
   breaking or plural rules.

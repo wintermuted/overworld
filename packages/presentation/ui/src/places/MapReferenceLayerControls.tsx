@@ -18,7 +18,10 @@ export interface ReferenceLayerSwatch {
 
 /** A map layer the user can turn on or off. */
 export interface MapReferenceLayer {
-  /** The layer's ID. */
+  /**
+   * The layer's ID. It's also its checkbox's value, so tests can find the
+   * checkbox in any language.
+   */
   id: string;
   /** The layer's display name. */
   label: string;
@@ -65,6 +68,7 @@ export function MapReferenceLayerControls({
             >
               <input
                 type="checkbox"
+                value={layer.id}
                 checked={layer.checked}
                 onChange={(event) => layer.onChange(event.target.checked)}
               />

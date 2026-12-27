@@ -44,8 +44,14 @@ async function expand(control: Locator) {
  */
 async function toggle(details: Locator, open: boolean) {
   // Click near the start, where the label is, so a control laid over the
-  // summary's far end doesn't take the click.
-  await details.locator(":scope > summary").click({ position: { x: 8, y: 8 } });
+  // summary's far end doesn't take the click. The start is the right edge in
+  // a right-to-left language.
+  const summary = details.locator(":scope > summary");
+  const { width, rtl } = await summary.evaluate((element) => ({
+    width: element.getBoundingClientRect().width,
+    rtl: getComputedStyle(element).direction === "rtl",
+  }));
+  await summary.click({ position: { x: rtl ? width - 8 : 8, y: 8 } });
   if (open) await expect(details).toHaveAttribute("open");
   else await expect(details).not.toHaveAttribute("open");
 }
@@ -79,12 +85,22 @@ async function openSelect(page: Page, input: Locator) {
  * a phone-sized screen.
  */
 async function openMainMenu(page: Page) {
-  const menu = page.getByRole("button", { name: "Menu", exact: true });
+  const menu = page.locator("button.transit-nav-toggle");
   if (!(await menu.isVisible())) return;
-  await menu.click();
-  await expect(
-    page.getByRole("button", { name: "Close menu", expanded: true }),
-  ).toBeVisible();
+  await expand(menu);
+}
+
+/**
+ * Waits for the react-select menu that `input` controls to show its notice,
+ * such as "No options", and no options.
+ */
+async function expectNoOptions(page: Page, input: Locator) {
+  await expect(input).toHaveAttribute("aria-expanded", "true");
+  const menu = page.locator(
+    `[id="${await input.getAttribute("aria-controls")}"]`,
+  );
+  await expect(menu).toHaveText(/\S/);
+  await expect(menu.getByRole("option")).toHaveCount(0);
 }
 
 /** Answers TriMet's arrivals requests with 503 Service Unavailable. */
@@ -254,7 +270,7 @@ export const STATES: AppState[] = [
     name: "Feature flags dialog",
     route: "./",
     async open(page) {
-      await page.getByRole("button", { name: "Feature flags" }).click();
+      await page.locator('footer [aria-haspopup="dialog"]').click();
       await expect(page.getByRole("dialog")).toBeVisible();
     },
   },
@@ -262,10 +278,7 @@ export const STATES: AppState[] = [
     name: "Home map preview",
     route: "./",
     async open(page) {
-      await page.getByRole("button", { name: "Preview Portland map" }).click();
-      await expect(
-        page.getByRole("button", { name: "Hide map preview", expanded: true }),
-      ).toBeVisible();
+      await expand(page.locator(".transit-search-links button[aria-expanded]"));
     },
   },
   {
@@ -273,7 +286,7 @@ export const STATES: AppState[] = [
     route: "./",
     setup: stubAlert,
     async open(page) {
-      await toggleAll(page.getByRole("region", { name: "Service alerts" }));
+      await toggleAll(page.locator("#homepage-alerts"));
     },
   },
   {
@@ -289,7 +302,7 @@ export const STATES: AppState[] = [
     setup: failArrivals,
     async open(page) {
       await expect(
-        page.getByRole("button", { name: "Try again" }),
+        page.locator('.transit-container[role="alert"] button'),
       ).toBeVisible();
     },
   },
@@ -312,14 +325,7 @@ export const STATES: AppState[] = [
     async open(page) {
       const input = page.getByRole("combobox").first();
       await input.fill("Qqqqq");
-      await expect(input).toHaveAttribute("aria-expanded", "true");
-      const menu = page.locator(
-        `[id="${await input.getAttribute("aria-controls")}"]`,
-      );
-      await expect(menu).toHaveText(
-        "No matches. Try a stop ID, stop name, route name, or common place.",
-      );
-      await expect(menu.getByRole("option")).toHaveCount(0);
+      await expectNoOptions(page, input);
     },
   },
   {
@@ -411,7 +417,7 @@ export const STATES: AppState[] = [
     name: "Nearby Board at marker popup",
     route: "nearby/directions?route=100&direction=0&from=8334",
     async open(page) {
-      const marker = page.locator('.mapboxgl-marker[aria-label^="Board at"]');
+      const marker = page.locator(".mapboxgl-marker[aria-label]");
       await marker.focus();
       await page.keyboard.press("Enter");
       await expect(marker).toHaveAttribute("aria-expanded", "true");
@@ -442,7 +448,9 @@ export const STATES: AppState[] = [
     name: "Nearby places help",
     route: "nearby/places",
     async open(page) {
-      await page.getByRole("button", { name: "About Places" }).focus();
+      await page
+        .locator(".transit-detail-header .transit-places-help-trigger")
+        .focus();
       await expect(page.getByRole("tooltip")).toBeVisible();
     },
   },
@@ -459,13 +467,13 @@ export const STATES: AppState[] = [
     async open(page) {
       const section = page
         .locator("details.transit-places-section")
-        .filter({ has: page.locator("summary", { hasText: "Map layers" }) });
+        .filter({ has: page.locator(".transit-places-map-layers") });
       if ((await section.getAttribute("open")) === null)
         await toggle(section, true);
       // Small layers, so loading them doesn't hold up the check. The lists
       // show once each layer's data has loaded.
-      for (const name of ["Portland neighborhoods", "Crossing deficiencies"])
-        await section.getByRole("checkbox", { name }).check();
+      for (const id of ["neighborhoods", "crossing-deficiencies"])
+        await section.locator(`input[type="checkbox"][value="${id}"]`).check();
       const lists = section.locator("details.transit-places-layer-area");
       await expect(lists).toHaveCount(2, { timeout: 20_000 });
       for (const list of await lists.all()) {
@@ -483,11 +491,10 @@ export const STATES: AppState[] = [
     async open(page) {
       const search = page.locator(".transit-nearby-area-search > details");
       await toggle(search, true);
-      await search
-        .getByRole("searchbox", { name: "Stop or place" })
-        .fill("pioneer square");
+      await search.getByRole("searchbox").fill("pioneer square");
+      // The stops list comes before the places list.
       await expect(
-        search.getByRole("list", { name: "Stops" }).getByRole("button"),
+        search.getByRole("list").first().getByRole("button"),
       ).toHaveCount(2);
     },
   },
@@ -496,12 +503,10 @@ export const STATES: AppState[] = [
     route: "nearby/simple-routes",
     setup: stubVehicle,
     async open(page) {
-      await page
-        .getByRole("combobox", { name: "Vehicle" })
-        .selectOption("3901");
-      await page.getByRole("button", { name: "Vehicle details" }).click();
+      await page.locator(".transit-vehicle-picker select").selectOption("3901");
+      await page.locator(".transit-vehicle-picker button").click();
       await expect(
-        page.getByRole("group", { name: "Vehicle details" }),
+        page.locator('.transit-vehicle-popup [role="group"]'),
       ).toBeVisible();
     },
   },
@@ -510,11 +515,9 @@ export const STATES: AppState[] = [
     route: "nearby/simple-routes",
     setup: stubVehicle,
     async open(page) {
-      await page
-        .getByRole("combobox", { name: "Vehicle" })
-        .selectOption("3901");
-      await page.getByRole("button", { name: "Vehicle details" }).click();
-      await page.getByRole("button", { name: "Follow trip" }).click();
+      await page.locator(".transit-vehicle-picker select").selectOption("3901");
+      await page.locator(".transit-vehicle-picker button").click();
+      await page.locator(".transit-vehicle-follow").click();
       const trip = page.locator(".transit-follow-trip");
       await expect(trip.locator(":scope > ol > li").first()).toBeVisible();
       await toggleAll(trip);
@@ -533,17 +536,15 @@ export const STATES: AppState[] = [
     name: "Bookmark section editing",
     route: "bookmarks",
     async open(page) {
-      await page
-        .getByRole("textbox", { name: "New collection name" })
-        .fill("Commute");
-      await page.getByRole("button", { name: "Create" }).click();
-      await page.getByRole("button", { name: "Edit bookmark section" }).click();
-      await openSelect(
-        page,
-        page.getByRole("combobox", { name: "Stops in this bookmark section" }),
-      );
-      // With no bookmarked stops, the picker's menu shows only "No options".
-      await expect(page.getByText("No options", { exact: true })).toBeVisible();
+      await page.locator(".add-bookmark-name-input").fill("Commute");
+      await page.locator("#button-addon2").click();
+      const section = page.locator(".bookmark-section-nav-wrapper");
+      await section.locator("button[aria-pressed]").click();
+      // The stops picker comes before the routes picker. With no bookmarked
+      // stops, its menu shows only "No options".
+      const input = section.getByRole("combobox").first();
+      await input.click();
+      await expectNoOptions(page, input);
     },
   },
 ];

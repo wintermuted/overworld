@@ -178,8 +178,11 @@ covers:
   "No options".
 
 **Add new menus, dialogs and expandable panels to it.** A state can add network
-stubs in `setup`, as the vehicle and alert states do. Run only the states with
-`npx playwright test -g "opened"`.
+stubs in `setup`, as the vehicle and alert states do. Find controls by class,
+ID, role or structure rather than by their English text, because the
+pseudo-locale check opens each state in `en-XA` and `en-Arab` too (see
+[internationalization](internationalization.md#whats-checked)). Run only the
+states with `npx playwright test -g "opened"`.
 
 A state may list a violation that's filed and can't be fixed yet in `known`,
 with the rule, the element's selector and the issue. The check allows that rule
