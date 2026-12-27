@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <!DOCTYPE coverage SYSTEM "http://cobertura.sourceforge.net/xml/coverage-04.dtd">
-<coverage lines-valid="7233" lines-covered="6604" line-rate="0.9129999999999999" branches-valid="6729" branches-covered="5709" branch-rate="0.8484" timestamp="1798342316866" complexity="0" version="0.1">
+<coverage lines-valid="7233" lines-covered="6604" line-rate="0.9129999999999999" branches-valid="6729" branches-covered="5709" branch-rate="0.8484" timestamp="1798343179772" complexity="0" version="0.1">
   <sources>
     <source>/home/runner/work/overworld/overworld</source>
   </sources>
@@ -8705,9 +8705,9 @@
                 <line number="295" hits="11"/>
               </lines>
             </method>
-            <method name="(anonymous_20)" hits="11" signature="()V">
+            <method name="(anonymous_20)" hits="10" signature="()V">
               <lines>
-                <line number="299" hits="11"/>
+                <line number="299" hits="10"/>
               </lines>
             </method>
             <method name="routeInfoSearch" hits="53" signature="()V">
@@ -18950,9 +18950,9 @@
                 <line number="240" hits="463"/>
               </lines>
             </method>
-            <method name="(anonymous_28)" hits="46" signature="()V">
+            <method name="(anonymous_28)" hits="44" signature="()V">
               <lines>
-                <line number="263" hits="46"/>
+                <line number="263" hits="44"/>
               </lines>
             </method>
             <method name="(anonymous_29)" hits="291" signature="()V">
@@ -19070,7 +19070,7 @@
             <line number="242" hits="463" branch="true" condition-coverage="100% (2/2)"/>
             <line number="243" hits="463" branch="true" condition-coverage="100% (2/2)"/>
             <line number="252" hits="463" branch="false"/>
-            <line number="263" hits="46" branch="false"/>
+            <line number="263" hits="44" branch="false"/>
             <line number="266" hits="291" branch="false"/>
             <line number="267" hits="291" branch="true" condition-coverage="100% (2/2)"/>
             <line number="271" hits="6" branch="false"/>
