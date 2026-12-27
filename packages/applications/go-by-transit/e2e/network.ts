@@ -137,7 +137,7 @@ function arrivals(stopIds: number[]) {
     lng,
     passengerCode: "E",
   }));
-  return { arrival, location, detour: [], queryTime: String(now) };
+  return { arrival, location, detour: [], queryTime: now };
 }
 
 /**

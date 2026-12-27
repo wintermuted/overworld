@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { StopCatalog } from "./stopCatalog";
 
 /**
  * Loads a stop catalog for {@link useStopCatalog}.
  *
- * `forceRefresh` is `true` for every load after `refresh` was first called, to ask for fresh data
- * instead of a cached catalog.
+ * `forceRefresh` is `true` for the load that `refresh` starts, and for any load that replaces it
+ * before it finishes, to ask for fresh data instead of a cached catalog.
  */
 export type StopCatalogRequest<C extends StopCatalog> = (
   forceRefresh: boolean,
@@ -42,14 +42,17 @@ export function useStopCatalog<C extends StopCatalog & { receivedAt?: string }>(
   });
   const [revision, setRevision] = useState(0);
   const refresh = useCallback(() => setRevision((value) => value + 1), []);
+  const settledRevision = useRef(0);
 
   useEffect(() => {
     let active = true;
+    const forceRefresh = revision > settledRevision.current;
     setState((previous) => ({ ...previous, error: false, loading: true }));
     async function load() {
       try {
-        const catalog = await request(revision > 0);
+        const catalog = await request(forceRefresh);
         if (active) {
+          settledRevision.current = revision;
           setState({
             catalog,
             error: false,
@@ -60,12 +63,14 @@ export function useStopCatalog<C extends StopCatalog & { receivedAt?: string }>(
           });
         }
       } catch {
-        if (active)
+        if (active) {
+          settledRevision.current = revision;
           setState((previous) => ({
             ...previous,
             error: true,
             loading: false,
           }));
+        }
       }
     }
     void load();

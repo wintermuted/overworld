@@ -240,7 +240,7 @@ export function setupNearbyMapTest() {
       arrival: [],
       detour: [],
       location: [],
-      queryTime: "",
+      queryTime: 0,
     });
     vi.mocked(getRouteById).mockResolvedValue({
       route: [

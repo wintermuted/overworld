@@ -55,7 +55,7 @@ const result = (locid: number, hasDeparture = true): ArrivalData => ({
     : [],
   location: [],
   detour: [],
-  queryTime: "",
+  queryTime: 0,
 });
 
 function LocationProbe() {

@@ -32,7 +32,7 @@ function stopData(id: number): ArrivalData {
         passengerCode: "E",
       },
     ],
-    queryTime: "",
+    queryTime: 0,
   };
 }
 

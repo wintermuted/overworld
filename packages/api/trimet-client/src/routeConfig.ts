@@ -72,23 +72,23 @@ export async function getAllRoutes(
 }
 
 /**
- * Fetches one direction of a route, with only the stops from a starting stop onwards.
+ * Fetches one direction of a route, with only the stops from a point along it onwards.
  *
  * @param id - The route number.
  * @param direction - The direction, `0` or `1`.
- * @param locid - Where to start the stop list. Sent to TriMet as the `startSeq` stop sequence
- *   number, not as a location ID, despite its name.
+ * @param startSeq - The stop sequence number to start from, the `seq` of a stop in the direction's
+ *   stop list, such as `50`. Not a stop location ID.
  * @param options - The client options. `useFixtures` is ignored.
  * @returns The route config result set, with the route as its only entry.
  */
 export async function getSubsequentRouteStops(
   id: number,
   direction: number,
-  locid: number,
+  startSeq: number,
   options: TrimetClientOptions,
 ): Promise<RouteDataResultSet> {
   return requestRouteConfig(
-    `route/${id}/dir/${direction}/stops/true/startSeq/${locid}`,
+    `route/${id}/dir/${direction}/stops/true/startSeq/${startSeq}`,
     options,
   );
 }

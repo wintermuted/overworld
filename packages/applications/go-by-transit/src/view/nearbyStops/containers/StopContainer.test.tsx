@@ -13,7 +13,7 @@ vi.mock("../../../api/trimet/arrivals", () => ({ getArrivals: vi.fn() }));
 const response = {
   arrival: [],
   detour: [],
-  queryTime: "",
+  queryTime: 0,
   location: [
     {
       id: 123,

@@ -54,7 +54,7 @@ export function response(arrivals: Arrival[]): ArrivalData {
     arrival: arrivals,
     detour: [],
     location: [],
-    queryTime: String(now),
+    queryTime: now,
   };
 }
 

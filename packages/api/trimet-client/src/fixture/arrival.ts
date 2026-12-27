@@ -22,7 +22,6 @@ const blockPosition: BlockPosition = {
 };
 
 /** A sample {@link Arrival} with the ID `123`, for tests and fixture mode. */
-// @ts-ignore
 export const arrival1: Arrival = {
   blockID: 123,
   blockPosition,
@@ -33,6 +32,7 @@ export const arrival1: Arrival = {
   estimated: 123,
   feet: 123,
   fullSign: "123",
+  inCongestion: false,
   id: "123",
   locid: 123,
   newTrip: false,
@@ -40,13 +40,12 @@ export const arrival1: Arrival = {
   route: 123,
   scheduled: 123,
   shortSign: "123",
-  status: "123",
+  status: "estimated",
   tripID: "123",
   vehicleID: "123",
 };
 
 /** A sample {@link Arrival} with the ID `456`, for tests and fixture mode. */
-// @ts-ignore
 export const arrival2: Arrival = {
   blockID: 123,
   blockPosition,
@@ -57,6 +56,7 @@ export const arrival2: Arrival = {
   estimated: 123,
   feet: 123,
   fullSign: "123",
+  inCongestion: false,
   id: "456",
   locid: 123,
   newTrip: false,
@@ -64,13 +64,12 @@ export const arrival2: Arrival = {
   route: 123,
   scheduled: 123,
   shortSign: "456",
-  status: "123",
+  status: "estimated",
   tripID: "123",
   vehicleID: "123",
 };
 
 /** A sample {@link Arrival} with the ID `789`, for tests and fixture mode. */
-// @ts-ignore
 export const arrival3: Arrival = {
   blockID: 123,
   blockPosition,
@@ -81,6 +80,7 @@ export const arrival3: Arrival = {
   estimated: 123,
   feet: 123,
   fullSign: "123",
+  inCongestion: false,
   id: "789",
   locid: 123,
   newTrip: false,
@@ -88,7 +88,7 @@ export const arrival3: Arrival = {
   route: 123,
   scheduled: 123,
   shortSign: "789",
-  status: "123",
+  status: "estimated",
   tripID: "123",
   vehicleID: "123",
 };

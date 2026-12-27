@@ -1,3 +1,4 @@
+import type { Alert } from "./alertsData";
 import { Trip } from "./types";
 
 /** A predicted or scheduled arrival of a TriMet vehicle at a stop. */
@@ -74,15 +75,11 @@ export interface ArrivalLocation {
   desc: string;
 }
 
-/** A detour that TriMet reports for the routes serving the requested stops. */
-export interface Detour {
-  /** A distance reported with the detour, in feet. */
-  feet: number;
-  /** The ID of the block the detour affects. */
-  blockId: number;
-  /** The route number the detour affects. */
-  route: number;
-}
+/**
+ * A detour that TriMet reports for the routes serving the requested stops. TriMet sends the same
+ * fields as a service alert from its alerts request.
+ */
+export type Detour = Alert;
 
 /** The result set of a TriMet arrivals request. */
 export interface ArrivalData {
@@ -93,7 +90,7 @@ export interface ArrivalData {
   /** The requested stops. */
   location: ArrivalLocation[];
   /** When TriMet answered the request, in epoch milliseconds. */
-  queryTime: string;
+  queryTime: number;
 }
 
 /** The last reported position of the vehicle running a block, as sent with an {@link Arrival}. */

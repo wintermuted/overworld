@@ -107,7 +107,7 @@ describe("Directions trip times, deep links and recovery", () => {
     loadArrivals.mockReset();
     loadArrivals.mockResolvedValue({
       arrival: [],
-      queryTime: String(Date.now()),
+      queryTime: Date.now(),
       location: [],
       detour: [],
     });
@@ -198,7 +198,7 @@ describe("Directions trip times, deep links and recovery", () => {
           estimated: departureAt + 60000,
         },
       ],
-      queryTime: String(Date.now()),
+      queryTime: Date.now(),
       location: [],
       detour: [],
     });
@@ -251,7 +251,7 @@ describe("Directions trip times, deep links and recovery", () => {
         selected,
         { ...selected, id: "dest", locid: 103, estimated: at + 14 * 60000 },
       ],
-      queryTime: String(Date.now()),
+      queryTime: Date.now(),
       location: [],
       detour: [],
     });

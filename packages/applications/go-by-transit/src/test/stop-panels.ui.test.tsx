@@ -48,7 +48,7 @@ it("shows borderless stop departures in the route disclosure style and preserves
                     arrival: arrivals,
                     detour: [],
                     location: [],
-                    queryTime: "",
+                    queryTime: 0,
                   }}
                 />
               }
@@ -134,7 +134,7 @@ it("filters stop departures by the selected routes and shows an empty state", as
                     arrival: arrivals,
                     detour: [],
                     location: [],
-                    queryTime: "",
+                    queryTime: 0,
                   }}
                   selectedRoutes={selectedRoutes}
                 />
@@ -217,7 +217,7 @@ it("groups filtered departures by route without changing chronological order wit
                     arrival: [second, other, first],
                     detour: [],
                     location: [],
-                    queryTime: "",
+                    queryTime: 0,
                   }}
                   selectedRoutes={selectedRoutes}
                 />
@@ -307,7 +307,7 @@ it("orders stop departures by their estimated times, falling back to the schedul
                     arrival: [late, scheduledOnly, early],
                     detour: [],
                     location: [],
-                    queryTime: "",
+                    queryTime: 0,
                   }}
                   selectedRoutes={[]}
                 />

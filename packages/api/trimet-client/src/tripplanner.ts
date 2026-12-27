@@ -319,6 +319,7 @@ export async function planTrip(
   if (toCoord) url.searchParams.set("toCoord", toCoord);
   url.searchParams.set("format", "xml");
   url.searchParams.set("appID", appId);
+  // TriMet spells this parameter "Intineraries" in its documentation and examples.
   url.searchParams.set("maxIntineraries", "6");
 
   const response = await fetch(url.toString(), { signal });

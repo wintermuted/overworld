@@ -30,7 +30,9 @@ export type VehicleTripRequest = (
  *   - `key`: the `blockId:tripId` the state belongs to, once a request has started.
  *   - `data`: the latest snapshot, or `undefined` before the first success.
  *   - `receivedAt`: when `data` arrived, in epoch milliseconds.
- *   - `loading`: whether a request is in progress or nothing has loaded yet.
+ *   - `loading`: whether a request for this block and trip is in progress or about to start.
+ *     `false` while requests are skipped, such as while `enabled` is `false`, even if nothing
+ *     has loaded yet.
  *   - `errorCode`: why the latest request failed, if it did. Map it to text for the user.
  *   - `retry`: clears any backoff and requests the trip again.
  */
@@ -108,9 +110,14 @@ export function useVehicleTrip(
     };
   }, [key, blockId, tripId, updatedAt, enabled, attempt, getVehicleTrip]);
 
-  const current: typeof state = state.key === key ? state : { loading: true };
+  const current: typeof state =
+    state.key === key
+      ? state
+      : { loading: enabled && Boolean(updatedAt) && !document.hidden };
   return {
     ...current,
+    // A request stops when `enabled` turns false or `updatedAt` is cleared, and none starts again.
+    loading: current.loading && enabled && Boolean(updatedAt),
     retry() {
       failure.current = { key, count: 0, until: 0, permanent: false };
       setAttempt((value) => value + 1);

@@ -42,7 +42,7 @@ const response = (arrivals: Arrival[]): ArrivalData => ({
   arrival: arrivals,
   location: [],
   detour: [],
-  queryTime: String(now),
+  queryTime: now,
 });
 const load = vi.mocked(getArrivals);
 

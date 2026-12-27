@@ -115,7 +115,7 @@ export function setupNearbyDirectionsTest() {
     loadArrivals.mockReset();
     loadArrivals.mockResolvedValue({
       arrival: [],
-      queryTime: String(Date.now()),
+      queryTime: Date.now(),
       location: [],
       detour: [],
     });
