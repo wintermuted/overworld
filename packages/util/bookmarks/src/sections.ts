@@ -1,4 +1,5 @@
-import { filter, find, omit } from "lodash";
+import { omit } from "lodash";
+import { BookmarkError } from "./errors";
 
 /** A user-made section that groups stop bookmarks. */
 export interface BookmarkSectionProps {
@@ -34,6 +35,25 @@ function updateStoredBookmarkSections(bookmarkSections: BookmarkSectionsProps) {
   localStorage.setItem(BOOKMARK_SECTIONS, JSON.stringify(bookmarkSections));
 }
 
+/**
+ * Returns the bookmark section with an ID.
+ *
+ * @throws `BookmarkError` (`invalidInput`) if there is no such section.
+ */
+function getSection(
+  bookmarkSections: BookmarkSectionsProps,
+  bookmarkSectionId: number,
+): BookmarkSectionProps {
+  const bookmarkSection = bookmarkSections[bookmarkSectionId];
+  if (!bookmarkSection) {
+    throw new BookmarkError(
+      `There is no bookmark section with ID ${bookmarkSectionId}.`,
+      "invalidInput",
+    );
+  }
+  return bookmarkSection;
+}
+
 /** Saves a bookmark section to local storage, replacing any with its ID. */
 export function storeBookmarkSection(
   nextId: number,
@@ -57,21 +77,18 @@ export function removeStoredBookmarkSection(bookmarkSectionId: number) {
 /**
  * Adds a stop to a saved bookmark section, if it isn't there already.
  *
- * @param bookmarkSectionId - The ID of the section. It must exist.
+ * @param bookmarkSectionId - The ID of the section.
  * @param stopId - The location ID of the stop to add.
+ * @throws `BookmarkError` (`invalidInput`) if the section doesn't exist.
  */
 export function updateStoredBookmarkSection(
   bookmarkSectionId: number,
   stopId: number,
 ) {
   const bookmarkSections = fetchStoredBookmarkSections();
-  const bookmarkSection = bookmarkSections[bookmarkSectionId];
-  const bookmarkInSection = find(
-    bookmarkSection.bookmarkedStops,
-    (stop) => stop === stopId,
-  );
+  const bookmarkSection = getSection(bookmarkSections, bookmarkSectionId);
 
-  if (!bookmarkInSection) {
+  if (!bookmarkSection.bookmarkedStops.includes(stopId)) {
     bookmarkSection.bookmarkedStops.push(stopId);
     updateStoredBookmarkSections(bookmarkSections);
   }
@@ -80,24 +97,19 @@ export function updateStoredBookmarkSection(
 /**
  * Removes a stop from a saved bookmark section, if it is there.
  *
- * @param bookmarkSectionId - The ID of the section. It must exist.
+ * @param bookmarkSectionId - The ID of the section.
  * @param stopId - The location ID of the stop to remove.
+ * @throws `BookmarkError` (`invalidInput`) if the section doesn't exist.
  */
 export function removeStoredBookmarkFromSection(
   bookmarkSectionId: number,
   stopId: number,
 ) {
   const bookmarkSections = fetchStoredBookmarkSections();
-  const bookmarkSection = bookmarkSections[bookmarkSectionId];
-  const bookmarkSectionStops = bookmarkSection.bookmarkedStops;
-  const bookmarkInSection = find(
-    bookmarkSectionStops,
-    (stop) => stop === stopId,
-  );
+  const bookmarkSection = getSection(bookmarkSections, bookmarkSectionId);
 
-  if (bookmarkInSection) {
-    bookmarkSections[bookmarkSectionId].bookmarkedStops = filter(
-      bookmarkSectionStops,
+  if (bookmarkSection.bookmarkedStops.includes(stopId)) {
+    bookmarkSection.bookmarkedStops = bookmarkSection.bookmarkedStops.filter(
       (id) => id !== stopId,
     );
 
@@ -105,22 +117,30 @@ export function removeStoredBookmarkFromSection(
   }
 }
 
-/** Removes every stop from a saved bookmark section, which must exist. */
+/**
+ * Removes every stop from a saved bookmark section.
+ *
+ * @throws `BookmarkError` (`invalidInput`) if the section doesn't exist.
+ */
 export function removeAllStoredBookmarksInSection(bookmarkSectionId: number) {
   const bookmarkSections = fetchStoredBookmarkSections();
-  const bookmarkSection = bookmarkSections[bookmarkSectionId];
+  const bookmarkSection = getSection(bookmarkSections, bookmarkSectionId);
   bookmarkSection.bookmarkedStops = [];
 
   updateStoredBookmarkSections(bookmarkSections);
 }
 
-/** Renames a saved bookmark section, which must exist. */
+/**
+ * Renames a saved bookmark section.
+ *
+ * @throws `BookmarkError` (`invalidInput`) if the section doesn't exist.
+ */
 export function updateStoredBookmarkSectionName(
   bookmarkSectionId: number,
   bookmarkSectionName: string,
 ) {
   const bookmarkSections = fetchStoredBookmarkSections();
-  const bookmarkSection = bookmarkSections[bookmarkSectionId];
+  const bookmarkSection = getSection(bookmarkSections, bookmarkSectionId);
   bookmarkSection.name = bookmarkSectionName;
 
   updateStoredBookmarkSections(bookmarkSections);

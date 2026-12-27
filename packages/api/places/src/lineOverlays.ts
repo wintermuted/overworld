@@ -1,5 +1,5 @@
 import { FeatureCollection, LineString, MultiLineString } from "geojson";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { geometryInBounds, type MapBounds } from "./mapArea";
 import { PlaceSnapshot, safePlaceUrl, validPlacePoint } from "./places";
 
@@ -189,8 +189,8 @@ const cache = new Map<LineOverlayCategory, LineOverlaySnapshot>();
 /**
  * Returns the data of a line overlay, fetching it from `/data/places/` when the overlay is enabled.
  *
- * Loaded data is kept in memory and reused. After `retry` has been called, every load fetches the
- * file again, bypassing the in-memory and HTTP caches.
+ * Loaded data is kept in memory and reused. Calling `retry` fetches the file again, bypassing the
+ * in-memory and HTTP caches until a load succeeds.
  *
  * @param category - The overlay to load.
  * @param enabled - Whether the overlay is turned on. Turning it off keeps the last loaded state.
@@ -204,19 +204,21 @@ export function useLineOverlay(
     error: false,
   });
   const [attempt, setAttempt] = useState(0);
+  const loadedAttempt = useRef(0);
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
+    const refresh = attempt !== loadedAttempt.current;
     setState((previous) => ({ ...previous, loading: true, error: false }));
     async function load() {
       const cached = cache.get(category);
-      if (cached && attempt === 0) return cached;
+      if (cached && !refresh) return cached;
       const base = (process.env.PUBLIC_URL || "").replace(/\/$/, "");
       const response = await fetch(
         `${base}/data/places/${LINE_OVERLAY_INFO[category].file}`,
         {
           signal: controller.signal,
-          ...(attempt > 0 ? { cache: "reload" as const } : {}),
+          ...(refresh ? { cache: "reload" as const } : {}),
         },
       );
       if (!response.ok)
@@ -226,6 +228,7 @@ export function useLineOverlay(
     load()
       .then((snapshot) => {
         if (!controller.signal.aborted) {
+          loadedAttempt.current = attempt;
           cache.set(category, snapshot);
           setState({ snapshot, loading: false, error: false });
         }

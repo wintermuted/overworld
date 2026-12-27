@@ -106,6 +106,11 @@ describe("Places metadata, results, details and clustered markers", () => {
         search: "center",
       }),
     ).toEqual([center]);
+    const accented: InterestPlace = { ...library, name: "Bibliothèque Café" };
+    for (const search of ["bibliotheque cafe", "BIBLIOTHÈQUE"])
+      expect(
+        filterPlaces([accented, center], { ...DEFAULT_PLACE_FILTERS, search }),
+      ).toEqual([accented]);
   });
 
   it("classifies new destinations, validates schedule metadata and removes only duplicate garden-specific parks", () => {

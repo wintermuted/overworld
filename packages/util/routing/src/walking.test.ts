@@ -150,6 +150,32 @@ describe("Mapbox walking routing", () => {
     },
   );
 
+  it.each(["NoRoute", "NoSegment"])(
+    "reuses a %s answer for the same stops, but not for other groups of stops",
+    async (code) => {
+      const clock = vi.spyOn(Date, "now").mockReturnValue(1000);
+      const estimate = (group: WalkingStop[]) =>
+        getWalkingEstimates(origin, group, new AbortController().signal);
+      vi.mocked(global.fetch).mockResolvedValue(response({ code }));
+      const first = await estimate(stops);
+      expect(await estimate([...stops].reverse())).toEqual(first);
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+
+      // Mapbox answers for the whole group, so one bad stop doesn't settle the others.
+      const others = [stops[0], { lat: 0.003, lng: 0, locid: 400 }];
+      vi.mocked(global.fetch).mockResolvedValue(response(matrix(others)));
+      expect((await estimate(others)).get(340).status).toBe("ready");
+      expect(global.fetch).toHaveBeenCalledTimes(2);
+
+      clearWalkingCache();
+      vi.mocked(global.fetch).mockResolvedValue(response({ code }));
+      await estimate(stops);
+      clock.mockReturnValue(62000);
+      await estimate(stops);
+      expect(global.fetch).toHaveBeenCalledTimes(4);
+    },
+  );
+
   it.each([403, 429])(
     "surfaces HTTP %s without automatic retry loops",
     async (status) => {

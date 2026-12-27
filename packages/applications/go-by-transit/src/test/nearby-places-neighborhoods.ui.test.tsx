@@ -192,6 +192,9 @@ describe("Places neighborhood layers", () => {
       );
       await act(async () => root.render(<Harness enabled={false} />));
       expect(fetch).toHaveBeenCalledTimes(2);
+      await act(async () => root.render(<Harness enabled />));
+      expect(container.textContent).toBe("Example");
+      expect(fetch).toHaveBeenCalledTimes(2);
     } finally {
       global.fetch = originalFetch;
     }

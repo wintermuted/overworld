@@ -391,7 +391,7 @@ async function loadJson(
  *
  * @param category - The overlay to load.
  * @param enabled - Whether the overlay is turned on. Turning it off keeps the last loaded state.
- * @param bounds - The visible map area. Pass a stable array, because a new array starts a new load.
+ * @param bounds - The visible map area. A new array with the same corners doesn't start a new load.
  * @param zoom - The map's zoom level. Defaults to `0`.
  */
 export function useContextOverlay(
@@ -406,6 +406,7 @@ export function useContextOverlay(
   const [attempt, setAttempt] = useState(0);
   const lastAttempt = useRef(0);
   const zoomRequired = zoom < CONTEXT_OVERLAY_INFO[category].minZoom;
+  const [west, south, east, north] = bounds ?? [];
   useEffect(() => {
     if (!enabled) return;
     if (zoomRequired || !bounds) {
@@ -469,7 +470,7 @@ export function useContextOverlay(
         setState((previous) => ({ ...previous, loading: false, error: true }));
     });
     return () => controller.abort();
-  }, [category, enabled, bounds, zoomRequired, attempt]);
+  }, [category, enabled, west, south, east, north, zoomRequired, attempt]);
   return {
     ...state,
     zoomRequired,
