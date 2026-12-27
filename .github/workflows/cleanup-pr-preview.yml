@@ -1,10 +1,10 @@
 name: Cleanup PR Preview
 
-# pull_request_target, because GitHub doesn't run pull_request workflows for a pull request with
-# merge conflicts, so a conflicting PR's preview stayed published after it closed (#1104). This
-# runs the default branch's workflow and checks out only the default branch, never the PR's code.
+# Not pull_request_target: GitHub blocks it in public repositories unless an Actions policy allows
+# it, and a blocked run fails before any job starts (#1104). GitHub doesn't run pull_request
+# workflows for a PR with merge conflicts, so the next cleanup or deploy removes that preview.
 on:
-  pull_request_target:
+  pull_request:
     types: [closed]
 
 permissions:
