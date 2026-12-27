@@ -164,7 +164,9 @@ describe("Nearby stop and planner navigation without geolocation", () => {
       fixture.container.querySelectorAll(".transit-planner-stop-select"),
     );
     expect(boarding.textContent).toContain("Search stops or common places");
-    expect(destination.textContent).toContain("Shared platform name (8455)");
+    expect(destination.textContent).toContain(
+      "\u2068Shared platform name\u2069 (8455)",
+    );
     expect(button("Find trips").disabled).toBe(true);
     expect(planTrip).not.toHaveBeenCalled();
   });

@@ -24,6 +24,13 @@ import { cutOffText } from "./textSpacing";
 
 const LOCALES = ["en-XA", "en-Arab"] as const;
 
+/**
+ * Returns text without invisible formatting characters: the pseudo-locales'
+ * marks around values and en-Arab's right-to-left overrides and Arabic letter
+ * marks, and the isolates the app puts around values.
+ */
+const withoutMarks = (text: string) => text.replace(/\p{Cf}/gu, "");
+
 /** Waits for the app to render the page and finish loading its data. */
 async function ready(page: Page) {
   await expect(page.locator("main.main-view")).toBeVisible();
@@ -121,12 +128,12 @@ for (const [state, open] of PLANNED_TRIP) {
         ),
       ).toEqual([]);
       // TriMet also writes directions in English, such as "west". Match them
-      // as a whole text, without the isolates around an interpolated value, so
+      // as a whole text, without the marks around an interpolated value, so
       // a stop name such as "Pioneer Square South" doesn't match.
       expect(
         untranslated.filter((text) =>
           /^(?:north|south|east|west|[ns][ew]|in|out|circ|clockwise|counterClock)$/i.test(
-            text.replace(/[\u2066-\u2069]/g, "").trim(),
+            withoutMarks(text).trim(),
           ),
         ),
       ).toEqual([]);
@@ -184,14 +191,14 @@ for (const locale of ["en", ...LOCALES]) {
     await ready(page);
     const heading = page.locator(".stop-info-header h3");
     const message = heading.locator(".stop-info");
-    await expect(message).toContainText(/\d\s*(?:ft|ƒŧ|ḿ)/u);
+    await expect(message).toContainText(/\d\s*\p{Cf}*(?:ft|ƒŧ|ḿ)/u);
     expect(await heading.textContent()).toBe(
       `8334${await message.textContent()}`,
     );
     const names = await message
       .locator('bdi[translate="no"]')
       .allTextContents();
-    expect(names.map((name) => name.replace(/[\u2066-\u2069]/g, ""))).toEqual([
+    expect(names.map(withoutMarks)).toEqual([
       "Pioneer Square South MAX Station",
       "Eastbound",
     ]);
@@ -231,7 +238,7 @@ for (const locale of LOCALES) {
     expect(
       data.filter((text) =>
         /\bOSM\b|^\s*sculpture\s*$|OpenStreetMap outing destinations/i.test(
-          text.replace(/[\u2066-\u2069]/g, ""),
+          withoutMarks(text),
         ),
       ),
     ).toEqual([]);

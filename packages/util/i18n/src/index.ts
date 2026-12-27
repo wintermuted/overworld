@@ -3,6 +3,7 @@ export { LANGUAGE_STORAGE_KEY, chooseLanguage } from "./languageChoice";
 export { syncDocumentLanguage } from "./documentLanguage";
 export { syncDocumentTitle } from "./documentTitle";
 export { createFormatters, type Formatters } from "./formatters";
+export { isolate } from "./isolate";
 export { useFormatters } from "./useFormatters";
 export {
   METERS_PER_FOOT,

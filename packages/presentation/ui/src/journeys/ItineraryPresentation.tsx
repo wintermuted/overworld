@@ -9,7 +9,7 @@ import type {
   TripPlannerItinerary,
   TripPlannerLeg,
 } from "@overworld/trimet-client";
-import { METERS_PER_MILE, useFormatters } from "@overworld/i18n";
+import { isolate, METERS_PER_MILE, useFormatters } from "@overworld/i18n";
 import React from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { ActionDisclosure } from "@wintermuted/ui-react";
@@ -58,7 +58,7 @@ function formatStop(
     <span translate="no">
       {location.stopId
         ? t("journeys.stopNameId", {
-            name: location.description,
+            name: isolate(location.description),
             id: location.stopId,
           })
         : location.description}

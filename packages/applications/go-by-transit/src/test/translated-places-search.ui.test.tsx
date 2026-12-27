@@ -38,10 +38,15 @@ const records = [park, cafe, playground, court];
 
 /** Returns the first word of a translated label, as someone would type it. */
 const firstWord = (text: string) => text.replace(/[[\]]/g, "").split(" ")[0];
+/**
+ * Returns translated text as someone would type it: without the invisible marks
+ * around its words and values, such as en-Arab's Arabic letter marks.
+ */
+const typed = (text: string) => text.replace(/\p{Cf}/gu, "");
 
-describe("Places search in en-XA", () => {
+describe.each(["en-XA", "en-Arab"])("Places search in %s", (locale) => {
   beforeEach(async () => {
-    await i18n.changeLanguage("en-XA");
+    await i18n.changeLanguage(locale);
     vi.spyOn(places, "usePlaceCatalog").mockReturnValue({
       places: records,
       sources: loadedSources(records),
@@ -87,12 +92,15 @@ describe("Places search in en-XA", () => {
       ]);
       const type = placeSiteType(
         i18n.t,
-        createFormatters("en-XA").formatList,
+        createFormatters(locale).formatList,
         court,
       );
       expect(type.data).toBe(false);
       expect(found(firstWord(type.text))).toEqual([link(court)]);
       expect(found(placeName(i18n.t, playground))).toEqual([link(playground)]);
+      expect(found(typed(placeName(i18n.t, playground)))).toEqual([
+        link(playground),
+      ]);
       // English still matches.
       expect(found("park")).toEqual([link(park)]);
       expect(found("OSM node 5")).toEqual([link(playground)]);
@@ -103,10 +111,7 @@ describe("Places search in en-XA", () => {
   });
 
   it("matches translated text in the Places filter", () => {
-    const words = placeSearchWords(
-      i18n.t,
-      createFormatters("en-XA").formatList,
-    );
+    const words = placeSearchWords(i18n.t, createFormatters(locale).formatList);
     const filter = (search: string) =>
       places.filterPlaces(
         records,
@@ -118,6 +123,10 @@ describe("Places search in en-XA", () => {
       playground,
     ]);
     expect(filter(placeName(i18n.t, playground))).toEqual([playground]);
+    expect(typed(placeName(i18n.t, playground))).not.toBe(
+      placeName(i18n.t, playground),
+    );
+    expect(filter(typed(placeName(i18n.t, playground)))).toEqual([playground]);
     expect(filter("playground")).toEqual([playground]);
   });
 });

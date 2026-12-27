@@ -101,8 +101,8 @@ export async function findPseudoLocaleProblems(page: Page, options: PseudoLocale
       const withoutAllowed = (text: string) => patterns.reduce((rest, pattern) => rest.replace(pattern, ""), text);
       const quote = (text: string) => JSON.stringify(text.replace(/\s+/g, " ").trim().slice(0, 80));
 
-      // Numbers and dates that only en-US formats like this. The pseudo-locales format as 1’234.5 and
-      // 20.12.2026. A date without a year isn't here, because 1/2 may be a fraction.
+      // Numbers and dates that only en-US formats like this. The pseudo-locales format as 1’234.5 (en-Arab as
+      // 1 234.5) and 20.12.2026. A date without a year isn't here, because 1/2 may be a fraction.
       const usNumber = "[1-9]\\d{0,2}(?:,\\d{3})+(?:\\.\\d+)?";
       const usDate = "(?:0?[1-9]|1[0-2])/(?:0?[1-9]|[12]\\d|3[01])/(?:\\d{4}|\\d{2})";
       const usLongDate = "(?:[A-Z][a-z]+, )?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \\d{1,2}, \\d{4}";
@@ -117,14 +117,14 @@ export async function findPseudoLocaleProblems(page: Page, options: PseudoLocale
         return match ? `has ${quote(match[0])}, which is formatted for en-US` : "";
       };
       const visibleProblem = (text: string) => textProblem(withoutAllowed(text));
-      // The generator wraps each interpolated value in isolates. Values can contain other messages, so
-      // this removes the innermost values first.
+      // The generator marks each interpolated value with invisible tag characters, U+E007B before it and
+      // U+E007D after it. Values can contain other messages, so this removes the innermost values first.
       const attributeProblem = (text: string) => {
         let rest = withoutAllowed(text);
         let usFormatted = "";
         for (let before = ""; before !== rest; ) {
           before = rest;
-          rest = rest.replace(/\u2068([^\u2068\u2069]*)\u2069/g, (_match, value: string) => {
+          rest = rest.replace(/\u{E007B}([^\u{E007B}\u{E007D}]*)\u{E007D}/gu, (_match, value: string) => {
             if (usValue.test(value.trim())) usFormatted ||= `has ${quote(value)}, which is formatted for en-US`;
             return "";
           });

@@ -48,7 +48,9 @@ describe("router-free planner stop picker", () => {
     expect(screen.getByText("Saved stops")).toBeInTheDocument();
     expect(screen.queryByText("Common places")).not.toBeInTheDocument();
     const option = screen.getByRole("option");
-    expect(option).toHaveTextContent("Home / Work: Example Airport (101)");
+    expect(option).toHaveTextContent(
+      "\u2068Home / Work\u2069: \u2068Example Airport\u2069 (101)",
+    );
     fireEvent.click(option);
     expect(change).toHaveBeenCalledWith(
       station,
@@ -81,7 +83,7 @@ describe("router-free planner stop picker", () => {
     expect(screen.getAllByRole("option")).toHaveLength(20);
     fireEvent.change(input, { target: { value: "999" } });
     const option = screen.getByRole("option");
-    expect(option).toHaveTextContent("NW Central (999)");
+    expect(option).toHaveTextContent("\u2068NW Central\u2069 (999)");
     expect(within(option).getByText("Bus")).toBeInTheDocument();
     expect(within(option).getByText("FX2-Division")).toHaveStyle({
       borderColor: "#123456",

@@ -94,13 +94,17 @@ function placeSearchText(place: InterestPlace, localWords?: PlaceSearchWords) {
 }
 
 /**
- * Returns text in lowercase with accents and bidirectional formatting characters, such as the
- * isolates around a translated message's values, removed, for matching searches.
+ * Returns text in lowercase with accents and bidirectional formatting characters removed, for
+ * matching searches. Those include isolates and Arabic letter marks, and the invisible tag
+ * characters the pseudo-locales mark a translated message's values with (U+E007B and U+E007D).
  */
 export const normalizePlaceSearch = (text: string) =>
   text
     .normalize("NFD")
-    .replace(/[\u0300-\u036f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "")
+    .replace(
+      /[\u0300-\u036f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069\u{E007B}\u{E007D}]/gu,
+      "",
+    )
     .toLocaleLowerCase();
 
 /**

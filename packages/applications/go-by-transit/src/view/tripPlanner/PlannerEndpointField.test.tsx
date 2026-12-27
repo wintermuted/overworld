@@ -94,7 +94,7 @@ describe("TripPlannerView: stop picker suggestions", () => {
       expect(menu.textContent).toContain("Common places");
       expect(menu.querySelectorAll('[role="option"]')).toHaveLength(1);
       expect(menu.querySelector('[role="option"]').textContent).toBe(
-        "Washington Square Transit Center (9650)",
+        "\u2068Washington Square Transit Center\u2069 (9650)",
       );
       if (id === "planner-from") {
         act(() => input.blur());
@@ -127,7 +127,7 @@ describe("TripPlannerView: stop picker suggestions", () => {
       });
       const menu = document.getElementById(input.getAttribute("aria-controls"));
       expect(menu.textContent).toContain("Saved stops");
-      expect(menu.textContent).toContain("Home stop / Work stop:");
+      expect(menu.textContent).toContain("\u2068Home stop / Work stop\u2069:");
       expect(menu.querySelectorAll('[role="option"]')).toHaveLength(1);
       act(() => input.blur());
     }
@@ -151,7 +151,9 @@ describe("TripPlannerView: stop picker suggestions", () => {
     const menu = document.getElementById(input.getAttribute("aria-controls"));
     const options = menu.querySelectorAll('[role="option"]');
     expect(options).toHaveLength(1);
-    expect(options[0].textContent).toContain("NW 5th & Hoyt (9302)");
+    expect(options[0].textContent).toContain(
+      "\u2068NW 5th & Hoyt\u2069 (9302)",
+    );
     expect(options[0].querySelector(".wm-badge").textContent).toBe(
       "FX2-Division",
     );

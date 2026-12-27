@@ -16,9 +16,10 @@ const SYSTEMS = {
 /**
  * Returns the measurement system of the first distance in `text`, from the
  * unit after its number, in English or with the pseudo-locales' accents.
+ * en-Arab's invisible marks around the unit are ignored.
  */
 function measurementSystem(text: string) {
-  const unit = text.match(/\d\s*(\p{L}+)/u)?.[1];
+  const unit = text.replace(/\p{Cf}/gu, "").match(/\d\s*(\p{L}+)/u)?.[1];
   if (unit && /^(?:ft|ƒŧ|mi|ḿī)$/u.test(unit)) return "imperial";
   if (unit && /^(?:k|ķ)?(?:m|ḿ)$/u.test(unit)) return "metric";
   return undefined;
