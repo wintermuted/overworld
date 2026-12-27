@@ -1,5 +1,5 @@
 import { FeatureCollection, MultiPolygon, Polygon } from "geojson";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { geometryInBounds, type MapBounds } from "./mapArea";
 import { PlaceSnapshot, safePlaceUrl, validPlacePoint } from "./places";
 
@@ -137,8 +137,8 @@ let cache: NeighborhoodSnapshot | undefined;
 /**
  * Returns the Portland neighborhoods data, fetching `/data/places/neighborhoods.json` when enabled.
  *
- * Loaded data is kept in memory and reused. After `retry` has been called, every load fetches the
- * file again, bypassing the in-memory and HTTP caches.
+ * Loaded data is kept in memory and reused. Calling `retry` fetches the file again, bypassing the
+ * in-memory and HTTP caches until a load succeeds.
  *
  * @param enabled - Whether the neighborhoods layer is turned on. Turning it off keeps the last
  * loaded state.
@@ -150,16 +150,18 @@ export function useNeighborhoods(enabled: boolean) {
     error: false,
   });
   const [attempt, setAttempt] = useState(0);
+  const loadedAttempt = useRef(0);
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
+    const refresh = attempt !== loadedAttempt.current;
     setState((previous) => ({ ...previous, loading: true, error: false }));
     async function load() {
-      if (cache && attempt === 0) return cache;
+      if (cache && !refresh) return cache;
       const base = (process.env.PUBLIC_URL || "").replace(/\/$/, "");
       const response = await fetch(`${base}/data/places/neighborhoods.json`, {
         signal: controller.signal,
-        ...(attempt > 0 ? { cache: "reload" as const } : {}),
+        ...(refresh ? { cache: "reload" as const } : {}),
       });
       if (!response.ok)
         throw new Error("Could not load Portland neighborhoods");
@@ -168,6 +170,7 @@ export function useNeighborhoods(enabled: boolean) {
     load()
       .then((snapshot) => {
         if (!controller.signal.aborted) {
+          loadedAttempt.current = attempt;
           cache = snapshot;
           setState({ snapshot, loading: false, error: false });
         }

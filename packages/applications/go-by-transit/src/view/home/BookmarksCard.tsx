@@ -91,22 +91,26 @@ function BookmarkItem({ index, bookmark, stopData }: BookmarkItemProps) {
 
 /**
  * Shows a bookmarked stop with its routes, which it loads by requesting the
- * stops within 50 feet of it when it mounts.
+ * stops within 50 feet of it. If they can't be loaded, only the stop is shown.
  */
 function Bookmark({ index, bookmark }: BookmarkProps) {
-  const [stopInfo, setStopInfo] = useState(undefined);
+  const { lat, lng } = bookmark;
+  const [stopInfo, setStopInfo] = useState<StopData>();
 
   useEffect(() => {
-    const location = {
-      coords: {
-        latitude: bookmark.lat,
-        longitude: bookmark.lng,
-      },
+    let active = true;
+    setStopInfo(undefined);
+    getNearbyStops({ coords: { latitude: lat, longitude: lng } }, 50)
+      .then((result) => {
+        if (active) setStopInfo(result);
+      })
+      .catch((error) => {
+        console.warn("Could not load a bookmarked stop's routes.", error);
+      });
+    return () => {
+      active = false;
     };
-    getNearbyStops(location, 50).then((result: StopData) => {
-      setStopInfo(result);
-    });
-  }, []);
+  }, [lat, lng]);
 
   return <BookmarkItem index={index} bookmark={bookmark} stopData={stopInfo} />;
 }
@@ -119,7 +123,7 @@ function Bookmark({ index, bookmark }: BookmarkProps) {
  */
 function getBookmarkedStops(bookmarks: StoredBookmarks) {
   return map(bookmarks, (bookmark: StopLocation, index) => {
-    return <Bookmark index={index} bookmark={bookmark} />;
+    return <Bookmark key={index} index={index} bookmark={bookmark} />;
   });
 }
 

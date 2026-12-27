@@ -423,7 +423,9 @@ async function requestWalkingPath(
  * stops, with the Mapbox Matrix API.
  *
  * Results from the last minute are reused. Other stops are requested in
- * batches of up to 24, one batch at a time.
+ * batches of up to 24, one batch at a time. When Mapbox finds no route or no
+ * walking network for a batch as a whole, that answer is reused only for the
+ * same batch, because one stop can cause it for the others.
  *
  * @param origin - The start point, as `[longitude, latitude]`.
  * @param stops - The stops to walk to. Duplicates by `locid` are ignored.
@@ -463,6 +465,12 @@ export async function getWalkingEstimates(
       remember(estimateCache, stopKey(origin, batch[0]), estimate);
       continue;
     }
+    const batchKey = JSON.stringify(batch.map((stop) => stopKey(origin, stop)));
+    const failedBatch = readCache(estimateCache, batchKey);
+    if (failedBatch) {
+      batch.forEach((stop) => estimates.set(stop.locid, failedBatch));
+      continue;
+    }
     const data = await request<MatrixResponse>(
       "directions-matrix/v1",
       [origin, ...batch.map((stop) => [stop.lng, stop.lat])],
@@ -487,11 +495,11 @@ export async function getWalkingEstimates(
       !data.destinations.every(validWaypoint)
     ) {
       if (data?.code === "NoRoute" || data?.code === "NoSegment") {
-        batch.forEach((stop) =>
-          estimates.set(stop.locid, {
-            status: data.code === "NoRoute" ? "unreachable" : "uncertain",
-          }),
-        );
+        const estimate: WalkingEstimate = {
+          status: data.code === "NoRoute" ? "unreachable" : "uncertain",
+        };
+        batch.forEach((stop) => estimates.set(stop.locid, estimate));
+        remember(estimateCache, batchKey, estimate);
         continue;
       }
       throw new WalkingError(
