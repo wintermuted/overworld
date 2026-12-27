@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <!DOCTYPE coverage SYSTEM "http://cobertura.sourceforge.net/xml/coverage-04.dtd">
-<coverage lines-valid="7233" lines-covered="6604" line-rate="0.9129999999999999" branches-valid="6731" branches-covered="5710" branch-rate="0.8482999999999999" timestamp="1798347189964" complexity="0" version="0.1">
+<coverage lines-valid="7233" lines-covered="6604" line-rate="0.9129999999999999" branches-valid="6731" branches-covered="5710" branch-rate="0.8482999999999999" timestamp="1798351547081" complexity="0" version="0.1">
   <sources>
     <source>/home/runner/work/overworld/overworld</source>
   </sources>
@@ -18374,25 +18374,25 @@
           <methods>
             <method name="MapReferenceLayerControls" hits="165" signature="()V">
               <lines>
-                <line number="52" hits="165"/>
+                <line number="55" hits="165"/>
               </lines>
             </method>
             <method name="(anonymous_1)" hits="1246" signature="()V">
               <lines>
-                <line number="60" hits="1246"/>
+                <line number="63" hits="1246"/>
               </lines>
             </method>
             <method name="(anonymous_2)" hits="5" signature="()V">
               <lines>
-                <line number="69" hits="5"/>
+                <line number="73" hits="5"/>
               </lines>
             </method>
           </methods>
           <lines>
-            <line number="56" hits="165" branch="false"/>
-            <line number="57" hits="165" branch="false"/>
-            <line number="61" hits="1246" branch="false"/>
-            <line number="69" hits="5" branch="false"/>
+            <line number="59" hits="165" branch="false"/>
+            <line number="60" hits="165" branch="false"/>
+            <line number="64" hits="1246" branch="false"/>
+            <line number="73" hits="5" branch="false"/>
           </lines>
         </class>
         <class name="PlaceDetailsPanel.tsx" filename="packages/presentation/ui/src/places/PlaceDetailsPanel.tsx" line-rate="1" branch-rate="0.9229999999999999">
@@ -20066,9 +20066,9 @@
                 <line number="199" hits="868"/>
               </lines>
             </method>
-            <method name="formatLocale" hits="7119" signature="()V">
+            <method name="formatLocale" hits="7118" signature="()V">
               <lines>
-                <line number="220" hits="7119"/>
+                <line number="220" hits="7118"/>
               </lines>
             </method>
             <method name="localizeFormatter" hits="33" signature="()V">
@@ -20111,19 +20111,19 @@
                 <line number="272" hits="144"/>
               </lines>
             </method>
-            <method name="(anonymous_28)" hits="7119" signature="()V">
+            <method name="(anonymous_28)" hits="7118" signature="()V">
               <lines>
-                <line number="281" hits="7119"/>
+                <line number="281" hits="7118"/>
               </lines>
             </method>
-            <method name="(anonymous_29)" hits="7119" signature="()V">
+            <method name="(anonymous_29)" hits="7118" signature="()V">
               <lines>
-                <line number="286" hits="7119"/>
+                <line number="286" hits="7118"/>
               </lines>
             </method>
-            <method name="(anonymous_30)" hits="7119" signature="()V">
+            <method name="(anonymous_30)" hits="7118" signature="()V">
               <lines>
-                <line number="287" hits="7119"/>
+                <line number="287" hits="7118"/>
               </lines>
             </method>
             <method name="(anonymous_31)" hits="0" signature="()V">
@@ -20197,11 +20197,11 @@
             <line number="198" hits="292" branch="false"/>
             <line number="199" hits="868" branch="false"/>
             <line number="204" hits="146" branch="false"/>
-            <line number="221" hits="7119" branch="true" condition-coverage="75% (3/4)"/>
-            <line number="222" hits="7119" branch="false"/>
-            <line number="223" hits="7119" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="221" hits="7118" branch="true" condition-coverage="75% (3/4)"/>
+            <line number="222" hits="7118" branch="false"/>
+            <line number="223" hits="7118" branch="true" condition-coverage="100% (2/2)"/>
             <line number="224" hits="33" branch="true" condition-coverage="100% (2/2)"/>
-            <line number="225" hits="7119" branch="false"/>
+            <line number="225" hits="7118" branch="false"/>
             <line number="230" hits="33" branch="false"/>
             <line number="231" hits="33" branch="false"/>
             <line number="232" hits="33" branch="false"/>
@@ -20229,10 +20229,10 @@
             <line number="279" hits="864" branch="false"/>
             <line number="280" hits="864" branch="true" condition-coverage="50% (1/2)"/>
             <line number="281" hits="864" branch="false"/>
-            <line number="282" hits="7119" branch="false"/>
-            <line number="283" hits="7119" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="282" hits="7118" branch="false"/>
+            <line number="283" hits="7118" branch="true" condition-coverage="100% (2/2)"/>
             <line number="285" hits="864" branch="false"/>
-            <line number="287" hits="7119" branch="true" condition-coverage="50% (1/2)"/>
+            <line number="287" hits="7118" branch="true" condition-coverage="50% (1/2)"/>
             <line number="288" hits="0" branch="false"/>
             <line number="290" hits="864" branch="false"/>
             <line number="293" hits="144" branch="false"/>
