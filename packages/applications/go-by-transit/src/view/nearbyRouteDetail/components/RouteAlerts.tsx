@@ -1,4 +1,5 @@
 import { RefreshAction } from "@wintermuted/ui-react";
+import { UserText } from "@overworld/ui";
 import _ from "lodash";
 import React from "react";
 import { useTranslation } from "react-i18next";
@@ -68,8 +69,8 @@ export default function RouteAlerts({
       {scopedAlerts.length ? (
         <ul>
           {_.map(scopedAlerts, (alert) => (
-            <li key={alert.id} translate="no">
-              {alert.desc || alert.header_text}
+            <li key={alert.id}>
+              <UserText>{alert.desc || alert.header_text}</UserText>
             </li>
           ))}
         </ul>

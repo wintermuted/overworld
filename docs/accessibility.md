@@ -164,7 +164,8 @@ waits until the content shows, and then runs the same axe check. The list
 covers:
 
 - the header menu on a phone, the time display menu, Places search results,
-  the feature flags dialog, the map preview and alert details on Home,
+  the feature flags dialog, the map preview and alert details on Home, and a
+  line's and a stop's alerts,
 - the stop catalog's notes, and a stop whose arrivals fail to load,
 - the trip planner's stop suggestions, a stop search with no matches, and
   recent trips,

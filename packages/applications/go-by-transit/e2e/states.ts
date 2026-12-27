@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import { stubAlert } from "./alerts";
 
 /**
  * A filed axe violation that a state may have until its issue is fixed.
@@ -185,53 +186,6 @@ async function stubVehicle(page: Page) {
   );
 }
 
-/** Answers TriMet's alerts request with one detour on MAX Blue Line. */
-async function stubAlert(page: Page) {
-  await page.route(/developer\.trimet\.org\/ws\/v2\/alerts\//, (route) => {
-    const now = Date.now();
-    return route.fulfill({
-      json: {
-        resultSet: {
-          queryTime: String(now),
-          alert: [
-            {
-              id: 1,
-              header_text: "Blue Line detour",
-              desc: "MAX Blue Line trains are detoured between Pioneer Square and Lloyd Center.",
-              begin: now - 3_600_000,
-              end: now + 3_600_000,
-              info_link_url: "",
-              system_wide_flag: false,
-              route: [
-                {
-                  route: 100,
-                  desc: "MAX Blue Line",
-                  type: "R",
-                  routeColor: "084C8D",
-                  routeSortOrder: 100,
-                  id: 100,
-                  dir: [],
-                },
-              ],
-              location: [
-                {
-                  id: 8334,
-                  desc: "Pioneer Square South MAX Station",
-                  dir: "Eastbound",
-                  lat: 45.5185,
-                  lng: -122.6789,
-                  no_service_flag: true,
-                  passengerCode: "E",
-                },
-              ],
-            },
-          ],
-        },
-      },
-    });
-  });
-}
-
 /**
  * Every menu, dialog and expandable panel a user can open with the stubbed
  * data. The accessibility check (accessibility.spec.ts) loads each state's
@@ -287,6 +241,24 @@ export const STATES: AppState[] = [
     setup: stubAlert,
     async open(page) {
       await toggleAll(page.locator("#homepage-alerts"));
+    },
+  },
+  {
+    name: "Line alerts",
+    route: "lines/100",
+    setup: stubAlert,
+    async open(page) {
+      await expect(page.locator(".route-alerts-wrapper li")).toHaveCount(2);
+    },
+  },
+  {
+    name: "Stop alerts",
+    route: "stop/8334",
+    setup: stubAlert,
+    async open(page) {
+      await expect(
+        page.locator(".transit-alerts-card-heading + div .wm-card-text"),
+      ).toHaveCount(2);
     },
   },
   {

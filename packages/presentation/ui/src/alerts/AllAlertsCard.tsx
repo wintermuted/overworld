@@ -40,8 +40,12 @@ function getStopClosureTable(
           return (
             <tr key={loc.id}>
               <td>{renderLink(loc.id)}</td>
-              <td translate="no">{loc.desc}</td>
-              <td translate="no">{loc.dir}</td>
+              <td>
+                <UserText>{loc.desc}</UserText>
+              </td>
+              <td>
+                <UserText>{loc.dir}</UserText>
+              </td>
             </tr>
           );
         })}
@@ -194,7 +198,7 @@ function getAlertsAccordion(
                       values={{ id: alert.id, text: alert.header_text }}
                       components={{
                         id: <span translate="no" />,
-                        text: <span translate="no" />,
+                        text: <UserText />,
                       }}
                     />
                   </span>

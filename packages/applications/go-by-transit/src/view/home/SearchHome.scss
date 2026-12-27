@@ -32,6 +32,12 @@
   color: var(--wm-color-text-muted);
 }
 
+/* An alert's text keeps the alert's colour: muted text on the dark warning
+   background is 4.16:1, under the 4.5:1 that WCAG 1.4.3 needs. */
+.transit-search-home .wm-alert p {
+  color: inherit;
+}
+
 .transit-search-section {
   padding-block: var(--wm-space-4);
   border-top: 1px solid var(--wm-color-border);

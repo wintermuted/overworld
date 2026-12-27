@@ -10,6 +10,7 @@ import FontAwesome from "react-fontawesome";
 import { useTranslation } from "react-i18next";
 import type { Alert as IAlert } from "@overworld/trimet-client";
 import type { UiTranslate } from "../timeUtils";
+import { UserText } from "../UserText";
 import type { AlertFeedState } from "./types";
 import "./Alerts.scss";
 
@@ -56,10 +57,14 @@ function getSystemAlerts(
       {systemAlertsData?.length ? (
         systemAlertsData.map((alert) => (
           <Alert key={alert.id} tone="warning">
-            <AlertHeading className="transit-alert-title" translate="no">
-              {alert.header_text}
+            <AlertHeading className="transit-alert-title">
+              <UserText>{alert.header_text}</UserText>
             </AlertHeading>
-            {alert.desc && <p translate="no">{alert.desc}</p>}
+            {alert.desc && (
+              <p>
+                <UserText>{alert.desc}</UserText>
+              </p>
+            )}
             {alert.info_link_url && (
               <p style={{ marginBottom: 0 }}>
                 <a href={alert.info_link_url}>{t("alerts.moreInfo")}</a>
