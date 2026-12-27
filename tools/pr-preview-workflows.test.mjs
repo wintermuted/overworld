@@ -31,12 +31,9 @@ test("a PR's preview and cleanup share a per-PR group, so the cleanup runs after
     assert.doesNotMatch(text.slice(0, text.indexOf("\njobs:")), /concurrency/);
 });
 
-test("the cleanup runs for conflicting PRs without checking out their code", () => {
-  assert.match(
-    cleanup,
-    /\non:\n {2}pull_request_target:\n {4}types: \[closed\]\n/,
-  );
-  assert.doesNotMatch(cleanup, /\n {2}pull_request:\n/);
+test("the cleanup uses an event GitHub allows in public repositories, and not the PR's code", () => {
+  assert.match(cleanup, /\non:\n {2}pull_request:\n {4}types: \[closed\]\n/);
+  assert.doesNotMatch(cleanup, /\n {2}pull_request_target:/);
   assert.doesNotMatch(cleanup, /github\.event\.pull_request\.head/);
   assert.match(
     cleanup,
