@@ -8,6 +8,7 @@ import ArrivalListItem from "../view/nearby/components/common/ArrivalListItem";
 import SimpleArrivalListItem from "../view/nearby/components/common/SimpleArrivalListItem";
 import RouteStopInfo from "../view/nearby/components/common/RouteStopInfo";
 import StopLocationArrivalsTable from "../view/stop/component/StopLocationArrivalsTable";
+import { BookmarksProvider } from "../state/bookmarks/BookmarksProvider";
 
 const route: TrimetRoute = {
   route: 54,
@@ -67,7 +68,11 @@ describe("accessible transit detail links", () => {
   function render(children: React.ReactNode, initialEntries = ["/"]) {
     act(() =>
       root.render(
-        <MemoryRouter initialEntries={initialEntries}>{children}</MemoryRouter>,
+        <BookmarksProvider>
+          <MemoryRouter initialEntries={initialEntries}>
+            {children}
+          </MemoryRouter>
+        </BookmarksProvider>,
       ),
     );
   }
@@ -225,7 +230,7 @@ describe("accessible transit detail links", () => {
         <RouteStopInfo
           shortSign="To Beaverton"
           stopLocation={{ ...stop, id: 368 }}
-          routeId={12}
+          route={{ route: 12, desc: "Foster/Barbur", type: "B" }}
           direction={0}
         />
         <Routes>

@@ -10,6 +10,7 @@ import {
 import FontAwesome from "react-fontawesome";
 import { useTranslation } from "react-i18next";
 import { isolate } from "@overworld/i18n";
+import type { RouteBookmark } from "@overworld/bookmarks";
 import { getArrivals } from "../../../api/trimet/arrivals";
 import { Arrival } from "../../../api/trimet/interfaces/arrivals";
 import {
@@ -33,7 +34,8 @@ import "./NearbyRoutes.scss";
  *
  * - `loading`: the stops are loading.
  * - `error`: the stops could not be loaded.
- * - `ready`: the stops loaded, in route order, with the direction's name.
+ * - `ready`: the stops loaded, in route order, with the direction's name and
+ *   the route's number, name and type for its bookmark.
  *
  * `key` is the route and direction the state belongs to.
  */
@@ -43,6 +45,7 @@ type RouteState =
   | {
       status: "ready";
       key: string;
+      route: RouteBookmark;
       directionName: string;
       stops: RouteDirectionStop[];
     };
@@ -155,12 +158,17 @@ export default function NearbySimpleRouteArrivals({
         const selectedDirection = selectedRoute?.dir?.find(
           (item) => item.dir === Number(direction),
         );
-        if (!selectedDirection?.stop?.length)
+        if (!selectedRoute || !selectedDirection?.stop?.length)
           throw new Error("No stops for this route and direction");
         if (!cancelled)
           setRoute({
             status: "ready",
             key: routeKey,
+            route: {
+              route: selectedRoute.route,
+              desc: selectedRoute.desc,
+              type: selectedRoute.type,
+            },
             directionName: selectedDirection.desc,
             stops: [...selectedDirection.stop].sort((a, b) => a.seq - b.seq),
           });
@@ -412,7 +420,7 @@ export default function NearbySimpleRouteArrivals({
             <RouteStopInfo
               shortSign={route.directionName}
               stopLocation={stopLocation}
-              routeId={Number(id)}
+              route={route.route}
               direction={Number(direction)}
               showFromLabel={false}
             />

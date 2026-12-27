@@ -10,6 +10,7 @@ import { Arrival, ArrivalData } from "../api/trimet/interfaces/arrivals";
 import { RouteDirectionStop } from "../api/trimet/interfaces/routes";
 import NearbySimpleRouteArrivals from "../view/nearby/components/NearbySimpleRouteArrivals";
 import { StopsOnRoute } from "../view/nearby/components/common/StopsOnRoute";
+import { BookmarksProvider } from "../state/bookmarks/BookmarksProvider";
 
 vi.mock("../api/trimet/arrivals");
 vi.mock("../api/trimet/routeConfig");
@@ -264,16 +265,18 @@ describe("selected departure stop predictions", () => {
     const map = vi.fn();
     await act(async () =>
       root.render(
-        <MemoryRouter
-          initialEntries={["/nearby/simple-routes/54?stop=101&direction=1"]}
-        >
-          <Routes>
-            <Route
-              path="/nearby/simple-routes/:id"
-              element={<NearbySimpleRouteArrivals onSelectionChanged={map} />}
-            />
-          </Routes>
-        </MemoryRouter>,
+        <BookmarksProvider>
+          <MemoryRouter
+            initialEntries={["/nearby/simple-routes/54?stop=101&direction=1"]}
+          >
+            <Routes>
+              <Route
+                path="/nearby/simple-routes/:id"
+                element={<NearbySimpleRouteArrivals onSelectionChanged={map} />}
+              />
+            </Routes>
+          </MemoryRouter>
+        </BookmarksProvider>,
       ),
     );
     expect(row(102).textContent).toContain("Loading");
@@ -393,19 +396,21 @@ describe("selected departure stop predictions", () => {
       }
       await act(async () =>
         root.render(
-          <MemoryRouter
-            initialEntries={["/nearby/simple-routes/54?stop=101&direction=1"]}
-          >
-            <ChangeSelection />
-            <Routes>
-              <Route
-                path="/nearby/simple-routes/:id"
-                element={
-                  <NearbySimpleRouteArrivals onSelectionChanged={vi.fn()} />
-                }
-              />
-            </Routes>
-          </MemoryRouter>,
+          <BookmarksProvider>
+            <MemoryRouter
+              initialEntries={["/nearby/simple-routes/54?stop=101&direction=1"]}
+            >
+              <ChangeSelection />
+              <Routes>
+                <Route
+                  path="/nearby/simple-routes/:id"
+                  element={
+                    <NearbySimpleRouteArrivals onSelectionChanged={vi.fn()} />
+                  }
+                />
+              </Routes>
+            </MemoryRouter>
+          </BookmarksProvider>,
         ),
       );
       await act(async () =>

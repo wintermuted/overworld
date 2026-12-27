@@ -90,7 +90,7 @@
   min-height: var(--wm-control-height);
 }
 
-.transit-stop-action-buttons button[aria-label="Bookmark this route"] {
+.transit-stop-action-buttons .bookmark-button {
   width: var(--wm-control-height);
   padding-inline: 0;
 }

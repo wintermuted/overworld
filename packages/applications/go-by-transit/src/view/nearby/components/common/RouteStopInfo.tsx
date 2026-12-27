@@ -1,9 +1,15 @@
+import { BookmarkToggle } from "@overworld/ui";
+import type { RouteBookmark } from "@overworld/bookmarks";
 import { Button, Tooltip } from "@wintermuted/ui-react";
 import React from "react";
 import FontAwesome from "react-fontawesome";
 import { Trans, useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { StopLocation } from "../../../../api/trimet/interfaces/types";
+import {
+  useBookmarkCommands,
+  useBookmarks,
+} from "../../../../state/bookmarks/BookmarksProvider";
 
 /** Props for {@link RouteStopInfo}. */
 interface StopInfoParams {
@@ -11,8 +17,8 @@ interface StopInfoParams {
   shortSign: string;
   /** The stop the route departs from. */
   stopLocation: StopLocation;
-  /** The route number. */
-  routeId: number;
+  /** The route, to get directions along and to bookmark. */
+  route: RouteBookmark;
   /** The route direction, `0` or `1`. */
   direction: number;
   /**
@@ -24,20 +30,25 @@ interface StopInfoParams {
 
 /**
  * Shows a link to a stop on a route, with buttons to get directions from
- * that stop and to bookmark the route.
+ * that stop and to bookmark the route or remove its bookmark.
  */
 export default function RouteStopInfo({
   stopLocation,
-  routeId,
+  route,
   direction,
   showFromLabel = true,
 }: StopInfoParams) {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const { routes } = useBookmarks();
+  const { bookmarkRoute, removeRoute } = useBookmarkCommands();
+  const isBookmarked = Boolean(routes[route.route]);
+  const bookmarkLabel = t("nearbyStops.routeStopInfo.bookmarkRoute");
+  const removeLabel = t("nearbyStops.routeStopInfo.removeRouteBookmark");
 
   function handleGoClick() {
     const params = new URLSearchParams({
-      route: String(routeId),
+      route: String(route.route),
       direction: String(direction),
       from: String(stopLocation.id),
     });
@@ -81,13 +92,16 @@ export default function RouteStopInfo({
             {t("nearbyStops.routeStopInfo.go")}
           </Button>
         </Tooltip>
-        <Tooltip text={t("nearbyStops.routeStopInfo.bookmarkRoute")}>
-          <Button
+        <Tooltip text={isBookmarked ? removeLabel : bookmarkLabel}>
+          <BookmarkToggle
             variant="secondary"
-            aria-label={t("nearbyStops.routeStopInfo.bookmarkRoute")}
-          >
-            <FontAwesome name="bookmark" aria-hidden="true" />
-          </Button>
+            isBookmarked={isBookmarked}
+            bookmarkLabel={bookmarkLabel}
+            removeLabel={removeLabel}
+            onClick={() =>
+              isBookmarked ? removeRoute(route.route) : bookmarkRoute(route)
+            }
+          />
         </Tooltip>
       </div>
     </div>
