@@ -7,6 +7,7 @@ import {
 } from "@wintermuted/ui-react";
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { useTimeDisplay } from "@overworld/ui";
 import { ArrivalData } from "../../../api/trimet/interfaces/arrivals";
 
 /** Props for {@link LocationInfoPane}. */
@@ -17,10 +18,12 @@ interface LocationInfoPaneProps {
 
 /**
  * Shows a card with a stop's ID, direction, coordinates and passenger code,
- * and when its arrivals were queried.
+ * and the time its arrivals were queried, to the second, with the reader's
+ * clock and time zone settings.
  */
 function LocationInfoPane({ arrivalData }: LocationInfoPaneProps) {
   const { t } = useTranslation();
+  const { formatTime } = useTimeDisplay();
   const location = arrivalData.location[0];
 
   return (
@@ -41,7 +44,7 @@ function LocationInfoPane({ arrivalData }: LocationInfoPaneProps) {
         </ListItem>
         <ListItem>
           <strong>{t("stops.stop.info.queried")}</strong>{" "}
-          <span translate="no">{arrivalData.queryTime}</span>
+          <bdi>{formatTime(arrivalData.queryTime, undefined, true)}</bdi>
         </ListItem>
         <ListItem>
           <strong>{t("stops.stop.info.latLng")}</strong>{" "}
