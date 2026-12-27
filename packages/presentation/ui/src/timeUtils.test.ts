@@ -40,14 +40,15 @@ describe("native arrival time helpers", () => {
   });
 
   it("formats countdowns in the active language", () => {
-    // The pseudo-locales wrap each interpolated value in first-strong and pop directional isolates.
+    // The pseudo-locales mark each interpolated value with invisible tag
+    // characters, U+E007B before it and U+E007D after it.
     expect(
       getNormalizedTimeDifference(
         now + 5400000,
         now,
         i18next.getFixedT("en-XA", "ui"),
       ),
-    ).toContain("\u20681.5\u2069 ");
+    ).toContain("\u{E007B}1.5\u{E007D} ");
     expect(
       getNormalizedTimeDifference(
         now + 5400000,

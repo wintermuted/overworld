@@ -25,6 +25,10 @@ import { loadPlannerPaths } from "../view/nearby/util/mapbox/plannerPaths";
 import { TripPlannerItinerary } from "../api/trimet/tripplanner";
 import i18n from "../i18n/config";
 
+// en-Arab writes each word right to left, between Arabic letter marks, and
+// groups digits with a narrow no-break space, as in "1 500 ƒŧ".
+const ARAB_FEET = "\u061C\u202Eƒŧ\u202C\u061C";
+
 vi.mock("mapbox-gl", () => ({}));
 vi.mock("../view/nearby/util/mapbox/plannerPaths", () => ({
   loadPlannerPaths: vi.fn(),
@@ -310,7 +314,15 @@ describe("Places discovery tools", () => {
   it.each([
     ["en", ["750 ft", "1,500 ft", "3,000 ft"], ["229", "457", "914"]],
     ["en-XA", ["250 ḿ", "500 ḿ", "1 ķḿ"], ["250", "500", "1000"]],
-    ["en-Arab", ["750 ƒŧ", "1’500 ƒŧ", "3’000 ƒŧ"], ["229", "457", "914"]],
+    [
+      "en-Arab",
+      [
+        `750 ${ARAB_FEET}`,
+        `1\u202F500 ${ARAB_FEET}`,
+        `3\u202F000 ${ARAB_FEET}`,
+      ],
+      ["229", "457", "914"],
+    ],
   ])(
     "offers distances from a trip in the units %s shows other distances in",
     async (language, labels, values) => {

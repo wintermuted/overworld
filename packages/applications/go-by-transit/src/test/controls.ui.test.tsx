@@ -25,6 +25,10 @@ const stop: StopLocation = {
   lng: -122.68,
 };
 
+// en-Arab writes each word right to left, between Arabic letter marks, and
+// groups digits with a narrow no-break space, as in "1 000 ƒŧ".
+const ARAB_FEET = "\u061C\u202Eƒŧ\u202C\u061C";
+
 function FeatureFlagState() {
   const { walkingEnabled } = useFeatureFlags();
   return <output data-walking-enabled={walkingEnabled} />;
@@ -106,14 +110,14 @@ describe("Wintermuted control integration", () => {
       "en-Arab",
       "1000",
       [
-        "250 ƒŧ",
-        "500 ƒŧ",
-        "750 ƒŧ",
-        "1’000 ƒŧ",
-        "1’500 ƒŧ",
-        "2’000 ƒŧ",
-        "2’500 ƒŧ",
-        "5’000 ƒŧ",
+        `250 ${ARAB_FEET}`,
+        `500 ${ARAB_FEET}`,
+        `750 ${ARAB_FEET}`,
+        `1\u202F000 ${ARAB_FEET}`,
+        `1\u202F500 ${ARAB_FEET}`,
+        `2\u202F000 ${ARAB_FEET}`,
+        `2\u202F500 ${ARAB_FEET}`,
+        `5\u202F000 ${ARAB_FEET}`,
       ],
       ["250", "500", "750", "1000", "1500", "2000", "2500", "5000"],
     ],

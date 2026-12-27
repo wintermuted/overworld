@@ -45,7 +45,8 @@ function LocationInfoPane({ arrivalData }: LocationInfoPaneProps) {
         </ListItem>
         <ListItem>
           <strong>{t("stops.stop.info.latLng")}</strong>{" "}
-          <span translate="no">
+          {/* Coordinates read left to right in every language. */}
+          <span translate="no" dir="ltr">
             {location.lat} / {location.lng}
           </span>
         </ListItem>

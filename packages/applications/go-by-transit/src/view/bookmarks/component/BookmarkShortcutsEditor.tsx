@@ -8,6 +8,7 @@ import {
 import React from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
+import { isolate } from "@overworld/i18n";
 import { useBookmarkShortcuts } from "@overworld/bookmarks/react";
 import {
   SHORTCUTS,
@@ -43,7 +44,7 @@ function optionText(
   id: string,
   name?: string,
 ) {
-  if (name) return t("bookmarks.shortcuts.option", { name, id });
+  if (name) return t("bookmarks.shortcuts.option", { name: isolate(name), id });
   return kind === "stop"
     ? t("bookmarks.shortcuts.unnamedStop", { id })
     : t("bookmarks.shortcuts.unnamedRoute", { id });

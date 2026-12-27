@@ -180,7 +180,7 @@ describe("router-free journey presentation", () => {
         "Board at",
       ),
     ).toBeInTheDocument();
-    expect(screen.getByText("Central (202)")).toBeInTheDocument();
+    expect(screen.getByText("\u2068Central\u2069 (202)")).toBeInTheDocument();
     expect(container.querySelector('[data-icon="bus"]')).toHaveStyle({
       color: "#123456",
     });

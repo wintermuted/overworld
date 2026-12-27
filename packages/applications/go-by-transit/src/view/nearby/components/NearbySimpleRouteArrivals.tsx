@@ -9,6 +9,7 @@ import {
 } from "react-router";
 import FontAwesome from "react-fontawesome";
 import { useTranslation } from "react-i18next";
+import { isolate } from "@overworld/i18n";
 import { getArrivals } from "../../../api/trimet/arrivals";
 import { Arrival } from "../../../api/trimet/interfaces/arrivals";
 import {
@@ -393,7 +394,7 @@ export default function NearbySimpleRouteArrivals({
                 translate="no"
               >
                 {t("nearbyStops.simpleRouteArrivals.stopOption", {
-                  name: item.desc,
+                  name: isolate(item.desc),
                   id: item.locid,
                 })}
               </option>

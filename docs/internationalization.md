@@ -201,12 +201,18 @@ and both pseudo-locales.
 accented letters, so a value formatted for the active language looks different
 from one hard-coded to `en-US`:
 
-| Value       | `en-US`       | `en-XA` and `en-Arab` |
-| ----------- | ------------- | --------------------- |
-| Date        | `12/20/2026`  | `20.12.2026`          |
-| Time of day | `3:05 PM PST` | `15:05 ƓḾŦ-8`         |
-| Number      | `1,234.5`     | `1’234.5`             |
-| Distance    | `850 ft`      | `850 ƒŧ`              |
+| Value       | `en-US`       | `en-XA`       | `en-Arab`     |
+| ----------- | ------------- | ------------- | ------------- |
+| Date        | `12/20/2026`  | `20.12.2026`  | `20.12.2026`  |
+| Time of day | `3:05 PM PST` | `15:05 ƓḾŦ-8` | `15:05 ƓḾŦ-8` |
+| Number      | `1,234.5`     | `1’234.5`     | `1 234.5`     |
+| Distance    | `850 ft`      | `850 ƒŧ`      | `850 ƒŧ`      |
+
+`en-Arab` also formats as a right-to-left language with Latin digits does, so a
+formatted value stays together in a right-to-left message: it writes each word,
+such as `ƒŧ`, right to left, groups digits with a narrow no-break space
+(U+202F), and puts left-to-right marks (U+200E) before a minus or plus sign and
+on both sides of `%`.
 
 The clock follows the language, so the pseudo-locales show a 24-hour clock
 until the reader picks one. Formatted times, dates, numbers and distances don't
@@ -245,12 +251,26 @@ mirrors on its own, because Unicode mirrors that character in right-to-left
 text.
 
 Data shown on its own, such as a TriMet route or direction name, goes in
-`UserText` even when it isn't cut off, or in a `<bdi>` in code that builds DOM
+`UserText` even when it isn't cut off, in an element with `dir="auto"`, such as
+the trip planner's route badges, or in a `<bdi>` in code that builds DOM
 itself, such as the map's vehicle details. Without its own direction, a name
 that starts with a number reorders in a right-to-left page: "15-Belmont/NW
 23rd" reads "Belmont/NW 23rd-15", because the hyphen takes the page's
-direction. `e2e/name-order.e2e.ts` checks the vehicle details and the Nearby
-directions header in English and both pseudo-locales.
+direction. Data that always reads left to right, such as a stop's coordinates,
+gets `dir="ltr"`. `e2e/name-order.e2e.ts` checks the vehicle details, the
+Nearby directions header, the trip planner's stop suggestions and the stop
+page's coordinates in English and both pseudo-locales.
+
+Isolate a value inside a message the same way: in a `<bdi>`, with
+`translate="no"` for data, including in a `<Trans>` message, or with `isolate()`
+from `@overworld/i18n`, which puts it between U+2068 and U+2069, in a string the
+browser draws as plain text, such as a native `<option>` or a select's label. A
+stop's name before its ID in brackets needs this: without it, a right-to-left
+message draws the ID before the name. `e2e/name-order.e2e.ts` checks this in the
+trip planner's stop suggestions and a chosen trip. A value in an `aria-label`,
+and one formatted with `Intl` for the active language, needs nothing. `en-Arab`
+lays out a value as an Arabic message would, so a value that isn't isolated
+moves there: a bare `#C084FC` reads `C084FC#`.
 
 ## Error codes
 
@@ -318,11 +338,16 @@ both out. Storybook's preview (`.storybook/i18n.ts`) always has them.
 - `en-XA`: every letter accented, about 40% longer, in brackets, such as
   `[Ƥŀȧƞ ȧ ŧřīƥ]`. It shows text that isn't from the catalog and layouts that
   break with longer text.
-- `en-Arab`: accented and right to left. It shows layouts that don't mirror.
+- `en-Arab`: accented, with each word written right to left between Arabic
+  letter marks (U+061C), so spaces, digits, punctuation and values lay out
+  around the words as they would in Arabic. It shows layouts that don't mirror
+  and values that aren't isolated.
 
-Both wrap each interpolated value in invisible isolates (U+2068 and U+2069),
-which tell the page check which text is a value, and keep a value's own
-direction inside a right-to-left message.
+Both mark each interpolated value with invisible tag characters, U+E007B before
+it and U+E007D after it, which tell the page check which text is a value. They
+don't change how the value lays out, so it moves as it would in a real catalog.
+`normalizePlaceSearch` in `@overworld/places` removes them, with the other
+formatting characters, before matching what the reader types.
 
 Open any page in development with `?lng=en-XA` or `?lng=en-Arab` to look at it.
 

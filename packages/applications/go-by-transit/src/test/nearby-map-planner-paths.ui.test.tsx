@@ -171,8 +171,12 @@ describe("Nearby planner paths, selection and vehicle following", () => {
     const steps = journey.querySelectorAll("ol > li");
     expect(steps[0].textContent).toContain("Start walking");
     expect(steps[0].textContent).toContain("Time unavailable");
-    expect(steps[1].textContent).toContain("Board atStop 101 (101)11:58 PM");
-    expect(steps[1].textContent).toContain("Get off atStop 202 (202)12:11 AM");
+    expect(steps[1].textContent).toContain(
+      "Board at\u2068Stop 101\u2069 (101)11:58 PM",
+    );
+    expect(steps[1].textContent).toContain(
+      "Get off at\u2068Stop 202\u2069 (202)12:11 AM",
+    );
     expect(steps[1].textContent).toContain("Direction: Eastbound");
     expect(fixture.container.querySelector(".transit-nearby-map-canvas")).toBe(
       canvas,
@@ -329,8 +333,8 @@ describe("Nearby planner paths, selection and vehicle following", () => {
     const [start, end] = busLeg.querySelectorAll(
       ".transit-planner-leg-stops .transit-planner-endpoint",
     );
-    expect(start.textContent).toContain("Stop 101 (101)");
-    expect(end.textContent).toContain("Stop 202 (202)");
+    expect(start.textContent).toContain("\u2068Stop 101\u2069 (101)");
+    expect(end.textContent).toContain("\u2068Stop 202\u2069 (202)");
     expect(
       start.querySelector(
         '.transit-planner-endpoint-marker--from[aria-hidden="true"]',

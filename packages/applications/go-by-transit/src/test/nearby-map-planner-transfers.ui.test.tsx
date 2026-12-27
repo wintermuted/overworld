@@ -128,8 +128,12 @@ describe("Nearby planner transfers, walking estimates and exit", () => {
       '[aria-label="Journey steps"] li',
     );
     expect(transferSteps).toHaveLength(3);
-    expect(transferSteps[1].textContent).toContain("Get off atStop 202 (202)");
-    expect(transferSteps[2].textContent).toContain("Board atStop 202 (202)");
+    expect(transferSteps[1].textContent).toContain(
+      "Get off at\u2068Stop 202\u2069 (202)",
+    );
+    expect(transferSteps[2].textContent).toContain(
+      "Board at\u2068Stop 202\u2069 (202)",
+    );
     act(() => button("Back to planning").click());
     const transferMarker: HTMLButtonElement =
       Marker.mock.calls.slice(-2)[0][0].element;

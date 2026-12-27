@@ -7,7 +7,7 @@ import {
 import { Badge } from "@wintermuted/ui-react";
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useFormatters } from "@overworld/i18n";
+import { isolate, useFormatters } from "@overworld/i18n";
 import {
   searchStopCatalog,
   type StopCatalogStop,
@@ -239,9 +239,13 @@ export default function PlannerStopSelect({
   }, [stops, quadrants, query, savedStops, commonPlacesById, t]);
   function stopLabel(stop: StopCatalogStop) {
     const saved = savedLabels.get(stop.locid);
-    const name = commonPlacesById.get(stop.locid)?.label ?? stop.desc;
+    const name = isolate(commonPlacesById.get(stop.locid)?.label ?? stop.desc);
     return saved
-      ? t("transit.stopSelect.savedStop", { saved, name, id: stop.locid })
+      ? t("transit.stopSelect.savedStop", {
+          saved: isolate(saved),
+          name,
+          id: stop.locid,
+        })
       : t("transit.stopSelect.stop", { name, id: stop.locid });
   }
 
@@ -284,6 +288,9 @@ export default function PlannerStopSelect({
                   key={routeId}
                   className="transit-planner-stop-route"
                   translate="no"
+                  // Isolated, so "15-Belmont/NW 23rd" keeps its order in a
+                  // right-to-left language.
+                  dir="auto"
                   style={
                     color
                       ? {
