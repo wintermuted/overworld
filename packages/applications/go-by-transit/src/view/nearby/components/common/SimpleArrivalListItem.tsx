@@ -13,8 +13,6 @@ import "./SimpleArrivalListItem.scss";
 
 /** Props for {@link SimpleArrivalListItem}. */
 interface ArrivalListItemParams {
-  /** An identifier for the item. Not used. */
-  id: any;
   /** The arrival to show. */
   arrival: Arrival;
   /** The route of the arrival. Its first direction is shown. */
@@ -29,7 +27,6 @@ interface ArrivalListItemParams {
  * `route` or `stop` is missing.
  */
 function SimpleArrivalListItem({
-  id,
   arrival,
   route,
   stop,

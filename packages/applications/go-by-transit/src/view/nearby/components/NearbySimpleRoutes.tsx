@@ -33,15 +33,11 @@ interface Props {
   nearbyStops: StopData;
   /** The user's location, as `[longitude, latitude]`. */
   currentLocation: number[];
-  /** The search radius. Not used by this component. */
-  radiusSize: number;
   /**
    * Called each time arrivals start loading for a new set of nearby stops, so
    * the map can show the nearby stops again.
    */
   handleSimpleRoutesOpened: () => void;
-  /** Called when the search radius changes. Not used by this component. */
-  handleRadiusSelectionChange: (e: any) => void;
   /** The number of nearby routes, shown in the sub-navigation. */
   routeCount: number;
   /** The number of nearby stops, shown in the sub-navigation. */
@@ -92,8 +88,6 @@ interface FilterOption {
 export default function NearbySimpleRoutes({
   nearbyStops,
   currentLocation,
-  radiusSize,
-  handleRadiusSelectionChange,
   handleSimpleRoutesOpened,
   routeCount,
   stopCount,

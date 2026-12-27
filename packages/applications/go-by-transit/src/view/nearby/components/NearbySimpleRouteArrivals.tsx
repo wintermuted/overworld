@@ -410,7 +410,6 @@ export default function NearbySimpleRouteArrivals({
         ) : (
           <>
             <RouteStopInfo
-              shortSign={route.directionName}
               stopLocation={stopLocation}
               routeId={Number(id)}
               direction={Number(direction)}

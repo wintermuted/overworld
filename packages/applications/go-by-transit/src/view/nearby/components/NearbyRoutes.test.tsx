@@ -64,8 +64,6 @@ describe("NearbyRoutes", () => {
         <MemoryRouter>
           <NearbyRoutes
             nearbyRoutes={{ "54": [route] }}
-            radiusSize={1000}
-            handleRadiusSelectionChange={vi.fn()}
             routeCount={1}
             stopCount={2}
           />
@@ -90,8 +88,6 @@ describe("NearbyRoutes", () => {
         <MemoryRouter>
           <NearbyRoutes
             nearbyRoutes={{ "54": [route] }}
-            radiusSize={1000}
-            handleRadiusSelectionChange={vi.fn()}
             routeCount={1}
             stopCount={2}
           />
@@ -133,13 +129,7 @@ describe("NearbyRoutes", () => {
     await act(async () =>
       root.render(
         <MemoryRouter>
-          <NearbyRoutes
-            nearbyRoutes={{}}
-            radiusSize={1000}
-            handleRadiusSelectionChange={vi.fn()}
-            routeCount={0}
-            stopCount={0}
-          />
+          <NearbyRoutes nearbyRoutes={{}} routeCount={0} stopCount={0} />
         </MemoryRouter>,
       ),
     );

@@ -7,8 +7,6 @@ import { StopLocation } from "../../../../api/trimet/interfaces/types";
 
 /** Props for {@link RouteStopInfo}. */
 interface StopInfoParams {
-  /** The route's short destination sign. Not used. */
-  shortSign: string;
   /** The stop the route departs from. */
   stopLocation: StopLocation;
   /** The route number. */

@@ -43,8 +43,6 @@ export interface NearbyViewComponentOutletContextProps {
   nearbyStops: StopData;
   /** The selected search radius, in feet. */
   radiusSize: number;
-  /** Called when the user picks a different search radius. */
-  handleRadiusSelectionChange: (e: any) => void;
   /** Creates the nearby map. */
   initializeMap: () => void;
   /**
@@ -178,7 +176,6 @@ export function NearbyStopsComponent() {
     nearbyRoutes,
     nearbyStops,
     radiusSize,
-    handleRadiusSelectionChange,
     handleNearbyStopHighlighted,
     walkingEnabled,
   } = useOutletContext<NearbyViewComponentOutletContextProps>();
@@ -195,7 +192,6 @@ export function NearbyStopsComponent() {
         nearbyStops={nearbyStops}
         stopCount={stopCount}
         routeCount={routeCount}
-        handleRadiusSelectionChange={handleRadiusSelectionChange}
         onStopHighlightChanged={handleNearbyStopHighlighted}
         walkingEnabled={walkingEnabled}
       />
@@ -209,8 +205,6 @@ export function NearbySimpleRoutesComp() {
     nearbyRoutes,
     nearbyStops,
     currentLocation,
-    radiusSize,
-    handleRadiusSelectionChange,
     handleSimpleRoutesOpened,
     handleNearbyStopHighlighted,
     handleRouteInfoChanged,
@@ -226,8 +220,6 @@ export function NearbySimpleRoutesComp() {
       <NearbySimpleRoutes
         nearbyStops={nearbyStops}
         currentLocation={currentLocation}
-        radiusSize={radiusSize}
-        handleRadiusSelectionChange={handleRadiusSelectionChange}
         handleSimpleRoutesOpened={handleSimpleRoutesOpened}
         onStopHighlightChanged={handleNearbyStopHighlighted}
         onRouteInfoChanged={handleRouteInfoChanged}
@@ -289,24 +281,17 @@ export function NearbyDirectionsComp({
 
 /** Shows the routes that serve the stops near the search location. */
 export function NearbyRoutesComponent() {
-  const {
-    currentLocation,
-    nearbyRoutes,
-    nearbyStops,
-    radiusSize,
-    handleRadiusSelectionChange,
-  } = useOutletContext<NearbyViewComponentOutletContextProps>();
+  const { nearbyRoutes, nearbyStops } =
+    useOutletContext<NearbyViewComponentOutletContextProps>();
 
   const stopCount = nearbyStops?.location?.length;
   const routeCount = size(nearbyRoutes);
 
   return (
     <NearbyRoutes
-      radiusSize={radiusSize}
       nearbyRoutes={nearbyRoutes}
       stopCount={stopCount}
       routeCount={routeCount}
-      handleRadiusSelectionChange={handleRadiusSelectionChange}
     />
   );
 }

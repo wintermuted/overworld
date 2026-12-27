@@ -13,7 +13,8 @@ import { getArrivals } from "../../../api/trimet/arrivals";
 import { Alert, AlertsData } from "../../../api/trimet/interfaces/alertsData";
 import { ArrivalData } from "../../../api/trimet/interfaces/arrivals";
 import { StopLocation } from "../../../api/trimet/interfaces/types";
-import Map, { LatLngCoords } from "../../../component/map/Map";
+import Map from "../../../component/map/Map";
+import type { LngLatCoords } from "../../nearby/util/mapbox/mapboxUtils";
 import { AlertsCard } from "../../lineDetail/component/AlertsCard";
 import Loading from "../../loading/Loading";
 import StopLocationArrivals from "./StopLocationArrivals";
@@ -45,8 +46,8 @@ interface Props {
 
 /** Props for {@link MapCard}. */
 interface MapCardParams {
-  /** The location to show, as `[longitude, latitude]`. */
-  coordinates: number[];
+  /** The location to show. */
+  coordinates: LngLatCoords;
 }
 
 /** The arrivals loaded for a stop, and the state of the request. */
@@ -198,7 +199,7 @@ export default function StopLocationView(props: Props) {
     uniq(arrivalData.arrival.map((arrival) => arrival.route)),
   );
 
-  const coordinates: LatLngCoords = [location.lng, location.lat];
+  const coordinates: LngLatCoords = [location.lng, location.lat];
   return (
     <div className="transit-container">
       {/*<br />*/}

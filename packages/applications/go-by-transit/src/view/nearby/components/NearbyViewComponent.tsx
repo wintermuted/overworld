@@ -305,7 +305,6 @@ export default function NearbyViewComponent() {
     nearbyRoutes,
     nearbyStops,
     radiusSize,
-    handleRadiusSelectionChange,
     initializeMap: initializeMapboxMap,
     handleStopOpened,
     handleDirectionsSelection,

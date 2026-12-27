@@ -23,7 +23,7 @@ import Loading from "../../loading/Loading";
 import { SERVICE_BRANDS } from "../serviceBrands";
 
 const WES = 203;
-const AREIAL_TRAM = 208;
+const AERIAL_TRAM = 208;
 const STREET_CAR_ONE = 193;
 const STREET_CAR_TWO = 194;
 const STREET_CAR_THREE = 195;
@@ -63,7 +63,7 @@ export function getLineService(routeId: number): LineService | undefined {
   if (routeId === WES) {
     return "wes";
   }
-  if (routeId === AREIAL_TRAM) {
+  if (routeId === AERIAL_TRAM) {
     return undefined;
   }
   return "bus";
@@ -83,7 +83,7 @@ export function getMaxLines(routes: RouteDataDictionary): TrimetRoute[] {
     return (
       route.type === ROUTE_TYPE.RAIL &&
       !includes(
-        [WES, AREIAL_TRAM, STREET_CAR_ONE, STREET_CAR_TWO, STREET_CAR_THREE],
+        [WES, AERIAL_TRAM, STREET_CAR_ONE, STREET_CAR_TWO, STREET_CAR_THREE],
         route.id,
       )
     );

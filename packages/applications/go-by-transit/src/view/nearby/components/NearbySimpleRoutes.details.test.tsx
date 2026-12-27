@@ -73,9 +73,7 @@ describe("NearbySimpleRoutes route details", () => {
           <NearbySimpleRoutes
             nearbyStops={nearbyStops}
             currentLocation={[0, 0]}
-            radiusSize={1000}
             handleSimpleRoutesOpened={vi.fn()}
-            handleRadiusSelectionChange={vi.fn()}
             routeCount={1}
             stopCount={2}
             onRouteInfoChanged={showMap}
@@ -158,9 +156,7 @@ describe("NearbySimpleRoutes route details", () => {
           <NearbySimpleRoutes
             nearbyStops={{ location: [], queryTime: "" }}
             currentLocation={[0, 0]}
-            radiusSize={1000}
             handleSimpleRoutesOpened={vi.fn()}
-            handleRadiusSelectionChange={vi.fn()}
             routeCount={0}
             stopCount={0}
             onRouteInfoChanged={showMap}
@@ -219,9 +215,7 @@ describe("NearbySimpleRoutes route details", () => {
           <NearbySimpleRoutes
             nearbyStops={{ location: [], queryTime: "" }}
             currentLocation={[0, 0]}
-            radiusSize={1000}
             handleSimpleRoutesOpened={vi.fn()}
-            handleRadiusSelectionChange={vi.fn()}
             routeCount={0}
             stopCount={0}
             onRouteInfoChanged={showMap}
@@ -299,9 +293,7 @@ describe("NearbySimpleRoutes route details", () => {
           <NearbySimpleRoutes
             nearbyStops={nearbyStops}
             currentLocation={[0, 0]}
-            radiusSize={1000}
             handleSimpleRoutesOpened={vi.fn()}
-            handleRadiusSelectionChange={vi.fn()}
             routeCount={1}
             stopCount={2}
             onRouteInfoStopHighlighted={highlight}
@@ -382,9 +374,7 @@ describe("NearbySimpleRoutes route details", () => {
           <NearbySimpleRoutes
             nearbyStops={nearbyStops}
             currentLocation={[0, 0]}
-            radiusSize={1000}
             handleSimpleRoutesOpened={vi.fn()}
-            handleRadiusSelectionChange={vi.fn()}
             routeCount={1}
             stopCount={2}
           />
@@ -434,9 +424,7 @@ describe("NearbySimpleRoutes route details", () => {
           <NearbySimpleRoutes
             nearbyStops={nearbyStops}
             currentLocation={[0, 0]}
-            radiusSize={1000}
             handleSimpleRoutesOpened={vi.fn()}
-            handleRadiusSelectionChange={vi.fn()}
             routeCount={1}
             stopCount={2}
           />

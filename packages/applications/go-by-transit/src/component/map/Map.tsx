@@ -1,21 +1,18 @@
 import mapboxgl from "mapbox-gl";
 import React, { Component } from "react";
 import { setCurrentLocationMarker } from "../../view/nearby/util/currentLocationMarker.util";
-import { mountMapCenteredOnLocation } from "../../view/nearby/util/mapbox/mapboxUtils";
+import {
+  LngLatCoords,
+  mountMapCenteredOnLocation,
+} from "../../view/nearby/util/mapbox/mapboxUtils";
 
 mapboxgl.accessToken =
   "pk.eyJ1IjoiamFtZXNvbm55ZWhvbHQiLCJhIjoiY2p3NWoyamV0MTk1dDQ0cGNmdGZkenViMiJ9.TqDD3r62vlPzVgPnYjocsg";
 
-/**
- * A map position as `[longitude, latitude]`, despite the name, in the order
- * Mapbox uses.
- */
-export type LatLngCoords = number[];
-
 /** Props for {@link Map}. */
 interface Props {
   /** The position to center the map on and mark as the current location. */
-  currentLocation: LatLngCoords;
+  currentLocation: LngLatCoords;
 }
 
 /** Shows a Mapbox map centered on a location, with a marker on it. */
@@ -60,7 +57,7 @@ class Map extends Component<Props> {
     );
   }
 
-  private initializeMap(currentLocation: LatLngCoords) {
+  private initializeMap(currentLocation: LngLatCoords) {
     this.map = mountMapCenteredOnLocation(this.mapContainer, currentLocation);
     this.map.on("load", () => {
       setCurrentLocationMarker(this.map, currentLocation);

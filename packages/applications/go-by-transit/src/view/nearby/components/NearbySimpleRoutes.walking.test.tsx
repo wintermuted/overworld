@@ -65,9 +65,7 @@ describe("NearbySimpleRoutes walking distances", () => {
         <NearbySimpleRoutes
           nearbyStops={candidates}
           currentLocation={[0, 0]}
-          radiusSize={1000}
           handleSimpleRoutesOpened={vi.fn()}
-          handleRadiusSelectionChange={vi.fn()}
           routeCount={2}
           stopCount={3}
           walkingEnabled={enabled}
@@ -145,9 +143,7 @@ describe("NearbySimpleRoutes walking distances", () => {
           <NearbySimpleRoutes
             nearbyStops={nearbyStops}
             currentLocation={[0, 0]}
-            radiusSize={1000}
             handleSimpleRoutesOpened={vi.fn()}
-            handleRadiusSelectionChange={vi.fn()}
             routeCount={1}
             stopCount={2}
             walkingEnabled

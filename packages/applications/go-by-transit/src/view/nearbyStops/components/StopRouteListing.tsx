@@ -9,9 +9,7 @@ import "./StopRouteListing.scss";
 /** Returns an indicator for each route. */
 function getSimpleRouteList(routes: TrimetRoute[]) {
   return map(routes, (route: TrimetRoute) => {
-    return (
-      <RouteIndicator key={route.route} routeId={route.route} route={route} />
-    );
+    return <RouteIndicator key={route.route} routeId={route.route} />;
   });
 }
 
@@ -25,7 +23,7 @@ function getDetailedRouteList(routes: TrimetRoute[]) {
 
     return (
       <li key={route.route} className="route-detail-list-item">
-        <RouteIndicator routeId={route.route} route={route} />
+        <RouteIndicator routeId={route.route} />
         <span className="route-description">
           <Trans
             i18nKey="nearbyStops.stop.routeDescription"
