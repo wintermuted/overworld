@@ -36,7 +36,7 @@
     min-height: 100dvh;
   }
 
-  /* ui-theme 1.0.3's .wm-docs-topbar is sticky at every height
+  /* ui-theme 2.3.0's .wm-docs-topbar is sticky at every height
      (wintermuted/wintermuted-ui#216). Relative positioning keeps its z-index,
      so the header's menus still open over the page. */
   .transit-app-shell > .transit-app-header {
@@ -222,7 +222,7 @@
 }
 
 /*
- * ui-theme 1.0.3 styles tab focus only inside .wm-tabs, and .wm-tab-bar hides
+ * ui-theme 2.3.0 styles tab focus only inside .wm-tabs, and .wm-tab-bar hides
  * its overflow, so it clipped the focus outline of the tabs here to a sliver
  * (WCAG 2.4.7). Draw the outline inside the tab, as
  * wintermuted/wintermuted-ui#242 does. #242's own .wm-tab-btn rule would lose
@@ -235,7 +235,7 @@
 }
 
 /*
- * ui-theme 1.0.3 shows the selected tab by hue alone (WCAG 1.4.1). Add an
+ * ui-theme 2.3.0 shows the selected tab by hue alone (WCAG 1.4.1). Add an
  * accent bar along its bottom edge, as wintermuted/wintermuted-ui#252 does.
  * The focus outline above covers the bar, so focus thickens it, to keep the
  * bottom edge changing too. Remove both rules once overworld uses a ui-theme
@@ -251,7 +251,7 @@
 }
 
 /*
- * ui-theme 1.0.3's --wm-color-border-strong, the border of text fields,
+ * ui-theme 2.3.0's --wm-color-border-strong, the border of text fields,
  * selects and MultiSelect's control, is #d8d8d8 in light and #3a3a3a in dark:
  * 1.43:1 to 1.62:1 against the page, under the 3:1 a field's edge needs
  * (WCAG 1.4.11). These are the values wintermuted/wintermuted-ui#188 gives it.
@@ -263,21 +263,6 @@
 
 :root[data-theme="dark"] {
   --wm-color-border-strong: #6c6c6c;
-}
-
-/*
- * ui-theme 1.0.3 lightens a hovered primary button towards white, so in dark
- * its light text drops to 2.08:1 (WCAG 1.4.3). Mix towards the page instead,
- * as wintermuted/wintermuted-ui#87 does; ui-theme 2.3.0 and later have it.
- * Remove this once overworld uses one of those releases.
- */
-.btn-primary:hover,
-.wm-btn-primary:hover {
-  background: color-mix(
-    in srgb,
-    var(--wm-color-accent-soft) 68%,
-    var(--wm-color-bg)
-  );
 }
 
 .transit-breadcrumbs {

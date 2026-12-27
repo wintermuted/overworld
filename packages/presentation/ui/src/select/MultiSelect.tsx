@@ -1,7 +1,7 @@
 import {
   MultiSelect as BaseMultiSelect,
   type MultiSelectProps,
-} from "@wintermuted/ui-react/select";
+} from "@wintermuted/ui-react-select";
 import React, { useMemo, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -196,12 +196,12 @@ function withoutEmptyListbox<
 
 /**
  * Lets the user search for and pick one or more options. It's
- * `@wintermuted/ui-react`'s `MultiSelect` with its placeholder, menu notices,
+ * `@wintermuted/ui-react-select`'s `MultiSelect` with its placeholder, menu notices,
  * remove buttons and screen reader announcements taken from the catalog, and
  * with group headings and notices that meet contrast. Props passed in replace
  * them, and `styles` passed in apply on top. A menu that shows only its
  * "No options" or loading notice isn't a list box, even with a custom
- * `components.MenuList`. Use it instead of the `@wintermuted/ui-react` one, so
+ * `components.MenuList`. Use it instead of the `@wintermuted/ui-react-select` one, so
  * react-select's English text never reaches the page.
  */
 export function MultiSelect<

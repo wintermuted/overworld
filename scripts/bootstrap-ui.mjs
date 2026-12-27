@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 export function releasePackages(lock) {
-  return ["ui-theme", "ui-react"].map((name) => {
+  return ["ui-theme", "ui-react", "ui-react-select"].map((name) => {
     const entry = lock.packages[`node_modules/@wintermuted/${name}`];
     if (!entry || !/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(entry.version)) {
       throw new Error(`Missing or invalid locked version for ${name}`);

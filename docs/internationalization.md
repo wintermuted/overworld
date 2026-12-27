@@ -138,7 +138,7 @@ The app uses [i18next](https://www.i18next.com/) with
    takes react-select's placeholder, "No options" and "Loading..." notices,
    remove buttons and screen reader announcements from the `ui` catalog's
    `select` group; pass your own to replace them. Lint stops imports of
-   `@wintermuted/ui-react/select`'s `MultiSelect`, which uses react-select's
+   `@wintermuted/ui-react-select`'s `MultiSelect`, which uses react-select's
    English. When an option mixes text and data, such as "Route 100 — MAX Blue
    Line", keep its `label` or `getOptionLabel` a plain `t()` string, which
    react-select filters on and reads to screen readers, and show it with
@@ -148,6 +148,10 @@ The app uses [i18next](https://www.i18next.com/) with
 10. Give every responsive `Table` an `aria-label` from the catalog. Without
     one, `@wintermuted/ui-react` names its scroll region "Scrollable table" in
     English, and the test setup fails any test that renders it.
+11. Use `Dialog` from `src/component/modal/Dialog` for dialogs. It passes
+    `@wintermuted/ui-react`'s `Dialog` a close button whose text and name come
+    from the catalog's `dialog` group. Lint stops imports of
+    `@wintermuted/ui-react`'s `Dialog`, which writes them in English.
 
 ## Times and distances
 
@@ -364,9 +368,6 @@ In `.scss` files, the Stylelint comment can also start with `//`.
 Current exceptions:
 
 - `src/test/**`: test fixtures render literal English, as tests do.
-- The page check allows `@wintermuted/ui-react`'s `Dialog` close text, "Close"
-  and "Close dialog", which can't be changed in 1.2.0
-  ([wintermuted/wintermuted-ui#166](https://github.com/wintermuted/wintermuted-ui/issues/166)).
 - The typed search check names react-select's live region
   (`#aria-selection, #aria-focused, #aria-results, #aria-guidance`) in the page
   helper's `liveRegions`. react-select renders the announcements `MultiSelect`
@@ -415,8 +416,8 @@ Current exceptions:
   results, selected map features and trip-planner results.
   `pseudo-locale.e2e.ts` opens a few of them: the place search results, the
   Nearby route filters, a search typed into a route filter, recent trips, a
-  bookmark section's routes and the Board at marker popup.
-  `sidewalk-popup.e2e.ts` hovers a sidewalk.
+  bookmark section's routes, the feature flags dialog and the Board at marker
+  popup. `sidewalk-popup.e2e.ts` hovers a sidewalk.
 - **The map canvas.** Labels drawn by Mapbox aren't checked.
 - **Real languages.** The pseudo-locales don't show real lengths, fonts, line
   breaking or plural rules.
@@ -426,13 +427,11 @@ Current exceptions:
   `de`. `Temporal`'s own `toLocaleString()` isn't covered.
 - **Transit and map data**, such as stop, route and agency names and alerts,
   and anything users type, aren't translated.
-- **wintermuted-ui's built-in English.** `@wintermuted/ui-react` 1.2.0's
-  `Dialog` close button always says "Close" with the label "Close dialog"
-  ([wintermuted/wintermuted-ui#166](https://github.com/wintermuted/wintermuted-ui/issues/166)).
-  A `closeLabel` prop is coming in a later wintermuted-ui release. A
-  responsive `Table` labels its scroll region "Scrollable table" unless it's
-  given an `aria-label`, so views pass their own, and the test setup
-  (`src/test/setupDOMTests.js`) fails any test that renders one without.
+- **wintermuted-ui's built-in English.** A responsive `Table` labels its
+  scroll region "Scrollable table" unless it's given an `aria-label`, so views
+  pass their own, and the test setup (`src/test/setupDOMTests.js`) fails any
+  test that renders one without. `Dialog`'s English close button is replaced
+  by the app's (rule 11).
 
 Before a public release, work through the manual checklist in the standard on
 the pages the release changes, in both pseudo-locales.

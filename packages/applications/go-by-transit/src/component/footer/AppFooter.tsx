@@ -1,8 +1,9 @@
-import { Dialog, useTheme } from "@wintermuted/ui-react";
+import { useTheme } from "@wintermuted/ui-react";
 import React, { useState } from "react";
 import FontAwesome from "react-fontawesome";
 import { Trans, useTranslation } from "react-i18next";
 import { useFeatureFlags } from "../feature-flags/FeatureFlags";
+import { Dialog } from "../modal/Dialog";
 
 /** The accessibility statement, an English document in the repository. */
 const ACCESSIBILITY_STATEMENT_URL =

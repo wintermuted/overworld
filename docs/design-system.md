@@ -20,8 +20,11 @@ with the preference saved under `wintermuted:theme`. Without an explicit saved
 choice, the app follows the system theme.
 
 Import shared controls from `@wintermuted/ui-react`. The bookmark section
-picker uses `MultiSelect` from `@wintermuted/ui-react/select`, with
-`react-select` retained as its peer dependency. Keep router links as children of
+picker and other searchable selects use `MultiSelect` from
+`@overworld/ui/select`, which wraps `@wintermuted/ui-react-select`'s, with
+`react-select` retained as its peer dependency. Dialogs use the app's `Dialog`
+(`src/component/modal/Dialog`), which gives `@wintermuted/ui-react`'s a close
+button from the catalog. Keep router links as children of
 shared navigation/list components rather than wrapping controls in link bridges.
 Bootstrap styles, components, and router adapters are no longer used.
 
@@ -103,26 +106,31 @@ surfaces and status colors. Transit route colors remain in
 `packages/applications/go-by-transit/src/styles/routes.scss`; map and transit data behavior remain separate from
 presentation changes.
 
-The app pins `@wintermuted/ui-react` to `1.2.0` and `@wintermuted/ui-theme`
-to `1.0.3`. The shared `@overworld/ui` library declares
-`@wintermuted/ui-react@^1.2.0` as a peer, the first release with these controls;
-the app supplies the styles. The UI React package's `^1.0.3` theme dependency
-shares that pin.
-Keep every CSS import on `ui-theme`; its legacy React/theme/select exports
-have been removed. React and `react-select` versions and component APIs stay unchanged.
+The app pins `@wintermuted/ui-react` and `@wintermuted/ui-theme` to `2.3.0`,
+and `@wintermuted/ui-react-select` to `0.4.0`. npm also has 2.4.0 and 0.5.0,
+the same code, but their tags and GitHub Release assets were never published
+([wintermuted/wintermuted-ui#153](https://github.com/wintermuted/wintermuted-ui/issues/153)),
+so `npm run install:tarballs` couldn't fetch them. The shared `@overworld/ui`
+library declares `@wintermuted/ui-react@^2.3.0` and
+`@wintermuted/ui-react-select@^0.4.0` as peers; the app supplies the styles.
+The React packages' `^2.3.0` theme dependency shares that pin.
+Keep every CSS import on `ui-theme`. `ui-react` 2 no longer exports `./select`;
+the searchable select is `@wintermuted/ui-react-select`. React and
+`react-select` versions stay unchanged.
 
-Both packages are published to npm and distributed as installable GitHub Release
-assets in `wintermuted/wintermuted-ui`. The single root `package-lock.json`
-retains npm URLs and SHA-512 integrity hashes so regular users can run `npm ci`
-without special setup. The React package's theme dependency shares the app's
-locked theme installation.
+All three packages are published to npm and distributed as installable GitHub
+Release assets in `wintermuted/wintermuted-ui`. The single root
+`package-lock.json` retains npm URLs and SHA-512 integrity hashes so regular
+users can run `npm ci` without special setup. The React packages' theme
+dependency shares the app's locked theme installation.
 
-The adopted [React release](https://github.com/wintermuted/wintermuted-ui/releases/tag/ui-react%401.2.0)
-and [theme release](https://github.com/wintermuted/wintermuted-ui/releases/tag/ui-theme%401.0.3)
-reference recovered producer commit `997722d86e3eadfaed00077484b3127dd1844840`.
-Their tarballs were checked against authoritative registry SHA-512 metadata
-before inspecting compiled exports, declarations, and CSS. Later producer
-changes are not necessarily part of these artifacts.
+The adopted [React release](https://github.com/wintermuted/wintermuted-ui/releases/tag/ui-react%402.3.0),
+[select release](https://github.com/wintermuted/wintermuted-ui/releases/tag/ui-react-select%400.4.0)
+and [theme release](https://github.com/wintermuted/wintermuted-ui/releases/tag/ui-theme%402.3.0)
+reference producer commit `f95cdc4ae3785430bb5d4d146a110a28480a9a71`.
+Their release assets were checked against the lockfile's registry SHA-512
+metadata before inspecting compiled exports, declarations, and CSS. Later
+producer changes are not necessarily part of these artifacts.
 
 Where GitHub Release dependencies are approved and the registry cannot serve
 the locked UI packages, run `npm run install:tarballs` before `npm ci`. The bootstrap

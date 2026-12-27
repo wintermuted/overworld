@@ -1,6 +1,6 @@
-import { Dialog } from "@wintermuted/ui-react";
 import React, { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { Dialog } from "./Dialog";
 
 /** Props for {@link Modal}. */
 interface ModalProps {

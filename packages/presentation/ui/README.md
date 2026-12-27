@@ -21,8 +21,9 @@ Minute-resolution badges truncate toward zero and use rounded hours from
 60 minutes onward. Missing/invalid times retain placeholders or `Time unavailable`;
 countdown helpers fall back to a valid schedule when no valid estimate exists.
 The indicators package their styles; the badge uses `@wintermuted/ui-react`.
-Hosts supply the `@wintermuted/ui-react@^1.2.0`, React, and `react-select` peers and
-load `@wintermuted/ui-theme@^1.0.3`'s `index.css` for shared styles, including
+Hosts supply the `@wintermuted/ui-react@^2.3.0`, `@wintermuted/ui-react-select@^0.4.0`,
+React, and `react-select` peers and
+load `@wintermuted/ui-theme@^2.3.0`'s `index.css` for shared styles, including
 `.wm-action-disclosure*` and `.wm-load-status*`.
 See the [design system guide](../../../docs/design-system.md)
 for shared UI conventions.
@@ -226,7 +227,7 @@ homepage adapter uses the shared catalog hook with its configured provider.
 
 The `@overworld/ui/select` entry exports `MultiSelect`, `MultiSelectProps` and
 `selectAriaLiveMessages`. `MultiSelect` takes the same props as
-`@wintermuted/ui-react/select`'s and fills in react-select's placeholder,
+`@wintermuted/ui-react-select`'s and fills in react-select's placeholder,
 "No options" and "Loading..." notices, remove-button labels and screen reader
 announcements from the `ui` catalog's `select` group. Props passed in replace
 them. It also draws group headings and notices in the muted text color, so they
@@ -236,7 +237,7 @@ shows only its "No options" or loading notice isn't given react-select's
 the input's `aria-controls` names. A custom `components.MenuList` gets the same
 treatment, as long as it renders react-select's `MenuList` or spreads its
 `innerProps`. This mirrors wintermuted/wintermuted-ui#198 until overworld uses a
-release with it.
+`@wintermuted/ui-react-select` release with it; 0.4.0 doesn't have it.
 `selectAriaLiveMessages(t, formatList)` returns just the announcements.
 Use it for every searchable select; lint stops imports of the wintermuted-ui
 one.

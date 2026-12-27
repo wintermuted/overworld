@@ -244,9 +244,10 @@ planner's From and To `MultiSelect` controls, is solid and at least 3:1
 against both the surface behind the field and the field's own fill.
 `primary-hover.spec.ts` hovers the map's Vehicles toggle and a followed
 vehicle's North-up button, both primary buttons, and checks that their label
-is at least 4.5:1 against their fill at rest and while hovered. Until a
-ui-theme release has wintermuted/wintermuted-ui#188 and #87, `App.css` sets
-the field border colour and the primary hover fill those changes give.
+is at least 4.5:1 against their fill at rest and while hovered. ui-theme 2.3.0
+gives the primary hover fill (wintermuted/wintermuted-ui#87). Until a ui-theme
+release has wintermuted/wintermuted-ui#188, `App.css` sets the field border
+colour that change gives.
 
 ### Short windows
 

@@ -7,7 +7,7 @@ const bytes = Buffer.from("reviewed package");
 const integrity = `sha512-${createHash("sha512").update(bytes).digest("base64")}`;
 const lock = {
   packages: Object.fromEntries(
-    ["ui-theme", "ui-react"].map((name) => [
+    ["ui-theme", "ui-react", "ui-react-select"].map((name) => [
       `node_modules/@wintermuted/${name}`,
       { version: "1.0.0", integrity },
     ]),
@@ -22,6 +22,10 @@ test("uses locked versions for separate release assets without changing the lock
     "https://github.com/wintermuted/wintermuted-ui/releases/download/ui-theme%401.0.0/wintermuted-ui-theme-1.0.0.tgz",
   );
   assert.equal(packages[1].filename, "wintermuted-ui-react-1.0.0.tgz");
+  assert.equal(
+    packages[2].url,
+    "https://github.com/wintermuted/wintermuted-ui/releases/download/ui-react-select%401.0.0/wintermuted-ui-react-select-1.0.0.tgz",
+  );
   assert.equal(JSON.stringify(lock), before);
 });
 
