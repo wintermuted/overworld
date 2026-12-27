@@ -8,7 +8,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import FontAwesome from "react-fontawesome";
-import { useFormatters } from "@overworld/i18n";
+import { isolate, useFormatters } from "@overworld/i18n";
 import { UserText } from "@overworld/ui";
 import type { TFunction } from "i18next";
 import { Trans, useTranslation } from "react-i18next";
@@ -270,7 +270,9 @@ export default function SimpleRouteGroups({
             aria-label={tApp("nearbyStops.routes.viewDetails", {
               id: route.route,
             })}
-            title={tApp("nearbyStops.routes.details", { id: route.route })}
+            title={tApp("nearbyStops.routes.details", {
+              id: isolate(route.route),
+            })}
             onClick={(event) => {
               infoButton.current = event.currentTarget;
               clearHighlight();

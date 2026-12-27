@@ -15,9 +15,9 @@ wintermuted/corpo). See [docs/internationalization.md](../../../docs/internation
   title translated.
 - `useFormatters()` and `createFormatters(language)` format numbers, dates,
   relative times and lists with `Intl` in the active language.
-- `isolate(text)` puts a value between U+2068 and U+2069, so it keeps its own
+- `isolate(value)` puts a value between U+2068 and U+2069, so it keeps its own
   direction in a message shown as plain text, such as a stop's name before its
-  ID in a native `<option>`.
+  ID in a native `<option>` or the page title.
 - `Translation<T>` types another language's catalog from the English one.
 - `addPseudoLocales(resources)` adds the `en-XA` and `en-Arab` pseudo-locales,
   and `installPseudoFormats()` makes `Intl` and `toLocaleString()` format them

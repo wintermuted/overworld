@@ -5,6 +5,7 @@ import React, {
   useState,
   type ReactNode,
 } from "react";
+import { isolate } from "@overworld/i18n";
 import { UserText } from "@overworld/ui";
 import { Trans, useTranslation } from "react-i18next";
 
@@ -97,17 +98,26 @@ interface PageTitleProps {
 
 /**
  * Titles the document with the page's name and then the app's, in the active
- * language, and again whenever either changes. Shows the page's name as its
- * only level-one heading, which only screen readers announce, so every page
- * has one main heading however its visible headings start.
+ * language, and again whenever either changes. Isolates each value in the
+ * title, such as a stop's name and ID, because the browser draws the title as
+ * plain text. Shows the page's name as its only level-one heading, which only
+ * screen readers announce, so every page has one main heading however its
+ * visible headings start.
  */
 export function PageTitle({ page, id, brand }: PageTitleProps) {
   const { t } = useTranslation();
   const name = useContext(PageNameContext);
+  const isolated = {
+    id: id === undefined ? undefined : isolate(id),
+    brand: brand === undefined ? undefined : isolate(brand),
+  };
   let pageName: string;
   let heading: ReactNode;
   if (page === "stop" && name) {
-    pageName = t("pageTitle.pages.namedStop", { name, id });
+    pageName = t("pageTitle.pages.namedStop", {
+      name: isolate(name),
+      id: isolated.id,
+    });
     heading = (
       <Trans
         t={t}
@@ -117,10 +127,10 @@ export function PageTitle({ page, id, brand }: PageTitleProps) {
       />
     );
   } else if (NAMED_PAGES.has(page) && name) {
-    pageName = name;
+    pageName = isolate(name);
     heading = <UserText>{name}</UserText>;
   } else if (page === "maxLines" || page === "wes") {
-    pageName = t(`pageTitle.pages.${page}`, { brand });
+    pageName = t(`pageTitle.pages.${page}`, { brand: isolated.brand });
     heading = (
       <Trans
         t={t}
@@ -130,8 +140,8 @@ export function PageTitle({ page, id, brand }: PageTitleProps) {
       />
     );
   } else {
-    pageName = t(`pageTitle.pages.${page}`, { id, brand });
-    heading = pageName;
+    pageName = t(`pageTitle.pages.${page}`, isolated);
+    heading = t(`pageTitle.pages.${page}`, { id, brand });
   }
   const title = t("pageTitle.format", { page: pageName });
 

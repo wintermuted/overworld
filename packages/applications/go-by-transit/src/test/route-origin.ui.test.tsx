@@ -159,6 +159,7 @@ describe("route origin selection", () => {
     const info = container.querySelector<HTMLAnchorElement>(
       '[aria-label="View Route 54 details"]',
     );
+    expect(info.title).toBe("Route \u206854\u2069 details");
     expect(info.getAttribute("href")).toBe(
       "/nearby/simple-routes/54?stop=102&direction=1&extra=keep&route=54#stop",
     );
