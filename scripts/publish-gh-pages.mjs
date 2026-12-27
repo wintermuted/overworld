@@ -1,22 +1,34 @@
 // Publishes files to the gh-pages branch and retries when another workflow pushed first.
 //
-// PR previews, preview cleanup and the production deploy all push to gh-pages. A shared
-// concurrency group would serialise them, but GitHub keeps only one pending run per group and
-// cancels the rest, so concurrent PRs would still miss their preview. Instead, each push that
-// is rejected fetches the new gh-pages tip, applies the same change again and retries. The
-// change is idempotent and each caller writes its own paths, so the retries never conflict.
+// PR previews, preview cleanup and the production deploy all push to gh-pages. A concurrency
+// group shared by all of them would serialise them, but GitHub keeps only one pending run per
+// group and cancels the rest, so concurrent PRs would still miss their preview. Instead, each
+// push that is rejected fetches the new gh-pages tip, applies the same change again and retries.
+// The change is idempotent and each caller writes its own paths, so the retries never conflict.
+// A PR's own preview and cleanup do share a per-PR group, so its cleanup runs last (#1210).
 //
 // Usage:
 //   node scripts/publish-gh-pages.mjs --source build --target pr-12 --message "..."
-//   node scripts/publish-gh-pages.mjs --remove --target pr-12 --message "..."
-//   node scripts/publish-gh-pages.mjs --source build --target . --message "..."
+//   node scripts/publish-gh-pages.mjs --remove --target pr-12 --prune-closed-previews --message "..."
+//   node scripts/publish-gh-pages.mjs --source build --target . --prune-closed-previews --message "..."
 //
-// A subdirectory target is replaced. The root target (".") copies files over the branch and
-// keeps everything else, including the PR previews. The remote is GH_PAGES_REMOTE, or the
-// current GitHub repository authenticated with GITHUB_TOKEN.
+// A subdirectory target is replaced. The root target (".") replaces the site and keeps only the
+// PR previews, the `pr-<number>` directories, so files an earlier build left behind don't stay
+// published. --prune-closed-previews also removes each preview whose pull request GitHub says is
+// closed, so a preview whose cleanup didn't run goes at the next cleanup or deploy; a preview
+// whose state can't be read is kept. The remote is GH_PAGES_REMOTE, or the current GitHub
+// repository authenticated with GITHUB_TOKEN. Pull requests are read from GITHUB_API_URL's
+// GITHUB_REPOSITORY.
 
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, rmSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  lstatSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
@@ -26,6 +38,7 @@ const { values } = parseArgs({
     source: { type: "string" },
     target: { type: "string" },
     remove: { type: "boolean", default: false },
+    "prune-closed-previews": { type: "boolean", default: false },
     message: { type: "string" },
     branch: { type: "string", default: "gh-pages" },
     attempts: { type: "string", default: "10" },
@@ -38,6 +51,7 @@ function fail(message) {
 }
 
 const { target, message, branch } = values;
+const prune = values["prune-closed-previews"];
 const attempts = Number(values.attempts);
 if (!target || !message) fail("--target and --message are required");
 if (values.remove === Boolean(values.source))
@@ -48,6 +62,8 @@ if (path.isAbsolute(target) || target.split(/[\\/]/).includes(".."))
   fail("--target must stay inside the branch");
 if (!Number.isInteger(attempts) || attempts < 1)
   fail("--attempts must be a positive integer");
+if (prune && !process.env.GITHUB_REPOSITORY)
+  fail("--prune-closed-previews needs GITHUB_REPOSITORY");
 
 const source = values.source && path.resolve(values.source);
 if (source && !existsSync(source)) fail(`${values.source} does not exist`);
@@ -67,6 +83,11 @@ if (!remote) {
   remote = url.href;
 }
 
+/** A PR preview's directory name, which holds the pull request's number. */
+const PREVIEW = /^pr-(\d+)$/;
+/** GitHub's limit for a published Pages site, 1 GB. */
+const PAGES_LIMIT = 1024 ** 3;
+
 const work = mkdtempSync(path.join(tmpdir(), "gh-pages-"));
 
 function git(args, { check = true } = {}) {
@@ -78,14 +99,95 @@ function git(args, { check = true } = {}) {
   return result;
 }
 
-function applyChange() {
-  if (target === ".") {
-    cpSync(source, work, { recursive: true, force: true });
-    return;
+/** Returns the names of the PR preview directories at the branch's root. */
+function previews() {
+  return readdirSync(work).filter(
+    (name) =>
+      PREVIEW.test(name) && lstatSync(path.join(work, name)).isDirectory(),
+  );
+}
+
+const states = new Map();
+
+/**
+ * Returns a pull request's state, `"open"` or `"closed"`, from GitHub. Returns `undefined`
+ * when GitHub doesn't answer, so the caller keeps the preview. Asks once per number.
+ */
+async function pullState(number) {
+  if (!states.has(number)) {
+    const {
+      GITHUB_API_URL = "https://api.github.com",
+      GITHUB_REPOSITORY,
+      GITHUB_TOKEN,
+    } = process.env;
+    let state;
+    try {
+      const response = await fetch(
+        `${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/pulls/${number}`,
+        {
+          headers: {
+            accept: "application/vnd.github+json",
+            ...(GITHUB_TOKEN && { authorization: `Bearer ${GITHUB_TOKEN}` }),
+          },
+        },
+      );
+      if (response.ok) ({ state } = await response.json());
+      else
+        console.log(
+          `Keeping pr-${number}: GitHub answered ${response.status}.`,
+        );
+    } catch (error) {
+      console.log(`Keeping pr-${number}: ${error.message}`);
+    }
+    states.set(number, state);
   }
-  const destination = path.join(work, target);
-  rmSync(destination, { recursive: true, force: true });
-  if (source) cpSync(source, destination, { recursive: true });
+  return states.get(number);
+}
+
+async function applyChange() {
+  if (target === ".") {
+    const keep = new Set([".git", ...previews()]);
+    for (const name of readdirSync(work)) {
+      if (!keep.has(name))
+        rmSync(path.join(work, name), { recursive: true, force: true });
+    }
+    cpSync(source, work, { recursive: true, force: true });
+  } else {
+    const destination = path.join(work, target);
+    rmSync(destination, { recursive: true, force: true });
+    if (source) cpSync(source, destination, { recursive: true });
+  }
+  if (!prune) return;
+  for (const name of previews()) {
+    if ((await pullState(Number(PREVIEW.exec(name)[1]))) === "closed") {
+      rmSync(path.join(work, name), { recursive: true, force: true });
+      console.log(`Removed ${name}: its pull request is closed.`);
+    }
+  }
+}
+
+/** Returns the size in bytes of the files in `directory`, leaving out `.git`. */
+function size(directory) {
+  let total = 0;
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const file = path.join(directory, entry.name);
+    if (entry.isDirectory() && entry.name !== ".git") total += size(file);
+    else if (entry.isFile()) total += lstatSync(file).size;
+  }
+  return total;
+}
+
+/** Logs the published site's size, and warns in the job when it's over GitHub's limit. */
+function reportSize() {
+  const bytes = size(work);
+  const megabytes = (bytes / 1024 ** 2).toFixed(1);
+  console.log(
+    `${branch} is ${megabytes} MB, with ${previews().length} PR previews.`,
+  );
+  if (bytes > PAGES_LIMIT)
+    console.log(
+      `::warning::${branch} is ${megabytes} MB, over GitHub Pages' 1 GB limit for a published site.`,
+    );
 }
 
 try {
@@ -116,10 +218,11 @@ try {
       throw new Error(`could not fetch ${branch}`);
     }
 
-    applyChange();
+    await applyChange();
     git(["add", "--all"]);
     if (git(["diff", "--cached", "--quiet"], { check: false }).status === 0) {
       console.log(`Nothing to publish to ${branch}.`);
+      reportSize();
       break;
     }
     git(["commit", "--quiet", "-m", message]);
@@ -130,6 +233,7 @@ try {
     );
     if (push.status === 0) {
       console.log(`Published to ${branch} on attempt ${attempt}.`);
+      reportSize();
       break;
     }
     // Retry only when another push won the race; fail fast on errors such as a read-only token.

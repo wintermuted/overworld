@@ -197,6 +197,8 @@ site:
   pushes to `master` only and once `checks` has passed. Deploys queue in order,
   and one skips itself when its commit is no longer `master`'s head or its run
   has a later attempt. To deploy again, re-run the latest CI run on `master`.
+  Each deploy replaces the site, so files an earlier build left behind don't
+  stay published, and removes the previews of closed pull requests.
 
 The three jobs that start Chromium, the page axe checks, the pseudo-locale page
 checks and Storybook, run in the
@@ -466,12 +468,28 @@ the production build, coverage, Storybook and the WCAG checks badge, as the
 PR previews, preview cleanup and the production deploy all push to the
 `gh-pages` branch through `scripts/publish-gh-pages.mjs`. When another workflow
 pushed first, the script fetches the new tip, applies its change again and
-retries, so concurrent PRs each get a preview on their first run. A shared
-concurrency group wouldn't work: GitHub keeps one pending run per group and
-cancels the others. A preview replaces its `pr-<number>/` directory, cleanup
-removes it, and the production deploy copies over the root and keeps the
-previews. `npm run test:gh-pages` publishes five previews at once to a local
-repository.
+retries, so concurrent PRs each get a preview on their first run. One
+concurrency group for all of them wouldn't work: GitHub keeps one pending run
+per group and cancels the others. A PR's own preview and cleanup do share a
+group, `pages-pr-<number>`, so a cleanup waits for a preview of the same PR
+that's still running, and the preview can't come back after it. Previews of
+different PRs still run in parallel.
+
+A preview replaces its `pr-<number>/` directory and cleanup removes it. The
+production deploy replaces the rest of the site and keeps the previews. Both the
+cleanup and the deploy also remove the preview of any pull request GitHub says
+is closed, so a preview whose cleanup didn't run goes at the next cleanup or
+deploy. That happens when Dependabot closes its own pull request, because its
+cleanup gets a read-only token. The cleanup runs on `pull_request_target`,
+because GitHub doesn't run `pull_request` workflows for a pull request with
+merge conflicts. It checks out only the default branch. `npm run test:gh-pages`
+publishes five previews at once to a local repository and checks the deploy
+and the pruning.
+
+GitHub Pages publishes sites up to 1 GB. The site is about 130 MB, and each
+preview adds about as much, most of it the place and route data. The script
+logs the branch's size after each push and warns in the job when it's over
+1 GB, which takes about seven open pull requests with previews.
 
 ## Route geometry export
 

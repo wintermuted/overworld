@@ -356,7 +356,8 @@ jobs:
   # Publishes the site from pushes to master only, after `checks` passed, as the separate deploy
   # workflow did after its own lint and typecheck. Deploys queue in order, and each skips itself
   # when its commit is no longer master's head or its run has a later attempt. To deploy again,
-  # re-run the latest CI run on master. It copies over gh-pages' root and keeps the PR previews.
+  # re-run the latest CI run on master. It replaces gh-pages' root, so files an earlier build left
+  # behind go, keeps the PR previews, and removes any preview whose PR is closed (#1104).
   deploy:
     name: Deploy to GitHub Pages
     needs: [checks, site]
@@ -365,6 +366,7 @@ jobs:
     permissions:
       actions: read
       contents: write
+      pull-requests: read
     concurrency:
       group: pages
       cancel-in-progress: false
@@ -410,13 +412,14 @@ jobs:
 
       - name: Deploy to gh-pages
         if: steps.current.outputs.current == 'true'
-        # Keeps the PR previews and retries on the new gh-pages tip when a preview pushed first (#1084).
+        # Keeps open PRs' previews and retries on the new gh-pages tip when a preview pushed first (#1084).
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: >-
           node scripts/publish-gh-pages.mjs
           --source build
           --target .
+          --prune-closed-previews
           --message "deploy: ${{ github.sha }}"
 
   # The one check to require on the default branch. List every other job in `needs`; a job
