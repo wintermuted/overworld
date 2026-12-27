@@ -13,17 +13,21 @@ import { Trans, useTranslation } from "react-i18next";
 import type { Alert } from "@overworld/trimet-client";
 import { useTimeDisplay } from "../TimeDisplay";
 import type { UiTranslate } from "../timeUtils";
+import { UserText } from "../UserText";
 import type { AlertFeedState } from "./types";
 import "./Alerts.scss";
 
-/** Returns a link to an alert's info page, or `null` if it has none. */
+/**
+ * Returns a link to an alert's info page, or `null` if it has none. The
+ * address reads left to right in every language.
+ */
 function getLink(alert: Alert) {
   if (!alert.info_link_url) {
     return null;
   }
 
   return (
-    <a href={alert.info_link_url} translate="no">
+    <a href={alert.info_link_url} dir="ltr" translate="no">
       {alert.info_link_url}
     </a>
   );
@@ -35,7 +39,7 @@ function getLink(alert: Alert) {
  */
 function getHeader(alert: Alert, t: UiTranslate) {
   const title = alert.header_text ? (
-    <span translate="no">{alert.header_text}</span>
+    <UserText>{alert.header_text}</UserText>
   ) : (
     <span>
       <Trans
@@ -123,7 +127,9 @@ function getAlertsContent(
           >
             <CardHeader>{getHeader(alert, t)}</CardHeader>
             <CardBody>
-              <CardText translate="no">{alert.desc}</CardText>
+              <CardText>
+                <UserText>{alert.desc}</UserText>
+              </CardText>
               {getLink(alert)}
             </CardBody>
             {alert.route && (
@@ -153,8 +159,8 @@ function getAlertsContent(
                       i18nKey="alerts.stopLocation"
                       values={{ desc: location.desc, dir: location.dir }}
                       components={{
-                        desc: <span translate="no" />,
-                        dir: <span translate="no" />,
+                        desc: <UserText />,
+                        dir: <UserText />,
                       }}
                     />
                   </span>
