@@ -6,7 +6,8 @@ description: Diagnose npm installation failures involving package mirrors and us
 # npm installs and package mirrors
 
 Use this skill for `npm ci` failures involving a package mirror, the locked
-`@wintermuted/ui-theme` or `@wintermuted/ui-react` packages, or requests to use
+`@wintermuted/ui-theme`, `@wintermuted/ui-react` or
+`@wintermuted/ui-react-select` packages, or requests to use
 `npm run install:tarballs`. Work from the Overworld repository root.
 
 ## Diagnose before changing anything
@@ -57,7 +58,8 @@ npm ci
   again. Missing release assets need producer-side publication, not silent
   selection of an older version or a locally modified package.
 - Preserve `@overworld/ui`'s semver peer contract and verify `npm ls
-  @wintermuted/ui-react @wintermuted/ui-theme` shows shared installations.
+  @wintermuted/ui-react @wintermuted/ui-react-select @wintermuted/ui-theme`
+  shows shared installations.
 - npm install-script failures are separate. With `strict-allow-scripts=true` in
   `.npmrc`, `npm ci` fails with `ESTRICTALLOWSCRIPTS` when a dependency's install
   script has no `allowScripts` decision. Explain it; do not approve or deny

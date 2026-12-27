@@ -100,11 +100,6 @@ for (const locale of ["en-XA", "en-Arab"] as const) {
     // Only the unknown code is data. The page check fails any other English.
     await expect(popup.locator('[translate="no"]')).toHaveText(["SW"]);
     await expect(popup).not.toContainText(/CONC|NONE/);
-    expect(
-      await findPseudoLocaleProblems(page, {
-        locale,
-        allow: ["Close dialog", "Close"],
-      }),
-    ).toEqual([]);
+    expect(await findPseudoLocaleProblems(page, { locale })).toEqual([]);
   });
 }

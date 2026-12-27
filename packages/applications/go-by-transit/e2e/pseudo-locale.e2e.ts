@@ -24,12 +24,6 @@ import { cutOffText } from "./textSpacing";
 
 const LOCALES = ["en-XA", "en-Arab"] as const;
 
-// @wintermuted/ui-react 1.2.0's Dialog always labels its close button "Close"
-// and "Close dialog" in English, with no prop to change them:
-// https://github.com/wintermuted/wintermuted-ui/issues/166. The text isn't
-// from the catalog, so the pseudo-locales leave it unchanged. Longest first.
-const ALLOW = ["Close dialog", "Close"];
-
 /** Waits for the app to render the page and finish loading its data. */
 async function ready(page: Page) {
   await expect(page.locator("main.main-view")).toBeVisible();
@@ -108,7 +102,6 @@ for (const [state, open] of PLANNED_TRIP) {
     }) => {
       await expectPseudoLocalized(page, "nearby/planner?from=8334&to=7787", {
         locale,
-        allow: ALLOW,
         ready: async (page) => {
           await ready(page);
           await expect(
@@ -144,9 +137,25 @@ for (const [state, open] of PLANNED_TRIP) {
 for (const { name, route } of PAGES) {
   for (const locale of LOCALES) {
     test(`${name} (${route}) works in ${locale}`, async ({ page }) => {
-      await expectPseudoLocalized(page, route, { locale, ready, allow: ALLOW });
+      await expectPseudoLocalized(page, route, { locale, ready });
     });
   }
+}
+
+// The page check doesn't open dialogs. wintermuted-ui's Dialog writes its close
+// button's text and name in English unless the app passes its own button, so
+// open one and check them too.
+for (const locale of LOCALES) {
+  test(`the feature flags dialog works in ${locale}`, async ({ page }) => {
+    await expectPseudoLocalized(page, "./", {
+      locale,
+      ready: async (page) => {
+        await ready(page);
+        await page.locator('footer [aria-haspopup="dialog"]').click();
+        await expect(page.getByRole("dialog")).toBeVisible();
+      },
+    });
+  });
 }
 
 // A bookmarked stop's heading names the stop, its direction and how far away
@@ -206,7 +215,6 @@ for (const locale of LOCALES) {
       "nearby/places/osm%3Apublic-art%3Anode%3A10299693088",
       {
         locale,
-        allow: ALLOW,
         ready: async (page) => {
           await ready(page);
           await expect(heading).toContainText("10299693088");
@@ -339,9 +347,7 @@ for (const { name, route, setup, open } of NAMES_IN_MENUS) {
       );
       await ready(page);
       await open(page);
-      expect(
-        await findPseudoLocaleProblems(page, { locale, allow: ALLOW }),
-      ).toEqual([]);
+      expect(await findPseudoLocaleProblems(page, { locale })).toEqual([]);
     });
   }
 }
@@ -375,7 +381,6 @@ for (const locale of LOCALES) {
     expect(
       await findPseudoLocaleProblems(page, {
         locale,
-        allow: ALLOW,
         liveRegions: [REACT_SELECT_LIVE_REGION],
       }),
     ).toEqual([]);

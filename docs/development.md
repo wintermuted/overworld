@@ -510,20 +510,22 @@ they do not impose new dependency restrictions. New libraries belong under a
 domain folder within `packages`, and new apps under `packages/applications`.
 
 Each leaf package declares its own direct runtime dependencies and the types
-and test helpers it uses. React, Mapbox, and `@wintermuted/ui-react` remain peer contracts
+and test helpers it uses. React, Mapbox, `@wintermuted/ui-react` and
+`@wintermuted/ui-react-select` remain peer contracts
 where shared libraries require a host-provided instance; hook libraries also
 declare React as a development dependency for their own tests. The app supplies
 the concrete runtime versions and declares the shared workspaces it consumes.
-Select consumers also require `react-select`, an optional `ui-react` peer that
+Select consumers also require `react-select`, the `ui-react-select` peer, which
 must be declared explicitly rather than relying on an existing installation.
 The repository root owns only shared build, test, lint, and release tooling as
 development dependencies. npm may hoist installations, but hoisting is not a
 substitute for declaring a dependency in its consuming workspace.
 
-Wintermuted 1.0 separates CSS (`@wintermuted/ui-theme`) from React controls,
-select integration, and theme runtime helpers (`@wintermuted/ui-react`).
-The app declares both packages; the shared presentation library peers on
-`ui-react`. Keep CSS imports on `ui-theme` and keep `initTheme` before rendering.
+Wintermuted 2 separates CSS (`@wintermuted/ui-theme`), React controls and
+theme runtime helpers (`@wintermuted/ui-react`), and the searchable select
+(`@wintermuted/ui-react-select`). The app declares all three; the shared
+presentation library peers on the two React packages. Keep CSS imports on
+`ui-theme` and keep `initTheme` before rendering.
 Vite/Vitest need no package aliases or ESM transform allowlists for this split.
 See [design-system package versions](design-system.md#layout-and-theme-tokens)
 for public-registry resolution and lockfile conventions.

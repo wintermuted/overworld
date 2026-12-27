@@ -141,9 +141,14 @@
           {
             "paths": [
               {
-                "name": "@wintermuted/ui-react/select",
+                "name": "@wintermuted/ui-react-select",
                 "importNames": ["MultiSelect"],
                 "message": "Use MultiSelect from @overworld/ui/select, which takes react-select's text from the catalog."
+              },
+              {
+                "name": "@wintermuted/ui-react",
+                "importNames": ["Dialog"],
+                "message": "Use Dialog from the app's component/modal/Dialog, which takes its close button's text from the catalog."
               }
             ]
           }
@@ -170,8 +175,11 @@
       }
     },
     {
-      // The catalog-backed select wraps @wintermuted/ui-react's MultiSelect.
-      "files": ["packages/presentation/ui/src/select/MultiSelect.tsx"],
+      // The catalog-backed select and dialog wrap wintermuted-ui's.
+      "files": [
+        "packages/presentation/ui/src/select/MultiSelect.tsx",
+        "packages/applications/go-by-transit/src/component/modal/Dialog.tsx"
+      ],
       "rules": { "no-restricted-imports": "off" }
     },
     {

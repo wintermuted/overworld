@@ -114,6 +114,13 @@ const en = {
     walkingDescription:
       "Nearby sends your current location and stop coordinates, or the endpoints of trip-planner walking legs, to Mapbox to estimate walking distances and paths. GPS and mapped paths may be inaccurate; accessibility is not verified. Turning this off cancels requests and removes the walking path.",
   },
+  // Every dialog's close button: its text, and the name screen readers give
+  // it. Start the name with the text, so voice control finds the button by
+  // what it shows.
+  dialog: {
+    close: "Close",
+    closeLabel: "Close dialog",
+  },
   home,
   stops,
   lines,
