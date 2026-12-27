@@ -13,8 +13,6 @@ import {
 
 /** Props for {@link RouteStopInfo}. */
 interface StopInfoParams {
-  /** The route's short destination sign. Not used. */
-  shortSign: string;
   /** The stop the route departs from. */
   stopLocation: StopLocation;
   /** The route, to get directions along and to bookmark. */

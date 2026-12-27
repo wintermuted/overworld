@@ -2,19 +2,14 @@ import React from "react";
 import { RouteIndicator as Indicator } from "@overworld/ui/transit";
 import { Link } from "react-router";
 import { ROUTE_DISPLAY } from "../../api/trimet/constants";
-import { TrimetRoute } from "../../api/trimet/interfaces/types";
 import "./RouteIndicator.scss";
 
 /** Props for {@link RouteIndicator}. */
 interface Props {
   /** The TriMet route number to show. */
   routeId: number;
-  /** Not used. */
-  route?: TrimetRoute;
   /** Whether to add "Bus" after a bus route's number. */
   verbose?: boolean;
-  /** Not used. */
-  routeColor?: string;
   /** Whether the indicator links to the route's page. Defaults to `true`. */
   linked?: boolean;
 }

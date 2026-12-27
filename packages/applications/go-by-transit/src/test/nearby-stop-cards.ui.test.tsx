@@ -52,7 +52,6 @@ describe("Nearby Stops card headers and shared marker highlights", () => {
           <NearbyStops
             nearbyStops={data}
             radiusSize={radius}
-            handleRadiusSelectionChange={vi.fn()}
             routeCount={1}
             stopCount={data.location.length}
             currentLocation={[0, 0]}
@@ -142,7 +141,6 @@ describe("Nearby Stops card headers and shared marker highlights", () => {
                 <NearbyStops
                   nearbyStops={data}
                   radiusSize={1000}
-                  handleRadiusSelectionChange={vi.fn()}
                   routeCount={2}
                   stopCount={2}
                   currentLocation={[0, 0]}

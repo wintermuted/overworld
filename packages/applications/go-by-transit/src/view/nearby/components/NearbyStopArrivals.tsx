@@ -3,7 +3,6 @@ import { sortBy } from "lodash";
 import React, { useId, useState } from "react";
 import FontAwesome from "react-fontawesome";
 import { useTranslation } from "react-i18next";
-import { useParams } from "react-router";
 import { Arrival, ArrivalData } from "../../../api/trimet/interfaces/arrivals";
 import ArrivalListItem from "./common/ArrivalListItem";
 import "./NearbyRoutes.scss";
@@ -41,7 +40,6 @@ export function ArrivalList({
   selectedRoutes = [],
 }: ArrivalsTableParams & { selectedRoutes?: number[] }) {
   const { t } = useTranslation();
-  const { id } = useParams();
   const filterId = useId();
   const [groupBy, setGroupBy] = useState<"none" | "route">("none");
   const sortedArrivals = sortArrivalsByEstimated(data.arrival);
@@ -56,7 +54,7 @@ export function ArrivalList({
   });
   const arrivalsList = (arrivals: Arrival[]) =>
     arrivals.map((arrival) => (
-      <ArrivalListItem key={arrival.id} id={id} arrival={arrival} />
+      <ArrivalListItem key={arrival.id} arrival={arrival} />
     ));
 
   return (

@@ -19,7 +19,7 @@ import { ScheduleCard } from "./ScheduleCard";
 import { StopsCard } from "./StopsCard";
 import { usePageName } from "../../../routes/PageTitle";
 
-/** Props for {@link LinesViewComponent}. */
+/** Props for {@link LineDetailView}. */
 interface Props {
   /** The TriMet route ID of the line to show. */
   id: number;
@@ -46,7 +46,7 @@ type RouteError = "unavailable" | "loadFailed";
  * Fetches the route and its alerts from the TriMet API when `id` changes, and
  * shows an error message if the route can't be loaded.
  */
-export default function LinesViewComponent(props: Props) {
+export default function LineDetailView(props: Props) {
   const { id } = props;
   const { t } = useTranslation();
   const [route, setRouteData] = useState<TrimetRoute>(undefined);

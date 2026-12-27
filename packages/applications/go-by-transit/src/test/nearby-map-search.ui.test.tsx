@@ -1,13 +1,12 @@
 import { vi } from "vitest";
 import { act } from "react";
-import { MemoryRouter, Route, Routes, useOutletContext } from "react-router";
+import { MemoryRouter, Route, Routes } from "react-router";
 import getCurrentPosition from "../api/geolocation/getCurrentPosition";
 import { getNearbyStops } from "../api/trimet/stops";
 import { StopData } from "../api/trimet/interfaces/types";
 import { FeatureFlagsProvider } from "../component/feature-flags/FeatureFlags";
 import NearbyViewComponent, {
   NearbySimpleRoutesComp,
-  NearbyViewComponentOutletContextProps,
 } from "../view/nearby/components/NearbyViewComponent";
 import { setNearbyStops } from "../view/nearby/util/mapbox/stopLocationMarker.util";
 import { showRouteInfo } from "../view/nearby/util/mapbox/routeInfo";
@@ -278,29 +277,7 @@ describe("Nearby route search and location changes", () => {
 
   it("ignores an older search response after changing the radius", async () => {
     let resolveOlder: (value: StopData) => void;
-    function RadiusControl() {
-      const { handleRadiusSelectionChange } =
-        useOutletContext<NearbyViewComponentOutletContextProps>();
-      return (
-        <select aria-label="Test radius" onChange={handleRadiusSelectionChange}>
-          <option value="1000">1000</option>
-          <option value="500">500</option>
-        </select>
-      );
-    }
-    await act(async () =>
-      fixture.root.render(
-        <FeatureFlagsProvider>
-          <MemoryRouter initialEntries={["/nearby/stops"]}>
-            <Routes>
-              <Route path="/nearby" element={<NearbyViewComponent />}>
-                <Route path="*" element={<RadiusControl />} />
-              </Route>
-            </Routes>
-          </MemoryRouter>
-        </FeatureFlagsProvider>,
-      ),
-    );
+    await render("/nearby/stops");
     await act(async () => finishMapLoading());
     vi.mocked(getNearbyStops).mockImplementationOnce(
       () =>
@@ -309,7 +286,7 @@ describe("Nearby route search and location changes", () => {
         }),
     );
     const select = fixture.container.querySelector<HTMLSelectElement>(
-      '[aria-label="Test radius"]',
+      "#nearby-search-radius",
     );
     await act(async () => {
       select.value = "500";

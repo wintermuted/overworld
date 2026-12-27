@@ -78,8 +78,6 @@ export interface NearbyStopsProps {
   nearbyStops: StopData;
   /** The search radius. Changing it clears the map highlight. */
   radiusSize: number;
-  /** Called when the search radius changes. Not used by this component. */
-  handleRadiusSelectionChange: (e: any) => void;
   /** The number of nearby stops, shown in the sub-navigation. */
   stopCount: number;
   /** The number of nearby routes, shown in the sub-navigation. */
@@ -106,7 +104,6 @@ export interface NearbyStopsProps {
 export default function NearbyStops({
   nearbyStops,
   radiusSize,
-  handleRadiusSelectionChange,
   routeCount,
   stopCount,
   currentLocation,

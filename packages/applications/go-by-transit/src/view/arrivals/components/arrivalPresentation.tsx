@@ -1,6 +1,5 @@
 import React, { useCallback } from "react";
 import { METERS_PER_FOOT, useFormatters } from "@overworld/i18n";
-import type { TrimetRoute } from "../../../api/trimet/interfaces/types";
 import RouteIndicator from "../../../component/route/RouteIndicator";
 
 /**
@@ -20,10 +19,8 @@ export function useArrivalDistance() {
  * Renders the route indicator shown in an arrival row.
  *
  * @param routeId - The TriMet route number.
- * @param route - The route details. When left out, the indicator is shown
- *   from `routeId` alone.
  * @returns The route indicator element.
  */
-export function renderArrivalRoute(routeId: number, route?: TrimetRoute) {
-  return <RouteIndicator routeId={routeId} route={route} />;
+export function renderArrivalRoute(routeId: number) {
+  return <RouteIndicator routeId={routeId} />;
 }

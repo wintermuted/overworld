@@ -134,10 +134,6 @@ export interface NearbyRoutesProps {
    * while they are loading.
    */
   nearbyRoutes: Dictionary<TrimetRoute[]>;
-  /** The search radius. Not used by this component. */
-  radiusSize: number;
-  /** Called when the search radius changes. Not used by this component. */
-  handleRadiusSelectionChange: (e: any) => void;
   /** The number of nearby routes, shown in the sub-navigation. */
   routeCount: number;
   /** The number of nearby stops, shown in the sub-navigation. */
@@ -150,8 +146,6 @@ export interface NearbyRoutesProps {
  */
 export default function NearbyRoutes({
   nearbyRoutes,
-  radiusSize,
-  handleRadiusSelectionChange,
   routeCount,
   stopCount,
 }: NearbyRoutesProps) {

@@ -145,13 +145,8 @@ describe("accessible transit detail links", () => {
   it("preserves route, stop, and direction in both arrival views", () => {
     render(
       <ul>
-        <ArrivalListItem id={368} arrival={arrival} />
-        <SimpleArrivalListItem
-          id={368}
-          arrival={arrival}
-          route={route}
-          stop={stop}
-        />
+        <ArrivalListItem arrival={arrival} />
+        <SimpleArrivalListItem arrival={arrival} route={route} stop={stop} />
       </ul>,
     );
     const links = Array.from(container.querySelectorAll("li > a"));
@@ -169,7 +164,6 @@ describe("accessible transit detail links", () => {
     const stopName = "Example Stop With A Very Long Descriptive Name";
     render(
       <SimpleArrivalListItem
-        id={stop.locid}
         arrival={arrival}
         route={{ ...route, dir: [{ dir: 1, desc: direction }] }}
         stop={{ ...stop, desc: stopName }}
@@ -191,7 +185,7 @@ describe("accessible transit detail links", () => {
 
   it("groups every stop-departure time separately from the route label", () => {
     const shortSign = "54 To A Destination With A Very Long Name";
-    render(<ArrivalListItem id={368} arrival={{ ...arrival, shortSign }} />);
+    render(<ArrivalListItem arrival={{ ...arrival, shortSign }} />);
     const link = container.querySelector(".transit-stop-arrival-link");
     const sign = link.querySelector(".transit-stop-arrival-sign");
     expect(sign.textContent).toBe(shortSign);
@@ -205,9 +199,7 @@ describe("accessible transit detail links", () => {
     expect(times.textContent).toContain("Estimated:");
     expect(times.textContent).toContain("Scheduled:");
     expect(link.querySelectorAll("small")).toHaveLength(2);
-    render(
-      <ArrivalListItem id={368} arrival={{ ...arrival, estimated: null }} />,
-    );
+    render(<ArrivalListItem arrival={{ ...arrival, estimated: null }} />);
     expect(
       container.querySelector(".transit-stop-arrival-times").textContent,
     ).not.toContain("Estimated:");
@@ -228,7 +220,6 @@ describe("accessible transit detail links", () => {
     render(
       <>
         <RouteStopInfo
-          shortSign="To Beaverton"
           stopLocation={{ ...stop, id: 368 }}
           route={{ route: 12, desc: "Foster/Barbur", type: "B" }}
           direction={0}

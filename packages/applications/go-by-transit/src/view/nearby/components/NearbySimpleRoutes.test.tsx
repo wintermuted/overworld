@@ -60,9 +60,7 @@ describe("NearbySimpleRoutes", () => {
           <NearbySimpleRoutes
             nearbyStops={prefixedStops}
             currentLocation={[0, 0]}
-            radiusSize={1000}
             handleSimpleRoutesOpened={vi.fn()}
-            handleRadiusSelectionChange={vi.fn()}
             routeCount={1}
             stopCount={2}
           />
@@ -117,9 +115,7 @@ describe("NearbySimpleRoutes", () => {
           <NearbySimpleRoutes
             nearbyStops={directionalStops}
             currentLocation={[0, 0]}
-            radiusSize={1000}
             handleSimpleRoutesOpened={vi.fn()}
-            handleRadiusSelectionChange={vi.fn()}
             routeCount={1}
             stopCount={3}
             onRouteInfoChanged={onRouteInfoChanged}
@@ -236,9 +232,7 @@ describe("NearbySimpleRoutes", () => {
             <NearbySimpleRoutes
               nearbyStops={{ location: [], queryTime: "" }}
               currentLocation={[0, 0]}
-              radiusSize={1000}
               handleSimpleRoutesOpened={vi.fn()}
-              handleRadiusSelectionChange={vi.fn()}
               routeCount={0}
               stopCount={0}
             />
@@ -271,9 +265,7 @@ describe("NearbySimpleRoutes", () => {
             <NearbySimpleRoutes
               nearbyStops={data}
               currentLocation={[0, 0]}
-              radiusSize={1000}
               handleSimpleRoutesOpened={vi.fn()}
-              handleRadiusSelectionChange={vi.fn()}
               onStopHighlightChanged={onStopHighlightChanged}
               routeCount={1}
               stopCount={data.location.length}
@@ -363,9 +355,7 @@ describe("NearbySimpleRoutes", () => {
           <NearbySimpleRoutes
             nearbyStops={nearbyStops}
             currentLocation={[0, 0]}
-            radiusSize={1000}
             handleSimpleRoutesOpened={vi.fn()}
-            handleRadiusSelectionChange={vi.fn()}
             routeCount={1}
             stopCount={2}
           />
@@ -424,9 +414,7 @@ describe("NearbySimpleRoutes", () => {
           <NearbySimpleRoutes
             nearbyStops={stops}
             currentLocation={[0, 0]}
-            radiusSize={1000}
             handleSimpleRoutesOpened={vi.fn()}
-            handleRadiusSelectionChange={vi.fn()}
             routeCount={2}
             stopCount={3}
           />

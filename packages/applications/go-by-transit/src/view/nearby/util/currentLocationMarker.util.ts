@@ -1,4 +1,4 @@
-import { LatLngCoords } from "../components/NearbyMapV2";
+import type { LngLatCoords } from "./mapbox/mapboxUtils";
 
 /**
  * How long the dot pulses after the map first draws it, in milliseconds. It
@@ -84,11 +84,11 @@ function getPulsingDot(map: unknown) {
  * `currentLocation` is not set.
  *
  * @param map - The Mapbox map to add the dot to.
- * @param currentLocation - The user's location, as `[lng, lat]`.
+ * @param currentLocation - The user's location.
  */
 export function setCurrentLocationMarker(
   map: unknown,
-  currentLocation: LatLngCoords,
+  currentLocation: LngLatCoords,
 ) {
   if (currentLocation) {
     const pulsingDot = getPulsingDot(map);

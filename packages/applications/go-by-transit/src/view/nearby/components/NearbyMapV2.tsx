@@ -9,9 +9,6 @@ import { PlacesScope, placesScopeName } from "../util/placeLabels";
 import PlacesLoadStatus from "./PlacesLoadStatus";
 import { vehicleFeedMessageText } from "../../../i18n/errorText";
 
-/** A map position as `[longitude, latitude]`, despite the name. */
-export type LatLngCoords = number[];
-
 /** Props for {@link NearbyMapV2}. */
 interface Props {
   /** A ref holding the Mapbox map that `initializeMap` creates. */
