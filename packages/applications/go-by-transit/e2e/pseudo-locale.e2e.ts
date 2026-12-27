@@ -141,6 +141,16 @@ for (const [state, open] of PLANNED_TRIP) {
   }
 }
 
+// react-select announces a typed search in its live region with the messages
+// MultiSelect builds with t(), but renders each one as a plain string, so the
+// query and option names in it can't be marked translate="no". The check skips
+// only the values the messages interpolate there; their own text still has to
+// come from the catalog.
+const REACT_SELECT_LIVE_REGION = {
+  selector: "#aria-selection, #aria-focused, #aria-results, #aria-guidance",
+  reason: "react-select renders ariaLiveMessages as plain strings",
+};
+
 for (const { name, route } of PAGES) {
   for (const locale of LOCALES) {
     test(`${name} (${route}) works in ${locale}`, async ({ page }) => {
@@ -149,20 +159,24 @@ for (const { name, route } of PAGES) {
   }
 }
 
-// The page check doesn't open dialogs. wintermuted-ui's Dialog writes its close
-// button's text and name in English unless the app passes its own button, so
-// open one and check them too.
-for (const locale of LOCALES) {
-  test(`the feature flags dialog works in ${locale}`, async ({ page }) => {
-    await expectPseudoLocalized(page, "./", {
-      locale,
-      ready: async (page) => {
-        await ready(page);
-        await page.locator('footer [aria-haspopup="dialog"]').click();
-        await expect(page.getByRole("dialog")).toBeVisible();
-      },
+// The page check sees a page as it loads. Open each menu, dialog and panel in
+// states.ts, which the accessibility check opens too, and check it as well.
+// wintermuted-ui's Dialog, for one, writes its close button's text and name in
+// English unless the app passes its own button.
+for (const { name, route, setup, open } of STATES) {
+  for (const locale of LOCALES) {
+    test(`the ${name} state works in ${locale}`, async ({ page }) => {
+      await setup?.(page);
+      await expectPseudoLocalized(page, route, {
+        locale,
+        ready: async (page) => {
+          await ready(page);
+          await open(page);
+        },
+        liveRegions: [REACT_SELECT_LIVE_REGION],
+      });
     });
-  });
+  }
 }
 
 // A bookmarked stop's heading names the stop, its direction and how far away
@@ -254,58 +268,15 @@ async function openOptions(page: Page, input: Locator) {
   await expect(menu.getByRole("option").first()).toBeVisible();
 }
 
-// Stop, route, place and address names in search results, select options and
-// marker popups are data, so they're marked not to be translated. The page
-// check doesn't open these, so open each one and check it.
+// Stop and route names in select options are data, so they're marked not to be
+// translated. The states in states.ts open the other menus; open a bookmark
+// section's routes, which need a bookmarked route, and check them too.
 const NAMES_IN_MENUS: {
   name: string;
   route: string;
   setup?: (page: Page) => Promise<void>;
   open: (page: Page) => Promise<void>;
 }[] = [
-  {
-    name: "the place search results",
-    route: "./",
-    async open(page) {
-      await page.getByRole("searchbox").first().fill("library");
-      await expect(
-        page.locator(".transit-global-search-popover li").first(),
-      ).toBeVisible();
-    },
-  },
-  ...["nearby/simple-routes", "nearby/routes"].map((route) => ({
-    name: `the route filter on ${route}`,
-    route,
-    async open(page: Page) {
-      await page.locator(".transit-route-control-button").first().click();
-      await openOptions(
-        page,
-        page
-          .locator(".transit-route-control-popover:not([hidden])")
-          .getByRole("combobox"),
-      );
-    },
-  })),
-  {
-    name: "the recent trips",
-    route: "nearby/planner",
-    async setup(page) {
-      await page.addInitScript(() =>
-        localStorage.setItem(
-          "overworld:recent-journeys",
-          JSON.stringify([
-            {
-              from: { locid: 8334, desc: "Pioneer Square South MAX Station" },
-              to: { locid: 7787, desc: "SW 6th & Madison" },
-            },
-          ]),
-        ),
-      );
-    },
-    async open(page) {
-      await openOptions(page, page.locator("#planner-recent"));
-    },
-  },
   {
     name: "a bookmark section's routes",
     route: "bookmarks",
@@ -332,15 +303,6 @@ const NAMES_IN_MENUS: {
       await openOptions(page, section.getByRole("combobox").nth(1));
     },
   },
-  {
-    name: "the Board at marker popup",
-    route: "nearby/directions?route=100&direction=0&from=8334",
-    async open(page) {
-      await page.locator(".mapboxgl-marker[aria-label]").focus();
-      await page.keyboard.press("Enter");
-      await expect(page.locator(".mapboxgl-popup-content")).toBeVisible();
-    },
-  },
 ];
 
 for (const { name, route, setup, open } of NAMES_IN_MENUS) {
@@ -358,16 +320,6 @@ for (const { name, route, setup, open } of NAMES_IN_MENUS) {
     });
   }
 }
-
-// react-select announces a typed search in its live region with the messages
-// MultiSelect builds with t(), but renders each one as a plain string, so the
-// query and option names in it can't be marked translate="no". The check skips
-// only the values the messages interpolate there; their own text still has to
-// come from the catalog.
-const REACT_SELECT_LIVE_REGION = {
-  selector: "#aria-selection, #aria-focused, #aria-results, #aria-guidance",
-  reason: "react-select renders ariaLiveMessages as plain strings",
-};
 
 for (const locale of LOCALES) {
   test(`a typed search's announcements come from the catalog in ${locale}`, async ({
