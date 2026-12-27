@@ -1,4 +1,5 @@
 import { Button } from "@wintermuted/ui-react";
+import { isolate } from "@overworld/i18n";
 import { UserText } from "@overworld/ui";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -264,7 +265,7 @@ export default function NearbyDestinationPicker({
                           <span
                             className="wm-badge"
                             key={route.route}
-                            title={route.desc}
+                            title={isolate(route.desc)}
                             aria-label={route.desc}
                             translate="no"
                           >

@@ -1,5 +1,7 @@
 // Loads every page in both pseudo-locales and fails on text that didn't come
-// from the catalog, a wrong <html lang> or dir, and sideways scrolling. Run with
+// from the catalog, a wrong <html lang> or dir, sideways scrolling, a main
+// content container that scrolls sideways or cuts content off, and, in en-Arab,
+// a value that moves because it isn't isolated. Run with
 // `npx nx run @overworld/go-by-transit:pseudo-locale`. See docs/internationalization.md.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import {

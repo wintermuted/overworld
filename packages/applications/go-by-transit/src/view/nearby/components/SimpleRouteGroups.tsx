@@ -271,7 +271,7 @@ export default function SimpleRouteGroups({
               id: route.route,
             })}
             title={tApp("nearbyStops.routes.details", {
-              id: isolate(route.route),
+              id: isolate(String(route.route)),
             })}
             onClick={(event) => {
               infoButton.current = event.currentTarget;

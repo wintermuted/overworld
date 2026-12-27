@@ -23,6 +23,7 @@ rule for labelling transit times.
 | Times                                   | `@overworld/ui`: `useTimeDisplay()` and `AGENCY_TIME_ZONE`                                                                              |
 | Storybook                               | `packages/presentation/storybook/.storybook/i18n.ts`, with a locale menu in the toolbar                                                 |
 | Pseudo-locales                          | `packages/util/i18n/src/pseudo-locale.ts`, copied unchanged from corpo                                                                  |
+| Value isolation                         | `isolate()` in `@overworld/i18n`, `packages/util/i18n/src/isolate.ts`, copied unchanged from corpo                                      |
 | Catalog check                           | `src/i18n/catalogs.test.ts`, using `tools/i18n/catalog-check.ts`, copied unchanged from corpo                                           |
 | Page check                              | `e2e/pseudo-locale.e2e.ts`, using `tools/i18n/pseudo-locale-page.ts`, copied unchanged from corpo                                       |
 | Lint                                    | `.oxlintrc.i18n.json` and `tools/i18n-plugin.mjs`, copied unchanged from corpo and extended by `.oxlintrc.json`                         |
@@ -213,8 +214,10 @@ from one hard-coded to `en-US`:
 `en-Arab` also formats as a right-to-left language with Latin digits does, so a
 formatted value stays together in a right-to-left message: it writes each word,
 such as `ƒŧ`, right to left, groups digits with a narrow no-break space
-(U+202F), and puts left-to-right marks (U+200E) before a minus or plus sign and
-on both sides of `%`.
+(U+202F), puts left-to-right marks (U+200E) before a minus or plus sign and
+on both sides of `%`, and starts a price, such as a trip's fare, with a
+right-to-left mark (U+200F), as Arabic and Hebrew do, so its currency symbol
+stays before the number.
 
 The clock follows the language, so the pseudo-locales show a 24-hour clock
 until the reader picks one. Formatted times, dates, numbers and distances don't
@@ -263,17 +266,25 @@ gets `dir="ltr"`. `e2e/name-order.e2e.ts` checks the vehicle details, the
 Nearby directions header, the trip planner's stop suggestions and the stop
 page's coordinates in English and both pseudo-locales.
 
-Isolate a value inside a message the same way: in a `<bdi>`, with
+Isolate a value inside a message the same way: in a `<bdi>` or `UserText`, with
 `translate="no"` for data, including in a `<Trans>` message, or with `isolate()`
 from `@overworld/i18n`, which puts it between U+2068 and U+2069, in a string the
 browser draws as plain text, such as a native `<option>`, a select's label, a
-native `title` or `document.title`. A
-stop's name before its ID in brackets needs this: without it, a right-to-left
-message draws the ID before the name. `e2e/name-order.e2e.ts` checks this in the
-trip planner's stop suggestions and a chosen trip. A value in an `aria-label`,
-and one formatted with `Intl` for the active language, needs nothing. `en-Arab`
-lays out a value as an Arabic message would, so a value that isn't isolated
-moves there: a bare `#C084FC` reads `C084FC#`.
+native `title` or `document.title`. A stop's name before its ID in brackets
+needs this: without it, a right-to-left message draws the ID before the name.
+`e2e/name-order.e2e.ts` checks this in the trip planner's stop suggestions and
+a chosen trip. A value in an `aria-label`, and one formatted with `Intl` for the
+active language, needs nothing. `en-Arab` lays out a value as an Arabic message
+would, so a value that isn't isolated moves there: a bare `#C084FC` reads
+`C084FC#`. The page check fails it, naming the element and how the value reads
+isolated, such as `text "205 NE Russell Street" in p moves "205 NE Russell
+Street" to "NERussellStreet205"; isolated, it reads "205NERussellStreet"`.
+
+`isolate()` is corpo's copy and takes a string, so pass a number as
+`String(value)`, as the route ID in a Nearby route's details link does. Don't
+isolate values with an i18next hook: it would put the isolates into every
+English value too, where they stay in copied text and in an accessible name,
+and it can't reach a value rendered outside a message.
 
 ## Error codes
 
@@ -313,17 +324,17 @@ transit data: it isn't translated and is shown in an element with
 
 ## What's checked
 
-| Check      | What it covers                                                                                                                                                                                                                                                                                                                                                                                                  | Where it runs                                                                    |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Lint       | oxlint's `react/jsx-no-literals`: text written in JSX, and string literals in `alt`, `aria-*`, `label`, `placeholder` and `title`, in every TSX file under `packages/`. Tests, stories and `e2e/` are exempt.                                                                                                                                                                                                   | `npm run lint`, the pre-commit hook, and the CI workflow                         |
-| Formatting | `wintermuted-i18n/active-locale`: `toLocaleString()`, `toLocaleDateString()`, `toLocaleTimeString()` and `Intl` constructors, such as `Intl.DateTimeFormat` and `Intl.Collator`, with no locale, with `undefined` or `[]`, or with a hard-coded `en-US` or `en`, in every JavaScript and TypeScript file under `packages/`. Tests, stories and `e2e/` are exempt.                                               | `npm run lint`, the pre-commit hook, and the CI workflow                         |
-| CSS        | Stylelint: physical `left` and `right` CSS in every `.css` and `.scss` file, such as `margin-left`, `border-right-color`, `text-align: right`, `float: left`, and four-value shorthands such as `padding: 0 1rem 0 0` whose left and right differ                                                                                                                                                               | `npm run lint`, in the CI workflow                                               |
-| Types      | `t()` and `<Trans i18nKey>` only take keys in the English catalog                                                                                                                                                                                                                                                                                                                                               | `npm run typecheck`, in the CI workflow                                          |
-| Catalogs   | Every literal key that the app, `@overworld/ui` and `@overworld/maps` use is in English, and every other language has English's keys, plural forms and variables                                                                                                                                                                                                                                                | `npm test` (`src/i18n/catalogs.test.ts`), in the CI workflow                     |
-| Pages      | Every route, in `en-XA` and `en-Arab`: `<html lang>` and `dir`, that the title, visible text and user-facing attributes are pseudo-localized, that no text has a number or date only `en-US` formats that way, such as `1,234.5` or `12/20/2026`, and that the page doesn't scroll sideways. A value a message interpolates into an attribute or the title, such as a stop name in an `aria-label`, is skipped. | `npm run test:pseudo-locale`, in the CI workflow's Pseudo-locale page checks job |
-| States     | Each menu, dialog and panel in `e2e/states.ts`, opened in `en-XA` and `en-Arab`, gets the same checks as a page. A value that react-select's live region announces, such as a typed query, is skipped as one in an attribute is.                                                                                                                                                                                | `npm run test:pseudo-locale`, in the CI workflow's Pseudo-locale page checks job |
-| Mirroring  | The back caret mirrors in `en-Arab` and not in `en-XA`                                                                                                                                                                                                                                                                                                                                                          | `npm run test:pseudo-locale`, in the CI workflow's Pseudo-locale page checks job |
-| Build      | The production build doesn't contain the pseudo-locales or `installPseudoFormats()`                                                                                                                                                                                                                                                                                                                             | The CI workflow's Pseudo-locale page checks job                                  |
+| Check      | What it covers                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Where it runs                                                                    |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Lint       | oxlint's `react/jsx-no-literals`: text written in JSX, and string literals in `alt`, `aria-*`, `label`, `placeholder` and `title`, in every TSX file under `packages/`. Tests, stories and `e2e/` are exempt.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `npm run lint`, the pre-commit hook, and the CI workflow                         |
+| Formatting | `wintermuted-i18n/active-locale`: `toLocaleString()`, `toLocaleDateString()`, `toLocaleTimeString()` and `Intl` constructors, such as `Intl.DateTimeFormat` and `Intl.Collator`, with no locale, with `undefined` or `[]`, or with a hard-coded `en-US` or `en`, in every JavaScript and TypeScript file under `packages/`. Tests, stories and `e2e/` are exempt.                                                                                                                                                                                                                                                                                                                                                                                                            | `npm run lint`, the pre-commit hook, and the CI workflow                         |
+| CSS        | Stylelint: physical `left` and `right` CSS in every `.css` and `.scss` file, such as `margin-left`, `border-right-color`, `text-align: right`, `float: left`, and four-value shorthands such as `padding: 0 1rem 0 0` whose left and right differ                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `npm run lint`, in the CI workflow                                               |
+| Types      | `t()` and `<Trans i18nKey>` only take keys in the English catalog                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `npm run typecheck`, in the CI workflow                                          |
+| Catalogs   | Every literal key that the app, `@overworld/ui` and `@overworld/maps` use is in English, and every other language has English's keys, plural forms and variables                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `npm test` (`src/i18n/catalogs.test.ts`), in the CI workflow                     |
+| Pages      | Every route, in `en-XA` and `en-Arab`: `<html lang>` and `dir`, that the title, visible text and user-facing attributes are pseudo-localized, that no text has a number or date only `en-US` formats that way, such as `1,234.5` or `12/20/2026`, that the page doesn't scroll sideways, and that no container holding the main content scrolls sideways or cuts content off with `overflow-x: hidden` or `clip`. It only logs, for review, a tab strip or toolbar that scrolls, two-dimensional content such as a table, and text cut off with an ellipsis. In `en-Arab`, it fails a value that moves because it isn't isolated (`findReorderedValues`). A value a message interpolates into an attribute or the title, such as a stop name in an `aria-label`, is skipped. | `npm run test:pseudo-locale`, in the CI workflow's Pseudo-locale page checks job |
+| States     | Each menu, dialog and panel in `e2e/states.ts`, opened in `en-XA` and `en-Arab`, gets the same checks as a page. A value that react-select's live region announces, such as a typed query, is skipped as one in an attribute is.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `npm run test:pseudo-locale`, in the CI workflow's Pseudo-locale page checks job |
+| Mirroring  | The back caret mirrors in `en-Arab` and not in `en-XA`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `npm run test:pseudo-locale`, in the CI workflow's Pseudo-locale page checks job |
+| Build      | The production build doesn't contain the pseudo-locales or `installPseudoFormats()`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | The CI workflow's Pseudo-locale page checks job                                  |
 
 Use the active language, such as `i18n.language` or `useFormatters()`, for
 anything the reader sees. For a value that isn't shown, such as an offset or a
@@ -341,7 +352,9 @@ both out. Storybook's preview (`.storybook/i18n.ts`) always has them.
 
 - `en-XA`: every letter accented, about 40% longer, in brackets, such as
   `[Ƥŀȧƞ ȧ ŧřīƥ]`. It shows text that isn't from the catalog and layouts that
-  break with longer text.
+  break with longer text. When a message ends in a value, such as
+  `{{count}}` or a `<Trans>` tag the app fills in, the filler follows it as a
+  word of its own.
 - `en-Arab`: accented, with each word written right to left between Arabic
   letter marks (U+061C), so spaces, digits, punctuation and values lay out
   around the words as they would in Arabic. It shows layouts that don't mirror
@@ -378,8 +391,8 @@ open issue labeled `i18n`, unless there's nothing to fix: text that's never
 translated, or layout that mustn't mirror. Prefer `translate="no"` over the
 page check's `allow` list. Don't edit the copied files (`.oxlintrc.i18n.json`,
 `tools/i18n-plugin.mjs`, `.stylelintrc.i18n.json`, `pseudo-locale.ts`,
-`catalog-check.ts`, `pseudo-locale-page.ts`), don't turn rules off to make CI
-pass, and keep the copies in `.oxfmtrc.json`'s `ignorePatterns`. The
+`isolate.ts`, `catalog-check.ts`, `pseudo-locale-page.ts`), don't turn rules
+off to make CI pass, and keep the copies in `.oxfmtrc.json`'s `ignorePatterns`. The
 pre-commit hook leaves files that match those patterns out of its format check.
 
 An exception to a lint rule or a Stylelint rule covers the next line only:

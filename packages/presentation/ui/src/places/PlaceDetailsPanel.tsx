@@ -1,5 +1,6 @@
 import React, { useId } from "react";
 import { useTranslation } from "react-i18next";
+import { UserText } from "../UserText";
 import "./PlaceDetailsPanel.scss";
 
 /** Props for {@link PlaceDetailsPanel}. */
@@ -84,7 +85,11 @@ export function PlaceDetailsPanel({
       </div>
       <p>{category}</p>
       {bookmarkAction}
-      {address && <p translate="no">{address}</p>}
+      {address && (
+        <p>
+          <UserText>{address}</UserText>
+        </p>
+      )}
       {children}
       <p>{arrivalNotice}</p>
       {tripAction}
