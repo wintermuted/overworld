@@ -9,6 +9,7 @@ import BookmarkedStops from "./BookmarkedStops";
 import BookmarkedPlaces from "./BookmarkedPlaces";
 import BookmarkedRoutesContainer from "../container/BookmarkedRoutesContainer";
 import BookmarkShortcutsEditor from "./BookmarkShortcutsEditor";
+import BackupRestore from "./BackupRestore";
 import "./BookmarksViewComponent.css";
 
 /** Props for {@link BookmarksViewComponent}. */
@@ -24,7 +25,8 @@ interface Props {
 
 /**
  * Shows the bookmarks page: bookmarked stops, saved places, bookmarked routes,
- * the Home and Work shortcuts and the bookmark sections.
+ * the Home and Work shortcuts, the bookmark sections, and backing up and
+ * restoring everything the app saves.
  */
 export default function BookmarksViewComponent(props: Props) {
   const { bookmarks, routeBookmarkErrorCode } = props;
@@ -48,6 +50,8 @@ export default function BookmarksViewComponent(props: Props) {
           <BookmarkShortcutsEditor />
           <br />
           <BookmarkSectionsContainer />
+          <br />
+          <BackupRestore />
         </div>
       </div>
     </div>

@@ -132,7 +132,10 @@ removed once the catalog has loaded. The **Bookmarks** page also lists every sav
 place with its category icon, a link to its detail view and a remove control, independently of
 map filters or catalog availability. Its empty state links to Places nearby;
 storage failures have inline error/retry controls. Place saves retain their own
-storage, separate from transit stop/route bookmarks and groups.
+storage, separate from transit stop/route bookmarks and groups. To move saves
+and bookmarks to another browser or device, use **Back up and restore** on the
+Bookmarks page; see
+[Back up and restore your data](../packages/applications/go-by-transit/README.md#back-up-and-restore-your-data).
 
 ## Share a view and understand privacy
 

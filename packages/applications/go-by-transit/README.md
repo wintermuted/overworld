@@ -16,6 +16,7 @@ places along the way. Built with TypeScript, React, and Mapbox.
 - View reported vehicles and follow a vehicle's current run.
 - Explore Portland places, save favorites, share map views, and find places along a trip.
 - Keep stop/route bookmarks and switch between light and dark themes.
+- Back up everything the app saves to a file, and restore it in another browser or on another device.
 
 ## Screenshots
 
@@ -61,6 +62,34 @@ See [development](../../../docs/development.md) for setup and deployment and
 | [Places and map layers](../../../docs/places.md)                      | Portland discovery, saved places, and shared views.         |
 | [Design system](../../../docs/design-system.md)                       | This tenant's shell, theme, and map presentation.           |
 | [Place-data maintenance](../../../docs/place-data.md)                 | Snapshots, refreshes, attribution, and licenses.            |
+
+## Back up and restore your data
+
+Go By Transit saves your data only in this browser. To keep it when you change
+browser or device, or when the app moves to a new web address, back it up to a
+file and restore that file in the new place:
+
+1. Open **Bookmarks** and find **Back up and restore**.
+2. Select **Back up all data**. Your browser downloads
+   `overworld-backup-YYYY-MM-DD.json`, named with today's date. The file stays
+   on your device; nothing is uploaded.
+3. Where you want the data back, open **Bookmarks** and select **Restore from
+   backup**, then choose the file.
+4. Check what the backup has, then select **Replace my data**. The page reloads
+   with the backup's data. Select **Cancel** to keep your data as it is.
+
+A backup has your stop and route bookmarks, collections, Home and Work
+shortcuts, saved places, recent trips, and your clock, time zone, language and
+theme settings. Restoring replaces all of them, including any the backup
+doesn't have, and can't be undone. It doesn't merge two sets of data.
+
+Go By Transit won't restore a file that isn't one of its backups, a backup from
+another app, a backup from a newer version of Go By Transit, or a damaged
+backup. It says why, and your data stays as it was.
+
+The file is JSON in the format every Wintermuted app uses:
+`{ "app": "overworld", "schemaVersion": 1, "exportedAt": "<ISO time>", "data": { … } }`,
+where `data` holds each saved value under its storage key.
 
 ## Data, privacy, and limitations
 

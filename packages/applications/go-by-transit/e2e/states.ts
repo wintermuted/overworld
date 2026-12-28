@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { stubAlert } from "./alerts";
+import { BACKUP_STATES } from "./backupStates";
 
 /**
  * A filed axe violation that a state may have until its issue is fixed.
@@ -525,4 +526,5 @@ export const STATES: AppState[] = [
       await expectNoOptions(page, input);
     },
   },
+  ...BACKUP_STATES,
 ];

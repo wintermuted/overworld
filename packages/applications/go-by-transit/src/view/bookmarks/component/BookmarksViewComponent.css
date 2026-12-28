@@ -24,3 +24,31 @@
 .bookmark-shortcut-fields > * {
   min-width: 0;
 }
+
+.transit-backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-space-2);
+  margin-block-start: var(--wm-space-3);
+}
+
+.transit-backup [role="status"],
+.transit-backup [role="alert"] {
+  margin-block: var(--wm-space-3) 0;
+}
+
+.transit-backup [role="status"]:empty {
+  margin: 0;
+}
+
+.transit-backup-review {
+  margin-block-start: var(--wm-space-3);
+  padding: var(--wm-space-3);
+  border: 1px solid var(--wm-color-border);
+  border-radius: var(--wm-radius-base);
+}
+
+.transit-backup-review h3 {
+  font-size: 1.1rem;
+  margin-block-start: 0;
+}
