@@ -18,25 +18,15 @@ interface StoredRouteBookmarkGroups {
 }
 
 /**
- * Returns the route bookmark groups saved in local storage, with duplicate
- * route IDs removed, or an empty object if there are none.
+ * Returns the route bookmark groups in a value parsed from the JSON that
+ * {@link ROUTE_BOOKMARK_GROUPS} holds, such as one read from a backup, with
+ * duplicate route IDs removed.
  *
- * @throws `BookmarkError` (`corrupt`) if the stored value is malformed, has an
- *   unsupported version or contains an invalid group.
+ * @throws `BookmarkError` (`corrupt`) if the value has an unsupported format
+ *   or version, or contains an invalid group.
  */
-function readStoredGroups(): RouteBookmarkGroups {
-  const contents = localStorage.getItem(ROUTE_BOOKMARK_GROUPS);
-  if (contents === null) {
-    return {};
-  }
-
-  let stored: StoredRouteBookmarkGroups;
-  try {
-    stored = JSON.parse(contents);
-  } catch {
-    throw new BookmarkError("Stored route groups are malformed.", "corrupt");
-  }
-
+export function parseRouteBookmarkGroups(value: unknown): RouteBookmarkGroups {
+  const stored = value as StoredRouteBookmarkGroups;
   if (
     !stored ||
     stored.version !== 1 ||
@@ -69,6 +59,28 @@ function readStoredGroups(): RouteBookmarkGroups {
     }
     return groups;
   }, {} as RouteBookmarkGroups);
+}
+
+/**
+ * Returns the route bookmark groups saved in local storage, with duplicate
+ * route IDs removed, or an empty object if there are none.
+ *
+ * @throws `BookmarkError` (`corrupt`) if the stored value is malformed, has an
+ *   unsupported version or contains an invalid group.
+ */
+function readStoredGroups(): RouteBookmarkGroups {
+  const contents = localStorage.getItem(ROUTE_BOOKMARK_GROUPS);
+  if (contents === null) {
+    return {};
+  }
+
+  let stored: unknown;
+  try {
+    stored = JSON.parse(contents);
+  } catch {
+    throw new BookmarkError("Stored route groups are malformed.", "corrupt");
+  }
+  return parseRouteBookmarkGroups(stored);
 }
 
 /** Saves all route bookmark groups to local storage, replacing the old ones. */

@@ -1,4 +1,5 @@
-const STORAGE_KEY = "overworld:recent-journeys";
+/** The `localStorage` key that recent journeys are stored under, as a JSON array, newest first. */
+export const RECENT_JOURNEYS_KEY = "overworld:recent-journeys";
 const LIMIT = 5;
 
 /** A stop at one end of a recent journey. */
@@ -46,7 +47,7 @@ function isJourney(value: unknown): value is RecentJourney {
  */
 export function readRecentJourneys(): RecentJourney[] {
   const journeys: unknown = JSON.parse(
-    localStorage.getItem(STORAGE_KEY) ?? "[]",
+    localStorage.getItem(RECENT_JOURNEYS_KEY) ?? "[]",
   );
   if (!Array.isArray(journeys)) throw new Error("Invalid recent journeys");
   return journeys.filter(isJourney).slice(0, LIMIT);
@@ -68,7 +69,7 @@ export function recordRecentJourney(from: JourneyStop, to: JourneyStop) {
     to: { locid: to.locid, desc: to.desc },
   };
   localStorage.setItem(
-    STORAGE_KEY,
+    RECENT_JOURNEYS_KEY,
     JSON.stringify([journey, ...previous].slice(0, LIMIT)),
   );
 }

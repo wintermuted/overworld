@@ -176,7 +176,9 @@ covers:
 - the vehicle details panel and a followed vehicle's trip,
 - the bus lines panes,
 - a bookmark section in edit mode, with its stop picker open and showing
-  "No options".
+  "No options",
+- the Bookmarks page's backup downloading, a backup's restore review, and a
+  backup from another app refused.
 
 **Add new menus, dialogs and expandable panels to it.** A state can add network
 stubs in `setup`, as the vehicle and alert states do. Find controls by class,

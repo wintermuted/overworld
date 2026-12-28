@@ -43,25 +43,14 @@ function isRouteBookmark(value: any, routeId: string): value is RouteBookmark {
 }
 
 /**
- * Returns the route bookmarks saved in local storage, or an empty object if
- * there are none.
+ * Returns the route bookmarks in a value parsed from the JSON that
+ * {@link ROUTE_BOOKMARKS} holds, such as one read from a backup.
  *
- * @throws `BookmarkError` (`corrupt`) if the stored value is malformed, has an
- *   unsupported version or contains an invalid bookmark.
+ * @throws `BookmarkError` (`corrupt`) if the value has an unsupported format
+ *   or version, or contains an invalid bookmark.
  */
-function readStoredRouteBookmarks(): RouteBookmarks {
-  const contents = localStorage.getItem(ROUTE_BOOKMARKS);
-  if (contents === null) {
-    return {};
-  }
-
-  let stored: StoredRouteBookmarks;
-  try {
-    stored = JSON.parse(contents);
-  } catch {
-    throw new BookmarkError("Stored route bookmarks are malformed.", "corrupt");
-  }
-
+export function parseRouteBookmarks(value: unknown): RouteBookmarks {
+  const stored = value as StoredRouteBookmarks;
   if (
     !stored ||
     stored.version !== ROUTE_BOOKMARKS_VERSION ||
@@ -86,6 +75,28 @@ function readStoredRouteBookmarks(): RouteBookmarks {
     routes[routeId] = bookmark;
     return routes;
   }, {} as RouteBookmarks);
+}
+
+/**
+ * Returns the route bookmarks saved in local storage, or an empty object if
+ * there are none.
+ *
+ * @throws `BookmarkError` (`corrupt`) if the stored value is malformed, has an
+ *   unsupported version or contains an invalid bookmark.
+ */
+function readStoredRouteBookmarks(): RouteBookmarks {
+  const contents = localStorage.getItem(ROUTE_BOOKMARKS);
+  if (contents === null) {
+    return {};
+  }
+
+  let stored: unknown;
+  try {
+    stored = JSON.parse(contents);
+  } catch {
+    throw new BookmarkError("Stored route bookmarks are malformed.", "corrupt");
+  }
+  return parseRouteBookmarks(stored);
 }
 
 /** Saves all route bookmarks to local storage, replacing the old ones. */

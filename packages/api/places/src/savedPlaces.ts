@@ -37,9 +37,18 @@ function legacyGeneratedName(id: string, name: string) {
  * that are left out or not empty.
  */
 export function readSavedPlaces(): SavedPlaces {
-  const value: unknown = JSON.parse(
-    localStorage.getItem(SAVED_PLACES_KEY) ?? "[]",
+  return parseSavedPlaces(
+    JSON.parse(localStorage.getItem(SAVED_PLACES_KEY) ?? "[]"),
   );
+}
+/**
+ * Returns the saved places in a value parsed from the JSON that {@link SAVED_PLACES_KEY} holds,
+ * such as one read from a backup.
+ *
+ * @throws `Error` if the value is not a list of places with known, unique ids and names that are
+ * left out or not empty.
+ */
+export function parseSavedPlaces(value: unknown): SavedPlaces {
   if (
     !Array.isArray(value) ||
     !value.every(

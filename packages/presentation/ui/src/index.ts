@@ -37,6 +37,7 @@ export {
   type TimeDisplayProviderProps,
 } from "./TimeDisplay";
 export { default as TimeDisplaySettings } from "./TimeDisplaySettings";
+export { TIME_FORMAT_KEY, TIMEZONE_KEY } from "./timePreferences";
 export { default as EarlyIndicator } from "./arrivalIndicator/EarlyIndicator";
 export { default as LateIndicator } from "./arrivalIndicator/LateIndicator";
 export {
