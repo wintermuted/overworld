@@ -1,10 +1,12 @@
 import autoprefixer from "autoprefixer";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
+import { hosting, readBasePath } from "./scripts/hosting.mjs";
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
-  const publicUrl = (env.PUBLIC_URL || "").replace(/\/+$/, "");
+  // From the deploy settings only: see scripts/hosting.mjs.
+  const publicUrl = readBasePath(env);
 
   return {
     base: `${publicUrl}/`,
@@ -19,7 +21,7 @@ export default defineConfig(({ mode }) => {
         env.REACT_APP_USE_FIXTURE,
       ),
     },
-    plugins: [react()],
+    plugins: [react(), hosting(env)],
     resolve: {
       alias: {
         "!mapbox-gl": "mapbox-gl",

@@ -210,12 +210,27 @@ jobs:
   pages-build:
     name: Build the Pages site
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # To read the site's address from the Pages settings.
+      pages: read
     env:
       # Let Vite load its own mode-specific environment files.
       NX_LOAD_DOT_ENV_FILES: "false"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Read the site's address from the Pages settings
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        # The Pages site's own URL, so a custom domain or a new address needs no code change.
+        run: |
+          url="$(gh api "repos/$REPO/pages" --jq .html_url)"
+          test -n "$url"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -250,9 +265,13 @@ jobs:
       - name: Test app download size reporting
         run: node --test scripts/report-app-size.test.mjs
 
+      - name: Test the hosting settings
+        run: npm run test:hosting
+
       - name: Build
         env:
-          PUBLIC_URL: /${{ github.event.repository.name }}
+          # The base path is SITE_URL's path. See scripts/hosting.mjs.
+          SITE_URL: ${{ steps.pages.outputs.url }}
         run: npx nx run-many -t build
 
       - name: Generate app download size badge and job summary
@@ -260,13 +279,15 @@ jobs:
 
       - name: Verify the production artifact
         env:
-          PUBLIC_URL: /${{ github.event.repository.name }}
+          SITE_URL: ${{ steps.pages.outputs.url }}
         run: |
-          node <<'NODE'
-          const assert = require('node:assert/strict');
-          const fs = require('node:fs');
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import { readBasePath, readSiteUrl } from './scripts/hosting.mjs';
           const html = fs.readFileSync('build/index.html', 'utf8');
-          const base = `${process.env.PUBLIC_URL}/`;
+          const site = readSiteUrl(process.env.SITE_URL);
+          const base = `${readBasePath(process.env)}/`;
           const paths = [...html.matchAll(/(?:src|href)="(\/[^"]+)"/g)].map((match) => match[1]);
           assert(paths.some((path) => path.startsWith(`${base}assets/`) && path.endsWith('.js')), 'Missing production JS URL');
           assert(paths.some((path) => path.startsWith(`${base}assets/`) && path.endsWith('.css')), 'Missing production CSS URL');
@@ -277,14 +298,19 @@ jobs:
           for (const file of ['404.html', '.nojekyll', 'manifest.json', 'favicon.ico', 'link-preview.png', 'data/places/cafes.json']) {
             assert(fs.statSync(`build/${file}`).isFile(), `Missing Pages file: ${file}`);
           }
+          const url = html.match(/<meta\s+property="og:url"\s+content="([^"]+)"/)?.[1];
+          assert.equal(url, site, 'og:url is not SITE_URL');
           for (const [attribute, key] of [['property', 'og:image'], ['name', 'twitter:image']]) {
             const image = html.match(new RegExp(`<meta\\s+${attribute}="${key}"\\s+content="([^"]+)"`))?.[1];
             assert(image, `Missing ${key}`);
+            assert(image.startsWith(site), `${key} is outside ${site}: ${image}`);
             const { pathname } = new URL(image);
             assert(pathname.startsWith(base), `${key} is outside ${base}: ${image}`);
             assert(fs.statSync(`build/${pathname.slice(base.length)}`).isFile(), `Missing artifact for ${key}: ${image}`);
           }
-          console.log(`Verified production artifact for ${base}`);
+          const segments = base.split('/').filter(Boolean).length;
+          assert.match(fs.readFileSync('build/404.html', 'utf8'), new RegExp(`var baseSegments = ${segments};`), '404.html keeps the wrong number of segments');
+          console.log(`Verified production artifact for ${site} at ${base}`);
           NODE
 
       - name: Include coverage in production artifact

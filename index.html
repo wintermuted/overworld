@@ -22,14 +22,10 @@
       property="og:description"
       content="Find somewhere to go in Portland, compare transit trips and check upcoming departures on one map."
     />
-    <meta
-      property="og:url"
-      content="https://wintermuted.github.io/overworld/"
-    />
-    <meta
-      property="og:image"
-      content="https://wintermuted.github.io/overworld/link-preview.png"
-    />
+    <!-- The build puts the SITE_URL deploy setting in these three link-preview
+         URLs, or leaves the tags out without it: see scripts/hosting.mjs. -->
+    <meta property="og:url" content="__SITE_URL__" />
+    <meta property="og:image" content="__SITE_URL__link-preview.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
@@ -45,10 +41,7 @@
       name="twitter:description"
       content="Find somewhere to go in Portland, compare transit trips and check upcoming departures on one map."
     />
-    <meta
-      name="twitter:image"
-      content="https://wintermuted.github.io/overworld/link-preview.png"
-    />
+    <meta name="twitter:image" content="__SITE_URL__link-preview.png" />
     <meta
       name="twitter:image:alt"
       content="Go By Transit: Explore Portland by bus and MAX, beside a map with an orange transit route between two stops."
