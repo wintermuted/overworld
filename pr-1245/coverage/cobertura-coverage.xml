@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <!DOCTYPE coverage SYSTEM "http://cobertura.sourceforge.net/xml/coverage-04.dtd">
-<coverage lines-valid="7262" lines-covered="6651" line-rate="0.9158" branches-valid="6763" branches-covered="5764" branch-rate="0.8522" timestamp="1798487639149" complexity="0" version="0.1">
+<coverage lines-valid="7262" lines-covered="6651" line-rate="0.9158" branches-valid="6763" branches-covered="5764" branch-rate="0.8522" timestamp="1798488089154" complexity="0" version="0.1">
   <sources>
     <source>/home/runner/work/overworld/overworld</source>
   </sources>
@@ -20071,9 +20071,9 @@
                 <line number="217" hits="886"/>
               </lines>
             </method>
-            <method name="formatLocale" hits="7157" signature="()V">
+            <method name="formatLocale" hits="7159" signature="()V">
               <lines>
-                <line number="238" hits="7157"/>
+                <line number="238" hits="7159"/>
               </lines>
             </method>
             <method name="localizeFormatter" hits="36" signature="()V">
@@ -20121,19 +20121,19 @@
                 <line number="294" hits="147"/>
               </lines>
             </method>
-            <method name="(anonymous_30)" hits="7157" signature="()V">
+            <method name="(anonymous_30)" hits="7159" signature="()V">
               <lines>
-                <line number="303" hits="7157"/>
+                <line number="303" hits="7159"/>
               </lines>
             </method>
-            <method name="(anonymous_31)" hits="7157" signature="()V">
+            <method name="(anonymous_31)" hits="7159" signature="()V">
               <lines>
-                <line number="308" hits="7157"/>
+                <line number="308" hits="7159"/>
               </lines>
             </method>
-            <method name="(anonymous_32)" hits="7157" signature="()V">
+            <method name="(anonymous_32)" hits="7159" signature="()V">
               <lines>
-                <line number="309" hits="7157"/>
+                <line number="309" hits="7159"/>
               </lines>
             </method>
             <method name="(anonymous_33)" hits="0" signature="()V">
@@ -20213,11 +20213,11 @@
             <line number="216" hits="298" branch="false"/>
             <line number="217" hits="886" branch="false"/>
             <line number="222" hits="149" branch="false"/>
-            <line number="239" hits="7157" branch="true" condition-coverage="75% (3/4)"/>
-            <line number="240" hits="7157" branch="false"/>
-            <line number="241" hits="7157" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="239" hits="7159" branch="true" condition-coverage="75% (3/4)"/>
+            <line number="240" hits="7159" branch="false"/>
+            <line number="241" hits="7159" branch="true" condition-coverage="100% (2/2)"/>
             <line number="242" hits="36" branch="true" condition-coverage="100% (2/2)"/>
-            <line number="243" hits="7157" branch="false"/>
+            <line number="243" hits="7159" branch="false"/>
             <line number="248" hits="36" branch="false"/>
             <line number="249" hits="36" branch="false"/>
             <line number="250" hits="36" branch="false"/>
@@ -20247,10 +20247,10 @@
             <line number="301" hits="882" branch="false"/>
             <line number="302" hits="882" branch="true" condition-coverage="50% (1/2)"/>
             <line number="303" hits="882" branch="false"/>
-            <line number="304" hits="7157" branch="false"/>
-            <line number="305" hits="7157" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="304" hits="7159" branch="false"/>
+            <line number="305" hits="7159" branch="true" condition-coverage="100% (2/2)"/>
             <line number="307" hits="882" branch="false"/>
-            <line number="309" hits="7157" branch="true" condition-coverage="50% (1/2)"/>
+            <line number="309" hits="7159" branch="true" condition-coverage="50% (1/2)"/>
             <line number="310" hits="0" branch="false"/>
             <line number="312" hits="882" branch="false"/>
             <line number="315" hits="147" branch="false"/>
