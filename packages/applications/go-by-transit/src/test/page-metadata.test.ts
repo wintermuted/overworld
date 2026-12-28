@@ -5,7 +5,9 @@ const repo = path.resolve(__dirname, "..", "..", "..", "..", "..");
 const title = "Go By Transit | Explore Portland by bus and MAX";
 const description =
   "Find somewhere to go in Portland, compare transit trips and check upcoming departures on one map.";
-const site = "https://wintermuted.github.io/overworld/";
+// The build fills in the site's address from the SITE_URL deploy setting
+// (scripts/hosting.mjs, tested by scripts/hosting.test.mjs).
+const site = "__SITE_URL__";
 const image = `${site}link-preview.png`;
 const imageAlt =
   "Go By Transit: Explore Portland by bus and MAX, beside a map with an orange transit route between two stops.";
@@ -67,6 +69,10 @@ describe("Go By Transit page metadata", () => {
       twitterImage: image,
       twitterImageAlt: imageAlt,
     });
+  });
+
+  it("names no host, so the same source builds for any address", () => {
+    expect(readRepoFile("index.html")).not.toMatch(/github\.io/);
   });
 
   it("publishes a 1200×630 PNG at the link-preview image URL, rendered from its SVG source", () => {

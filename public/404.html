@@ -22,12 +22,17 @@
       // https://username.github.io/repo-name/one/two?a=b&c=d#qwe becomes
       // https://username.github.io/repo-name/?/one/two&a=b~and~c=d#qwe
       // Otherwise, leave pathSegmentsToKeep as 0.
-      // For PR previews (e.g., /overworld/pr-123/), we need to keep 2 segments
       var l = window.location;
+      // The number of segments in the base path the site is built for: 0 at a
+      // domain root, 1 under /overworld/. The build sets it from the base path
+      // (scripts/hosting.mjs); this file is the root's.
+      var baseSegments = 0;
+      // PR previews are published under the site in pr-<number>/, and Pages uses
+      // only the site's 404.html, so keep that segment too: 2 under /overworld/.
+      var previewSegment = l.pathname.split("/")[1 + baseSegments];
       var pathSegmentsToKeep =
-        l.pathname.split("/")[2] && l.pathname.split("/")[2].startsWith("pr-")
-          ? 2
-          : 1;
+        baseSegments +
+        (previewSegment && previewSegment.startsWith("pr-") ? 1 : 0);
       l.replace(
         l.protocol +
           "//" +

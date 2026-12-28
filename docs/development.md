@@ -36,9 +36,10 @@ Riders see the current deployment as Go By Transit. `index.html` sets the
 browser title (`Go By Transit | Explore Portland by bus and MAX`), meta
 description, Open Graph and Twitter card tags, and the Apple home-screen title;
 `public/manifest.json` uses Go By Transit for install and home-screen names.
-`og:url` is always `https://wintermuted.github.io/overworld/`, including on
-`pr-<number>` previews, and so is the link-preview image's URL. Overworld remains
-the repository, platform, and URL name.
+`og:url` and the link-preview image's URL name the production site, including on
+`pr-<number>` previews. The build takes them from `SITE_URL`; see
+[building for any host](#building-for-any-host). Overworld remains the
+repository, platform, and URL name.
 
 To refresh the mark, retrieve the approved upstream SVG at a pinned commit and
 preserve its bytes. Render it on a transparent square canvas at 180, 192, and
@@ -47,7 +48,7 @@ The initial derivatives were rendered with Chromium's SVG engine via Python
 Playwright; Pillow packed the ICO from the three rendered sizes. No hand-drawn
 or maskable variant is included. Update this provenance when changing the source.
 
-Vite rewrites the HTML icon URLs for the configured `PUBLIC_URL`; manifest
+Vite rewrites the HTML icon URLs for the build's base path; manifest
 icon paths stay relative so production and `pr-<number>` previews resolve their
 own assets. Deployment still requires merging the consumer PR and a successful
 Pages workflow. Existing browser/home-screen caches may need a refresh or
@@ -57,8 +58,10 @@ install prompt.
 ## Link-preview image
 
 Shared links show `public/link-preview.png`, a 1200×630 PNG served at
+`link-preview.png` under the site's address, now
 `https://wintermuted.github.io/overworld/link-preview.png`. `index.html` names
-it in `og:image` and `twitter:image` with an absolute URL, gives its size in
+it in `og:image` and `twitter:image` with an absolute URL that the build makes
+from `SITE_URL`, and leaves both tags out without it. It gives its size in
 `og:image:width` and `og:image:height`, describes it in `og:image:alt` and
 `twitter:image:alt`, and sets `twitter:card` to `summary_large_image`.
 
@@ -150,6 +153,55 @@ consistent development. Nx wraps the existing npm scripts.
 The Commitlint parser pins `argue-cli` to `3.2.0` because the npm mirror used
 by the VS Code setup task does not serve `3.2.1`.
 
+## Building for any host
+
+The source names no host, so the same code builds for a domain root, a path
+such as `/overworld/` or a pull request preview. Two environment settings,
+read by [`scripts/hosting.mjs`](../scripts/hosting.mjs), say where a build is
+served:
+
+- **`SITE_URL`** is the address the site is published at, such as
+  `https://example.org/` or `https://wintermuted.github.io/overworld/`. It must
+  be an `https` URL with no user name, password, query or fragment; the build
+  adds the trailing slash. `index.html`'s `og:url`, `og:image` and
+  `twitter:image` come from it, because link previews need absolute URLs.
+  Without it, as in local and test builds, those three tags are left out. The
+  app has no canonical link or sitemap that would also need it.
+- **`PUBLIC_URL`** is the path the build is served under, such as
+  `/overworld/pr-123`. Without it, the build uses `SITE_URL`'s path, and
+  without either, the domain root `/`. It must start with `/`.
+
+A mistyped setting fails the build rather than publishing a wrong address. The
+same base path becomes Vite's `base` and the router's `basename`.
+
+GitHub Pages answers a path it doesn't have with the site root's `404.html`,
+which sends a deep link to the app with the route in the query string. The
+build sets how many path segments it keeps before the route: 0 at a domain
+root and 1 under `/overworld/`. It keeps one more when the next segment starts
+with `pr-`, because the production site's `404.html` also serves the previews.
+
+CI reads the address from the repository's Pages settings with
+`gh api repos/<owner>/<repo>/pages --jq .html_url` and doesn't build it from
+the owner and repository names. The production build sets only `SITE_URL`.
+Previews set `SITE_URL` to the production address, so their link previews
+still name production, and `PUBLIC_URL` to its path plus `pr-<number>`; the
+preview comment links to `<SITE_URL>pr-<number>/`. Hosting overworld somewhere
+else changes these settings, not the code. The public Mapbox token has no URL
+restrictions, so a new address needs no change there either.
+
+Run the focused tests, which build the real Vite config at a root and under a
+path and check each `404.html` case, without building the app:
+
+```powershell
+npm run test:hosting
+```
+
+To build for an address locally, set it first:
+
+```powershell
+$env:SITE_URL='https://example.org/apps/transit/'; npm run build
+```
+
 ## Browser download size
 
 The root README's **initial app (gzip)** badge is generated from each production
@@ -186,9 +238,10 @@ write the WCAG checks badge from them; run the pseudo-locale page checks; and
 build and test Storybook. Three more jobs build and publish the GitHub Pages
 site:
 
-- **`pages-build`** tests with coverage and builds the app with `PUBLIC_URL`
-  set to the repository name, checks the production artifact and adds the
-  coverage report and the download size badge.
+- **`pages-build`** tests with coverage and builds the app with `SITE_URL`
+  read from the repository's Pages settings, checks the production artifact,
+  including its link-preview URLs and the segments `404.html` keeps, and adds
+  the coverage report and the download size badge.
 - **`site`** adds the Storybook build and the WCAG checks badge, and keeps the
   result as the `site` artifact. It runs on pull requests too, and whenever the
   build succeeded, so a site whose page checks failed deploys with a failing
@@ -276,7 +329,7 @@ for partial mocks. Constructor mocks must use constructable functions, not
 arrows. Modern fake timers use `vi.useFakeTimers()`.
 Nx caches the place-data tests locally. UI tests still
 run every time, and builds are uncached because each Pages deployment needs its
-own `PUBLIC_URL` baked into the `build` output. The original `npm run test:ui`,
+own base path baked into the `build` output. The original `npm run test:ui`,
 `npm run test:places-data`, and `npm run build` commands remain available.
 Build/type validation stays in CI.
 

@@ -28,6 +28,7 @@
     "test:coverage-report": "node --test scripts/report-coverage.test.mjs",
     "test:hooks": "node --test scripts/check-staged.test.mjs",
     "test:gh-pages": "node --test scripts/publish-gh-pages.test.mjs",
+    "test:hosting": "node --test scripts/hosting.test.mjs",
     "test:a11y": "playwright test",
     "test:pseudo-locale": "nx run @overworld/go-by-transit:pseudo-locale",
     "test:storybook": "npm run test:storybook --workspace @overworld/storybook",
