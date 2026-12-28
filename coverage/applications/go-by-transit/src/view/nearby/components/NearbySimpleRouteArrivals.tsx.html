@@ -41,9 +41,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">85.08% </span>
+                <span class="strong">85.34% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>97/114</span>
+                <span class='fraction'>99/116</span>
             </div>
         
             
@@ -572,7 +572,17 @@
 <a name='L496'></a><a href='#L496'>496</a>
 <a name='L497'></a><a href='#L497'>497</a>
 <a name='L498'></a><a href='#L498'>498</a>
-<a name='L499'></a><a href='#L499'>499</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L499'></a><a href='#L499'>499</a>
+<a name='L500'></a><a href='#L500'>500</a>
+<a name='L501'></a><a href='#L501'>501</a>
+<a name='L502'></a><a href='#L502'>502</a>
+<a name='L503'></a><a href='#L503'>503</a>
+<a name='L504'></a><a href='#L504'>504</a>
+<a name='L505'></a><a href='#L505'>505</a>
+<a name='L506'></a><a href='#L506'>506</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -733,6 +743,11 @@
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-yes">13x</span>
 <span class="cline-any cline-yes">13x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1003,7 +1018,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1082,6 +1096,7 @@ import {
 import FontAwesome from "react-fontawesome";
 import { useTranslation } from "react-i18next";
 import { isolate } from "@overworld/i18n";
+import type { RouteBookmark } from "@overworld/bookmarks";
 import { getArrivals } from "../../../api/trimet/arrivals";
 import { Arrival } from "../../../api/trimet/interfaces/arrivals";
 import {
@@ -1105,7 +1120,8 @@ import "./NearbyRoutes.scss";
  *
  * - `loading`: the stops are loading.
  * - `error`: the stops could not be loaded.
- * - `ready`: the stops loaded, in route order, with the direction's name.
+ * - `ready`: the stops loaded, in route order, with the direction's name and
+ *   the route's number, name and type for its bookmark.
  *
  * `key` is the route and direction the state belongs to.
  */
@@ -1115,6 +1131,7 @@ type RouteState =
   | {
       status: "ready";
       key: string;
+      route: RouteBookmark;
       directionName: string;
       stops: RouteDirectionStop[];
     };
@@ -1227,12 +1244,17 @@ export default function NearbySimpleRouteArrivals({
         const selectedDirection = selectedRoute?.dir?.find(
           (item) =&gt; item.dir === Number(direction),
         );
-        <span class="missing-if-branch" title="if path not taken" >I</span>if (!selectedDirection?.stop?.length)
+        <span class="missing-if-branch" title="if path not taken" >I</span>if (!selectedRoute || !selectedDirection?.stop?.length)
 <span class="cstat-no" title="statement not covered" >          throw new Error("No stops for this route and direction");</span>
         <span class="missing-if-branch" title="else path not taken" >E</span>if (!cancelled)
           setRoute({
             status: "ready",
             key: routeKey,
+            route: {
+              route: selectedRoute.route,
+              desc: selectedRoute.desc,
+              type: selectedRoute.type,
+            },
             directionName: selectedDirection.desc,
             stops: [...selectedDirection.stop].sort((a, b) =&gt; a.seq - b.seq),
           });
@@ -1482,9 +1504,8 @@ export default function NearbySimpleRouteArrivals({
         ) : (
           &lt;&gt;
             &lt;RouteStopInfo
-              shortSign={route.directionName}
               stopLocation={stopLocation}
-              routeId={Number(id)}
+              route={route.route}
               direction={Number(direction)}
               showFromLabel={false}
             /&gt;
@@ -1575,7 +1596,7 @@ export default function NearbySimpleRouteArrivals({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-27T20:45:08.099Z
+                at 2026-12-28T01:25:58.601Z
             </div>
         <script src="../../../../../../prettify.js"></script>
         <script>
