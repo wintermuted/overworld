@@ -18,6 +18,9 @@
 /build
 /packages/presentation/storybook/storybook-static
 
+# Wrangler's local state from `wrangler dev`
+/.wrangler
+
 # misc
 .DS_Store
 .env.local
