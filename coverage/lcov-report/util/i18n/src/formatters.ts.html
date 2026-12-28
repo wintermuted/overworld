@@ -41,9 +41,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">60% </span>
+                <span class="strong">80% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>6/10</span>
+                <span class='fraction'>8/10</span>
             </div>
         
             
@@ -261,12 +261,12 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">2610x</span>
-<span class="cline-any cline-yes">2610x</span>
-<span class="cline-any cline-yes">2610x</span>
-<span class="cline-any cline-yes">558x</span>
-<span class="cline-any cline-yes">558x</span>
-<span class="cline-any cline-yes">558x</span>
+<span class="cline-any cline-yes">2617x</span>
+<span class="cline-any cline-yes">2617x</span>
+<span class="cline-any cline-yes">2617x</span>
+<span class="cline-any cline-yes">563x</span>
+<span class="cline-any cline-yes">563x</span>
+<span class="cline-any cline-yes">563x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -278,11 +278,11 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1205x</span>
-<span class="cline-any cline-yes">1205x</span>
-<span class="cline-any cline-yes">1205x</span>
-<span class="cline-any cline-yes">1205x</span>
-<span class="cline-any cline-yes">1205x</span>
+<span class="cline-any cline-yes">1219x</span>
+<span class="cline-any cline-yes">1219x</span>
+<span class="cline-any cline-yes">1219x</span>
+<span class="cline-any cline-yes">1219x</span>
+<span class="cline-any cline-yes">1219x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1795x</span>
@@ -291,24 +291,24 @@
 <span class="cline-any cline-yes">361x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">364x</span>
+<span class="cline-any cline-yes">369x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">54x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">57x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">45x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">36x</span>
+<span class="cline-any cline-yes">47x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">38x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">406x</span>
@@ -418,7 +418,7 @@ export function createFormatters(language: string): Formatters {
         dates,
         options,
         () =&gt;
-          new Intl.DateTimeFormat(language, options ?? <span class="branch-1 cbranch-no" title="branch not covered" >{ dateStyle: "medium" })</span>,
+          new Intl.DateTimeFormat(language, options ?? { dateStyle: "medium" }),
       ).format(value),
 <span class="fstat-no" title="function not covered" >    formatRelativeTime: (v</span>alue, unit, options) =&gt;
 <span class="cstat-no" title="statement not covered" >      cached(</span>
@@ -431,7 +431,7 @@ export function createFormatters(language: string): Formatters {
       cached(
         lists,
         options,
-        () =&gt; new Intl.ListFormat(language, options ?? <span class="branch-1 cbranch-no" title="branch not covered" >{ type: "conjunction" })</span>,
+        () =&gt; new Intl.ListFormat(language, options ?? { type: "conjunction" }),
       ).format(items),
     formatDistance: (meters) =&gt;
       formatDistance(meters, language, (value, options) =&gt;
@@ -450,7 +450,7 @@ export function createFormatters(language: string): Formatters {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-28T14:23:43.528Z
+                at 2026-12-28T20:33:52.643Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
