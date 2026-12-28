@@ -202,6 +202,36 @@ To build for an address locally, set it first:
 $env:SITE_URL='https://example.org/apps/transit/'; npm run build
 ```
 
+### Cloudflare Workers configuration
+
+overworld is moving to a Cloudflare Worker at `https://overworld.jnyeholt.io/`
+([#1246](https://github.com/wintermuted/overworld/issues/1246)), following
+corpo's [hosting template](https://github.com/wintermuted/corpo/tree/main/hosting).
+Its configuration is in the repository, but nothing deploys it yet, so GitHub
+Pages still serves the site:
+
+- [`wrangler.jsonc`](../wrangler.jsonc) names the Worker `overworld` and serves
+  `build/` as static assets, with no Worker script. `build/` has to hold the
+  whole site as CI's `site` job assembles it: `npm run build` makes only the
+  app and its `data/`, and CI adds `coverage/`, `storybook/`, `badges/` and
+  `app-size/`. Unknown paths get `index.html` with a 200
+  (`single-page-application`), and the app's router shows "Page not found".
+- [`public/_headers`](../public/_headers) sets the security headers. It allows
+  geolocation for the site itself, so Nearby can find stops, and lets
+  wintermuted-ui's Storybook frame `storybook/` and read its story index.
+- [`public/.assetsignore`](../public/.assetsignore) leaves `404.html` out of
+  the Worker. GitHub Pages still needs its redirect, but on the Worker it would
+  run at `/404`.
+
+Wrangler checks the configuration and serves the built site locally without a
+Cloudflare account:
+
+```powershell
+$env:SITE_URL='https://overworld.jnyeholt.io/'; npm run build
+npx wrangler deploy --dry-run
+npx wrangler dev
+```
+
 ## Browser download size
 
 The root README's **initial app (gzip)** badge is generated from each production
