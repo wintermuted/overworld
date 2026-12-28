@@ -6,6 +6,12 @@ updates:
       interval: daily
       time: "13:00"
     open-pull-requests-limit: 10
+    groups:
+      # Upgrade together so tools/jsdoc-lint.test.mjs checks the pair in one pull request.
+      jsdoc-lint:
+        patterns:
+          - oxlint
+          - eslint-plugin-jsdoc
     ignore:
       - dependency-name: js-yaml
         versions:
