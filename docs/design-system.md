@@ -91,11 +91,10 @@ loading/failure/last-received states, missing/repeated stop times, next-day
 schedules, trip comparison, confirmation, and edit/cancel interactions. Hosts
 retain polling/batching, matching predictions to selected trips, route metadata,
 map previews and cleanup, focus policy, navigation, and itinerary fetching.
-CI retains a static catalog artifact and publishes each
-PR's catalog alongside its Pages test app at `pr-<number>/storybook/`, linked
-from the preview comment. Both are removed when the PR closes. Production Pages
-deployments publish the current catalog permanently at
-[overworld/storybook/](https://wintermuted.github.io/overworld/storybook/)
+CI retains a static catalog artifact, and each PR's Cloudflare preview
+publishes that PR's catalog alongside its test app at `storybook/`. Both are
+removed when the PR closes. Production deployments publish the current catalog
+at [overworld/storybook/](https://wintermuted.github.io/overworld/storybook/)
 alongside the live app; PR cleanup does not remove this production catalog.
 
 ## Layout and theme tokens

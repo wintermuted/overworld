@@ -33,15 +33,13 @@ npm run build:storybook
 Static output goes to `packages/presentation/storybook/storybook-static`.
 The Storybook CI workflow checks types, builds the catalog, retains this
 directory as an artifact, and runs the stories as browser tests with
-`npm run test:storybook` (run `npx playwright install chromium` once first). The PR preview workflow also checks and builds the
-catalog, then publishes it alongside the test app at
-`https://wintermuted.github.io/overworld/pr-<number>/storybook/`.
-The deployment comment links to it. Closing the PR removes the entire preview,
-including Storybook. Production Pages deployments also check and build the
-catalog and publish it permanently alongside the app at
+`npm run test:storybook` (run `npx playwright install chromium` once first). Each pull
+request's Cloudflare preview publishes CI's catalog build alongside the test app at
+`https://pr-<number>-overworld.wintermuted.workers.dev/storybook/`.
+Closing the PR removes the entire preview, including Storybook. Production
+deployments also publish the catalog alongside the app at
 [overworld/storybook/](https://wintermuted.github.io/overworld/storybook/).
-Manual production validation builds include the catalog without publishing
-unless the existing live-site publication option is enabled on main or master.
+A manual CI run keeps the catalog in its `site` artifact without publishing it.
 Local build/type validation remains CI-owned.
 
 ## Maintaining the library

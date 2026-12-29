@@ -17,19 +17,21 @@ must not depend on tenant source. Domain-specific libraries such as
 capabilities they need. All packages are currently private workspaces.
 
 Only Go By Transit exists today. Root Vite configuration, HTML, public assets,
-and Pages workflows still target that tenant. Adding another application does
+and deploy workflows still target that tenant. Adding another application does
 not automatically provide a build target, deployment, or runtime tenant selector;
 define its entry/assets and execution/deployment wiring when onboarding it.
 
 ## Go By Transit at runtime
 
-GitHub Pages serves the Vite build as a static site. The React app runs in the
+A Cloudflare Worker serves the Vite build as static assets, with no Worker
+script ([development](development.md#cloudflare-workers-configuration)). The
+React app runs in the
 browser and coordinates requests to external services and reads and writes to
 browser storage. There is no Go By Transit application server.
 
 ```mermaid
 flowchart LR
-    pages["GitHub Pages"] -->|Serves the Vite build| app["Browser: React app"]
+    worker["Cloudflare Worker"] -->|Serves the Vite build| app["Browser: React app"]
     app -->|Via trimet-client| trimet["TriMet API"]
     app -->|Opt-in walking requests via routing| mapbox["Mapbox walking API"]
     app -->|Via places| snapshots["Static place snapshots"]

@@ -314,9 +314,8 @@ failing. The script is an unchanged copy of
 corpo and copy it again.
 
 The CI workflow's `site` job puts the file at `badges/accessibility.json` in
-the built site, on pull requests too, and its `deploy` job publishes the site
-from pushes to `master`, so the badge at
-<https://wintermuted.github.io/overworld/badges/accessibility.json> always
+the built site, on pull requests too, and its `cloudflare` job deploys the site
+from pushes to `master`, so the site's `badges/accessibility.json` always
 describes the live site. When the page checks fail, the site still deploys,
 with a failing badge. When the page checks didn't run, the badge says
 `failing · no scans ran`. See [development](development.md#focused-ui-tests-and-ci)

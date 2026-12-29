@@ -8,9 +8,22 @@ on:
   push:
     branches: [master]
   workflow_dispatch:
+    inputs:
+      pages:
+        description: >-
+          Build for the old GitHub Pages address and deploy it there, not to overworld.jnyeholt.io.
+          Only for the release that tells readers the app has moved (#1246).
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+
+# Every build is for the Cloudflare Worker at overworld.jnyeholt.io (corpo ADR 0007), pull requests
+# included, so a pull request's preview is the build production would get. Only a manual run with
+# `pages` builds for the old address; see the `pages-build` job.
+env:
+  SITE_URL: https://overworld.jnyeholt.io/
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
@@ -204,15 +217,15 @@ jobs:
       - name: Test stories (play functions and WCAG 2.2 AA axe checks)
         run: npm run test:storybook
 
-  # Builds the GitHub Pages site: the app, its coverage report and its download size badge. The
-  # `site` job adds Storybook and the WCAG checks badge, and the `deploy` job publishes it, so the
-  # badge always describes the site that's live. Lint and typecheck run in `checks`.
+  # Builds the site: the app, its coverage report and its download size badge. The `site` job adds
+  # Storybook and the WCAG checks badge, and the `cloudflare` job deploys it, so the badge always
+  # describes the site that's live. Lint and typecheck run in `checks`.
   pages-build:
-    name: Build the Pages site
+    name: Build the site
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      # To read the site's address from the Pages settings.
+      # For a manual run with `pages`, to read the old address from the Pages settings.
       pages: read
     env:
       # Let Vite load its own mode-specific environment files.
@@ -221,12 +234,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Read the site's address from the Pages settings
+      - name: Read the old address from the Pages settings
         id: pages
+        if: ${{ inputs.pages }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-        # The Pages site's own URL, so a custom domain or a new address needs no code change.
+        # The Pages site's own URL, so the address isn't built from the repository's name.
         run: |
           url="$(gh api "repos/$REPO/pages" --jq .html_url)"
           test -n "$url"
@@ -268,10 +282,14 @@ jobs:
       - name: Test the hosting settings
         run: npm run test:hosting
 
+      # The Pages preview cleanup and the manual Pages deploy still publish with it.
+      - name: Test gh-pages publishing
+        run: npm run test:gh-pages
+
       - name: Build
         env:
           # The base path is SITE_URL's path. See scripts/hosting.mjs.
-          SITE_URL: ${{ steps.pages.outputs.url }}
+          SITE_URL: ${{ steps.pages.outputs.url || env.SITE_URL }}
         run: npx nx run-many -t build
 
       - name: Generate app download size badge and job summary
@@ -279,7 +297,7 @@ jobs:
 
       - name: Verify the production artifact
         env:
-          SITE_URL: ${{ steps.pages.outputs.url }}
+          SITE_URL: ${{ steps.pages.outputs.url || env.SITE_URL }}
         run: |
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
@@ -297,6 +315,9 @@ jobs:
           }
           for (const file of ['404.html', '.nojekyll', 'manifest.json', 'favicon.ico', 'link-preview.png', 'data/places/cafes.json']) {
             assert(fs.statSync(`build/${file}`).isFile(), `Missing Pages file: ${file}`);
+          }
+          for (const file of ['_headers', '.assetsignore']) {
+            assert(fs.statSync(`build/${file}`).isFile(), `Missing Cloudflare Worker file: ${file}`);
           }
           const url = html.match(/<meta\s+property="og:url"\s+content="([^"]+)"/)?.[1];
           assert.equal(url, site, 'og:url is not SITE_URL');
@@ -370,6 +391,8 @@ jobs:
           fi
           cat build/badges/accessibility.json
 
+      # The cloudflare job deploys it from master, and cloudflare-preview.yml publishes a pull
+      # request's as its preview. It holds no previews. Hidden files include .assetsignore.
       - name: Keep the site
         uses: actions/upload-artifact@v4
         with:
@@ -379,15 +402,128 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # Publishes the site from pushes to master only, after `checks` passed, as the separate deploy
-  # workflow did after its own lint and typecheck. Deploys queue in order, and each skips itself
-  # when its commit is no longer master's head or its run has a later attempt. To deploy again,
-  # re-run the latest CI run on master. It replaces gh-pages' root, so files an earlier build left
-  # behind go, keeps the PR previews, and removes any preview whose PR is closed (#1104).
+  # Deploys the site this run assembled to https://overworld.jnyeholt.io/ (corpo ADR 0007), from
+  # pushes to master only, once `checks` has passed. Only master can read the `cloudflare`
+  # environment, and this job runs only Wrangler: no npm ci, no repository scripts and no pull
+  # request code. Deploys run one at a time, and each push's deploy waits its turn instead of
+  # replacing the one already waiting. Each skips itself when its commit is no longer master's head
+  # or its run has a later attempt, so an older run never replaces a newer deploy. To deploy again,
+  # re-run the latest CI run on master.
+  cloudflare:
+    name: Deploy to Cloudflare
+    needs: [checks, site]
+    if: ${{ !cancelled() && needs.checks.result == 'success' && needs.site.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    environment:
+      name: cloudflare
+      url: https://overworld.jnyeholt.io/
+    concurrency:
+      group: cloudflare
+      cancel-in-progress: false
+      queue: max
+    outputs:
+      deployed: ${{ steps.current.outputs.current }}
+    steps:
+      - name: Check this is master's head and the run's latest attempt
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          SHA: ${{ github.sha }}
+        run: |
+          head="$(gh api "repos/$REPO/commits/master" --jq .sha)"
+          attempt="$(gh run view "$RUN_ID" --repo "$REPO" --json attempt --jq .attempt)"
+          if [ "$head" != "$SHA" ]; then
+            echo "::notice::Not deploying: master is now at $head."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          elif [ "$attempt" != "$RUN_ATTEMPT" ]; then
+            echo "::notice::Not deploying: attempt $attempt of this run replaces attempt $RUN_ATTEMPT."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out wrangler.jsonc and the lockfile
+        if: steps.current.outputs.current == 'true'
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            wrangler.jsonc
+            package-lock.json
+            .nvmrc
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Setup Node.js
+        if: steps.current.outputs.current == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Download the site
+        if: steps.current.outputs.current == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: build # assets.directory in wrangler.jsonc.
+
+      - name: Deploy with the Wrangler version the lockfile pins
+        if: steps.current.outputs.current == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          version="$(node -p "require('./package-lock.json').packages['node_modules/wrangler'].version")"
+          npx --yes "wrangler@$version" deploy
+
+  # Checks that the new address serves the site after a deploy. It has no token and only reads the
+  # public site. Unknown paths get the app's index.html with a 200, so each check also looks for
+  # text that only the file it asks for has.
+  cloudflare-health:
+    name: Check overworld.jnyeholt.io
+    needs: cloudflare
+    if: ${{ !cancelled() && needs.cloudflare.result == 'success' && needs.cloudflare.outputs.deployed == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Check the home page, Storybook and the badges
+        run: |
+          check() {
+            url="https://overworld.jnyeholt.io/$1"
+            for attempt in 1 2 3 4 5; do
+              status="$(curl -s -o response -w "%{http_code}" -L "$url")"
+              echo "$url, attempt $attempt: HTTP $status"
+              if [ "$status" = "200" ] && grep -qF -- "$2" response; then
+                return 0
+              fi
+              sleep 10
+            done
+            echo "::error::$url didn't return 200 with $2."
+            return 1
+          }
+          check "" 'property="og:url" content="https://overworld.jnyeholt.io/"'
+          check storybook/index.json '"entries"'
+          check badges/accessibility.json '"schemaVersion"'
+          check coverage/badge.svg '<svg'
+          check app-size/badge.svg '<svg'
+
+  # Publishes the site to GitHub Pages, only from a manual run on master with `pages`, which builds
+  # for the old address. Pushes to master deploy to Cloudflare instead, so the old address keeps its
+  # last Pages deploy until the release that tells readers the app has moved (#1246), after which
+  # this job goes. Deploys queue in order, and each skips itself when its commit is no longer
+  # master's head or its run has a later attempt. It replaces gh-pages' root, so files an earlier
+  # build left behind go, keeps the PR previews, and removes any preview whose PR is closed (#1104).
   deploy:
     name: Deploy to GitHub Pages
     needs: [checks, site]
-    if: ${{ !cancelled() && needs.checks.result == 'success' && needs.site.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+    if: ${{ !cancelled() && needs.checks.result == 'success' && needs.site.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.pages && github.ref == 'refs/heads/master' }}
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -461,6 +597,8 @@ jobs:
       - storybook
       - pages-build
       - site
+      - cloudflare
+      - cloudflare-health
       - deploy
     runs-on: ubuntu-latest
     steps:

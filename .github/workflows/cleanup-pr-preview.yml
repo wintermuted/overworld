@@ -1,5 +1,9 @@
 name: Cleanup PR Preview
 
+# Removes a pull request's GitHub Pages preview when it closes. Pull requests now get a Cloudflare
+# preview instead (cloudflare-preview.yml), so this stays only until the old address becomes a
+# notice (#1246), for the Pages previews of pull requests opened before the move.
+#
 # Not pull_request_target: GitHub blocks it in public repositories unless an Actions policy allows
 # it, and a blocked run fails before any job starts (#1104). GitHub doesn't run pull_request
 # workflows for a PR with merge conflicts, so the next cleanup or deploy removes that preview.
@@ -17,8 +21,8 @@ jobs:
     # removes its preview instead.
     if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
-    # Shared with this PR's preview job, so the cleanup waits for a preview that's still running
-    # and removes what it publishes (#1210).
+    # Shared with the Pages preview job that pull requests ran before the move, so the cleanup waits
+    # for a preview that's still running and removes what it publishes (#1210).
     concurrency:
       group: pages-pr-${{ github.event.pull_request.number }}
       cancel-in-progress: false

@@ -6,7 +6,6 @@ import { test } from "node:test";
 const directory = resolve(import.meta.dirname, "..", ".github", "workflows");
 const workflow = (name) =>
   readFileSync(join(directory, name), "utf8").replaceAll("\r\n", "\n");
-const preview = workflow("deploy-pr-preview.yml");
 const cleanup = workflow("cleanup-pr-preview.yml");
 const ci = workflow("ci.yml");
 
@@ -23,12 +22,13 @@ const PER_PR_GROUP =
   "      group: pages-pr-${{ github.event.pull_request.number }}\n" +
   "      cancel-in-progress: false\n";
 
-test("a PR's preview and cleanup share a per-PR group, so the cleanup runs after a running preview", () => {
-  assert.ok(job(preview, "deploy-preview").includes(PER_PR_GROUP));
+test("a PR's Pages cleanup runs in a per-PR group, so it waits for a running preview of that PR", () => {
   assert.ok(job(cleanup, "cleanup").includes(PER_PR_GROUP));
-  // A workflow-wide group would hold previews of different PRs back.
-  for (const text of [preview, cleanup])
-    assert.doesNotMatch(text.slice(0, text.indexOf("\njobs:")), /concurrency/);
+  // A workflow-wide group would hold cleanups of different PRs back.
+  assert.doesNotMatch(
+    cleanup.slice(0, cleanup.indexOf("\njobs:")),
+    /concurrency/,
+  );
 });
 
 test("the cleanup uses an event GitHub allows in public repositories, and not the PR's code", () => {

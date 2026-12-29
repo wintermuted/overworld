@@ -48,7 +48,7 @@ This tenant owns screens, navigation, React state, map/screen coordination, and
 service configuration. It consumes reusable `@overworld/*` libraries through
 their public entry points; those libraries do not depend on this tenant.
 Vite's HTML entry and `public/` assets currently live at the repository root,
-and the Pages workflows deploy this tenant, not a multi-app shell.
+and the deploy workflows deploy this tenant, not a multi-app shell.
 See [development](../../../docs/development.md) for setup and deployment and
 [architecture](../../../docs/architecture.md) for app/library boundaries.
 
