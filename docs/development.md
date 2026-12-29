@@ -165,8 +165,9 @@ served:
   be an `https` URL with no user name, password, query or fragment; the build
   adds the trailing slash. `index.html`'s `og:url`, `og:image` and
   `twitter:image` come from it, because link previews need absolute URLs.
-  Without it, as in local and test builds, those three tags are left out. The
-  app has no canonical link or sitemap that would also need it.
+  Without it, as in local and test builds, those three tags are left out, and
+  so are [`robots.txt` and the sitemap](#search-engines). The app has no
+  canonical link yet.
 - **`PUBLIC_URL`** is the path the build is served under, such as
   `/apps/transit`. Without it, the build uses `SITE_URL`'s path, and
   without either, the domain root `/`. It must start with `/`.
@@ -243,7 +244,9 @@ Worker's configuration is in the repository:
   (`single-page-application`), and the app's router shows "Page not found".
 - [`public/_headers`](../public/_headers) sets the security headers. It allows
   geolocation for the site itself, so Nearby can find stops, and lets
-  wintermuted-ui's Storybook frame `storybook/` and read its story index.
+  wintermuted-ui's Storybook frame `storybook/` and read its story index. It
+  keeps every `workers.dev` address, previews included, and `storybook/` out of
+  search results with `X-Robots-Tag: noindex` ([search engines](#search-engines)).
 
 The app first went live at `https://overworld.jnyeholt.io/`, which now only
 redirects: a Redirect Rule on the `jnyeholt.io` zone answers every request
@@ -288,6 +291,46 @@ npx wrangler deploy --dry-run
 npx wrangler dev
 ```
 
+### Search engines
+
+The site follows corpo's
+[search standard](https://github.com/wintermuted/corpo/blob/main/search/STANDARD.md)
+([#1251](https://github.com/wintermuted/overworld/issues/1251)). A build with
+`SITE_URL` adds two files at the site's root, written by
+[`scripts/search.mjs`](../scripts/search.mjs):
+
+- **`robots.txt`** lets every crawler read every page, with the policy in
+  corpo's
+  [ADR 0010](https://github.com/wintermuted/corpo/blob/main/docs/adr/0010-let-search-engines-and-ai-answers-read-every-site.md):
+  `Content-Signal: search=yes, ai-input=yes`, with nothing about AI training
+  and no crawler blocked. Its last line names the sitemap at `SITE_URL`.
+- **`sitemap.xml`** lists every page search engines may index, at `SITE_URL`.
+  It has no `lastmod`: pages show TriMet's live data through code and text they
+  share, so no set of files says when one page really changed.
+
+Cloudflare serves both as files, as `text/plain` and `application/xml`, before
+the single-page fallback. Without `SITE_URL` the build writes neither, so the
+fallback answers them with the app page.
+
+`PAGES` in `scripts/search.mjs` decides, for each route in the router's page
+titles (`PageTitles` in
+[`RootAppRoutes.tsx`](../packages/applications/go-by-transit/src/routes/RootAppRoutes.tsx)),
+whether it's indexable, and says why when it isn't. The sitemap lists the home
+page, Nearby, the trip planner, all stops, and the bus, MAX, Streetcar, WES and
+all-lines pages. It leaves out:
+
+- Nearby's result views, `bookmarks/` and the not-found view, which show the
+  rider's own results or data, or nothing;
+- `lines`, which shows only the service tabs, and the unlinked
+  `homepage-backup`;
+- the page for each stop and line, which comes from TriMet's live data. The
+  build has no list of them.
+
+When you add, rename or remove a route, decide it in `PAGES` too:
+`npm run test:search` fails when the router has a route that `PAGES` doesn't
+decide, or the other way round. It also checks both files' text and the
+`_headers` rules that keep previews and Storybook out of search results.
+
 ## Browser download size
 
 The root README's **initial app (gzip)** badge is generated from each production
@@ -325,8 +368,8 @@ build and test Storybook. Four more jobs build and deploy the site:
 
 - **`pages-build`** tests with coverage and builds the app with `SITE_URL`
   `https://go-by-transit.jnyeholt.io/`. It checks the production artifact,
-  including its link-preview URLs and the Worker's `_headers`, and adds the
-  coverage report and the download size badge.
+  including its link-preview URLs, `robots.txt`, the sitemap and the Worker's
+  `_headers`, and adds the coverage report and the download size badge.
 - **`site`** adds the Storybook build and the WCAG checks badge, and keeps the
   result as the `site` artifact. It runs on pull requests too, and whenever the
   build succeeded, so a site whose page checks failed deploys with a failing
@@ -339,7 +382,9 @@ build and test Storybook. Four more jobs build and deploy the site:
   commit is no longer `master`'s head or its run has a later attempt. To deploy
   again, re-run the latest CI run on `master`.
 - **`cloudflare-health`** then checks, with no token, that the address serves
-  the home page, Storybook's story index and the badges. It tries each address
+  the home page, Storybook's story index, the badges, `robots.txt` and the
+  sitemap. Each check looks for text only that file has, because the app page
+  answers a missing file with a 200. It tries each address
   up to five times, 10 seconds apart, and a connection error, such as one before
   the custom domain's certificate is ready, counts as a failed try.
 
