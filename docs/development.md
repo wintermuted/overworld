@@ -4,7 +4,7 @@
 
 This guide covers Overworld's shared development tooling and its current
 Go By Transit tenant. Run workspace commands from the repository root.
-Root watch/build targets, Vite entry/assets, and Pages workflows currently
+Root watch/build targets, Vite entry/assets, and deploy workflows currently
 serve Go By Transit only; they are not a multi-tenant launcher or deployment system.
 See [architecture](architecture.md#repository-and-application-tenants) before
 adding another application tenant.
@@ -51,7 +51,7 @@ or maskable variant is included. Update this provenance when changing the source
 Vite rewrites the HTML icon URLs for the build's base path; manifest
 icon paths stay relative so production and `pr-<number>` previews resolve their
 own assets. Deployment still requires merging the consumer PR and a successful
-Pages workflow. Existing browser/home-screen caches may need a refresh or
+CI deploy. Existing browser/home-screen caches may need a refresh or
 reinstallation; these icon assets do not add offline support or guarantee an
 install prompt.
 
@@ -86,7 +86,7 @@ The script renders the SVG at its own `width` and `height` with Playwright's
 Chromium at 1× and prints the fonts it used. The text isn't outlined, so the
 face follows the fonts installed where it runs, as it does in the app: the
 committed image used Segoe UI Bold and Semibold. `page-metadata.test.ts` checks
-the tags and that the PNG and SVG are 1200×630, and the Pages workflow fails
+the tags and that the PNG and SVG are 1200×630, and CI's site build fails
 if the built site is missing the file the tags name. Previews point at the
 production image, like `og:url`. Link-preview services cache images by URL, so
 after changing it, refresh the root URL in
@@ -138,7 +138,7 @@ can skip it. See [design-system package distribution](design-system.md#layout-an
 for the approved-source requirements and upgrade procedure.
 Repository agent guidance lives in `.github/copilot-instructions.md`; the
 `npm-mirror-install` skill covers diagnosis, approval boundaries, cache reuse,
-and verification. CI's Pages build and the PR preview workflow run the
+and verification. CI's site build runs the
 bootstrap's focused tests without activating alternate-source downloads.
 
 ```powershell
@@ -180,14 +180,15 @@ build sets how many path segments it keeps before the route: 0 at a domain
 root and 1 under `/overworld/`. It keeps one more when the next segment starts
 with `pr-`, because the production site's `404.html` also serves the previews.
 
-CI reads the address from the repository's Pages settings with
-`gh api repos/<owner>/<repo>/pages --jq .html_url` and doesn't build it from
-the owner and repository names. The production build sets only `SITE_URL`.
-Previews set `SITE_URL` to the production address, so their link previews
-still name production, and `PUBLIC_URL` to its path plus `pr-<number>`; the
-preview comment links to `<SITE_URL>pr-<number>/`. Hosting overworld somewhere
-else changes these settings, not the code. The public Mapbox token has no URL
-restrictions, so a new address needs no change there either.
+CI sets `SITE_URL` to `https://overworld.jnyeholt.io/` for every build, pull
+requests included, and sets no `PUBLIC_URL`, so a pull request's preview is the
+build production would get, link previews included. Only a manual CI run with
+`pages` builds for the old GitHub Pages address, which it reads from the
+repository's Pages settings with
+`gh api repos/<owner>/<repo>/pages --jq .html_url` rather than building it from
+the owner and repository names. Hosting overworld somewhere else changes these
+settings, not the code. The public Mapbox token has no URL restrictions, so a
+new address needs no change there either.
 
 Run the focused tests, which build the real Vite config at a root and under a
 path and check each `404.html` case, without building the app:
@@ -204,11 +205,11 @@ $env:SITE_URL='https://example.org/apps/transit/'; npm run build
 
 ### Cloudflare Workers configuration
 
-overworld is moving to a Cloudflare Worker at `https://overworld.jnyeholt.io/`
+overworld is served by a Cloudflare Worker at `https://overworld.jnyeholt.io/`
 ([#1246](https://github.com/wintermuted/overworld/issues/1246)), following
 corpo's [hosting template](https://github.com/wintermuted/corpo/tree/main/hosting).
-Its configuration is in the repository, but nothing deploys it yet, so GitHub
-Pages still serves the site:
+GitHub Pages keeps serving the last build it deployed before the move. The
+Worker's configuration is in the repository:
 
 - [`wrangler.jsonc`](../wrangler.jsonc) names the Worker `overworld` and serves
   `build/` as static assets, with no Worker script. `build/` has to hold the
@@ -222,6 +223,29 @@ Pages still serves the site:
 - [`public/.assetsignore`](../public/.assetsignore) leaves `404.html` out of
   the Worker. GitHub Pages still needs its redirect, but on the Worker it would
   run at `/404`.
+
+CI's `cloudflare` job deploys the `site` artifact on each push to `master`
+([CI](#focused-ui-tests-and-ci)). Pull requests from this repository's
+branches get a preview of the same artifact at
+`https://pr-<number>-overworld.wintermuted.workers.dev/`:
+
+- [`cloudflare-preview.yml`](../.github/workflows/cloudflare-preview.yml) runs
+  after each pull request's CI run. While the pull request is open and still at
+  that commit, it publishes the run's `site` artifact and comments the link.
+- [`cloudflare-preview-cleanup.yml`](../.github/workflows/cloudflare-preview-cleanup.yml)
+  deletes the preview when the pull request closes. GitHub blocks
+  `pull_request_target` in public repositories by default, so a repository
+  Actions policy allows it for this workflow only.
+- A pull request's previews and its cleanup share the concurrency group
+  `cloudflare-preview-<number>`, so they run one at a time, in order. Forks and
+  Dependabot get no preview.
+
+The deploy and both preview workflows use the Cloudflare token in the
+repository's `cloudflare` environment, which only `master` can read. They run
+`master`'s copy on `push`, `workflow_run` and `pull_request_target`, check out
+only `wrangler.jsonc`, `package-lock.json` and `.nvmrc`, and run only the
+Wrangler version the lockfile pins: never `npm ci`, the repository's scripts or
+a pull request's code. `tools/cloudflare-workflows.test.mjs` checks these rules.
 
 Wrangler checks the configuration and serves the built site locally without a
 Cloudflare account:
@@ -248,7 +272,7 @@ Lazy chunks, images/fonts, public datasets, API responses, map tiles and
 third-party resources (including the external Mapbox stylesheet) are excluded.
 Coverage and Storybook are separate downloads and are also excluded.
 
-CI's Pages build and the PR preview workflow generate the badge after building,
+CI's site build generates the badge after building,
 append the result
 to the job summary, and publish `app-size/report.json` with per-file compressed
 and uncompressed measurements. The README always references production, not a
@@ -265,23 +289,32 @@ no `paths` filter, and on pushes to `master`. Its jobs check the lockfile
 registry URLs and run `npm run lint`, `npm run format:check`,
 `npm run typecheck`, `npm test` and `npm run build`; run the page axe checks and
 write the WCAG checks badge from them; run the pseudo-locale page checks; and
-build and test Storybook. Three more jobs build and publish the GitHub Pages
-site:
+build and test Storybook. Five more jobs build and deploy the site:
 
 - **`pages-build`** tests with coverage and builds the app with `SITE_URL`
-  read from the repository's Pages settings, checks the production artifact,
-  including its link-preview URLs and the segments `404.html` keeps, and adds
-  the coverage report and the download size badge.
+  `https://overworld.jnyeholt.io/`, or the old Pages address in a manual run
+  with `pages`. It checks the production artifact, including its link-preview
+  URLs, the segments `404.html` keeps and the Worker's `_headers` and
+  `.assetsignore`, and adds the coverage report and the download size badge.
 - **`site`** adds the Storybook build and the WCAG checks badge, and keeps the
   result as the `site` artifact. It runs on pull requests too, and whenever the
   build succeeded, so a site whose page checks failed deploys with a failing
-  badge. See [accessibility](accessibility.md#for-contributors).
-- **`deploy`** publishes the `site` artifact to the root of `gh-pages`, on
-  pushes to `master` only and once `checks` has passed. Deploys queue in order,
-  and one skips itself when its commit is no longer `master`'s head or its run
-  has a later attempt. To deploy again, re-run the latest CI run on `master`.
-  Each deploy replaces the site, so files an earlier build left behind don't
-  stay published, and removes the previews of pull requests that aren't open.
+  badge. See [accessibility](accessibility.md#for-contributors). A pull
+  request's [Cloudflare preview](#cloudflare-workers-configuration) publishes
+  its `site` artifact.
+- **`cloudflare`** deploys the `site` artifact to
+  `https://overworld.jnyeholt.io/`, on pushes to `master` only and once
+  `checks` has passed. Deploys queue in order, and one skips itself when its
+  commit is no longer `master`'s head or its run has a later attempt. To deploy
+  again, re-run the latest CI run on `master`.
+- **`cloudflare-health`** then checks, with no token, that the address serves
+  the home page, Storybook's story index and the badges.
+- **`deploy`** publishes the `site` artifact to the root of `gh-pages`, only
+  from a manual run on `master` with `pages`, for the release that tells
+  readers the app has moved. Pushes to `master` no longer deploy to Pages, so
+  the old address keeps its last Pages deploy until then. Each deploy replaces
+  the site, so files an earlier build left behind don't stay published, and
+  removes the previews of pull requests that aren't open.
 
 The three jobs that start Chromium, the page axe checks, the pseudo-locale page
 checks and Storybook, run in the
@@ -308,8 +341,8 @@ following the wintermuted
 add every new PR job to its `needs`; select only extra jobs, such as previews,
 by path. Workflows that run on both push and pull request put the event in
 their concurrency group and cancel in progress only for pull requests, so a new
-commit cancels its PR's superseded run while runs on `master` finish. The Deploy
-PR Preview workflow isn't part of `CI`.
+commit cancels its PR's superseded run while runs on `master` finish. The
+Cloudflare preview workflows and the Pages preview cleanup aren't part of `CI`.
 
 The product component catalog is a separate npm/Nx workspace. Start it with:
 
@@ -321,10 +354,10 @@ Open `http://localhost:6006`. The CI workflow's Storybook job runs
 `npm run typecheck:storybook` and `npm run build:storybook`, retains its static
 output as an artifact, and runs every story as a Chromium test with
 `npm run test:storybook`, failing on WCAG 2.2 AA axe violations. See
-[accessibility](accessibility.md) for that and the page-level axe checks. See the
-PR preview comment for the published component library at
-`https://wintermuted.github.io/overworld/pr-<number>/storybook/`; it is built and
-deployed with the test app, and removed by the same PR cleanup workflow.
+[accessibility](accessibility.md) for that and the page-level axe checks. Each
+pull request's preview publishes the component library at
+`https://pr-<number>-overworld.wintermuted.workers.dev/storybook/` with the
+test app, and its cleanup removes both.
 Production deployments also publish the catalog, from the Storybook job's
 build, at
 [overworld/storybook/](https://wintermuted.github.io/overworld/storybook/).
@@ -339,9 +372,9 @@ dialogs, and theme preferences:
 npx nx run-many -t test:ui
 ```
 
-CI's Pages build and the PR preview workflow run the app component and unit
+CI's site build runs the app component and unit
 tests, place-data tests and shared-package tests before the Vite build; CI's
-`checks` job and the preview run the TypeScript checks. To run the app test
+`checks` job runs the TypeScript checks. To run the app test
 targets they use:
 
 ```powershell
@@ -420,7 +453,7 @@ numbers formatted without the active locale, through the local
 `.scss` files; see [internationalization](internationalization.md).
 
 Use `npm run lint` (or the Nx `lint` target) for checks and `npm run lint:fix`
-for fixes. CI's `checks` job and the PR preview workflow run lint, and the
+for fixes. CI's `checks` job runs lint, and the
 production deploy waits for `checks`. Agent-run local
 lint/typecheck/build validation remains CI-owned.
 
@@ -495,7 +528,7 @@ the repository's Node 26 target and React Testing Library dependencies. Node
 ambient types likewise track Node 26.
 
 All app `*.test.tsx` files run in the `ui` Vitest project, including the migrated
-Enzyme coverage, so CI and the PR preview workflow run them. Non-React app tests run
+Enzyme coverage, so CI runs them. Non-React app tests run
 in the `unit` project through `npm run test:unit`; both app projects run in CI.
 Shared package tests keep their existing projects.
 The routing package also runs its React hook tests in JSDOM. TriMet's optional
@@ -508,7 +541,7 @@ were retired rather than retained as passing coverage.
 
 ## Coverage reports and badge
 
-CI's Pages build and the PR preview workflow run all Vitest projects once with
+CI's site build runs all Vitest projects once with
 V8 coverage, instead of
 running separate app and shared-package test commands. Place-data tests and the
 coverage-report script tests still run separately through Nx. Typecheck and
@@ -531,7 +564,8 @@ Production publishes the report at
 [coverage/](https://wintermuted.github.io/overworld/coverage/) alongside the
 app; the README badge links there. The badge represents the latest successful
 production deployment, not an individual PR. PR previews publish their own
-report under `pr-<number>/coverage/` without overwriting production coverage.
+report at `coverage/` on the preview's address, without overwriting production
+coverage.
 The production badge becomes available after the first deployment with this
 configuration. Pull request CI runs retain artifacts but do not publish.
 
@@ -546,20 +580,23 @@ available later.
 To check a production build without publishing it, download the `site` artifact
 from any pull request's CI run, or run CI manually from your branch. It holds
 the production build, coverage, Storybook and the WCAG checks badge, as the
-`deploy` job would publish them. Only pushes to `master` publish.
+`cloudflare` job would deploy them. Only pushes to `master` deploy.
 
-PR previews, preview cleanup and the production deploy all push to the
-`gh-pages` branch through `scripts/publish-gh-pages.mjs`. When another workflow
-pushed first, the script fetches the new tip, applies its change again and
-retries, so concurrent PRs each get a preview on their first run. One
-concurrency group for all of them wouldn't work: GitHub keeps one pending run
-per group and cancels the others. A PR's own preview and cleanup do share a
-group, `pages-pr-<number>`, so a cleanup waits for a preview of the same PR
-that's still running, and the preview can't come back after it. Previews of
-different PRs still run in parallel.
+Pull requests now get [Cloudflare previews](#cloudflare-workers-configuration),
+so nothing publishes new previews to the `gh-pages` branch. Until the old
+address becomes a notice ([#1246](https://github.com/wintermuted/overworld/issues/1246)),
+the Pages preview cleanup removes the `pr-<number>/` previews of pull requests
+that published one before the move, and a manual CI run with `pages` can still
+deploy to Pages. Both push to `gh-pages` through `scripts/publish-gh-pages.mjs`.
+When another workflow pushed first, the script fetches the new tip, applies its
+change again and retries. One concurrency group for all of them wouldn't work:
+GitHub keeps one pending run per group and cancels the others. A PR's Pages
+preview and its cleanup share a group, `pages-pr-<number>`, so a cleanup waits
+for a preview of the same PR that's still running, and the preview can't come
+back after it.
 
-A preview replaces its `pr-<number>/` directory and cleanup removes it. The
-production deploy replaces the rest of the site and keeps the previews. Both the
+A preview replaced its `pr-<number>/` directory and cleanup removes it. The
+Pages deploy replaces the rest of the site and keeps the previews. Both the
 cleanup and the deploy also remove the preview of any pull request that isn't
 in GitHub's list of open pull requests, so a preview whose cleanup didn't run
 goes at the next cleanup or deploy. That happens when Dependabot closes its own
@@ -650,8 +687,8 @@ npx nx show projects --affected --base=origin/master --head=HEAD
 ```
 
 Changing a shared package affects that package, the app, and the root project
-that runs the app's tasks, not the other shared packages. CI and the PR preview
-workflow still run the full deployment checks.
+that runs the app's tasks, not the other shared packages. CI still runs the
+full deployment checks.
 
 ## Place-data tests
 

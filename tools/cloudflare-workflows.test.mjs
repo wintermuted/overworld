@@ -1,0 +1,190 @@
+import { strict as assert } from "node:assert";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { test } from "node:test";
+
+// The Cloudflare deploy and previews follow corpo's hosting runbook (ADR 0007): only the default
+// branch can read the `cloudflare` environment, and the jobs that use it run only Wrangler on the
+// site CI built, never the repository's scripts or a pull request's code.
+const root = resolve(import.meta.dirname, "..");
+const directory = join(root, ".github", "workflows");
+const read = (path) => readFileSync(path, "utf8").replaceAll("\r\n", "\n");
+const workflow = (name) => read(join(directory, name));
+const ci = workflow("ci.yml");
+const preview = workflow("cloudflare-preview.yml");
+const cleanup = workflow("cloudflare-preview-cleanup.yml");
+const wrangler = read(join(root, "wrangler.jsonc"));
+
+/** Returns a job's YAML, from its key to the next job's. */
+const job = (text, name) => {
+  const start = text.indexOf(`\n  ${name}:\n`);
+  assert.ok(start >= 0, `the workflow has a ${name} job`);
+  const next = text.slice(start + 1).search(/\n  [\w-]+:\n/);
+  return next < 0 ? text.slice(start) : text.slice(start, start + 1 + next);
+};
+
+/** Returns the names of a workflow's jobs. */
+const jobs = (text) =>
+  [...text.slice(text.indexOf("\njobs:\n")).matchAll(/\n {2}([\w-]+):\n/g)].map(
+    (match) => match[1],
+  );
+
+const ONLY_WRANGLER_FILES =
+  "          sparse-checkout: |\n" +
+  "            wrangler.jsonc\n" +
+  "            package-lock.json\n" +
+  "            .nvmrc\n" +
+  "          sparse-checkout-cone-mode: false\n" +
+  "          persist-credentials: false\n";
+
+const DOWNLOAD_SITE =
+  /\n +name: site\n +path: build # assets\.directory in wrangler\.jsonc\.\n/;
+
+/** Asserts that a job runs Wrangler on the site and nothing from the repository or the PR. */
+const assertOnlyWrangler = (text) => {
+  assert.ok(
+    text.includes(ONLY_WRANGLER_FILES),
+    "checks out only Wrangler's files",
+  );
+  assert.doesNotMatch(text, /\n +ref:/, "checks out the default branch");
+  assert.doesNotMatch(text, /npm (ci|install|run)|npx nx|node scripts\//);
+  assert.match(text, /npx --yes "wrangler@\$version" /);
+};
+
+test("wrangler.jsonc serves the folder the jobs download the site into, at overworld.jnyeholt.io", () => {
+  assert.match(wrangler, /"directory": "\.\/build",/);
+  assert.match(
+    wrangler,
+    /"pattern": "overworld\.jnyeholt\.io", "custom_domain": true/,
+  );
+  assert.doesNotMatch(wrangler, /"(main|build)":/);
+});
+
+test("CI deploys to Cloudflare only on pushes to master, once checks and the site passed", () => {
+  const deploy = job(ci, "cloudflare");
+  assert.match(deploy, /\n {4}needs: \[checks, site\]\n/);
+  assert.ok(
+    deploy.includes(
+      "needs.checks.result == 'success' && needs.site.result == 'success' && " +
+        "github.event_name == 'push' && github.ref == 'refs/heads/master'",
+    ),
+  );
+  assert.match(
+    deploy,
+    /\n {4}environment:\n {6}name: cloudflare\n {6}url: https:\/\/overworld\.jnyeholt\.io\/\n/,
+  );
+  // Each push's deploy waits its turn; without queue: max, a newer push cancels the one waiting.
+  assert.match(
+    deploy,
+    /\n {6}group: cloudflare\n {6}cancel-in-progress: false\n {6}queue: max\n/,
+  );
+  assert.match(deploy, /gh api "repos\/\$REPO\/commits\/master"/);
+  assert.match(deploy, DOWNLOAD_SITE);
+  assert.match(deploy, /npx --yes "wrangler@\$version" deploy\n/);
+  assertOnlyWrangler(deploy);
+});
+
+test("the health check reads only the public site, and CI requires both Cloudflare jobs", () => {
+  const health = job(ci, "cloudflare-health");
+  assert.match(health, /\n {4}permissions: \{\}\n/);
+  assert.doesNotMatch(health, /environment|secrets\./);
+  assert.match(health, /needs\.cloudflare\.outputs\.deployed == 'true'/);
+  const gate = job(ci, "ci");
+  for (const name of jobs(ci).filter((name) => name !== "ci"))
+    assert.match(gate, new RegExp(`\\n {6}- ${name}\\n`), `CI needs ${name}`);
+});
+
+test("GitHub Pages deploys only from a manual run with pages, and pull requests get no Pages preview", () => {
+  assert.match(
+    ci,
+    /\n {2}workflow_dispatch:\n {4}inputs:\n {6}pages:\n(?: {8}.*\n)+? {8}type: boolean\n/,
+  );
+  const pages = job(ci, "deploy");
+  assert.match(
+    pages,
+    /github\.event_name == 'workflow_dispatch' && inputs\.pages && github\.ref == 'refs\/heads\/master'/,
+  );
+  assert.doesNotMatch(pages, /github\.event_name == 'push'/);
+  assert.equal(existsSync(join(directory, "deploy-pr-preview.yml")), false);
+});
+
+test("the site artifact keeps hidden files, so the Worker gets .assetsignore", () => {
+  const site = job(ci, "site");
+  assert.match(
+    site,
+    /\n +name: site\n +path: build\/\n +include-hidden-files: true\n/,
+  );
+  assert.doesNotMatch(site, /previews\//);
+});
+
+test("previews publish the site from CI's run on a PR that's still open and at that commit", () => {
+  assert.match(ci, /^name: CI\n/);
+  assert.match(
+    preview,
+    /\non:\n {2}workflow_run:\n {4}workflows: \[CI\]\n {4}types: \[completed\]\n/,
+  );
+  const publish = job(preview, "preview");
+  assert.match(publish, /github\.event\.workflow_run\.event == 'pull_request'/);
+  assert.match(
+    publish,
+    /github\.event\.workflow_run\.head_repository\.full_name == github\.repository/,
+  );
+  assert.match(publish, /if \[ "\$state" != "OPEN" \]/);
+  assert.match(publish, /elif \[ "\$head" != "\$HEAD_SHA" \]/);
+  assert.match(publish, DOWNLOAD_SITE);
+  assert.match(publish, /run-id: \$\{\{ github\.event\.workflow_run\.id \}\}/);
+  assertOnlyWrangler(publish);
+});
+
+test("a PR's previews and its cleanup run one at a time, in order", () => {
+  const group = (number) =>
+    "    concurrency:\n" +
+    `      group: cloudflare-preview-\${{ ${number} }}\n` +
+    "      cancel-in-progress: false\n" +
+    "      queue: max\n";
+  assert.ok(
+    job(preview, "preview").includes(
+      group("github.event.workflow_run.pull_requests[0].number"),
+    ),
+  );
+  const remove = job(cleanup, "cleanup");
+  assert.ok(remove.includes(group("github.event.pull_request.number")));
+  assert.match(
+    cleanup,
+    /\non:\n {2}pull_request_target:\n {4}types: \[closed\]\n/,
+  );
+  assert.match(
+    remove,
+    /"wrangler@\$version" preview delete --name "pr-\$PR_NUMBER"/,
+  );
+  assertOnlyWrangler(remove);
+});
+
+test("only the Cloudflare deploy and preview jobs use the cloudflare environment, never on pull_request", () => {
+  const users = [];
+  for (const file of readdirSync(directory)) {
+    const text = workflow(file);
+    for (const name of jobs(text)) {
+      const body = job(text, name);
+      if (
+        !/\n {4}environment:(?: cloudflare\n|\n {6}name: cloudflare\n)/.test(
+          body,
+        )
+      )
+        continue;
+      users.push(`${file}:${name}`);
+      const on = text.slice(text.indexOf("\non:\n"), text.indexOf("\njobs:\n"));
+      if (/\n {2}pull_request:/.test(on))
+        assert.match(
+          body,
+          /github\.event_name == 'push'/,
+          `${file}:${name} skips pull requests`,
+        );
+    }
+  }
+  assert.deepEqual(users.sort(), [
+    "ci.yml:cloudflare",
+    "cloudflare-preview-cleanup.yml:cleanup",
+    "cloudflare-preview.yml:preview",
+  ]);
+});

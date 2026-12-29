@@ -10,7 +10,7 @@ Here, a tenant is an independently scoped application workspace. The term does
 not imply runtime account tenancy, shared authentication, or a tenant-routing
 service.
 
-[![Production CI/deploy](https://github.com/wintermuted/overworld/actions/workflows/ci.yml/badge.svg?branch=master&event=push)](https://github.com/wintermuted/overworld/actions/workflows/ci.yml?query=branch%3Amaster) [![PR preview CI](https://github.com/wintermuted/overworld/actions/workflows/deploy-pr-preview.yml/badge.svg?event=pull_request)](https://github.com/wintermuted/overworld/actions/workflows/deploy-pr-preview.yml)
+[![Production CI/deploy](https://github.com/wintermuted/overworld/actions/workflows/ci.yml/badge.svg?branch=master&event=push)](https://github.com/wintermuted/overworld/actions/workflows/ci.yml?query=branch%3Amaster)
 [![Line coverage](https://wintermuted.github.io/overworld/coverage/badge.svg)](https://wintermuted.github.io/overworld/coverage/)
 [![Initial app download (gzip)](https://wintermuted.github.io/overworld/app-size/badge.svg)](docs/development.md#browser-download-size)
 [![WCAG 2.2 AA checks](https://img.shields.io/endpoint?url=https%3A%2F%2Fwintermuted.github.io%2Foverworld%2Fbadges%2Faccessibility.json)](docs/accessibility.md)

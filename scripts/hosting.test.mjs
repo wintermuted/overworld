@@ -304,20 +304,32 @@ describe("the workflows", () => {
     }
   });
 
-  it("read the site's address from the Pages settings", async () => {
-    for (const file of ["ci.yml", "deploy-pr-preview.yml"]) {
-      const workflow = await read(".github", "workflows", file);
-      assert.match(
-        workflow,
-        /gh api "repos\/\$REPO\/pages" --jq \.html_url/,
-        file,
+  it("build for overworld.jnyeholt.io, and for the Pages address only in a manual Pages build", async () => {
+    const workflow = (await read(".github", "workflows", "ci.yml")).replaceAll(
+      "\r\n",
+      "\n",
+    );
+    const top = workflow.slice(0, workflow.indexOf("\njobs:"));
+    assert.match(
+      top,
+      /\nenv:\n {2}SITE_URL: https:\/\/overworld\.jnyeholt\.io\/\n/,
+    );
+    const pages = workflow.indexOf("if: ${{ inputs.pages }}\n");
+    assert.ok(pages >= 0, "the Pages settings are read only with pages");
+    const step = workflow.slice(
+      pages,
+      workflow.indexOf("\n      - name:", pages),
+    );
+    assert.ok(
+      step.includes('url="$(gh api "repos/$REPO/pages" --jq .html_url)"'),
+    );
+    assert.match(workflow, /pages: read/);
+    const builds = workflow.match(/\n +SITE_URL: .*/g);
+    assert.equal(builds.length, 3, "the workflow, the build and its check");
+    for (const setting of builds.slice(1))
+      assert.equal(
+        setting.trim(),
+        "SITE_URL: ${{ steps.pages.outputs.url || env.SITE_URL }}",
       );
-      assert.match(workflow, /pages: read/, file);
-      assert.match(
-        workflow,
-        /SITE_URL: \$\{\{ steps\.pages\.outputs\.url \}\}/,
-        file,
-      );
-    }
   });
 });
