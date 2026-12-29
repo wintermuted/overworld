@@ -18,6 +18,14 @@ const en = {
     name: "Go By Transit",
     loading: "Loading...",
   },
+  // The notice that only the old address's last release shows, after the app moved to an address
+  // of its own. <address> is the new address, such as go-by-transit.jnyeholt.io, linked; <backup>
+  // links to Back up and restore. {{date}} is the last day, such as March 29, 2027.
+  moved: {
+    label: "$t(app.name) has moved",
+    notice:
+      "<title>$t(app.name) has moved to <address>{{address}}</address>.</title> Your bookmarks, saved places and settings stay in this browser, at this address. To keep them, <backup>back them up here</backup> and restore them at the new address. This address stops serving the app on {{date}}.",
+  },
   pageTitle: {
     // The page's name, then the app's.
     format: "{{page}} | $t(app.name)",

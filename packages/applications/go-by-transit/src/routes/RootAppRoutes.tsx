@@ -6,6 +6,7 @@ import {
   Routes,
   useParams,
 } from "react-router";
+import MovedNotice from "../component/moved/MovedNotice";
 import BookmarksViewContainer from "../view/bookmarks/container/BookmarksViewContainer";
 import Home from "../view/home/Home";
 import SearchHome from "../view/home/SearchHome";
@@ -135,6 +136,7 @@ export default function RootAppRoutes() {
     <Router basename={process.env.PUBLIC_URL}>
       <PageTitleProvider>
         <MainNavigationContainer />
+        <MovedNotice />
         <main className="main-view" tabIndex={0}>
           <PageTitles />
           <Routes>

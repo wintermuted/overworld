@@ -95,6 +95,15 @@ jobs:
       - name: Check the image has the lockfile's Playwright
         run: node scripts/playwright-image.mjs
 
+      # Only the old address's last release says the app has moved (#1246). The page checks build
+      # it with the notice too, so they and the WCAG checks badge cover the release that publishes.
+      # MOVED_TO links to SITE_URL, and MOVED_UNTIL, the old address's last day, is 90 days away.
+      - name: Set the moved notice
+        if: ${{ inputs.pages }}
+        run: |
+          echo "MOVED_TO=$SITE_URL" >> "$GITHUB_ENV"
+          echo "MOVED_UNTIL=$(date -u -d '+90 days' +%F)" >> "$GITHUB_ENV"
+
       - name: Check every page against WCAG 2.2 AA with axe
         id: page-scans
         run: npm run test:a11y
@@ -151,6 +160,15 @@ jobs:
 
       - name: Check the image has the lockfile's Playwright
         run: node scripts/playwright-image.mjs
+
+      # Only the old address's last release says the app has moved (#1246). The page checks build
+      # it with the notice too, so they and the WCAG checks badge cover the release that publishes.
+      # MOVED_TO links to SITE_URL, and MOVED_UNTIL, the old address's last day, is 90 days away.
+      - name: Set the moved notice
+        if: ${{ inputs.pages }}
+        run: |
+          echo "MOVED_TO=$SITE_URL" >> "$GITHUB_ENV"
+          echo "MOVED_UNTIL=$(date -u -d '+90 days' +%F)" >> "$GITHUB_ENV"
 
       - name: Check every page in the en-XA and en-Arab pseudo-locales
         run: npm run test:pseudo-locale
@@ -287,6 +305,15 @@ jobs:
       - name: Test gh-pages publishing
         run: npm run test:gh-pages
 
+      # Only the old address's last release says the app has moved (#1246). The page checks build
+      # it with the notice too, so they and the WCAG checks badge cover the release that publishes.
+      # MOVED_TO links to SITE_URL, and MOVED_UNTIL, the old address's last day, is 90 days away.
+      - name: Set the moved notice
+        if: ${{ inputs.pages }}
+        run: |
+          echo "MOVED_TO=$SITE_URL" >> "$GITHUB_ENV"
+          echo "MOVED_UNTIL=$(date -u -d '+90 days' +%F)" >> "$GITHUB_ENV"
+
       - name: Build
         env:
           # The base path is SITE_URL's path. See scripts/hosting.mjs.
@@ -332,6 +359,12 @@ jobs:
           }
           const segments = base.split('/').filter(Boolean).length;
           assert.match(fs.readFileSync('build/404.html', 'utf8'), new RegExp(`var baseSegments = ${segments};`), '404.html keeps the wrong number of segments');
+          if (process.env.MOVED_TO) {
+            const scripts = fs.readdirSync('build/assets').filter((file) => file.endsWith('.js')).map((file) => fs.readFileSync(`build/assets/${file}`, 'utf8')).join('\n');
+            for (const value of [process.env.MOVED_TO, process.env.MOVED_UNTIL])
+              assert(scripts.includes(value), `The moved notice is missing ${value}`);
+            console.log(`Verified the moved notice to ${process.env.MOVED_TO} until ${process.env.MOVED_UNTIL}`);
+          }
           console.log(`Verified production artifact for ${site} at ${base}`);
           NODE
 
@@ -518,11 +551,13 @@ jobs:
           check app-size/badge.svg '<svg'
 
   # Publishes the site to GitHub Pages, only from a manual run on master with `pages`, which builds
-  # for the old address. Pushes to master deploy to Cloudflare instead, so the old address keeps its
-  # last Pages deploy until the release that tells readers the app has moved (#1246), after which
-  # this job goes. Deploys queue in order, and each skips itself when its commit is no longer
-  # master's head or its run has a later attempt. It replaces gh-pages' root, so files an earlier
-  # build left behind go, keeps the PR previews, and removes any preview whose PR is closed (#1104).
+  # for the old address with the notice that the app has moved (#1246). Pushes to master deploy to
+  # Cloudflare instead, so the old address keeps its last Pages deploy until that release. The run
+  # needs nothing from any other run: its own page checks write the badge, and no approval holds
+  # it. Deploys queue in order, and each skips itself when its commit is no longer master's head or
+  # its run has a later attempt. It replaces gh-pages' root, so files an earlier build left behind
+  # go, keeps the PR previews, and removes any preview whose PR is closed (#1104). Then it checks
+  # that no preview is left and that the old address serves this release.
   deploy:
     name: Deploy to GitHub Pages
     needs: [checks, site]
@@ -531,6 +566,8 @@ jobs:
     permissions:
       actions: read
       contents: write
+      # To read the old address from the Pages settings.
+      pages: read
       pull-requests: read
     concurrency:
       group: pages
@@ -586,6 +623,33 @@ jobs:
           --target .
           --prune-closed-previews
           --message "deploy: ${{ github.sha }}"
+
+      # Runbook step 4: no pull request preview may stay on the old address, and the notice is
+      # live only once Pages serves this release's index.html. Pages builds from gh-pages after the
+      # push, so it tries for up to 10 minutes, with a query that skips the CDN's cached copy.
+      - name: Check the old address serves this release, with no previews left
+        if: steps.current.outputs.current == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          left="$(gh api "repos/$REPO/git/trees/gh-pages" --jq '[.tree[] | select(.type == "tree") | .path | select(test("^(pr-[0-9]+|previews|pr-preview)$"))] | join(" ")')"
+          if [ -n "$left" ]; then
+            echo "::error::gh-pages still has previews: $left"
+            exit 1
+          fi
+          url="$(gh api "repos/$REPO/pages" --jq .html_url)"
+          want="$(sha256sum < build/index.html)"
+          for attempt in $(seq 1 60); do
+            got="$(curl -fsS "${url}?release=$GITHUB_SHA-$attempt" | sha256sum || true)"
+            if [ "$got" = "$want" ]; then
+              echo "$url serves this release."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::$url didn't serve this release's index.html within 10 minutes."
+          exit 1
 
   # The one check to require on the default branch. List every other job in `needs`; a job
   # skipped by path still passes. It checks the results with the runner's jq, so it needs no

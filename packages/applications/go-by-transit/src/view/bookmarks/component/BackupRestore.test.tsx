@@ -1,6 +1,12 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  render as renderInPage,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import React from "react";
+import React, { type ReactElement } from "react";
+import { Link, MemoryRouter } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import BackupRestore, { RESTORED_BACKUP_KEY } from "./BackupRestore";
 
@@ -26,6 +32,15 @@ function backupFile(changes: Record<string, unknown> = {}, name = "b.json") {
   };
   return new File([JSON.stringify(backup)], name, {
     type: "application/json",
+  });
+}
+
+/** Renders the section on the Bookmarks page, or at another address such as `/bookmarks#backup`. */
+function render(ui: ReactElement, address = "/bookmarks") {
+  return renderInPage(ui, {
+    wrapper: ({ children }) => (
+      <MemoryRouter initialEntries={[address]}>{children}</MemoryRouter>
+    ),
   });
 }
 
@@ -185,4 +200,28 @@ it("isolates another app's name, so a right-to-left message keeps it whole", asy
   const app = await screen.findByText("#2 sub-killer");
   expect(app.tagName).toBe("BDI");
   expect(app).toHaveAttribute("translate", "no");
+});
+
+it("takes focus when opened from a link to #backup, such as the moved notice's", () => {
+  render(<BackupRestore />, "/bookmarks#backup");
+  expect(
+    screen.getByRole("region", { name: "Back up and restore" }),
+  ).toHaveFocus();
+});
+
+it("takes focus when a link to #backup is followed on the Bookmarks page", async () => {
+  render(
+    <>
+      <Link to="/bookmarks#backup">back them up here</Link>
+      <BackupRestore />
+    </>,
+  );
+  const section = screen.getByRole("region", { name: "Back up and restore" });
+  expect(section).not.toHaveFocus();
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("link", { name: "back them up here" }));
+  expect(section).toHaveFocus();
+  await user.click(document.body);
+  await user.click(screen.getByRole("link", { name: "back them up here" }));
+  expect(section).toHaveFocus();
 });
