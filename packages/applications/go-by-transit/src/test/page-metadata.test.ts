@@ -94,7 +94,7 @@ describe("Go By Transit page metadata", () => {
     expect(svg).toMatch(/^<svg [^>]*width="1200" height="630"/);
   });
 
-  it("names the installed app and the deep-link redirect page Go By Transit", () => {
+  it("names the installed app Go By Transit", () => {
     const manifest = JSON.parse(readRepoFile("public", "manifest.json"));
 
     expect(manifest).toMatchObject({
@@ -102,6 +102,5 @@ describe("Go By Transit page metadata", () => {
       short_name: "Go By Transit",
       description,
     });
-    expect(parseHtml("public", "404.html").title).toBe(title);
   });
 });

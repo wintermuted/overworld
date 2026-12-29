@@ -4,7 +4,7 @@
 - Date: 2026-12-29
 - Supersedes: [0003](0003-static-github-pages-hosting-with-pr-previews.md)
 - Superseded by: None
-- Status note: Go By Transit has been served at `https://go-by-transit.jnyeholt.io/` since [#1250](https://github.com/wintermuted/overworld/pull/1250) deployed on December 29, 2026 (CI run [52586568431](https://github.com/wintermuted/overworld/actions/runs/52586568431)). The old address's moved notice and the removal of the Pages workflows and `404.html`, under "The old address serves the app with a notice for 90 days", are still to come in [#1246](https://github.com/wintermuted/overworld/issues/1246). Until then, the old address serves the last build Pages deployed before the move.
+- Status note: Go By Transit has been served at `https://go-by-transit.jnyeholt.io/` since [#1250](https://github.com/wintermuted/overworld/pull/1250) deployed on December 29, 2026 (CI run [52586568431](https://github.com/wintermuted/overworld/actions/runs/52586568431)). Under "The old address serves the app with a notice for 90 days", a manual CI run published the old address's last release on December 29, 2026 (CI run [52614680857](https://github.com/wintermuted/overworld/actions/runs/52614680857)), with the moved notice ([#1257](https://github.com/wintermuted/overworld/pull/1257)) and March 29, 2027 as its last day. Then [#1246](https://github.com/wintermuted/overworld/issues/1246) removed the Pages deploy, the Pages preview cleanup and `404.html`, so nothing publishes to Pages and the old address keeps serving that release.
 
 ## Context
 

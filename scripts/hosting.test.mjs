@@ -1,18 +1,12 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { describe, it } from "node:test";
-import vm from "node:vm";
 import {
   LINK_PREVIEW_IMAGE,
-  countSegments,
-  hosting,
   readBasePath,
   readMovedNotice,
   readSiteUrl,
-  render404,
   renderSiteUrl,
 } from "./hosting.mjs";
 
@@ -50,28 +44,6 @@ function siteTags(html) {
       )?.[1],
     ]),
   );
-}
-
-/** Returns where 404.html sends a browser that asked for a URL. */
-function redirect(html, url) {
-  const open = html.toLowerCase().indexOf("<script");
-  const start = html.indexOf(">", open) + 1;
-  const end = html.toLowerCase().indexOf("</script", start);
-  assert(open >= 0 && start > 0 && end > start, "404.html has no script");
-  const script = html.slice(start, end);
-  const { protocol, hostname, port, pathname, search, hash } = new URL(url);
-  let target;
-  const location = {
-    protocol,
-    hostname,
-    port,
-    pathname,
-    search,
-    hash,
-    replace: (to) => (target = to),
-  };
-  vm.runInNewContext(script, { window: { location } });
-  return target;
 }
 
 describe("SITE_URL", () => {
@@ -282,84 +254,6 @@ describe("index.html's link-preview URLs", () => {
   });
 });
 
-describe("404.html", () => {
-  it("counts a base path's segments", () => {
-    assert.equal(countSegments(""), 0);
-    assert.equal(countSegments("/overworld"), 1);
-    assert.equal(countSegments("/overworld/pr-12"), 2);
-  });
-
-  it("keeps no segments at a domain root, or one for a preview", async () => {
-    const html = render404(await read("public", "404.html"), "");
-    assert.equal(
-      redirect(html, "https://example.org/stop/8334?from=1&to=2#map"),
-      "https://example.org/?/stop/8334&from=1~and~to=2#map",
-    );
-    assert.equal(
-      redirect(html, "https://example.org/pr-12/stop/8334"),
-      "https://example.org/pr-12/?/stop/8334",
-    );
-  });
-
-  it("keeps one segment under /overworld/", async () => {
-    const html = render404(await read("public", "404.html"), "/overworld");
-    assert.equal(
-      redirect(
-        html,
-        "https://wintermuted.github.io/overworld/nearby/routes?stop=8334",
-      ),
-      "https://wintermuted.github.io/overworld/?/nearby/routes&stop=8334",
-    );
-  });
-
-  it("keeps two segments for a preview under /overworld/", async () => {
-    const html = render404(await read("public", "404.html"), "/overworld");
-    assert.equal(
-      redirect(html, "https://wintermuted.github.io/overworld/pr-12/stop/8334"),
-      "https://wintermuted.github.io/overworld/pr-12/?/stop/8334",
-    );
-    const preview = render404(
-      await read("public", "404.html"),
-      "/overworld/pr-12",
-    );
-    assert.equal(
-      redirect(
-        preview,
-        "https://wintermuted.github.io/overworld/pr-12/stop/8334",
-      ),
-      "https://wintermuted.github.io/overworld/pr-12/?/stop/8334",
-    );
-  });
-
-  it("is set by the build to keep the base path's segments", async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), "overworld-hosting-"));
-    try {
-      await writeFile(
-        path.join(dir, "404.html"),
-        await read("public", "404.html"),
-      );
-      await hosting({
-        SITE_URL: "https://example.org/apps/transit/",
-      }).writeBundle({ dir });
-      const html = await readFile(path.join(dir, "404.html"), "utf8");
-      assert.match(html, /var baseSegments = 2;/);
-      assert.equal(
-        redirect(html, "https://example.org/apps/transit/stop/8334"),
-        "https://example.org/apps/transit/?/stop/8334",
-      );
-    } finally {
-      await rm(dir, { recursive: true, force: true });
-    }
-  });
-
-  it("refuses a page with no segment count to set", () => {
-    assert.throws(
-      () => render404("<script>var l = 1;</script>", ""),
-      /baseSegments/,
-    );
-  });
-});
-
 describe("the workflows", () => {
   it("don't build the site's address or base path from the repository's name", async () => {
     const dir = path.join(repo, ".github", "workflows");
@@ -374,7 +268,7 @@ describe("the workflows", () => {
     }
   });
 
-  it("build for go-by-transit.jnyeholt.io, and for the Pages address only in a manual Pages build", async () => {
+  it("build only for go-by-transit.jnyeholt.io, and publish nothing to GitHub Pages", async () => {
     const workflow = (await read(".github", "workflows", "ci.yml")).replaceAll(
       "\r\n",
       "\n",
@@ -384,128 +278,30 @@ describe("the workflows", () => {
       top,
       /\nenv:\n {2}SITE_URL: https:\/\/go-by-transit\.jnyeholt\.io\/\n/,
     );
-    const pages = workflow.indexOf(
-      "- name: Read the old address from the Pages settings\n",
+    assert.equal(
+      workflow.match(/\n +SITE_URL: .*/g).length,
+      1,
+      "no step builds for another address",
     );
-    assert.ok(pages >= 0, "the build reads the Pages settings");
-    const step = workflow.slice(
-      pages,
-      workflow.indexOf("\n      - name:", pages),
+    assert.match(
+      top,
+      /\n {2}workflow_dispatch:\n\n/,
+      "a manual run has no inputs",
     );
-    assert.ok(
-      step.includes("if: ${{ inputs.pages }}\n"),
-      "the Pages settings are read only with pages",
-    );
-    assert.ok(
-      step.includes('url="$(gh api "repos/$REPO/pages" --jq .html_url)"'),
-    );
-    assert.match(workflow, /pages: read/);
-    const builds = workflow.match(/\n +SITE_URL: .*/g);
-    assert.equal(builds.length, 3, "the workflow, the build and its check");
-    for (const setting of builds.slice(1))
-      assert.equal(
-        setting.trim(),
-        "SITE_URL: ${{ steps.pages.outputs.url || env.SITE_URL }}",
+    for (const pages of [
+      /inputs\.pages/,
+      /pages: (?:read|write)/,
+      /gh-pages/,
+      /MOVED_(?:TO|UNTIL)/,
+      /\n {2}deploy:\n/,
+    ])
+      assert.doesNotMatch(workflow, pages);
+    const dir = path.join(repo, ".github", "workflows");
+    for (const file of await readdir(dir))
+      assert.doesNotMatch(
+        await read(".github", "workflows", file),
+        /gh-pages|publish-gh-pages/,
+        file,
       );
-  });
-
-  it("give only a manual Pages build the moved notice, in the build and its page checks", async (t) => {
-    const workflow = (await read(".github", "workflows", "ci.yml")).replaceAll(
-      "\r\n",
-      "\n",
-    );
-    /** Returns a job's YAML, from its key to the next job's. */
-    const job = (name) => {
-      const start = workflow.indexOf(`\n  ${name}:\n`);
-      assert.ok(start >= 0, `ci.yml has a ${name} job`);
-      const next = workflow.slice(start + 1).search(/\n {2}[\w-]+:\n/);
-      return workflow.slice(start, start + 1 + next);
-    };
-    const step = [
-      "      - name: Set the moved notice\n",
-      "        if: ${{ inputs.pages }}\n",
-      "        run: |\n",
-      '          echo "MOVED_TO=$SITE_URL" >> "$GITHUB_ENV"\n',
-      `          echo "MOVED_UNTIL=$(date -u -d '+90 days' +%F)" >> "$GITHUB_ENV"\n`,
-    ].join("");
-    for (const [name, before, after] of [
-      ["pages-build", "Test gh-pages publishing", "Build"],
-      ["accessibility", "Check the image", "Check every page against WCAG"],
-      ["internationalization", "Check the image", "Check every page in the"],
-    ]) {
-      const text = job(name);
-      const at = text.indexOf(step);
-      assert.ok(at >= 0, `${name} sets the moved notice only with pages`);
-      assert.ok(
-        text.lastIndexOf(`- name: ${before}`) < at &&
-          text.indexOf(`- name: ${after}`) > at,
-        `${name} sets it after "${before}" and before "${after}"`,
-      );
-    }
-    assert.ok(
-      job("pages-build").includes(
-        "for (const value of [process.env.MOVED_TO, process.env.MOVED_UNTIL])",
-      ),
-      "the build's check finds the notice in the scripts",
-    );
-    const deploy = job("deploy");
-    assert.match(deploy, /\n {6}pages: read\n/);
-    const check = deploy.slice(
-      deploy.indexOf(
-        "- name: Check the old address serves this release, with no previews left",
-      ),
-    );
-    assert.ok(check.includes("if: steps.current.outputs.current == 'true'"));
-    assert.ok(check.includes('test("^(pr-[0-9]+|previews|pr-preview)$")'));
-    assert.ok(
-      check.includes('url="$(gh api "repos/$REPO/pages" --jq .html_url)"'),
-    );
-    assert.ok(
-      check.includes(
-        'curl -fsS "${url}?release=$GITHUB_SHA-$attempt" | sha256sum || true',
-      ),
-    );
-
-    const bash = spawnSync("bash", ["-c", "date -u -d '+90 days' +%F"], {
-      encoding: "utf8",
-    });
-    if (bash.status !== 0) {
-      t.skip("needs bash with GNU date, as on GitHub's runners");
-      return;
-    }
-    const dir = await mkdtemp(path.join(tmpdir(), "moved-notice-"));
-    try {
-      const env = path.join(dir, "env");
-      await writeFile(env, "");
-      const script = step
-        .slice(step.indexOf("run: |\n") + "run: |\n".length)
-        .replace(/^ {10}/gm, "");
-      const run = spawnSync("bash", ["-eo", "pipefail", "-c", script], {
-        encoding: "utf8",
-        env: {
-          ...process.env,
-          GITHUB_ENV: env,
-          SITE_URL: "https://go-by-transit.jnyeholt.io/",
-        },
-      });
-      assert.equal(run.status, 0, run.stderr);
-      const day = (offset) =>
-        new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
-      const [to, until] = (await readFile(env, "utf8")).trim().split("\n");
-      assert.equal(to, "MOVED_TO=https://go-by-transit.jnyeholt.io/");
-      assert.ok(
-        [day(90), day(91)].includes(until.replace("MOVED_UNTIL=", "")),
-        `${until} is 90 days away`,
-      );
-      assert.deepEqual(
-        readMovedNotice({
-          MOVED_TO: to.replace("MOVED_TO=", ""),
-          MOVED_UNTIL: until.replace("MOVED_UNTIL=", ""),
-        })?.to,
-        "https://go-by-transit.jnyeholt.io/",
-      );
-    } finally {
-      await rm(dir, { recursive: true, force: true });
-    }
   });
 });

@@ -8,21 +8,12 @@ on:
   push:
     branches: [master]
   workflow_dispatch:
-    inputs:
-      pages:
-        description: >-
-          Build for the old GitHub Pages address and deploy it there, not to
-          go-by-transit.jnyeholt.io. Only for the release that tells readers the app has moved
-          (#1246).
-        type: boolean
-        default: false
 
 permissions:
   contents: read
 
 # Every build is for the Cloudflare Worker at go-by-transit.jnyeholt.io (corpo ADR 0007), pull
-# requests included, so a pull request's preview is the build production would get. Only a manual
-# run with `pages` builds for the old address; see the `pages-build` job.
+# requests included, so a pull request's preview is the build production would get.
 env:
   SITE_URL: https://go-by-transit.jnyeholt.io/
 
@@ -95,15 +86,6 @@ jobs:
       - name: Check the image has the lockfile's Playwright
         run: node scripts/playwright-image.mjs
 
-      # Only the old address's last release says the app has moved (#1246). The page checks build
-      # it with the notice too, so they and the WCAG checks badge cover the release that publishes.
-      # MOVED_TO links to SITE_URL, and MOVED_UNTIL, the old address's last day, is 90 days away.
-      - name: Set the moved notice
-        if: ${{ inputs.pages }}
-        run: |
-          echo "MOVED_TO=$SITE_URL" >> "$GITHUB_ENV"
-          echo "MOVED_UNTIL=$(date -u -d '+90 days' +%F)" >> "$GITHUB_ENV"
-
       - name: Check every page against WCAG 2.2 AA with axe
         id: page-scans
         run: npm run test:a11y
@@ -160,15 +142,6 @@ jobs:
 
       - name: Check the image has the lockfile's Playwright
         run: node scripts/playwright-image.mjs
-
-      # Only the old address's last release says the app has moved (#1246). The page checks build
-      # it with the notice too, so they and the WCAG checks badge cover the release that publishes.
-      # MOVED_TO links to SITE_URL, and MOVED_UNTIL, the old address's last day, is 90 days away.
-      - name: Set the moved notice
-        if: ${{ inputs.pages }}
-        run: |
-          echo "MOVED_TO=$SITE_URL" >> "$GITHUB_ENV"
-          echo "MOVED_UNTIL=$(date -u -d '+90 days' +%F)" >> "$GITHUB_ENV"
 
       - name: Check every page in the en-XA and en-Arab pseudo-locales
         run: npm run test:pseudo-locale
@@ -244,26 +217,12 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      # For a manual run with `pages`, to read the old address from the Pages settings.
-      pages: read
     env:
       # Let Vite load its own mode-specific environment files.
       NX_LOAD_DOT_ENV_FILES: "false"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Read the old address from the Pages settings
-        id: pages
-        if: ${{ inputs.pages }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-        # The Pages site's own URL, so the address isn't built from the repository's name.
-        run: |
-          url="$(gh api "repos/$REPO/pages" --jq .html_url)"
-          test -n "$url"
-          echo "url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -301,31 +260,14 @@ jobs:
       - name: Test the hosting settings
         run: npm run test:hosting
 
-      # The Pages preview cleanup and the manual Pages deploy still publish with it.
-      - name: Test gh-pages publishing
-        run: npm run test:gh-pages
-
-      # Only the old address's last release says the app has moved (#1246). The page checks build
-      # it with the notice too, so they and the WCAG checks badge cover the release that publishes.
-      # MOVED_TO links to SITE_URL, and MOVED_UNTIL, the old address's last day, is 90 days away.
-      - name: Set the moved notice
-        if: ${{ inputs.pages }}
-        run: |
-          echo "MOVED_TO=$SITE_URL" >> "$GITHUB_ENV"
-          echo "MOVED_UNTIL=$(date -u -d '+90 days' +%F)" >> "$GITHUB_ENV"
-
       - name: Build
-        env:
-          # The base path is SITE_URL's path. See scripts/hosting.mjs.
-          SITE_URL: ${{ steps.pages.outputs.url || env.SITE_URL }}
+        # The base path is SITE_URL's path. See scripts/hosting.mjs.
         run: npx nx run-many -t build
 
       - name: Generate app download size badge and job summary
         run: node scripts/report-app-size.mjs
 
       - name: Verify the production artifact
-        env:
-          SITE_URL: ${{ steps.pages.outputs.url || env.SITE_URL }}
         run: |
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
@@ -341,12 +283,10 @@ jobs:
             assert(path.startsWith(base), `Wrong production base path: ${path}`);
             assert(fs.statSync(`build/${path.slice(base.length)}`).isFile(), `Missing artifact for ${path}`);
           }
-          for (const file of ['404.html', '.nojekyll', 'manifest.json', 'favicon.ico', 'link-preview.png', 'data/places/cafes.json']) {
-            assert(fs.statSync(`build/${file}`).isFile(), `Missing Pages file: ${file}`);
+          for (const file of ['manifest.json', 'favicon.ico', 'link-preview.png', 'data/places/cafes.json']) {
+            assert(fs.statSync(`build/${file}`).isFile(), `Missing site file: ${file}`);
           }
-          for (const file of ['_headers', '.assetsignore']) {
-            assert(fs.statSync(`build/${file}`).isFile(), `Missing Cloudflare Worker file: ${file}`);
-          }
+          assert(fs.statSync('build/_headers').isFile(), 'Missing Cloudflare Worker file: _headers');
           const url = html.match(/<meta\s+property="og:url"\s+content="([^"]+)"/)?.[1];
           assert.equal(url, site, 'og:url is not SITE_URL');
           for (const [attribute, key] of [['property', 'og:image'], ['name', 'twitter:image']]) {
@@ -356,14 +296,6 @@ jobs:
             const { pathname } = new URL(image);
             assert(pathname.startsWith(base), `${key} is outside ${base}: ${image}`);
             assert(fs.statSync(`build/${pathname.slice(base.length)}`).isFile(), `Missing artifact for ${key}: ${image}`);
-          }
-          const segments = base.split('/').filter(Boolean).length;
-          assert.match(fs.readFileSync('build/404.html', 'utf8'), new RegExp(`var baseSegments = ${segments};`), '404.html keeps the wrong number of segments');
-          if (process.env.MOVED_TO) {
-            const scripts = fs.readdirSync('build/assets').filter((file) => file.endsWith('.js')).map((file) => fs.readFileSync(`build/assets/${file}`, 'utf8')).join('\n');
-            for (const value of [process.env.MOVED_TO, process.env.MOVED_UNTIL])
-              assert(scripts.includes(value), `The moved notice is missing ${value}`);
-            console.log(`Verified the moved notice to ${process.env.MOVED_TO} until ${process.env.MOVED_UNTIL}`);
           }
           console.log(`Verified production artifact for ${site} at ${base}`);
           NODE
@@ -426,7 +358,8 @@ jobs:
           cat build/badges/accessibility.json
 
       # The cloudflare job deploys it from master, and cloudflare-preview.yml publishes a pull
-      # request's as its preview. It holds no previews. Hidden files include .assetsignore.
+      # request's as its preview. It holds no previews. It keeps hidden files, so a future
+      # .assetsignore reaches the Worker.
       - name: Keep the site
         uses: actions/upload-artifact@v4
         with:
@@ -550,107 +483,6 @@ jobs:
           check coverage/badge.svg '<svg'
           check app-size/badge.svg '<svg'
 
-  # Publishes the site to GitHub Pages, only from a manual run on master with `pages`, which builds
-  # for the old address with the notice that the app has moved (#1246). Pushes to master deploy to
-  # Cloudflare instead, so the old address keeps its last Pages deploy until that release. The run
-  # needs nothing from any other run: its own page checks write the badge, and no approval holds
-  # it. Deploys queue in order, and each skips itself when its commit is no longer master's head or
-  # its run has a later attempt. It replaces gh-pages' root, so files an earlier build left behind
-  # go, keeps the PR previews, and removes any preview whose PR is closed (#1104). Then it checks
-  # that no preview is left and that the old address serves this release.
-  deploy:
-    name: Deploy to GitHub Pages
-    needs: [checks, site]
-    if: ${{ !cancelled() && needs.checks.result == 'success' && needs.site.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.pages && github.ref == 'refs/heads/master' }}
-    runs-on: ubuntu-latest
-    permissions:
-      actions: read
-      contents: write
-      # To read the old address from the Pages settings.
-      pages: read
-      pull-requests: read
-    concurrency:
-      group: pages
-      cancel-in-progress: false
-      queue: max
-    steps:
-      - name: Check this is master's head and the run's latest attempt
-        id: current
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          RUN_ID: ${{ github.run_id }}
-          RUN_ATTEMPT: ${{ github.run_attempt }}
-          SHA: ${{ github.sha }}
-        run: |
-          head="$(gh api "repos/$REPO/commits/master" --jq .sha)"
-          attempt="$(gh run view "$RUN_ID" --repo "$REPO" --json attempt --jq .attempt)"
-          if [ "$head" != "$SHA" ]; then
-            echo "::notice::Not deploying: master is now at $head."
-            echo "current=false" >> "$GITHUB_OUTPUT"
-          elif [ "$attempt" != "$RUN_ATTEMPT" ]; then
-            echo "::notice::Not deploying: attempt $attempt of this run replaces attempt $RUN_ATTEMPT."
-            echo "current=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "current=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Checkout
-        if: steps.current.outputs.current == 'true'
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        if: steps.current.outputs.current == 'true'
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-
-      - name: Download the site
-        if: steps.current.outputs.current == 'true'
-        uses: actions/download-artifact@v4
-        with:
-          name: site
-          path: build
-
-      - name: Deploy to gh-pages
-        if: steps.current.outputs.current == 'true'
-        # Keeps open PRs' previews and retries on the new gh-pages tip when a preview pushed first (#1084).
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: >-
-          node scripts/publish-gh-pages.mjs
-          --source build
-          --target .
-          --prune-closed-previews
-          --message "deploy: ${{ github.sha }}"
-
-      # Runbook step 4: no pull request preview may stay on the old address, and the notice is
-      # live only once Pages serves this release's index.html. Pages builds from gh-pages after the
-      # push, so it tries for up to 10 minutes, with a query that skips the CDN's cached copy.
-      - name: Check the old address serves this release, with no previews left
-        if: steps.current.outputs.current == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-        run: |
-          left="$(gh api "repos/$REPO/git/trees/gh-pages" --jq '[.tree[] | select(.type == "tree") | .path | select(test("^(pr-[0-9]+|previews|pr-preview)$"))] | join(" ")')"
-          if [ -n "$left" ]; then
-            echo "::error::gh-pages still has previews: $left"
-            exit 1
-          fi
-          url="$(gh api "repos/$REPO/pages" --jq .html_url)"
-          want="$(sha256sum < build/index.html)"
-          for attempt in $(seq 1 60); do
-            got="$(curl -fsS "${url}?release=$GITHUB_SHA-$attempt" | sha256sum || true)"
-            if [ "$got" = "$want" ]; then
-              echo "$url serves this release."
-              exit 0
-            fi
-            sleep 10
-          done
-          echo "::error::$url didn't serve this release's index.html within 10 minutes."
-          exit 1
-
   # The one check to require on the default branch. List every other job in `needs`; a job
   # skipped by path still passes. It checks the results with the runner's jq, so it needs no
   # checkout or Node setup.
@@ -666,7 +498,6 @@ jobs:
       - site
       - cloudflare
       - cloudflare-health
-      - deploy
     runs-on: ubuntu-latest
     steps:
       - name: Require every job to succeed or be skipped

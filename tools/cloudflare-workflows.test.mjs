@@ -122,21 +122,14 @@ test("the health check reads only the public site and retries connection errors,
     assert.match(gate, new RegExp(`\\n {6}- ${name}\\n`), `CI needs ${name}`);
 });
 
-test("GitHub Pages deploys only from a manual run with pages, and pull requests get no Pages preview", () => {
-  assert.match(
-    ci,
-    /\n {2}workflow_dispatch:\n {4}inputs:\n {6}pages:\n(?: {8}.*\n)+? {8}type: boolean\n/,
-  );
-  const pages = job(ci, "deploy");
-  assert.match(
-    pages,
-    /github\.event_name == 'workflow_dispatch' && inputs\.pages && github\.ref == 'refs\/heads\/master'/,
-  );
-  assert.doesNotMatch(pages, /github\.event_name == 'push'/);
-  assert.equal(existsSync(join(directory, "deploy-pr-preview.yml")), false);
+test("nothing deploys to GitHub Pages, and pull requests get no Pages preview", () => {
+  assert.ok(!jobs(ci).includes("deploy"), "CI has no Pages deploy");
+  assert.doesNotMatch(ci, /inputs\.pages|gh-pages/);
+  for (const file of ["deploy-pr-preview.yml", "cleanup-pr-preview.yml"])
+    assert.equal(existsSync(join(directory, file)), false, file);
 });
 
-test("the site artifact keeps hidden files, so the Worker gets .assetsignore", () => {
+test("the site artifact keeps hidden files, so a future .assetsignore reaches the Worker", () => {
   const site = job(ci, "site");
   assert.match(
     site,
