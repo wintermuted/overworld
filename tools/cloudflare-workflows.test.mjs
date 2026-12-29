@@ -84,11 +84,20 @@ test("CI deploys to Cloudflare only on pushes to master, once checks and the sit
   assertOnlyWrangler(deploy);
 });
 
-test("the health check reads only the public site, and CI requires both Cloudflare jobs", () => {
+test("the health check reads only the public site and retries connection errors, and CI requires both Cloudflare jobs", () => {
   const health = job(ci, "cloudflare-health");
   assert.match(health, /\n {4}permissions: \{\}\n/);
   assert.doesNotMatch(health, /environment|secrets\./);
   assert.match(health, /needs\.cloudflare\.outputs\.deployed == 'true'/);
+  // Actions runs `bash -e`, so a curl connection error would end the job instead of retrying.
+  const curls = health.split("\n").filter((line) => line.includes("curl "));
+  assert.ok(curls.length > 0, "the health check uses curl");
+  for (const line of curls)
+    assert.ok(
+      line.includes(' || true)"'),
+      `keeps retrying after: ${line.trim()}`,
+    );
+  assert.match(health, /grep -qF -- "\$2" response/);
   const gate = job(ci, "ci");
   for (const name of jobs(ci).filter((name) => name !== "ci"))
     assert.match(gate, new RegExp(`\\n {6}- ${name}\\n`), `CI needs ${name}`);

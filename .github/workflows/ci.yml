@@ -484,7 +484,9 @@ jobs:
 
   # Checks that the new address serves the site after a deploy. It has no token and only reads the
   # public site. Unknown paths get the app's index.html with a 200, so each check also looks for
-  # text that only the file it asks for has.
+  # text that only the file it asks for has. Actions runs `bash -e`, so `|| true` keeps a curl
+  # connection error, such as one before the custom domain's certificate is ready, from ending the
+  # job before the next attempt.
   cloudflare-health:
     name: Check overworld.jnyeholt.io
     needs: cloudflare
@@ -498,7 +500,7 @@ jobs:
           check() {
             url="https://overworld.jnyeholt.io/$1"
             for attempt in 1 2 3 4 5; do
-              status="$(curl -s -o response -w "%{http_code}" -L "$url")"
+              status="$(curl -s -o response -w "%{http_code}" -L "$url" || true)"
               echo "$url, attempt $attempt: HTTP $status"
               if [ "$status" = "200" ] && grep -qF -- "$2" response; then
                 return 0

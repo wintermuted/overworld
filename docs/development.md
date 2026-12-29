@@ -308,7 +308,9 @@ build and test Storybook. Five more jobs build and deploy the site:
   commit is no longer `master`'s head or its run has a later attempt. To deploy
   again, re-run the latest CI run on `master`.
 - **`cloudflare-health`** then checks, with no token, that the address serves
-  the home page, Storybook's story index and the badges.
+  the home page, Storybook's story index and the badges. It tries each address
+  up to five times, 10 seconds apart, and a connection error, such as one before
+  the custom domain's certificate is ready, counts as a failed try.
 - **`deploy`** publishes the `site` artifact to the root of `gh-pages`, only
   from a manual run on `master` with `pages`, for the release that tells
   readers the app has moved. Pushes to `master` no longer deploy to Pages, so
