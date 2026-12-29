@@ -4,7 +4,7 @@ export interface AppPage {
   name: string;
   /**
    * The route, relative to the app's base URL, such as `./` or `stops`, so it
-   * keeps a GitHub Pages subpath.
+   * keeps the base path the app is built for.
    */
   route: string;
   /**

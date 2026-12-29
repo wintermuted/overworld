@@ -155,43 +155,33 @@ by the VS Code setup task does not serve `3.2.1`.
 
 ## Building for any host
 
-The source names no host, so the same code builds for a domain root, a path
-such as `/overworld/` or a pull request preview. Two environment settings,
+The source names no host, so the same code builds for a domain root or a path
+such as `/apps/transit/`. Two environment settings,
 read by [`scripts/hosting.mjs`](../scripts/hosting.mjs), say where a build is
 served:
 
 - **`SITE_URL`** is the address the site is published at, such as
-  `https://example.org/` or `https://wintermuted.github.io/overworld/`. It must
+  `https://example.org/` or `https://go-by-transit.jnyeholt.io/`. It must
   be an `https` URL with no user name, password, query or fragment; the build
   adds the trailing slash. `index.html`'s `og:url`, `og:image` and
   `twitter:image` come from it, because link previews need absolute URLs.
   Without it, as in local and test builds, those three tags are left out. The
   app has no canonical link or sitemap that would also need it.
 - **`PUBLIC_URL`** is the path the build is served under, such as
-  `/overworld/pr-123`. Without it, the build uses `SITE_URL`'s path, and
+  `/apps/transit`. Without it, the build uses `SITE_URL`'s path, and
   without either, the domain root `/`. It must start with `/`.
 
 A mistyped setting fails the build rather than publishing a wrong address. The
 same base path becomes Vite's `base` and the router's `basename`.
 
-GitHub Pages answers a path it doesn't have with the site root's `404.html`,
-which sends a deep link to the app with the route in the query string. The
-build sets how many path segments it keeps before the route: 0 at a domain
-root and 1 under `/overworld/`. It keeps one more when the next segment starts
-with `pr-`, because the production site's `404.html` also serves the previews.
-
 CI sets `SITE_URL` to `https://go-by-transit.jnyeholt.io/` for every build, pull
 requests included, and sets no `PUBLIC_URL`, so a pull request's preview is the
-build production would get, link previews included. Only a manual CI run with
-`pages` builds for the old GitHub Pages address, which it reads from the
-repository's Pages settings with
-`gh api repos/<owner>/<repo>/pages --jq .html_url` rather than building it from
-the owner and repository names. Hosting overworld somewhere else changes these
-settings, not the code. The public Mapbox token has no URL restrictions, so a
+build production would get, link previews included. Hosting overworld
+somewhere else changes these settings, not the code. The public Mapbox token has no URL restrictions, so a
 new address needs no change there either.
 
 Run the focused tests, which build the real Vite config at a root and under a
-path and check each `404.html` case, without building the app:
+path, without building the app:
 
 ```powershell
 npm run test:hosting
@@ -213,31 +203,26 @@ notice above every page that the app has moved:
   serving the app. The notice shows it in the reader's language as a UTC date.
 
 Set both or neither. One without the other, or a date that isn't a real day,
-fails the build. Without them, as in every build for pull requests and pushes,
-the notice is left out. The notice links to the new address and asks readers to
-back up their bookmarks, saved places and settings there first, because saved
-data belongs to each address. Its link opens Back up and restore in Bookmarks,
-at `/bookmarks#backup`, and moves focus there. It doesn't redirect anyone.
+fails the build. Without them, as in every build CI makes, the notice is left
+out. The notice links to the new address and asks readers to back up their
+bookmarks, saved places and settings there first, because saved data belongs
+to each address. Its link opens Back up and restore in Bookmarks, at
+`/bookmarks#backup`, and moves focus there. It doesn't redirect anyone.
 
-Only the old GitHub Pages address shows it. A manual CI run with `pages` sets
-`MOVED_TO` to `https://go-by-transit.jnyeholt.io/` and `MOVED_UNTIL` to 90 days
-after the run, for its build and for its page axe and pseudo-locale checks, and
-publishes that build to Pages ([CI](#focused-ui-tests-and-ci)):
-
-```powershell
-gh workflow run ci.yml --repo wintermuted/overworld --ref master -f pages=true
-```
-
-The run needs nothing from other runs and no approval. Its `deploy` job waits
-only for that run's `checks` and `site` jobs, and the `cloudflare` job, whose
-environment needs approval, runs only on pushes. Merge nothing else until it
-finishes, because the deploy skips itself once its commit is no longer
-`master`'s head.
-
-To see the notice locally:
+Only the old GitHub Pages address, `https://wintermuted.github.io/overworld/`,
+shows it. A manual CI run built that release with both settings, 90 days out,
+checked it with the page axe and pseudo-locale checks, and published it to
+Pages ([#1257](https://github.com/wintermuted/overworld/pull/1257)) on
+December 29, 2026 (CI run
+[52614680857](https://github.com/wintermuted/overworld/actions/runs/52614680857)),
+so the notice names March 29, 2027 as the last day. Nothing
+publishes to Pages now: the repository has no Pages deploy, no Pages preview
+cleanup and no `404.html`, so the old address keeps serving that release. No
+workflow sets the settings any more, but they build the release again by hand
+if the old address ever needs it:
 
 ```powershell
-$env:MOVED_TO='https://go-by-transit.jnyeholt.io/'; $env:MOVED_UNTIL='2027-03-29'; npm run build
+$env:SITE_URL='https://wintermuted.github.io/overworld/'; $env:MOVED_TO='https://go-by-transit.jnyeholt.io/'; $env:MOVED_UNTIL='2027-03-29'; npm run build
 ```
 
 ### Cloudflare Workers configuration
@@ -246,9 +231,9 @@ Go By Transit is served by a Cloudflare Worker at
 `https://go-by-transit.jnyeholt.io/`
 ([#1246](https://github.com/wintermuted/overworld/issues/1246)), following
 corpo's [hosting template](https://github.com/wintermuted/corpo/tree/main/hosting).
-The Worker and the repository keep the name `overworld`. GitHub Pages keeps
-serving the last build it deployed before the move. The Worker's configuration
-is in the repository:
+The Worker and the repository keep the name `overworld`. The old GitHub Pages
+address serves only [the moved notice](#the-moved-notice) release. The
+Worker's configuration is in the repository:
 
 - [`wrangler.jsonc`](../wrangler.jsonc) names the Worker `overworld` and serves
   `build/` as static assets, with no Worker script. `build/` has to hold the
@@ -259,9 +244,6 @@ is in the repository:
 - [`public/_headers`](../public/_headers) sets the security headers. It allows
   geolocation for the site itself, so Nearby can find stops, and lets
   wintermuted-ui's Storybook frame `storybook/` and read its story index.
-- [`public/.assetsignore`](../public/.assetsignore) leaves `404.html` out of
-  the Worker. GitHub Pages still needs its redirect, but on the Worker it would
-  run at `/404`.
 
 The app first went live at `https://overworld.jnyeholt.io/`, which now only
 redirects: a Redirect Rule on the `jnyeholt.io` zone answers every request
@@ -339,13 +321,12 @@ no `paths` filter, and on pushes to `master`. Its jobs check the lockfile
 registry URLs and run `npm run lint`, `npm run format:check`,
 `npm run typecheck`, `npm test` and `npm run build`; run the page axe checks and
 write the WCAG checks badge from them; run the pseudo-locale page checks; and
-build and test Storybook. Five more jobs build and deploy the site:
+build and test Storybook. Four more jobs build and deploy the site:
 
 - **`pages-build`** tests with coverage and builds the app with `SITE_URL`
-  `https://go-by-transit.jnyeholt.io/`, or the old Pages address in a manual run
-  with `pages`. It checks the production artifact, including its link-preview
-  URLs, the segments `404.html` keeps and the Worker's `_headers` and
-  `.assetsignore`, and adds the coverage report and the download size badge.
+  `https://go-by-transit.jnyeholt.io/`. It checks the production artifact,
+  including its link-preview URLs and the Worker's `_headers`, and adds the
+  coverage report and the download size badge.
 - **`site`** adds the Storybook build and the WCAG checks badge, and keeps the
   result as the `site` artifact. It runs on pull requests too, and whenever the
   build succeeded, so a site whose page checks failed deploys with a failing
@@ -361,15 +342,6 @@ build and test Storybook. Five more jobs build and deploy the site:
   the home page, Storybook's story index and the badges. It tries each address
   up to five times, 10 seconds apart, and a connection error, such as one before
   the custom domain's certificate is ready, counts as a failed try.
-- **`deploy`** publishes the `site` artifact to the root of `gh-pages`, only
-  from a manual run on `master` with `pages`, for the release that tells
-  readers the app has moved ([the moved notice](#the-moved-notice)). Pushes to
-  `master` no longer deploy to Pages, so the old address keeps its last Pages
-  deploy until then. Each deploy replaces the site, so files an earlier build
-  left behind don't stay published, and removes the previews of pull requests
-  that aren't open. It then fails if `gh-pages` still has a preview folder, and
-  waits up to 10 minutes for the old address to serve this build's
-  `index.html`.
 
 The three jobs that start Chromium, the page axe checks, the pseudo-locale page
 checks and Storybook, run in the
@@ -397,7 +369,7 @@ add every new PR job to its `needs`; select only extra jobs, such as previews,
 by path. Workflows that run on both push and pull request put the event in
 their concurrency group and cancel in progress only for pull requests, so a new
 commit cancels its PR's superseded run while runs on `master` finish. The
-Cloudflare preview workflows and the Pages preview cleanup aren't part of `CI`.
+Cloudflare preview workflows aren't part of `CI`.
 
 The product component catalog is a separate npm/Nx workspace. Start it with:
 
@@ -446,8 +418,8 @@ including `default` for default exports, and use asynchronous `vi.importActual`
 for partial mocks. Constructor mocks must use constructable functions, not
 arrows. Modern fake timers use `vi.useFakeTimers()`.
 Nx caches the place-data tests locally. UI tests still
-run every time, and builds are uncached because each Pages deployment needs its
-own base path baked into the `build` output. The original `npm run test:ui`,
+run every time, and builds are uncached because each build bakes in its deploy
+settings, such as `SITE_URL`. The original `npm run test:ui`,
 `npm run test:places-data`, and `npm run build` commands remain available.
 Build/type validation stays in CI.
 
@@ -637,42 +609,10 @@ from any pull request's CI run, or run CI manually from your branch. It holds
 the production build, coverage, Storybook and the WCAG checks badge, as the
 `cloudflare` job would deploy them. Only pushes to `master` deploy.
 
-Pull requests now get [Cloudflare previews](#cloudflare-workers-configuration),
-so nothing publishes new previews to the `gh-pages` branch. Until the old
-address becomes a notice ([#1246](https://github.com/wintermuted/overworld/issues/1246)),
-the Pages preview cleanup removes the `pr-<number>/` previews of pull requests
-that published one before the move, and a manual CI run with `pages` can still
-deploy to Pages. Both push to `gh-pages` through `scripts/publish-gh-pages.mjs`.
-When another workflow pushed first, the script fetches the new tip, applies its
-change again and retries. One concurrency group for all of them wouldn't work:
-GitHub keeps one pending run per group and cancels the others. A PR's Pages
-preview and its cleanup share a group, `pages-pr-<number>`, so a cleanup waits
-for a preview of the same PR that's still running, and the preview can't come
-back after it.
-
-A preview replaced its `pr-<number>/` directory and cleanup removes it. The
-Pages deploy replaces the rest of the site and keeps the previews. Both the
-cleanup and the deploy also remove the preview of any pull request that isn't
-in GitHub's list of open pull requests, so a preview whose cleanup didn't run
-goes at the next cleanup or deploy. That happens when Dependabot closes its own
-pull request, because its cleanup gets a read-only token, and when a pull
-request closes with merge conflicts, because GitHub doesn't run `pull_request`
-workflows for it. `pull_request_target` would run for those, but GitHub blocks
-it in public repositories unless an Actions policy allows it.
-
-The cleanup and the deploy read the whole list, rather than asking about each
-preview's pull request, because GitHub answers 404 for some closed Dependabot
-pull requests it hides from the workflow's token. An open pull request hidden
-from the token would lose its preview the same way; the only hidden ones seen so
-far were closed. When the list can't be read to the end, every preview is kept.
-The cleanup checks out only the default branch, never the pull request's code.
-`npm run test:gh-pages` publishes five previews at once to a local repository
-and checks the deploy and the pruning.
-
-GitHub Pages publishes sites up to 1 GB. The site is about 130 MB, and each
-preview adds about as much, most of it the place and route data. The script
-logs the branch's size after each push and warns in the job when it's over
-1 GB, which takes about seven open pull requests with previews.
+Pull requests get [Cloudflare previews](#cloudflare-workers-configuration), and
+nothing publishes to GitHub Pages or the `gh-pages` branch any more. The branch
+holds the release the old address serves, with
+[the moved notice](#the-moved-notice).
 
 ## Route geometry export
 

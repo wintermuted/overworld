@@ -1,17 +1,14 @@
 // Where the built site is hosted. The site's address comes only from the deploy settings, so the
-// same code builds for wintermuted.github.io/overworld/, a domain root or a PR preview:
+// same code builds for go-by-transit.jnyeholt.io, another domain's root or a path on it:
 //
 // - SITE_URL is the address the site is published at, such as https://example.org/ or
-//   https://wintermuted.github.io/overworld/. Link previews' absolute URLs come from it. Builds
-//   without it, such as local and test builds, have no og:url, og:image or twitter:image.
-// - PUBLIC_URL is the path the build is served under, such as /overworld/pr-123. Without it, the
-//   build uses SITE_URL's path, and without either, the domain root.
-// - MOVED_TO and MOVED_UNTIL are set only for the old GitHub Pages address's last release, which
-//   shows a notice that the app has moved to MOVED_TO and that the old address stops serving it
-//   on MOVED_UNTIL (#1246).
-import { readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
-
+//   https://go-by-transit.jnyeholt.io/. Link previews' absolute URLs come from it. Builds without
+//   it, such as local and test builds, have no og:url, og:image or twitter:image.
+// - PUBLIC_URL is the path the build is served under, such as /apps/transit. Without it, the build
+//   uses SITE_URL's path, and without either, the domain root.
+// - MOVED_TO and MOVED_UNTIL made the old GitHub Pages address's last release show a notice that
+//   the app has moved to MOVED_TO and that the old address stops serving it on MOVED_UNTIL
+//   (#1246). No workflow sets them now, but they build that release again if it's ever needed.
 /** The token in index.html that stands for the site's address, ending in a slash. */
 export const SITE_URL_TOKEN = "__SITE_URL__";
 
@@ -94,41 +91,14 @@ export function renderSiteUrl(html, site) {
   );
 }
 
-/** Returns the number of path segments in a base path: 0 for "", 1 for "/overworld". */
-export function countSegments(basePath) {
-  return basePath.split("/").filter(Boolean).length;
-}
-
-/**
- * Returns 404.html set to keep a base path's segments when it redirects a deep link to the app.
- * Throws if the page has no `var baseSegments = <number>;` to set.
- */
-export function render404(html, basePath) {
-  const pattern = /var baseSegments = \d+;/;
-  if (!pattern.test(html))
-    throw new Error("404.html has no `var baseSegments = <number>;` to set");
-  return html.replace(
-    pattern,
-    `var baseSegments = ${countSegments(basePath)};`,
-  );
-}
-
-/**
- * Returns a Vite plugin that puts the site's address in index.html's link-preview tags, and sets
- * the built 404.html to keep the base path's segments.
- */
+/** Returns a Vite plugin that puts the site's address in index.html's link-preview tags. */
 export function hosting(env) {
   const site = readSiteUrl(env.SITE_URL);
-  const basePath = readBasePath(env);
   return {
     name: "overworld:hosting",
     transformIndexHtml: {
       order: "pre",
       handler: (html) => renderSiteUrl(html, site),
-    },
-    async writeBundle(options) {
-      const file = path.join(options.dir, "404.html");
-      await writeFile(file, render404(await readFile(file, "utf8"), basePath));
     },
   };
 }
