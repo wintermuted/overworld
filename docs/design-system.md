@@ -94,7 +94,7 @@ map previews and cleanup, focus policy, navigation, and itinerary fetching.
 CI retains a static catalog artifact, and each PR's Cloudflare preview
 publishes that PR's catalog alongside its test app at `storybook/`. Both are
 removed when the PR closes. Production deployments publish the current catalog
-at [overworld/storybook/](https://wintermuted.github.io/overworld/storybook/)
+at [go-by-transit.jnyeholt.io/storybook/](https://go-by-transit.jnyeholt.io/storybook/)
 alongside the live app; PR cleanup does not remove this production catalog.
 
 ## Layout and theme tokens

@@ -38,7 +38,7 @@ request's Cloudflare preview publishes CI's catalog build alongside the test app
 `https://pr-<number>-overworld.wintermuted.workers.dev/storybook/`.
 Closing the PR removes the entire preview, including Storybook. Production
 deployments also publish the catalog alongside the app at
-[overworld/storybook/](https://wintermuted.github.io/overworld/storybook/).
+[go-by-transit.jnyeholt.io/storybook/](https://go-by-transit.jnyeholt.io/storybook/).
 A manual CI run keeps the catalog in its `site` artifact without publishing it.
 Local build/type validation remains CI-owned.
 

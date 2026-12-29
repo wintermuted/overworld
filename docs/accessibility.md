@@ -1,6 +1,6 @@
 # Accessibility statement for Go By Transit
 
-[![WCAG 2.2 AA checks](https://img.shields.io/endpoint?url=https%3A%2F%2Fwintermuted.github.io%2Foverworld%2Fbadges%2Faccessibility.json)](https://github.com/wintermuted/overworld/actions/workflows/ci.yml?query=branch%3Amaster)
+[![WCAG 2.2 AA checks](https://img.shields.io/endpoint?url=https%3A%2F%2Fgo-by-transit.jnyeholt.io%2Fbadges%2Faccessibility.json)](https://github.com/wintermuted/overworld/actions/workflows/ci.yml?query=branch%3Amaster)
 [![Manual accessibility check: not yet](https://img.shields.io/badge/manual_check-not_yet-6e7781)](#manual-checks)
 
 Go By Transit should be usable by everyone, including people who use a

@@ -11,9 +11,9 @@ not imply runtime account tenancy, shared authentication, or a tenant-routing
 service.
 
 [![Production CI/deploy](https://github.com/wintermuted/overworld/actions/workflows/ci.yml/badge.svg?branch=master&event=push)](https://github.com/wintermuted/overworld/actions/workflows/ci.yml?query=branch%3Amaster)
-[![Line coverage](https://wintermuted.github.io/overworld/coverage/badge.svg)](https://wintermuted.github.io/overworld/coverage/)
-[![Initial app download (gzip)](https://wintermuted.github.io/overworld/app-size/badge.svg)](docs/development.md#browser-download-size)
-[![WCAG 2.2 AA checks](https://img.shields.io/endpoint?url=https%3A%2F%2Fwintermuted.github.io%2Foverworld%2Fbadges%2Faccessibility.json)](docs/accessibility.md)
+[![Line coverage](https://go-by-transit.jnyeholt.io/coverage/badge.svg)](https://go-by-transit.jnyeholt.io/coverage/)
+[![Initial app download (gzip)](https://go-by-transit.jnyeholt.io/app-size/badge.svg)](docs/development.md#browser-download-size)
+[![WCAG 2.2 AA checks](https://img.shields.io/endpoint?url=https%3A%2F%2Fgo-by-transit.jnyeholt.io%2Fbadges%2Faccessibility.json)](docs/accessibility.md)
 [![Manual accessibility check: not yet](https://img.shields.io/badge/manual_check-not_yet-6e7781)](docs/accessibility.md#manual-checks)
 
 ## Application tenants
@@ -23,8 +23,8 @@ service.
 | [Go By Transit](packages/applications/go-by-transit/README.md) | `@overworld/go-by-transit` | Portland transit arrivals, trip planning, vehicles, and place discovery. |
 
 Go By Transit is currently the only deployed tenant. The root Vite entry,
-`public/` assets, and GitHub Pages workflows still serve it at
-**[wintermuted.github.io/overworld](https://wintermuted.github.io/overworld/)**.
+`public/` assets, and the CI workflow's Cloudflare deploy serve it at
+**[go-by-transit.jnyeholt.io](https://go-by-transit.jnyeholt.io/)**.
 The repository rename does not introduce separate deployment paths for future apps.
 
 The Overworld mark identifies this repository, the application header, and the
@@ -67,7 +67,7 @@ and GitHub Copilot app setup.
 
 ## Storybook
 
-Browse the **[product component library](https://wintermuted.github.io/overworld/storybook/)**
+Browse the **[product component library](https://go-by-transit.jnyeholt.io/storybook/)**
 for interactive examples, component APIs, and Light/Dark previews of shared
 Overworld UI components.
 
