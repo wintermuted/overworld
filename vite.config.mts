@@ -2,6 +2,7 @@ import autoprefixer from "autoprefixer";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 import { hosting, readBasePath, readMovedNotice } from "./scripts/hosting.mjs";
+import { searchFiles } from "./scripts/search.mjs";
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
@@ -25,7 +26,7 @@ export default defineConfig(({ mode }) => {
         env.REACT_APP_USE_FIXTURE,
       ),
     },
-    plugins: [react(), hosting(env)],
+    plugins: [react(), hosting(env), searchFiles(env)],
     resolve: {
       alias: {
         "!mapbox-gl": "mapbox-gl",

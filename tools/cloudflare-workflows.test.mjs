@@ -122,6 +122,21 @@ test("the health check reads only the public site and retries connection errors,
     assert.match(gate, new RegExp(`\\n {6}- ${name}\\n`), `CI needs ${name}`);
 });
 
+test("CI tests robots.txt and the sitemap, checks them in the build, and finds them after a deploy", () => {
+  const build = job(ci, "pages-build");
+  assert.match(build, /\n +run: npm run test:search\n/);
+  for (const file of ["build/robots.txt", "build/sitemap.xml"])
+    assert.ok(build.includes(`fs.readFileSync('${file}'`), file);
+  // The single-page fallback answers a missing file with the app page and a 200, so each check
+  // looks for text that only the real file has.
+  const health = job(ci, "cloudflare-health");
+  for (const check of [
+    `check robots.txt 'Sitemap: https://go-by-transit.jnyeholt.io/sitemap.xml'`,
+    `check sitemap.xml '<loc>https://go-by-transit.jnyeholt.io/</loc>'`,
+  ])
+    assert.ok(health.includes(check), check);
+});
+
 test("nothing deploys to GitHub Pages, and pull requests get no Pages preview", () => {
   assert.ok(!jobs(ci).includes("deploy"), "CI has no Pages deploy");
   assert.doesNotMatch(ci, /inputs\.pages|gh-pages/);

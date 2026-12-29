@@ -260,6 +260,9 @@ jobs:
       - name: Test the hosting settings
         run: npm run test:hosting
 
+      - name: Test robots.txt and the sitemap
+        run: npm run test:search
+
       - name: Build
         # The base path is SITE_URL's path. See scripts/hosting.mjs.
         run: npx nx run-many -t build
@@ -297,6 +300,11 @@ jobs:
             assert(pathname.startsWith(base), `${key} is outside ${base}: ${image}`);
             assert(fs.statSync(`build/${pathname.slice(base.length)}`).isFile(), `Missing artifact for ${key}: ${image}`);
           }
+          const robots = fs.readFileSync('build/robots.txt', 'utf8');
+          assert(robots.includes(`\nSitemap: ${site}sitemap.xml\n`), 'robots.txt names another sitemap');
+          const locs = [...fs.readFileSync('build/sitemap.xml', 'utf8').matchAll(/<loc>([^<]*)<\/loc>/g)].map((match) => match[1]);
+          assert(locs.includes(site), 'The sitemap leaves out the home page');
+          for (const loc of locs) assert(loc.startsWith(site), `Sitemap URL outside ${site}: ${loc}`);
           console.log(`Verified production artifact for ${site} at ${base}`);
           NODE
 
@@ -462,7 +470,7 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - name: Check the home page, Storybook and the badges
+      - name: Check the home page, Storybook, the badges, robots.txt and the sitemap
         run: |
           check() {
             url="https://go-by-transit.jnyeholt.io/$1"
@@ -482,6 +490,8 @@ jobs:
           check badges/accessibility.json '"schemaVersion"'
           check coverage/badge.svg '<svg'
           check app-size/badge.svg '<svg'
+          check robots.txt 'Sitemap: https://go-by-transit.jnyeholt.io/sitemap.xml'
+          check sitemap.xml '<loc>https://go-by-transit.jnyeholt.io/</loc>'
 
   # The one check to require on the default branch. List every other job in `needs`; a job
   # skipped by path still passes. It checks the results with the runner's jq, so it needs no
