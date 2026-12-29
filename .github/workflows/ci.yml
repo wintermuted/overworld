@@ -11,19 +11,20 @@ on:
     inputs:
       pages:
         description: >-
-          Build for the old GitHub Pages address and deploy it there, not to overworld.jnyeholt.io.
-          Only for the release that tells readers the app has moved (#1246).
+          Build for the old GitHub Pages address and deploy it there, not to
+          go-by-transit.jnyeholt.io. Only for the release that tells readers the app has moved
+          (#1246).
         type: boolean
         default: false
 
 permissions:
   contents: read
 
-# Every build is for the Cloudflare Worker at overworld.jnyeholt.io (corpo ADR 0007), pull requests
-# included, so a pull request's preview is the build production would get. Only a manual run with
-# `pages` builds for the old address; see the `pages-build` job.
+# Every build is for the Cloudflare Worker at go-by-transit.jnyeholt.io (corpo ADR 0007), pull
+# requests included, so a pull request's preview is the build production would get. Only a manual
+# run with `pages` builds for the old address; see the `pages-build` job.
 env:
-  SITE_URL: https://overworld.jnyeholt.io/
+  SITE_URL: https://go-by-transit.jnyeholt.io/
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
@@ -402,8 +403,8 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # Deploys the site this run assembled to https://overworld.jnyeholt.io/ (corpo ADR 0007), from
-  # pushes to master only, once `checks` has passed. Only master can read the `cloudflare`
+  # Deploys the site this run assembled to https://go-by-transit.jnyeholt.io/ (corpo ADR 0007),
+  # from pushes to master only, once `checks` has passed. Only master can read the `cloudflare`
   # environment, and this job runs only Wrangler: no npm ci, no repository scripts and no pull
   # request code. Deploys run one at a time, and each push's deploy waits its turn instead of
   # replacing the one already waiting. Each skips itself when its commit is no longer master's head
@@ -420,7 +421,7 @@ jobs:
       contents: read
     environment:
       name: cloudflare
-      url: https://overworld.jnyeholt.io/
+      url: https://go-by-transit.jnyeholt.io/
     concurrency:
       group: cloudflare
       cancel-in-progress: false
@@ -488,7 +489,7 @@ jobs:
   # connection error, such as one before the custom domain's certificate is ready, from ending the
   # job before the next attempt.
   cloudflare-health:
-    name: Check overworld.jnyeholt.io
+    name: Check go-by-transit.jnyeholt.io
     needs: cloudflare
     if: ${{ !cancelled() && needs.cloudflare.result == 'success' && needs.cloudflare.outputs.deployed == 'true' }}
     runs-on: ubuntu-latest
@@ -498,7 +499,7 @@ jobs:
       - name: Check the home page, Storybook and the badges
         run: |
           check() {
-            url="https://overworld.jnyeholt.io/$1"
+            url="https://go-by-transit.jnyeholt.io/$1"
             for attempt in 1 2 3 4 5; do
               status="$(curl -s -o response -w "%{http_code}" -L "$url" || true)"
               echo "$url, attempt $attempt: HTTP $status"
@@ -510,7 +511,7 @@ jobs:
             echo "::error::$url didn't return 200 with $2."
             return 1
           }
-          check "" 'property="og:url" content="https://overworld.jnyeholt.io/"'
+          check "" 'property="og:url" content="https://go-by-transit.jnyeholt.io/"'
           check storybook/index.json '"entries"'
           check badges/accessibility.json '"schemaVersion"'
           check coverage/badge.svg '<svg'
