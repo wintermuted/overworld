@@ -59,7 +59,7 @@ install prompt.
 
 Shared links show `public/link-preview.png`, a 1200×630 PNG served at
 `link-preview.png` under the site's address, now
-`https://wintermuted.github.io/overworld/link-preview.png`. `index.html` names
+`https://go-by-transit.jnyeholt.io/link-preview.png`. `index.html` names
 it in `og:image` and `twitter:image` with an absolute URL that the build makes
 from `SITE_URL`, and leaves both tags out without it. It gives its size in
 `og:image:width` and `og:image:height`, describes it in `og:image:alt` and
@@ -375,7 +375,7 @@ pull request's preview publishes the component library at
 test app, and its cleanup removes both.
 Production deployments also publish the catalog, from the Storybook job's
 build, at
-[overworld/storybook/](https://wintermuted.github.io/overworld/storybook/).
+[go-by-transit.jnyeholt.io/storybook/](https://go-by-transit.jnyeholt.io/storybook/).
 Pull request CI runs keep it in the `site` artifact without publishing.
 See the [catalog contributor guide](../packages/presentation/storybook/README.md)
 for story conventions, provider setup, sample data, and interaction examples.
@@ -576,7 +576,7 @@ V8 instrumentation differs from Jest's previous instrumentation, so percentages
 can change even when the tests and source coverage scope stay the same.
 
 Production publishes the report at
-[coverage/](https://wintermuted.github.io/overworld/coverage/) alongside the
+[coverage/](https://go-by-transit.jnyeholt.io/coverage/) alongside the
 app; the README badge links there. The badge represents the latest successful
 production deployment, not an individual PR. PR previews publish their own
 report at `coverage/` on the preview's address, without overwriting production

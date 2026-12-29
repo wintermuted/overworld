@@ -5,7 +5,7 @@ Go By Transit (`@overworld/go-by-transit`) is one application tenant of
 and arrivals, plan trips, follow reported bus and train positions, and discover
 places along the way. Built with TypeScript, React, and Mapbox.
 
-**[Open Go By Transit](https://wintermuted.github.io/overworld/)** ·
+**[Open Go By Transit](https://go-by-transit.jnyeholt.io/)** ·
 **[User guides](../../../docs/README.md#using-go-by-transit)** ·
 [Report a bug](https://github.com/wintermuted/overworld/issues/new?template=bug_report.md)
 

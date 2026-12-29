@@ -1,6 +1,7 @@
 {
   "name": "overworld",
   "private": true,
+  "homepage": "https://go-by-transit.jnyeholt.io/",
   "license": "MIT",
   "author": "Jameson Nyeholt <jameson.nyeholt@gmail.com>",
   "workspaces": [

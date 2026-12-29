@@ -19,7 +19,7 @@ not a repository-wide product or a runtime multi-tenant service.
 
 ## Using Go By Transit
 
-[Open Go By Transit](https://wintermuted.github.io/overworld/).
+[Open Go By Transit](https://go-by-transit.jnyeholt.io/).
 
 | Guide                                                   | What you will find                                                                                        |
 | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
