@@ -51,11 +51,23 @@ const assertOnlyWrangler = (text) => {
   assert.match(text, /npx --yes "wrangler@\$version" /);
 };
 
-test("wrangler.jsonc serves the folder the jobs download the site into, at overworld.jnyeholt.io", () => {
+test("wrangler.jsonc serves the folder the jobs download the site into, at go-by-transit.jnyeholt.io", () => {
   assert.match(wrangler, /"directory": "\.\/build",/);
   assert.match(
     wrangler,
+    /"pattern": "go-by-transit\.jnyeholt\.io", "custom_domain": true/,
+  );
+  // overworld.jnyeholt.io only redirects, by the zone's Redirect Rule. Each deploy replaces the
+  // Worker's custom domains with this list, so dropping it would detach it and delete its DNS
+  // record, and the rule would stop applying.
+  assert.match(
+    wrangler,
     /"pattern": "overworld\.jnyeholt\.io", "custom_domain": true/,
+  );
+  assert.equal(
+    [...wrangler.matchAll(/"custom_domain": true/g)].length,
+    2,
+    "no other custom domains",
   );
   assert.doesNotMatch(wrangler, /"(main|build)":/);
 });
@@ -71,7 +83,7 @@ test("CI deploys to Cloudflare only on pushes to master, once checks and the sit
   );
   assert.match(
     deploy,
-    /\n {4}environment:\n {6}name: cloudflare\n {6}url: https:\/\/overworld\.jnyeholt\.io\/\n/,
+    /\n {4}environment:\n {6}name: cloudflare\n {6}url: https:\/\/go-by-transit\.jnyeholt\.io\/\n/,
   );
   // Each push's deploy waits its turn; without queue: max, a newer push cancels the one waiting.
   assert.match(
@@ -98,6 +110,13 @@ test("the health check reads only the public site and retries connection errors,
       `keeps retrying after: ${line.trim()}`,
     );
   assert.match(health, /grep -qF -- "\$2" response/);
+  assert.match(health, /\n {4}name: Check go-by-transit\.jnyeholt\.io\n/);
+  assert.ok(health.includes('url="https://go-by-transit.jnyeholt.io/$1"'));
+  assert.ok(
+    health.includes(
+      `check "" 'property="og:url" content="https://go-by-transit.jnyeholt.io/"'`,
+    ),
+  );
   const gate = job(ci, "ci");
   for (const name of jobs(ci).filter((name) => name !== "ci"))
     assert.match(gate, new RegExp(`\\n {6}- ${name}\\n`), `CI needs ${name}`);

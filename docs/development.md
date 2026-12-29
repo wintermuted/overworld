@@ -180,7 +180,7 @@ build sets how many path segments it keeps before the route: 0 at a domain
 root and 1 under `/overworld/`. It keeps one more when the next segment starts
 with `pr-`, because the production site's `404.html` also serves the previews.
 
-CI sets `SITE_URL` to `https://overworld.jnyeholt.io/` for every build, pull
+CI sets `SITE_URL` to `https://go-by-transit.jnyeholt.io/` for every build, pull
 requests included, and sets no `PUBLIC_URL`, so a pull request's preview is the
 build production would get, link previews included. Only a manual CI run with
 `pages` builds for the old GitHub Pages address, which it reads from the
@@ -205,11 +205,13 @@ $env:SITE_URL='https://example.org/apps/transit/'; npm run build
 
 ### Cloudflare Workers configuration
 
-overworld is served by a Cloudflare Worker at `https://overworld.jnyeholt.io/`
+Go By Transit is served by a Cloudflare Worker at
+`https://go-by-transit.jnyeholt.io/`
 ([#1246](https://github.com/wintermuted/overworld/issues/1246)), following
 corpo's [hosting template](https://github.com/wintermuted/corpo/tree/main/hosting).
-GitHub Pages keeps serving the last build it deployed before the move. The
-Worker's configuration is in the repository:
+The Worker and the repository keep the name `overworld`. GitHub Pages keeps
+serving the last build it deployed before the move. The Worker's configuration
+is in the repository:
 
 - [`wrangler.jsonc`](../wrangler.jsonc) names the Worker `overworld` and serves
   `build/` as static assets, with no Worker script. `build/` has to hold the
@@ -223,6 +225,17 @@ Worker's configuration is in the repository:
 - [`public/.assetsignore`](../public/.assetsignore) leaves `404.html` out of
   the Worker. GitHub Pages still needs its redirect, but on the Worker it would
   run at `/404`.
+
+The app first went live at `https://overworld.jnyeholt.io/`, which now only
+redirects: a Redirect Rule on the `jnyeholt.io` zone answers every request
+there with a 301 to the same path and query on `go-by-transit.jnyeholt.io`,
+before the Worker runs. Nothing saved at the old subdomain moves with it,
+because saved data belongs to each address. `wrangler.jsonc` keeps
+`overworld.jnyeholt.io` as a second custom domain only so that its DNS record
+stays proxied for the rule. Wrangler replaces the Worker's custom domains with
+the configured list on each deploy, so taking it out of the list detaches it
+and deletes its DNS record. The Worker can't redirect it without a script:
+`_redirects` in static assets doesn't support redirects between domains.
 
 CI's `cloudflare` job deploys the `site` artifact on each push to `master`
 ([CI](#focused-ui-tests-and-ci)). Pull requests from this repository's
@@ -251,7 +264,7 @@ Wrangler checks the configuration and serves the built site locally without a
 Cloudflare account:
 
 ```powershell
-$env:SITE_URL='https://overworld.jnyeholt.io/'; npm run build
+$env:SITE_URL='https://go-by-transit.jnyeholt.io/'; npm run build
 npx wrangler deploy --dry-run
 npx wrangler dev
 ```
@@ -292,7 +305,7 @@ write the WCAG checks badge from them; run the pseudo-locale page checks; and
 build and test Storybook. Five more jobs build and deploy the site:
 
 - **`pages-build`** tests with coverage and builds the app with `SITE_URL`
-  `https://overworld.jnyeholt.io/`, or the old Pages address in a manual run
+  `https://go-by-transit.jnyeholt.io/`, or the old Pages address in a manual run
   with `pages`. It checks the production artifact, including its link-preview
   URLs, the segments `404.html` keeps and the Worker's `_headers` and
   `.assetsignore`, and adds the coverage report and the download size badge.
@@ -303,7 +316,7 @@ build and test Storybook. Five more jobs build and deploy the site:
   request's [Cloudflare preview](#cloudflare-workers-configuration) publishes
   its `site` artifact.
 - **`cloudflare`** deploys the `site` artifact to
-  `https://overworld.jnyeholt.io/`, on pushes to `master` only and once
+  `https://go-by-transit.jnyeholt.io/`, on pushes to `master` only and once
   `checks` has passed. Deploys queue in order, and one skips itself when its
   commit is no longer `master`'s head or its run has a later attempt. To deploy
   again, re-run the latest CI run on `master`.

@@ -30,7 +30,16 @@
   },
   // Production is served only at the app's subdomain of jnyeholt.io. Never use "mail", which
   // sign-in email uses.
-  "routes": [{ "pattern": "overworld.jnyeholt.io", "custom_domain": true }],
+  // go-by-transit.jnyeholt.io is the app's only address. overworld.jnyeholt.io, where the app
+  // first went live, stays attached only so that its DNS record stays proxied for the zone's
+  // Redirect Rule, which answers every request there with a 301 to the same path and query on
+  // go-by-transit.jnyeholt.io before the Worker runs. Wrangler replaces the Worker's custom
+  // domains with this list on every deploy, so removing it here would detach it and delete its
+  // DNS record.
+  "routes": [
+    { "pattern": "go-by-transit.jnyeholt.io", "custom_domain": true },
+    { "pattern": "overworld.jnyeholt.io", "custom_domain": true },
+  ],
   "workers_dev": false,
   // Pull request previews are served only on workers.dev, at
   // pr-<number>-overworld.wintermuted.workers.dev. Never add a jnyeholt.io preview domain. Apps
