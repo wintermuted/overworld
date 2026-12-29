@@ -3,6 +3,7 @@ import { useFormatters } from "@overworld/i18n";
 import type { TFunction } from "i18next";
 import React, { useEffect, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { useLocation } from "react-router";
 import {
   BackupError,
   MAX_BACKUP_BYTES,
@@ -22,6 +23,12 @@ import {
  * restoring it, so the reloaded page can say it was restored.
  */
 export const RESTORED_BACKUP_KEY = "overworld:restored-backup";
+
+/**
+ * The id of the Back up and restore section. A link to `/bookmarks#backup`, such as the moved
+ * notice's, moves focus to it.
+ */
+export const BACKUP_SECTION_ID = "backup";
 
 /** Why a file wasn't restored: a {@link BackupProblem}, or `readFailed` if the file couldn't be read. */
 type RefusalCode = BackupProblem | "readFailed";
@@ -138,7 +145,8 @@ interface Props {
  * Shows the Back up and restore section. The reader can download everything the app saves in this
  * browser as a backup file, or choose a backup to restore. A backup is reviewed before it replaces
  * anything, and a file that isn't one of this app's backups is refused. After restoring, the page
- * reloads and says which backup was restored.
+ * reloads and says which backup was restored. Each time a link ending in `#backup` is followed,
+ * the section takes focus, which scrolls it into view.
  */
 export default function BackupRestore({
   reload = () => window.location.reload(),
@@ -150,10 +158,17 @@ export default function BackupRestore({
     restored ? { kind: "restored", exportedAt: restored } : undefined,
   );
   const [review, setReview] = useState<Backup>();
+  const location = useLocation();
+  const section = useRef<HTMLElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const restoreButton = useRef<HTMLButtonElement>(null);
   const reviewHeading = useRef<HTMLHeadingElement>(null);
   const status = useRef<HTMLParagraphElement>(null);
+
+  // Each time a link to #backup is followed, including on this page, where the section stays put.
+  useEffect(() => {
+    if (location.hash === `#${BACKUP_SECTION_ID}`) section.current?.focus();
+  }, [location.hash, location.key]);
 
   useEffect(() => {
     if (!restored) return;
@@ -269,8 +284,16 @@ export default function BackupRestore({
   }
 
   return (
-    <Card className="transit-backup">
-      <CardHeader as="h2">{t("bookmarks.backup.title")}</CardHeader>
+    <Card
+      ref={section}
+      id={BACKUP_SECTION_ID}
+      tabIndex={-1}
+      aria-labelledby={`${BACKUP_SECTION_ID}-title`}
+      className="transit-backup"
+    >
+      <CardHeader as="h2" id={`${BACKUP_SECTION_ID}-title`}>
+        {t("bookmarks.backup.title")}
+      </CardHeader>
       <CardBody>
         <p>{t("bookmarks.backup.intro")}</p>
         <div className="transit-backup-actions">

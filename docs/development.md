@@ -203,6 +203,43 @@ To build for an address locally, set it first:
 $env:SITE_URL='https://example.org/apps/transit/'; npm run build
 ```
 
+### The moved notice
+
+Two more settings, also read by `scripts/hosting.mjs`, make a build show a
+notice above every page that the app has moved:
+
+- **`MOVED_TO`** is the new address, an `https` URL checked like `SITE_URL`.
+- **`MOVED_UNTIL`** is the day, as `YYYY-MM-DD`, that the old address stops
+  serving the app. The notice shows it in the reader's language as a UTC date.
+
+Set both or neither. One without the other, or a date that isn't a real day,
+fails the build. Without them, as in every build for pull requests and pushes,
+the notice is left out. The notice links to the new address and asks readers to
+back up their bookmarks, saved places and settings there first, because saved
+data belongs to each address. Its link opens Back up and restore in Bookmarks,
+at `/bookmarks#backup`, and moves focus there. It doesn't redirect anyone.
+
+Only the old GitHub Pages address shows it. A manual CI run with `pages` sets
+`MOVED_TO` to `https://go-by-transit.jnyeholt.io/` and `MOVED_UNTIL` to 90 days
+after the run, for its build and for its page axe and pseudo-locale checks, and
+publishes that build to Pages ([CI](#focused-ui-tests-and-ci)):
+
+```powershell
+gh workflow run ci.yml --repo wintermuted/overworld --ref master -f pages=true
+```
+
+The run needs nothing from other runs and no approval. Its `deploy` job waits
+only for that run's `checks` and `site` jobs, and the `cloudflare` job, whose
+environment needs approval, runs only on pushes. Merge nothing else until it
+finishes, because the deploy skips itself once its commit is no longer
+`master`'s head.
+
+To see the notice locally:
+
+```powershell
+$env:MOVED_TO='https://go-by-transit.jnyeholt.io/'; $env:MOVED_UNTIL='2027-03-29'; npm run build
+```
+
 ### Cloudflare Workers configuration
 
 Go By Transit is served by a Cloudflare Worker at
@@ -326,10 +363,13 @@ build and test Storybook. Five more jobs build and deploy the site:
   the custom domain's certificate is ready, counts as a failed try.
 - **`deploy`** publishes the `site` artifact to the root of `gh-pages`, only
   from a manual run on `master` with `pages`, for the release that tells
-  readers the app has moved. Pushes to `master` no longer deploy to Pages, so
-  the old address keeps its last Pages deploy until then. Each deploy replaces
-  the site, so files an earlier build left behind don't stay published, and
-  removes the previews of pull requests that aren't open.
+  readers the app has moved ([the moved notice](#the-moved-notice)). Pushes to
+  `master` no longer deploy to Pages, so the old address keeps its last Pages
+  deploy until then. Each deploy replaces the site, so files an earlier build
+  left behind don't stay published, and removes the previews of pull requests
+  that aren't open. It then fails if `gh-pages` still has a preview folder, and
+  waits up to 10 minutes for the old address to serve this build's
+  `index.html`.
 
 The three jobs that start Chromium, the page axe checks, the pseudo-locale page
 checks and Storybook, run in the

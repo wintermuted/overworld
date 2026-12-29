@@ -1,0 +1,11 @@
+/* Sits between the header and the page in the app shell, which is a column as tall as the window,
+   so the page shrinks to make room for it instead of scrolling under it. */
+.transit-moved-notice {
+  flex-shrink: 0;
+  margin-block: var(--wm-space-3) 0;
+  margin-inline: var(--transit-shell-gutter);
+}
+
+.transit-moved-notice p {
+  margin: 0;
+}

@@ -6,6 +6,9 @@
 //   without it, such as local and test builds, have no og:url, og:image or twitter:image.
 // - PUBLIC_URL is the path the build is served under, such as /overworld/pr-123. Without it, the
 //   build uses SITE_URL's path, and without either, the domain root.
+// - MOVED_TO and MOVED_UNTIL are set only for the old GitHub Pages address's last release, which
+//   shows a notice that the app has moved to MOVED_TO and that the old address stops serving it
+//   on MOVED_UNTIL (#1246).
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -18,23 +21,49 @@ export const LINK_PREVIEW_IMAGE = "link-preview.png";
 /**
  * Returns the site's address from a SITE_URL setting, ending in a slash, or undefined when it's
  * not set. Throws if it isn't an https URL without credentials, a query or a fragment, so a
- * mistyped setting fails the build instead of publishing a wrong address.
+ * mistyped setting fails the build instead of publishing a wrong address. `setting` names the
+ * setting in the error, SITE_URL by default.
  */
-export function readSiteUrl(value) {
+export function readSiteUrl(value, setting = "SITE_URL") {
   if (!value) return undefined;
   let url;
   try {
     url = new URL(value);
   } catch {
-    throw new Error(`SITE_URL must be an absolute https URL, not ${value}`);
+    throw new Error(`${setting} must be an absolute https URL, not ${value}`);
   }
   if (url.protocol !== "https:")
-    throw new Error(`SITE_URL must use https, not ${value}`);
+    throw new Error(`${setting} must use https, not ${value}`);
   if (url.username || url.password || /[?#]/.test(value))
     throw new Error(
-      `SITE_URL can't have credentials, a query or a fragment: ${value}`,
+      `${setting} can't have credentials, a query or a fragment: ${value}`,
     );
   return url.href.endsWith("/") ? url.href : `${url.href}/`;
+}
+
+/**
+ * Returns the moved notice, `{ to, until }`, from the MOVED_TO and MOVED_UNTIL settings, or
+ * undefined when neither is set. `to` is the app's new address, ending in a slash, and `until` the
+ * last day the old address serves the app, as YYYY-MM-DD. Throws if only one is set, MOVED_TO
+ * isn't an https URL or MOVED_UNTIL isn't a real day, so the old address never shows a notice
+ * without a working link or a date.
+ */
+export function readMovedNotice(env) {
+  const to = readSiteUrl(env.MOVED_TO, "MOVED_TO");
+  const until = env.MOVED_UNTIL;
+  if (!to && !until) return undefined;
+  if (!to || !until)
+    throw new Error("MOVED_TO and MOVED_UNTIL must be set together");
+  const day = Date.parse(`${until}T00:00:00Z`);
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(until) ||
+    Number.isNaN(day) ||
+    !new Date(day).toISOString().startsWith(until)
+  )
+    throw new Error(
+      `MOVED_UNTIL must be a real day such as 2027-03-29, not ${until}`,
+    );
+  return { to, until };
 }
 
 /**
