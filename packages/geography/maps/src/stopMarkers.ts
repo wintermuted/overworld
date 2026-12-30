@@ -11,7 +11,7 @@ import {
   CURRENT_LOCATION_RADIUS_LAYER,
   CURRENT_LOCATION_RADIUS,
 } from "./consts";
-import { stopPopupContent } from "./i18n/stopPopup";
+import { stopPopupContent, stopRoutesLine } from "./i18n/stopPopup";
 
 /**
  * The stops to draw on the nearby map, keyed by TriMet stop id. Each stop's
@@ -298,9 +298,7 @@ export function setNearbyStops(
       .setDOMContent(
         stopPopupContent(undefined, [
           t("stops.stopId", { id: stop.locid }),
-          ...(routes.length
-            ? [t("stops.routes", { routes: routes.join(", ") })]
-            : []),
+          ...(routes.length ? [stopRoutesLine(routes)] : []),
         ]),
       )
       .addTo(mapBoxMap);

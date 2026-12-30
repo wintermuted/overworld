@@ -372,6 +372,28 @@ for (const locale of LOCALES) {
   });
 }
 
+// A stop's popup lists the routes that serve it, such as "Routes: 100, 193".
+// The list is a value, so in en-Arab it has to keep its order, not draw as
+// "193 ,100". Focusing a stop in the Nearby list opens its popup.
+for (const locale of LOCALES) {
+  test(`a stop popup's route list is localized in ${locale}`, async ({
+    page,
+  }) => {
+    await page.goto(`nearby/simple-routes?lng=${locale}`);
+    await ready(page);
+    await page
+      .locator('.transit-simple-route-stop[data-stop-id="8343"]')
+      .first()
+      .focus();
+    const popup = page.locator(".mapboxgl-popup").filter({ hasText: "8343" });
+    await expect(popup).toContainText(/100.+193/);
+    expect(await findPseudoLocaleProblems(page, { locale })).toEqual([]);
+    await expect(
+      popup.locator('bdi[translate="no"]', { hasText: /^100.+193$/ }),
+    ).toBeVisible();
+  });
+}
+
 // At 400% zoom (320×256) the longer text makes the header and footer taller.
 // Check the content still gets the window, not a strip between them.
 test.describe("at 320×256", () => {

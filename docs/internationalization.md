@@ -274,11 +274,14 @@ native `title` or `document.title`. A stop's name before its ID in brackets
 needs this: without it, a right-to-left message draws the ID before the name.
 `e2e/name-order.e2e.ts` checks this in the trip planner's stop suggestions and
 a chosen trip. A value in an `aria-label`, and one formatted with `Intl` for the
-active language, needs nothing. `en-Arab` lays out a value as an Arabic message
-would, so a value that isn't isolated moves there: a bare `#C084FC` reads
-`C084FC#`. The page check fails it, naming the element and how the value reads
-isolated, such as `text "205 NE Russell Street" in p moves "205 NE Russell
-Street" to "NERussellStreet205"; isolated, it reads "205NERussellStreet"`.
+active language, needs nothing. A list of data joined with `Intl.ListFormat`,
+such as a stop popup's route numbers, still does, because its items are data:
+the stop popup puts it in a `<bdi translate="no">`. `en-Arab` lays out a value
+as an Arabic message would, so a value that isn't isolated moves there: a bare
+`#C084FC` reads `C084FC#`. The page check fails it, naming the element and how
+the value reads isolated, such as `text "205 NE Russell Street" in p moves "205
+NE Russell Street" to "NERussellStreet205"; isolated, it reads
+"205NERussellStreet"`.
 
 `isolate()` is corpo's copy and takes a string, so pass a number as
 `String(value)`, as the route ID in a Nearby route's details link does. Don't
@@ -457,9 +460,9 @@ Current exceptions:
 - **States the page check doesn't reach.** The page check also opens each
   menu, dialog and panel in `e2e/states.ts`, the list the accessibility check
   uses. `pseudo-locale.e2e.ts` opens a few more: a search typed into a route
-  filter, a bookmark section's routes, planned trips and an unnamed place.
-  `sidewalk-popup.e2e.ts` hovers a sidewalk. Other selected map features
-  aren't checked.
+  filter, a bookmark section's routes, planned trips, an unnamed place and a
+  Nearby stop's popup with its route list. `sidewalk-popup.e2e.ts` hovers a
+  sidewalk. Other selected map features aren't checked.
 - **The map canvas.** Labels drawn by Mapbox aren't checked.
 - **Real languages.** The pseudo-locales don't show real lengths, fonts, line
   breaking or plural rules.
