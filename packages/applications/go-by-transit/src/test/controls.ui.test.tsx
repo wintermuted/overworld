@@ -298,6 +298,31 @@ describe("Wintermuted control integration", () => {
     expect(nearby.getAttribute("aria-current")).toBe("page");
   });
 
+  it.each(["en", "en-XA", "en-Arab"])(
+    "places the live app switcher first and localizes its label in %s",
+    async (language) => {
+      await i18n.changeLanguage(language);
+      try {
+        act(() =>
+          root.render(
+            <ThemeProvider>
+              <FeatureFlagsProvider>
+                <AppFooter />
+              </FeatureFlagsProvider>
+            </ThemeProvider>,
+          ),
+        );
+        const links = container.querySelector(".transit-footer-links");
+        const switcher = links.querySelector("wm-app-switcher");
+        expect(links.firstElementChild).toBe(switcher);
+        expect(switcher.getAttribute("label")).toBe(i18n.t("footer.apps"));
+        expect(switcher.hasAttribute("built-in-only")).toBe(false);
+      } finally {
+        await i18n.changeLanguage("en");
+      }
+    },
+  );
+
   it("keeps the saved theme control in the footer and restores it on remount", () => {
     const render = () =>
       act(() =>

@@ -105,6 +105,7 @@ const en = {
   },
   footer: {
     label: "Footer navigation",
+    apps: "Apps",
     source: "Source",
     releases: "Releases",
     accessibility: "Accessibility",

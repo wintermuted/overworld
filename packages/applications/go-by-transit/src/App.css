@@ -71,6 +71,7 @@
 }
 
 .transit-footer-links {
+  flex-wrap: wrap;
   gap: var(--wm-space-3);
 }
 

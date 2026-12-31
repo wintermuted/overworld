@@ -17,6 +17,7 @@
     "@overworld/trimet-client": "0.0.0",
     "@overworld/ui": "0.0.0",
     "@turf/distance": "^7.4.0",
+    "@wintermuted/ui-app-switcher": "0.2.1",
     "@wintermuted/ui-react": "2.3.0",
     "@wintermuted/ui-react-select": "0.4.0",
     "@wintermuted/ui-theme": "2.3.0",

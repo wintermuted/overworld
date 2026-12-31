@@ -37,7 +37,7 @@ list each check.
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Static lint | The standard's 27 jsx-a11y rules, in the shared `.oxlintrc.a11y.json`, on every TypeScript and TSX file under `packages/`.                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | Components  | Every story in the component catalog, `packages/presentation/storybook`, rendered in Chromium, run through its play function and checked with axe against WCAG 2.2 Level AA.                                                                                                                                                                                                                                                                                                                                                                      |
-| Pages       | Every Go By Transit route, and the states you reach by opening a menu, dialog, panel or popup: 26 routes and 29 states, 55 in all. Each is checked with axe against WCAG 2.2 Level AA in the light and dark themes on a desktop, and in the light theme on an emulated phone. More page checks cover what axe can't see: headings and page titles, keyboard focus, popups, the contrast of map popups, attribution, field borders and hovered primary buttons, pressed buttons, selected tabs, short and narrow windows, text spacing and motion. |
+| Pages       | Every Go By Transit route, and the states you reach by opening a menu, dialog, panel or popup: 26 routes and 30 states, 56 in all. Each is checked with axe against WCAG 2.2 Level AA in the light and dark themes on a desktop, and in the light theme on an emulated phone. More page checks cover what axe can't see: headings and page titles, keyboard focus, popups, the contrast of map popups, attribution, field borders and hovered primary buttons, pressed buttons, selected tabs, short and narrow windows, text spacing and motion. |
 
 Automated checks find only some barriers. They don't check:
 
@@ -163,7 +163,7 @@ the same three projects. A state loads its route, opens or closes the control,
 waits until the content shows, and then runs the same axe check. The list
 covers:
 
-- the header menu on a phone, the time display menu, Places search results,
+- the app switcher, the header menu on a phone, the time display menu, Places search results,
   the feature flags dialog, the map preview and alert details on Home, and a
   line's and a stop's alerts,
 - the stop catalog's notes, and a stop whose arrivals fail to load,
