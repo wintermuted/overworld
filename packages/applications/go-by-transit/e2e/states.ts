@@ -194,6 +194,29 @@ async function stubVehicle(page: Page) {
  */
 export const STATES: AppState[] = [
   {
+    name: "App switcher",
+    route: "./",
+    async setup(page) {
+      await page.route("https://jnyeholt.io/apps.json", (route) =>
+        route.fulfill({
+          json: [
+            {
+              id: "example",
+              name: "Example app",
+              url: "https://example.jnyeholt.io/",
+            },
+          ],
+          headers: { "access-control-allow-origin": "*" },
+        }),
+      );
+    },
+    async open(page) {
+      const switcher = page.locator("footer wm-app-switcher");
+      await expand(switcher.locator("button"));
+      await expect(switcher.locator("nav a").first()).toBeVisible();
+    },
+  },
+  {
     name: "Header menu",
     route: "./",
     async open(page) {

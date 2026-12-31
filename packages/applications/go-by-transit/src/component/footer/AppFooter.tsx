@@ -10,8 +10,8 @@ const ACCESSIBILITY_STATEMENT_URL =
   "https://github.com/wintermuted/overworld/blob/master/docs/accessibility.md";
 
 /**
- * Shows the app footer, with source links, the accessibility statement, a light
- * and dark theme toggle, and a dialog for turning feature flags on and off.
+ * Shows the app footer, with an app switcher, source links, the accessibility
+ * statement, a theme toggle, and a dialog for turning feature flags on and off.
  */
 export default function AppFooter() {
   const { t } = useTranslation();
@@ -36,6 +36,7 @@ export default function AppFooter() {
     <footer className="transit-app-footer">
       <nav className="transit-footer-navigation" aria-label={t("footer.label")}>
         <div className="transit-footer-links">
+          <wm-app-switcher label={t("footer.apps")} />
           <a
             href="https://github.com/wintermuted/overworld"
             target="_blank"
